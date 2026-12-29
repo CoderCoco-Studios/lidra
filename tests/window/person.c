@@ -1,6 +1,7 @@
 /* Does with a window on Windows what a person would, and says what a person would see.
 
-     person window TITLE        waits for a shown window with that title and brings it to the front: its number
+     person window TITLE        waits for a shown window with that title, brings it to the front and waits
+                                until something is drawn in it: its number
      person place N             left, top, width and height, in dots
      person put N X Y W H
      person type N WORDS        letters, typed into the window at the front
@@ -46,6 +47,30 @@ static void to_front(HWND window) {
   mine(window);
 }
 
+/* A web view drops every key until its page is drawn, which comes after the title. No
+   person types into an empty window either. */
+static void drawn(HWND window) {
+  RECT room;
+  POINT at = {0, 0};
+  GetClientRect(window, &room);
+  ClientToScreen(window, &at);
+  int wide = room.right, tall = room.bottom, edge = 12;
+  HDC screen = GetDC(0), held = CreateCompatibleDC(screen);
+  BITMAPINFO how = {{.biSize = sizeof how.bmiHeader, .biWidth = wide, .biHeight = -tall, .biPlanes = 1, .biBitCount = 32}};
+  DWORD *dots = 0;
+  SelectObject(held, CreateDIBSection(held, &how, DIB_RGB_COLORS, (void **)&dots, 0, 0));
+  for (int i = 0; i < 400; i++) {
+    BitBlt(held, 0, 0, wide, tall, screen, at.x, at.y, SRCCOPY);
+    GdiFlush();
+    for (int down = edge; down < tall - edge; down++)
+      for (int across = edge; across < wide - edge; across++)
+        if (dots[down * wide + across] != dots[edge * wide + edge]) return;
+    Sleep(25);
+  }
+  fputs("nothing is drawn in the window\n", stderr);
+  exit(1);
+}
+
 static void press(WORD key, WORD letter, bool up) {
   INPUT one = {.type = INPUT_KEYBOARD, .ki = {.wVk = key, .wScan = letter ? letter : MapVirtualKeyW(key, 0), .dwFlags = (letter ? KEYEVENTF_UNICODE : 0) | (up ? KEYEVENTF_KEYUP : 0) | (key == VK_LEFT ? KEYEVENTF_EXTENDEDKEY : 0)}};
   SendInput(1, &one, sizeof one);
@@ -77,6 +102,7 @@ int wmain(int count, wchar_t **words) {
     for (int i = 0; i < 800 && !found; i++) EnumWindows(looks, 0), found ? (void)0 : Sleep(25);
     if (!found) return fwprintf(stderr, L"no window called %ls\n", wanted), 1;
     to_front(found);
+    drawn(found);
     printf("%lld\n", (long long)(intptr_t)found);
   } else if (!wcscmp(does, L"place")) {
     GetWindowRect(window, &now);

@@ -1,0 +1,35 @@
+# For a while only: does a web window miss the first keys until its page is drawn?
+name: hunt
+on:
+  push:
+    branches: [claude/project-thread-mvliqg]
+permissions:
+  contents: read
+concurrency:
+  group: hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [as-is, drawn]
+        machine: [1, 2, 3]
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/clang
+      - if: matrix.way == 'as-is'
+        shell: bash
+        run: git checkout 26c7df850a763c9b93c6599cb8001b0a13294ff0 -- tests/window
+      - run: cargo build --test window_windows
+      - name: Again and again
+        shell: bash
+        run: |
+          for i in $(seq 30); do
+            echo "== $i"
+            cargo test --test window_windows an_app_has_a_window 2>&1 | grep -E "^person| left: |^test an" || true
+          done

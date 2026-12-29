@@ -22,7 +22,7 @@ fn tried(words: &[&str]) -> Output {
     static MADE: OnceLock<Folder> = OnceLock::new();
     let folder = MADE.get_or_init(|| {
         let folder = Folder::with("person.c", include_str!("window/person.c"));
-        let done = Command::new("clang").current_dir(&folder.0).args(["-municode", "-w", "-static", "person.c", "-o", "person.exe", "-luser32", "-liphlpapi", "-lws2_32"]).output().unwrap();
+        let done = Command::new("clang").current_dir(&folder.0).args(["-municode", "-w", "-static", "person.c", "-o", "person.exe", "-luser32", "-lgdi32", "-liphlpapi", "-lws2_32"]).output().unwrap();
         assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
         folder
     });
