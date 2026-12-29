@@ -171,6 +171,17 @@ print(find('Pick').x - find('Card').x, find('badge').x - 4 + find('badge').w, fi
     assert_eq!(ran.out, "#224466 #e01b24 800 True 183\n358 374\n338 684 700\n", "{}", ran.err);
 }
 
+// @spec NATIVE-049
+#[test]
+fn keys_of_one_letter_stand_in_columns() {
+    let code = include_str!("../examples/calculator_screen.lid").replace("app CalculatorScreen for CalculatorScreen\n", "app CalculatorScreen for CalculatorScreen on native window\n").replace("CalculatorScreen", "Try");
+    let ran = seen(&built(&code), "
+wait(lambda: find('7'))
+print({find(name).w for name in '789456123.=0'})
+print([len({find(name).x for name in names}) for names in ('7410', '852.', '963=')])");
+    assert_eq!(ran.out, "{56}\n[1, 1, 1]\n", "{}", ran.err);
+}
+
 const SLOW: &str = "goal Try \"Keep what is typed.\"
 
 app Try for Try on phone
@@ -278,5 +289,5 @@ fn an_app_lists_a_native_window() {
     assert!(refused.err.contains("Picker cannot be shown on native window, which this app says it runs on"), "{}", refused.err);
     folder.write("try.lid", DESK.replace("native window, ", ""));
     let run = folder.lidra(&["run", "try.lid", "--on", "native", "window"]);
-    assert_eq!((run.code, run.err.contains("This program does not run on native window. It runs on page.")), (2, true), "{}", run.err);
+    assert_eq!((run.code, run.err.contains("This program does not run on native window. It runs on page.\n  try: in the app line of the program, write on page, native window\n")), (2, true), "{}", run.err);
 }

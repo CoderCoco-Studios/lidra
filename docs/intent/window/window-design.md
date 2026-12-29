@@ -3,7 +3,7 @@ prefix: WINDOW
 ---
 # An app in its own window
 
-Status: approved by the owner. Built on Linux. Built for Windows, but tried only against a stand-in for WebView2. On macOS an app with `on window` opens in
+Status: approved by the owner. Built on Linux and Windows. On macOS an app with `on window` opens in
 the browser for now.
 
 ## Context and Design Philosophy

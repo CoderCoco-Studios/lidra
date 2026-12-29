@@ -95,8 +95,7 @@ A function whose last step calls itself is a loop. When `recursive` functions ca
 
 | Program | Needs |
 |---|---|
-| Only Lidra, or with JavaScript, Python or Java libraries | Nothing |
-| Apps in a window on Windows | `windres`, which comes with Clang, the first time |
+| Only Lidra, or with JavaScript, Python or Java libraries, on every layer of a computer | Nothing |
 | With C, Rust or Go libraries | Clang, as now, and that language's own compiler |
 | `lidra export`, for other languages | Clang |
 | `lidra test --race`, with those libraries watched | Clang |

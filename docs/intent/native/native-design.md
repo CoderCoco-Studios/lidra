@@ -90,7 +90,7 @@ They share the C part, so each adds its small one. What differs from a phone:
 ### Windows
 
 WinUI 3 is no part of Windows. Microsoft hands it out as files that a program brings along, about 56 MB. Lidra fetches three of Microsoft's packages the first
-time, checks each by its fingerprint, and keeps the files that a screen needs.
+time, checks each by its fingerprint, and keeps the files that a screen needs. Windows finds them by a list inside the program. Lidra writes that list in the form that its linker takes (`.res`), so no other tool is needed.
 
 - `lidra build todo.lid` makes the folder `todo_window` with `todo.exe` and Microsoft's files. The folder is what one hands on.
 - `lidra run` puts the same files beside the program it runs.

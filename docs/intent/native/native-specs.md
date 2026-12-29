@@ -39,3 +39,4 @@ Design: [native-design.md](native-design.md). `[x]` implemented, `[ ]` to do, `[
 - [x] **NATIVE-046**: On Windows, `lidra build` of an app that lists `native window` shall make the folder `NAME_window` with the program and Microsoft's files, and `lidra run` shall put them beside the program.
 - [x] **NATIVE-047**: The tool shall fetch Microsoft's files once, and shall use none whose fingerprint is not the one it knows.
 - [x] **NATIVE-048**: The words of a tab without a picture shall stand in the middle of it, also beside a tab with one.
+- [x] **NATIVE-049**: A button shall be at least 56 points wide, as on the page, so that buttons with one letter are alike.

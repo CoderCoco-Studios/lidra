@@ -434,12 +434,12 @@ An app can open in a window of its own instead of a browser tab. You name the pl
 app Todo for Todo on window, page
 ```
 
-The first place in the line is where it opens. To pick another one, write `lidra run todo.lid --on window`. For a program that is already built, set `LIDRA_ON=window`.
+The first place in the line is where it opens. To pick another one from the line, write `lidra run todo.lid --on page`. For a program that is already built, set `LIDRA_ON=page`.
 
 | System | What happens today |
 | --- | --- |
 | Linux | A real window |
-| Windows 11 | A real window. It passes its tests on a rented Windows machine. Nobody has tried it on a real PC yet |
+| Windows 11 | A real window. It passes its tests on a rented Windows machine. The calculator example works on a real PC |
 | macOS | The app opens in the browser for now, and says so |
 
 - **No browser is packed inside.** The window uses the web view that the computer has. If a computer has none, the app opens in the browser and says why.
@@ -461,7 +461,7 @@ app Todo for Todo on native window, page
 | System | What happens today |
 | --- | --- |
 | Linux | The app uses GTK 4. If it isn’t there, the app names the package to install |
-| Windows 11 | The app uses Microsoft’s own controls, WinUI 3. It passes its tests on a rented Windows machine. Nobody has tried it on a real PC yet |
+| Windows 11 | The app uses Microsoft’s own controls, WinUI 3. It passes its tests on a rented Windows machine. The calculator example works on a real PC |
 | macOS | Not built yet. The app says so and ends |
 
 **On Windows,** `lidra build todo.lid` writes a folder, `todo_window`, of about 56 MB. It holds your program and Microsoft’s files, so hand out the whole folder. The first build downloads about 60 MB.
