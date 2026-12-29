@@ -8,7 +8,7 @@ Design: [window-design.md](window-design.md). `[x]` implemented, `[ ]` to do, `[
 - [x] **WINDOW-002**: Where `window` is the first layer of an app, or was picked with `--on window` or `LIDRA_ON=window`, the program shall show its screen in a window of its own, drawn by the system's web view.
 - [x] **WINDOW-003**: If the system has no web view, then the program shall open its page in the browser and name on standard error the package that is missing.
 - [x] **WINDOW-004**: The program shall look for the web view when it starts, and a program that never opens a window shall not need one.
-- [ ] **WINDOW-005**: On Windows the window shall be drawn by WebView2, which the program finds where Windows notes it or in the folder that `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` names.
+- [x] **WINDOW-005**: On Windows the window shall be drawn by WebView2, which the program finds where Windows notes it or in the folder that `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` names.
 - [ ] **WINDOW-006**: On macOS the window shall be drawn by WKWebView, and until that is built, the program shall open its page in the browser there and say so.
 - [ ] **WINDOW-007**: Where Windows made a console only for this program, as it does when a person opens the program by its icon, the program shall leave that console once its window can open.
 
