@@ -1162,9 +1162,11 @@ static bool wn_shown(void) {
   wn.whole = wn_named(content, "a", &WN_FRAME), wn.waits = wn_named(content, "w", &WN_FRAME), wn.under = wn_named(content, "u", &WN_FRAME), wn.over = wn_named(content, "o", &WN_FRAME), wn.scratch = wn_named(content, "m", &WN_FRAME), wn.said = wn_named(content, "s", &WN_FRAME), wn.said_words = wn_named(content, "l", &WN_FRAME);
   wn.waits_in = wn_rows(wn.waits), wn.under_in = wn_rows(wn.under), wn.over_in = wn_rows(wn.over);
   WV_CALL(wn.window, 9, void *)(wn.window, content);
+  /* While nothing has the focus, keys reach only the outer one. */
+  wn_on(content, &WN_ELEMENT, 132, wn_keyed, 0, 0);
   WN_LET(content);
   wn_title(wn.kept.name);
-  wn_on(wn.whole, &WN_FRAME, 67, wn_sized, 0, 0), wn_on(wn.whole, &WN_ELEMENT, 132, wn_keyed, 0, 0), wn_on(wn.window, &WN_WINDOW, 20, wn_closed, 0, 0);
+  wn_on(wn.whole, &WN_FRAME, 67, wn_sized, 0, 0), wn_on(wn.window, &WN_WINDOW, 20, wn_closed, 0, 0);
   handle = wn_as(wn.window, &WN_HANDLE);
   if (handle) WV_CALL(handle, 3, HWND *)(handle, &wn.frame), WN_LET(handle);
   window_kept(&wn.kept);
