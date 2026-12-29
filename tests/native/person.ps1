@@ -77,7 +77,7 @@ function Click($name, $kind = '*') {
 }
 function Keys($keys) {
   Front
-  foreach ($key in [regex]::Matches($keys, '[\^%+]*(\{[^}]+\}|\([^)]*\)|.)')) { Mine; [System.Windows.Forms.SendKeys]::SendWait($key.Value) }
+  foreach ($key in [regex]::Matches($keys, '[\^%+]*(\{.[^}]*\}|\((\{.[^}]*\}|[^)])*\)|.)')) { Mine; [System.Windows.Forms.SendKeys]::SendWait($key.Value) }
   Start-Sleep -Milliseconds 60
 }
 function Wheel($down) {
