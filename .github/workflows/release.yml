@@ -1,23 +1,104 @@
 # Builds the files of a release and tries them: docs/intent/systems, "Getting Lidra".
-# @spec SYS-048, SYS-049
+# @spec SYS-048, SYS-049, SYS-056, SYS-057, SYS-058
 name: release
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Which number of the version to raise. auto goes by the changes. The first release is the version the tool has
+        type: choice
+        options: [auto, major, minor, patch]
+        default: auto
   pull_request:
-    paths: [release/**, .github/actions/**, .github/workflows/release.yml, build.rs]
+    paths: [release/**, cliff.toml, .github/actions/**, .github/workflows/release.yml, build.rs]
 
 permissions:
   contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Only what is in main becomes a release
+        if: github.event_name == 'workflow_dispatch'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: The version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          # A pull request only tries the way, with the version that the tool has.
+          version=$(if [ -n "$BUMP" ]; then release/version.sh next "$BUMP"; else sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml; fi)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir changelog
+          npx --yes git-cliff@2.14.2 --config cliff.toml --unreleased --tag "v$VERSION" > changelog/changelog.md
+          cat changelog/changelog.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: changelog
+          path: changelog/
+          if-no-files-found: error
+
+  # On its own, so that the model never runs beside a token that can write. Without the
+  # secret, or if this fails, the release goes on without a summary.
+  summary:
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog
+          path: changelog
+      - name: Whether this is the first release
+        id: first
+        run: echo "first=$([ -n "$(git tag --list 'v[0-9]*')" ] || echo yes)" >> "$GITHUB_OUTPUT"
+      - name: The summary
+        id: ai
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          claude_args: '--model sonnet --allowedTools "Read,Write" --max-turns 20'
+          prompt: |
+            Read changelog/changelog.md. It lists the changes in this release of Lidra, a programming language.
+
+            ${{ steps.first.outputs.first == 'yes' && 'This is the first release. Read README.md too, and say what Lidra is and what it can do.' || 'Say what is new for people who write Lidra.' }}
+
+            Write it to summary.md as plain Markdown, with only what these files say. Start with one or two short sentences, then bullets, under headings such as "New" and "Fixed" where they help. Put changes that belong together in one bullet, in plain words, and not as commit subjects. If a change breaks programs, say first which and what to do. Leave out what nobody who uses Lidra would notice. No greeting, no closing line, no emoji.
+      - uses: actions/upload-artifact@v4
+        if: steps.ai.outcome == 'success'
+        with:
+          name: summary
+          path: summary.md
+
   build:
+    needs: prepare
     strategy:
       matrix:
         # The older Ubuntu, so that the tool starts on systems with an older glibc.
@@ -27,6 +108,11 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
+      - name: Tell the tool its version
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: release/version.sh set "$VERSION"
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -qy zlib1g-dev libzstd-dev
       - uses: ./.github/actions/clang
@@ -41,7 +127,7 @@ jobs:
           if-no-files-found: error
 
   pack:
-    needs: build
+    needs: [prepare, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -50,11 +136,9 @@ jobs:
           path: tools
       - name: The files of the release
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          own=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
-          version=${TAG#v}
-          release/pack.sh tools/tool-Linux/lidra tools/tool-Windows/lidra.exe "${version:-$own}" site
+          release/pack.sh tools/tool-Linux/lidra tools/tool-Windows/lidra.exe "$VERSION" site
           ls -l site/latest/download
           cat site/latest/download/newest.txt
       - uses: actions/upload-artifact@v4
@@ -121,18 +205,45 @@ jobs:
           Stop-Process $server.Id
 
   draft:
-    if: github.ref_type == 'tag'
-    needs: [linux, windows]
+    needs: [prepare, summary, linux, windows]
+    # Without a summary there is still a release, but never without the trials.
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.linux.result == 'success' && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: site
-          path: site
+          path: ${{ runner.temp }}/site
+      - uses: actions/download-artifact@v4
+        with:
+          name: changelog
+          path: ${{ runner.temp }}/changelog
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: summary
+          path: ${{ runner.temp }}/summary
+      - name: The version in main
+        run: |
+          release/version.sh set "$VERSION"
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -qam "chore(release): v$VERSION"
+            git push origin HEAD:main || { echo '::error::main has changed since this began. Start the release again.'; exit 1; }
+          fi
       - name: A draft, which the owner publishes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Lidra ${TAG#v}" --generate-notes site/latest/download/*
+        run: |
+          release/notes.sh "$RUNNER_TEMP/changelog/changelog.md" "$RUNNER_TEMP/summary/summary.md" > "$RUNNER_TEMP/notes.md"
+          # An older draft of the same version makes way. A published release is never touched.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft and .tag_name == "v" + env.VERSION) | .id' |
+            while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          # GitHub makes the tag when the draft is published.
+          gh release create "v$VERSION" --draft --target "$(git rev-parse HEAD)" --title "Lidra $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/site/latest/download/*

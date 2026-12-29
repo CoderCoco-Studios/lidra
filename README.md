@@ -32,7 +32,7 @@ On Windows, in PowerShell:
 irm https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.ps1 | iex
 ```
 
-It needs no administrator, and nothing else has to be installed first. Open a new terminal afterwards, which finds `lidra` by itself. `lidra upgrade` takes the newest version. A Mac has to [build it](CONTRIBUTING.md#building-the-tool), and is not tested.
+It needs no administrator, and nothing else has to be installed first. Open a new terminal afterwards, which finds `lidra` by itself. `lidra upgrade` takes the newest version. The files alone come with `gh release download --repo CoderCoco-Studios/lidra`. A Mac has to [build it](CONTRIBUTING.md#building-the-tool), and is not tested.
 
 ## Try it
 
