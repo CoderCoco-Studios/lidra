@@ -26,7 +26,7 @@ fn seen(folder: &Folder, script: &str) -> String {
     (ran.out + &ran.err).replace("\r\n", "\n").trim_end().to_string()
 }
 
-// @spec NATIVE-042, NATIVE-044, NATIVE-045, NATIVE-046
+// @spec NATIVE-042, NATIVE-044, NATIVE-045, NATIVE-046, NATIVE-050
 #[test]
 fn an_app_has_microsofts_controls_in_a_window_that_stays_where_it_stood() {
     let folder = built(DESK);
@@ -34,13 +34,14 @@ fn an_app_has_microsofts_controls_in_a_window_that_stays_where_it_stood() {
     let first = "
 Wait { Find 'count 0' } 'the page'
 $app.MainWindowTitle
+$at = $tree.Current.BoundingRectangle; (Color ($at.X + $at.Width / 2) ($at.Y + $at.Height - 30)) -in '#202020', '#f3f3f3'
 (Find 'Notes').Y -lt (Find 'count 0').Y -and (Find 'count 0').Y -lt (Find 'Note' 'Edit').Y
 Keys '^n'; Wait { Find 'count 1' } 'one more'; Keys '{F5}'; Wait { Find 'count 2' } 'two more'
 Click 'Note' 'Edit'; Keys 'kk'; Wait { Find 'kept kk' } 'what was typed'; (Find 'count 2').Kind
 Keys '^n'; Wait { Find 'count 3' } 'three more'; Click 'Counts'; Wait { -not (Find 'Note' 'Edit') } 'the other tab'; Keys 'k'; Wait { Find 'count 4' } 'four more'
 [void][Hand]::MoveWindow($window, 60, 40, 700, 500, $true); Start-Sleep 1
 Close; Ends";
-    assert_eq!(seen(&folder, first), "Desk\nTrue\nText\n0");
+    assert_eq!(seen(&folder, first), "Desk\nTrue\nTrue\nText\n0");
     let again = "
 Wait { Find 'count 0' } 'the page'
 $at = $tree.Current.BoundingRectangle; \"$($at.X) $($at.Y) $($at.Width) $($at.Height)\"

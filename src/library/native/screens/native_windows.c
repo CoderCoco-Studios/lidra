@@ -1066,7 +1066,7 @@ static void wn_say(text *words) {
   free(plain);
 }
 static void wn_ended(const char *words) {
-  void *said = wn_load("<Grid Padding='24' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}'><TextBlock x:Name='l' TextWrapping='Wrap' VerticalAlignment='Center' IsTextSelectionEnabled='True'/></Grid>", &WN_ELEMENT);
+  void *said = wn_load("<Grid Padding='24' Background='{ThemeResource SolidBackgroundFillColorBaseBrush}'><TextBlock x:Name='l' TextWrapping='Wrap' VerticalAlignment='Center' IsTextSelectionEnabled='True'/></Grid>", &WN_ELEMENT);
   void *label = wn_named(said, "l", &WN_FRAME);
   wn_writes(label, &WN_LETTERS, 27, words);
   WV_CALL(wn.window, 9, void *)(wn.window, said);
@@ -1155,10 +1155,11 @@ static void wn_closed(wn_hearer *it, void *from, void *given) {
 static bool wn_shown(void) {
   void *makes = wn_part("Microsoft.UI.Xaml.Window", &WN_WINDOWS), *inner = 0, *content, *handle;
   if (makes) WV_CALL(makes, 6, void *, void **, void **)(makes, 0, &inner, &wn.window), WN_LET(makes);
-  content = wn_load("<Grid><Canvas x:Name='w' Opacity='0' IsHitTestVisible='False' AutomationProperties.AccessibilityView='Raw'><TextBlock x:Name='m' AutomationProperties.AccessibilityView='Raw'/></Canvas><Canvas x:Name='u'/><Canvas x:Name='o'/>"
-    "<Border x:Name='s' Visibility='Collapsed' HorizontalAlignment='Center' VerticalAlignment='Bottom' Margin='16' Padding='16,12' CornerRadius='8' Background='#323232'><TextBlock x:Name='l' Foreground='White' TextWrapping='Wrap' AutomationProperties.LiveSetting='Polite'/></Border></Grid>", &WN_ELEMENT);
+  /* The outer one has the system's paper, which an app's own covers. @spec NATIVE-050 */
+  content = wn_load("<Grid Background='{ThemeResource SolidBackgroundFillColorBaseBrush}'><Grid x:Name='a'><Canvas x:Name='w' Opacity='0' IsHitTestVisible='False' AutomationProperties.AccessibilityView='Raw'><TextBlock x:Name='m' AutomationProperties.AccessibilityView='Raw'/></Canvas><Canvas x:Name='u'/><Canvas x:Name='o'/>"
+    "<Border x:Name='s' Visibility='Collapsed' HorizontalAlignment='Center' VerticalAlignment='Bottom' Margin='16' Padding='16,12' CornerRadius='8' Background='#323232'><TextBlock x:Name='l' Foreground='White' TextWrapping='Wrap' AutomationProperties.LiveSetting='Polite'/></Border></Grid></Grid>", &WN_ELEMENT);
   if (!wn.window || !content) return false;
-  wn.whole = wn_as(content, &WN_FRAME), wn.waits = wn_named(content, "w", &WN_FRAME), wn.under = wn_named(content, "u", &WN_FRAME), wn.over = wn_named(content, "o", &WN_FRAME), wn.scratch = wn_named(content, "m", &WN_FRAME), wn.said = wn_named(content, "s", &WN_FRAME), wn.said_words = wn_named(content, "l", &WN_FRAME);
+  wn.whole = wn_named(content, "a", &WN_FRAME), wn.waits = wn_named(content, "w", &WN_FRAME), wn.under = wn_named(content, "u", &WN_FRAME), wn.over = wn_named(content, "o", &WN_FRAME), wn.scratch = wn_named(content, "m", &WN_FRAME), wn.said = wn_named(content, "s", &WN_FRAME), wn.said_words = wn_named(content, "l", &WN_FRAME);
   wn.waits_in = wn_rows(wn.waits), wn.under_in = wn_rows(wn.under), wn.over_in = wn_rows(wn.over);
   WV_CALL(wn.window, 9, void *)(wn.window, content);
   WN_LET(content);
