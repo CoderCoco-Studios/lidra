@@ -113,7 +113,8 @@ fn typing_stops_when_another_window_comes_to_the_front() {
         let typing = both.spawn(|| tried(&["type", &app.window, &words]));
         std::thread::sleep(Duration::from_secs(1));
         assert!(!typing.is_finished(), "the words were typed before another window came");
-        App::new(&theirs).titled("Other");
+        let mut other = App::new(&theirs);
+        other.titled("Other");
         typing.join().unwrap()
     });
     assert_eq!((typed.status.code(), String::from_utf8_lossy(&typed.stderr).trim()), (Some(1), "another window is in front"));
