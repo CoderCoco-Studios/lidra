@@ -101,7 +101,7 @@ Close; Ends";
     assert_eq!(seen(&folder, does), "Back Button\nLight Button\nRefuse Button\nMore Button\nSize Slider\nDone ProgressBar\nNote Edit\nCard Button\n#224466\n0");
 }
 
-// @spec PICK-002, PICK-005, NATIVE-051
+// @spec PICK-002, PICK-005, NATIVE-051, NATIVE-052
 #[test]
 fn tabs_choices_days_and_secrets_are_microsofts() {
     let folder = Folder::with("try.lid", &include_str!("pickers/task.lid").replace("on page, terminal, window", "on native window").replace("Task ", "Try ").replace("Task)", "Try)"));
@@ -112,8 +112,10 @@ fn tabs_choices_days_and_secrets_are_microsofts() {
 Wait { Find 'Repeat' 'ComboBox' } 'the page'
 foreach ($name in 'Tasks', 'Account', 'Repeat', 'Due') { $name + ' ' + ((See | Where-Object { $_.Name -eq $name -and $_.Kind -ne 'Text' }).Kind) }
 $tab = Find 'Account' 'ListItem'; $words = Find 'Account' 'Text'; $tab.X + $tab.W -gt $words.X + 40
-Click 'Repeat' 'ComboBox'; Start-Sleep 1; Keys '{DOWN}{ENTER}'
-Wait { (Find 'Repeat' 'ComboBox').One.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()[0].Current.Name -eq 'Daily' } 'the choice'
+foreach ($pick in @('{DOWN}', 'Daily'), @('{UP}', 'Never'), @('{DOWN}', 'Daily'), @('{UP}', 'Never'), @('{DOWN}', 'Daily')) {
+  Click 'Repeat' 'ComboBox'; Start-Sleep 1; Keys ($pick[0] + '{ENTER}')
+  Wait { (Find 'Repeat' 'ComboBox').One.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()[0].Current.Name -eq $pick[1] } 'the choice'
+}
 Click 'Due' 'Button'; Click '15' 'DataItem'; Wait { See | Where-Object { $_.Name -match '15' -and $_.Kind -eq 'Text' } } 'the day'
 Click 'Account' 'ListItem'; Click 'Password' 'Edit'; Keys 'open sesame{ENTER}'; Wait { Find 'open sesame' 'Text' } 'the secret'
 foreach ($word in 'first try', 'one more', 'the third', 'number four', 'last') { Keys ('^a' + $word + '{ENTER}'); Wait { Find $word 'Text' } $word }

@@ -498,13 +498,10 @@ static void wn_offers(wn_view *it, const char *words) {
     if (it->rows) WV_CALL(it->rows, 15)(it->rows);
   } else {
     it->words = room_for(it->words, sizeof(char *), it->many + 1, 0), it->words[it->many++] = strdup(words);
-    void *one = wn_load(it->kind == TT_TABS ? "<SelectorBarItem/>" : "<ComboBoxItem/>", it->kind == TT_TABS ? &WN_TAB : &WN_OBJECT);
+    /* A list gets the words alone and makes its lines itself. With lines made here, WinUI
+       ended the app now and then when somebody chose quickly. @spec NATIVE-052 */
+    void *one = it->kind == TT_TABS ? wn_load("<SelectorBarItem/>", &WN_TAB) : wn_boxed(words);
     if (it->kind == TT_TABS) wn_writes(one, &WN_TAB, 7, words);
-    else {
-      void *boxed = wn_boxed(words);
-      WN(one, WN_CONTENT, 7, (void *, void *), boxed);
-      WN_LET(boxed);
-    }
     wn_adds(it->rows, one);
     WN_LET(one);
   }
