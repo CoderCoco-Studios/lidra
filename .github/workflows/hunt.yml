@@ -36,7 +36,7 @@ jobs:
       - name: Again and again
         shell: bash
         run: |
-          for i in $(seq 7); do
+          for i in $(seq 14); do
             echo "== $i"
             cargo test --test native_windows tabs_choices 2>&1 | grep -E " left: |^test tabs" || true
           done
@@ -46,4 +46,14 @@ jobs:
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object Message
           $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
           Get-ChildItem C:\dumps
-          if (Test-Path $cdb) { Get-ChildItem C:\dumps\*.dmp | Select-Object -First 2 | ForEach-Object { & $cdb -z $_.FullName -y 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols' -c '.exr -1; !analyze -v; .foreach /pS 0 (p { dps @rsp L1 }) { }; q' } }
+          $way = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
+          Get-ChildItem C:\dumps\*.dmp | Select-Object -First 3 | ForEach-Object {
+            $first = & $cdb -z $_.FullName -y $way -c '.exr -1; q' | Out-String
+            if ($first -notmatch 'Parameter\[0\]: ([0-9a-f]+)\s+Parameter\[1\]: ([0-9a-f]+)') { return }
+            $list = $Matches[1]
+            for ($i = 0; $i -lt [Convert]::ToInt32($Matches[2], 16); $i++) {
+              $one = "poi(0x$list+$($i * 8))"
+              & $cdb -z $_.FullName -y $way -c "dd $one L10; da poi($one+10); du poi($one+10); dps poi($one+20) L50; q" | Select-String -Pattern '^[0-9a-f]{8}`'
+              "---- next"
+            }
+          }
