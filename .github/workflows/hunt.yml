@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [5104b28]
+        way: [as-is, panel, plain, both]
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
@@ -22,7 +22,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: ./.github/actions/clang
       - shell: bash
-        run: git checkout ${{ matrix.code }} -- src/library/native/screens/native_windows.c
+        run: python hunt.py ${{ matrix.way }}
       - run: cargo build --test native_windows
       - name: Dumps of what crashes
         shell: pwsh
@@ -40,20 +40,3 @@ jobs:
             echo "== $i"
             cargo test --test native_windows tabs_choices 2>&1 | grep -E " left: |^test tabs" || true
           done
-      - name: What crashed
-        shell: pwsh
-        run: |
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object Message
-          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
-          Get-ChildItem C:\dumps
-          $way = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
-          Get-ChildItem C:\dumps\*.dmp | Select-Object -First 3 | ForEach-Object {
-            $first = & $cdb -z $_.FullName -y $way -c '.exr -1; q' | Out-String
-            if ($first -notmatch 'Parameter\[0\]: ([0-9a-f]+)\s+Parameter\[1\]: ([0-9a-f]+)') { return }
-            $list = $Matches[1]
-            for ($i = 0; $i -lt [Convert]::ToInt32($Matches[2], 16); $i++) {
-              $one = "poi(0x$list+$($i * 8))"
-              & $cdb -z $_.FullName -y $way -c "dd $one L10; da poi($one+10); du poi($one+10); dps poi($one+20) L50; q" | Select-String -Pattern '^[0-9a-f]{8}`'
-              "---- next"
-            }
-          }
