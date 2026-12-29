@@ -5,7 +5,7 @@
 mod common;
 use common::*;
 use std::io::{Read, Write};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, Output, Stdio};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -14,6 +14,11 @@ const FILM: &str = include_str!("window/film.lid");
 
 /// The small program that does with a window what a person would.
 fn person(words: &[&str]) -> String {
+    let done = tried(words);
+    assert!(done.status.success(), "person {words:?}: {}", String::from_utf8_lossy(&done.stderr));
+    String::from_utf8(done.stdout).unwrap().trim().replace('\r', "")
+}
+fn tried(words: &[&str]) -> Output {
     static MADE: OnceLock<Folder> = OnceLock::new();
     let folder = MADE.get_or_init(|| {
         let folder = Folder::with("person.c", include_str!("window/person.c"));
@@ -21,9 +26,7 @@ fn person(words: &[&str]) -> String {
         assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
         folder
     });
-    let done = Command::new(folder.0.join("person.exe")).args(words).output().unwrap();
-    assert!(done.status.success(), "person {words:?}: {}", String::from_utf8_lossy(&done.stderr));
-    String::from_utf8(done.stdout).unwrap().trim().replace('\r', "")
+    Command::new(folder.0.join("person.exe")).args(words).output().unwrap()
 }
 
 /// A person has one keyboard, so one test at a time shows its window.
@@ -80,6 +83,21 @@ fn built(code: &str) -> Folder {
     let built = folder.lidra(&["build", "try.lid"]);
     assert_eq!(built.code, 0, "{}{}", built.out, built.err);
     folder
+}
+
+/// Whoever uses this computer has other windows, which must not get what is typed here.
+#[test]
+fn nothing_is_typed_once_the_window_is_gone() {
+    let _one = alone();
+    let folder = built(NOTES);
+    let mut app = App::new(&folder);
+    app.titled("Empty");
+    app.runs.kill().unwrap();
+    app.runs.wait().unwrap();
+    for with in [&["type", "stray"], &["key", "Enter"], &["mouse-back", ""]] {
+        let done = tried(&[with[0], &app.window, with[1]]);
+        assert_eq!((done.status.code(), String::from_utf8_lossy(&done.stderr).trim()), (Some(1), "another window is in front"), "{with:?}");
+    }
 }
 
 // @spec WINDOW-005, WINDOW-010, WINDOW-020, WINDOW-021, WINDOW-023, WINDOW-024

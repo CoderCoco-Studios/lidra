@@ -1,0 +1,49 @@
+# For a while only: why does an app of WinUI end after a choice?
+name: hunt
+on:
+  push:
+    branches: [claude/project-thread-mvliqg]
+permissions:
+  contents: read
+concurrency:
+  group: hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [3296ad9, c6f7f6e, 858eefd, 5104b28]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/clang
+      - shell: bash
+        run: git checkout ${{ matrix.code }} -- src/library/native/screens/native_windows.c
+      - run: cargo build --test native_windows
+      - name: Dumps of what crashes
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\try.exe'
+          New-Item $key -Force | Out-Null
+          New-Item -ItemType Directory C:\dumps | Out-Null
+          Set-ItemProperty $key DumpFolder C:\dumps
+          Set-ItemProperty $key DumpType 2 -Type DWord
+          Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue
+      - name: Again and again
+        shell: bash
+        run: |
+          for i in $(seq 12); do
+            echo "== $i"
+            cargo test --test native_windows tabs_choices 2>&1 | grep -E " left: |^test tabs" || true
+          done
+      - name: What crashed
+        shell: pwsh
+        run: |
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object Message
+          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
+          Get-ChildItem C:\dumps
+          if (Test-Path $cdb) { Get-ChildItem C:\dumps\*.dmp | Select-Object -First 3 | ForEach-Object { & $cdb -z $_.FullName -y 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols' -c '!analyze -v; ~*kn 40; q' | Select-Object -Last 260 } }

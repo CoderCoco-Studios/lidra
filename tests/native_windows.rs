@@ -49,6 +49,35 @@ Close; Ends";
     assert_eq!(seen(&folder, again), "60 40 700 500\n0");
 }
 
+/// Whoever uses this computer has other windows. What the person here types and presses must
+/// not reach them, also when the app ends in the middle.
+#[test]
+fn nothing_reaches_a_window_of_somebody_else() {
+    let folder = built(DESK);
+    folder.write("other.ps1", include_str!("native/other.ps1"));
+    let does = "
+Wait { Find 'count 0' } 'the page'
+$other = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'other.ps1'
+function Tried($does) { try { & $does; 'done' } catch { \"$_\" } }
+function Theirs { for ($i = 0; $i -lt 100 -and [Hand]::GetForegroundWindow() -ne $their; $i++) { [Hand]::keybd_event(0x87, 0, 0, 0); [Hand]::keybd_event(0x87, 0, 2, 0); [void][Hand]::SetForegroundWindow($their); Start-Sleep -Milliseconds 30 } }
+try {
+  Wait { Get-Content there.txt } 'the other window'
+  $their = [IntPtr][long](Get-Content there.txt)
+  Theirs; Tried { Mine }
+  Tried { Click 'Counts' }
+  Tried { Wheel 3 }
+  Theirs; $app.Kill(); [void]$app.WaitForExit(5000)
+  Tried { Keys '^aopen sesame{ENTER}' }
+  Tried { Press 400 400 }
+  Tried { Wheel 3 }
+  Start-Sleep 1; Test-Path caught.txt
+  if ([Hand]::GetForegroundWindow() -eq $their) { [System.Windows.Forms.SendKeys]::SendWait('z') }
+  Wait { Get-Content caught.txt } 'the other window to write down a key'; Get-Content caught.txt
+} finally { $other.Kill() }";
+    let (front, under, ended) = ("another window is in front", "another window is under the mouse", "the app has ended");
+    assert_eq!(seen(&folder, does), format!("{front}\n{under}\n{under}\n{ended}\n{ended}\n{ended}\nFalse\nZ"));
+}
+
 // @spec NATIVE-003, NATIVE-010, PLACE-030
 #[test]
 fn each_element_is_a_control_and_reaches_the_program() {
@@ -87,7 +116,7 @@ Click 'Repeat' 'ComboBox'; Start-Sleep 1; Keys '{DOWN}{ENTER}'
 Wait { (Find 'Repeat' 'ComboBox').One.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()[0].Current.Name -eq 'Daily' } 'the choice'
 Click 'Due' 'Button'; Click '15' 'DataItem'; Wait { See | Where-Object { $_.Name -match '15' -and $_.Kind -eq 'Text' } } 'the day'
 Click 'Account' 'ListItem'; Click 'Password' 'Edit'; Keys 'open sesame{ENTER}'; Wait { Find 'open sesame' 'Text' } 'the secret'
-foreach ($word in 'first try', 'one more', 'the third', 'number four', 'last') { Keys ('^a' + $word + '{ENTER}'); Wait { Find $word 'Text' } $word 5; if (-not (Find $word 'Text')) { (See | Where-Object { $_.Kind -eq 'Text' }).Name -join '|' } }
+foreach ($word in 'first try', 'one more', 'the third', 'number four', 'last') { Keys ('^a' + $word + '{ENTER}'); Wait { Find $word 'Text' } $word }
 Find 'Password' 'Edit' | ForEach-Object { $_.One.Current.IsPassword }
 Close; Ends";
     assert_eq!(seen(&folder, does), "Tasks ListItem\nAccount ListItem\nRepeat ComboBox\nDue Button\nTrue\nTrue\n0");

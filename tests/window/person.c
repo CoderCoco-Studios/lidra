@@ -28,6 +28,13 @@ static BOOL CALLBACK looks(HWND window, LPARAM unused) {
   return FALSE;
 }
 
+/* Keys go to whatever is in front, which may be a window of somebody who uses this
+   computer. So each one is sent only while the app has them, and else the test ends. */
+static void mine(HWND window) {
+  if (GetForegroundWindow() == window) return;
+  fputs("another window is in front\n", stderr);
+  exit(1);
+}
 /* Windows lets a program bring a window forward only when it had the last key pressed. */
 static void to_front(HWND window) {
   for (int i = 0; i < 100 && GetForegroundWindow() != window; i++) {
@@ -36,6 +43,7 @@ static void to_front(HWND window) {
     SetForegroundWindow(window);
     Sleep(30);
   }
+  mine(window);
 }
 
 static void press(WORD key, WORD letter, bool up) {
@@ -53,6 +61,8 @@ static void mouse_back(HWND window) {
   ClientToScreen(window, &to);
   SetCursorPos(to.x, to.y);
   Sleep(50);
+  mine(window);
+  if (GetAncestor(WindowFromPoint(to), GA_ROOT) != window) fputs("another window is under the mouse\n", stderr), exit(1);
   INPUT two[2] = {{.type = INPUT_MOUSE, .mi = {.dwFlags = MOUSEEVENTF_XDOWN, .mouseData = XBUTTON1}}, {.type = INPUT_MOUSE, .mi = {.dwFlags = MOUSEEVENTF_XUP, .mouseData = XBUTTON1}}};
   SendInput(2, two, sizeof *two);
 }
@@ -75,7 +85,7 @@ int wmain(int count, wchar_t **words) {
     MoveWindow(window, _wtoi(words[3]), _wtoi(words[4]), _wtoi(words[5]), _wtoi(words[6]), TRUE);
   } else if (!wcscmp(does, L"type") && count == 4) {
     to_front(window);
-    for (const wchar_t *one = words[3]; *one; one++) press(0, *one, false), press(0, *one, true), Sleep(15);
+    for (const wchar_t *one = words[3]; *one; one++) mine(window), press(0, *one, false), press(0, *one, true), Sleep(15);
   } else if (!wcscmp(does, L"key") && count == 4) {
     to_front(window);
     static const struct { const wchar_t *name; WORD held, key; } keys[] = {{L"Enter", 0, VK_RETURN}, {L"Tab", 0, VK_TAB}, {L"Space", 0, VK_SPACE}, {L"Back", VK_MENU, VK_LEFT}, {L"Paste", VK_CONTROL, 'V'}};
