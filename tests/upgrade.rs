@@ -147,6 +147,11 @@ fn upgrade_takes_http_only_from_this_machine() {
 
 /// Runs the install line's script on a release, into `home`.
 fn install(folder: &Folder) -> Ran {
+    install_with(folder, "/bin/sh", "/usr/bin:/bin")
+}
+
+/// The same for a person with this shell, which looks for programs in `path`. Their own folder is `person`.
+fn install_with(folder: &Folder, shell: &str, path: &str) -> Ran {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("release").join(if cfg!(windows) { "install.ps1" } else { "install.sh" });
     let mut command = if cfg!(windows) {
         let mut shell = Command::new("powershell");
@@ -155,6 +160,10 @@ fn install(folder: &Folder) -> Ran {
     } else {
         Command::new("sh")
     };
+    if !cfg!(windows) {
+        fs::create_dir_all(folder.0.join("person")).unwrap();
+        command.env("HOME", folder.0.join("person")).env("SHELL", shell).env("PATH", path).env_remove("ZDOTDIR").env_remove("XDG_CONFIG_HOME");
+    }
     ran(command.arg(script).env("LIDRA_FROM", served(&folder.0.join("site"))).env("LIDRA_TO", folder.0.join("home")))
 }
 
@@ -186,4 +195,60 @@ fn the_install_line_refuses_another_fingerprint() {
     assert_ne!(ran.code, 0);
     assert!(ran.err.replace(['\r', '\n'], "").contains("fingerprint"), "{}", ran.err);
     assert_eq!(fs::read_dir(folder.0.join("home")).unwrap().count(), 0);
+}
+
+// @spec SYS-054
+#[test]
+#[cfg(not(windows))]
+fn a_new_terminal_finds_the_tool() {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    let person = folder.0.join("person");
+    fs::create_dir_all(&person).unwrap();
+    for (shell, file) in [("/bin/bash", ".bashrc"), ("/usr/bin/zsh", ".zshrc"), ("/usr/bin/fish", ".config/fish/conf.d/lidra.fish"), ("/bin/sh", ".profile")] {
+        // The last line of a person's file may have no end.
+        if file.starts_with('.') && !file.contains('/') {
+            folder.write(&format!("person/{file}"), "mine=1");
+        }
+        for _ in 0..2 {
+            let ran = install_with(&folder, shell, "/usr/bin:/bin");
+            assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+            assert!(ran.out.contains("Open a new terminal"), "{}", ran.out);
+        }
+        let text = fs::read_to_string(person.join(file)).unwrap();
+        assert_eq!(text.matches("# Lidra").count(), 1, "{text}");
+        assert!(file.contains('/') || text.starts_with("mine=1\n"), "{text}");
+        if shell.ends_with("sh") && !shell.ends_with("fish") {
+            // Read twice, it still looks there once.
+            let mut there = Command::new("sh");
+            there.args(["-c", "set -eu; . \"$0\"; . \"$0\"; echo \"$mine $PATH\"; lidra"]).arg(person.join(file));
+            let ran = ran(there.env_clear().env("HOME", &person).env("PATH", "/usr/bin:/bin"));
+            assert_eq!(ran.out, format!("1 {}:/usr/bin:/bin\nlidra 99.0.0\n", folder.0.join("home").display()), "{}", ran.err);
+        }
+    }
+    let kept: Vec<_> = fs::read_dir(&person).unwrap().collect();
+    assert_eq!(kept.len(), 4);
+}
+
+// @spec SYS-054
+#[test]
+#[cfg(not(windows))]
+fn a_shell_that_looks_there_already_is_left_alone() {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    let ran = install_with(&folder, "/bin/bash", &format!("/usr/bin:/bin:{}", folder.0.join("home").display()));
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+    assert!(ran.out.contains("Try it: lidra guide"), "{}", ran.out);
+    assert_eq!(fs::read_dir(folder.0.join("person")).unwrap().count(), 0);
+}
+
+// @spec SYS-055
+#[test]
+#[cfg(not(windows))]
+fn a_file_that_cannot_be_written_leaves_the_line_to_the_person() {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    // A folder in its place can be written by nobody, not even by an administrator.
+    fs::create_dir_all(folder.0.join("person/.bashrc")).unwrap();
+    let ran = install_with(&folder, "/bin/bash", "/usr/bin:/bin");
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+    assert!(ran.out.contains("export PATH=") && ran.out.contains("Please add this line"), "{}", ran.out);
+    assert!(folder.0.join("home").join(TOOL).exists());
 }

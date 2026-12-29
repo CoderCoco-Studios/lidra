@@ -1,7 +1,7 @@
 #!/bin/sh
 # Puts Lidra in ~/.local/bin, or in the folder that LIDRA_TO names. It needs no administrator.
 # docs/intent/systems/systems-design.md
-# @spec SYS-040, SYS-046, SYS-047
+# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055
 set -eu
 
 stop() {
@@ -30,6 +30,7 @@ install_lidra() {
   }
 
   mkdir -p "$to"
+  to=$(cd "$to" && pwd)
   beside=$(mktemp -d "$to/.lidra-install-XXXXXX")
   trap 'rm -rf "$beside"' EXIT
   trap 'exit 1' HUP INT TERM
@@ -49,11 +50,47 @@ install_lidra() {
   echo "Lidra $version is in $to."
   case ":$PATH:" in
     *":$to:"*) echo "Try it: lidra guide" ;;
-    *)
-      echo "Your shell does not look there yet. Add this line to your shell's profile, such as ~/.profile, and open a new terminal:"
-      echo "  export PATH=\"$to:\$PATH\""
-      ;;
+    *) tell_the_shell ;;
   esac
+}
+
+# Has new terminals look in $to, through one line in the file that the person's shell reads.
+tell_the_shell() {
+  line="case \":\$PATH:\" in *\":$to:\"*) ;; *) export PATH=\"$to:\$PATH\" ;; esac"
+  plain="export PATH=\"$to:\$PATH\""
+  case ${SHELL##*/} in
+    bash) file=$HOME/.bashrc ;;
+    zsh) file=${ZDOTDIR:-$HOME}/.zshrc ;;
+    fish)
+      file=${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/lidra.fish
+      line="contains -- \"$to\" \$PATH; or set -gx PATH \"$to\" \$PATH"
+      plain="set -gx PATH \"$to\" \$PATH"
+      ;;
+    *) file=$HOME/.profile ;;
+  esac
+  # A shell would read more than a name in these.
+  case $to in
+    *[\"\$\`\\:]*) told= ;;
+    *) told=$(add "$file" "$line" 2>/dev/null && echo yes) || told= ;;
+  esac
+  if [ -n "$told" ]; then
+    echo "$file now tells new terminals where that is."
+    echo "Open a new terminal, and try it: lidra guide"
+    echo "For this terminal: $plain"
+  else
+    echo "Your shell does not look there yet, and $file could not be changed. Please add this line to it, and open a new terminal:"
+    echo "  $plain"
+  fi
+}
+
+add() {
+  if [ -f "$1" ] && grep -Fqx -- "$2" "$1"; then return 0; fi
+  mkdir -p "$(dirname "$1")" || return 1
+  # The person's last line may have no end.
+  before=
+  if [ -s "$1" ] && [ -n "$(tail -c 1 "$1")" ]; then before='
+'; fi
+  printf '%s\n%s\n%s\n' "$before" "# Lidra: where the lidra tool is." "$2" >>"$1"
 }
 
 install_lidra

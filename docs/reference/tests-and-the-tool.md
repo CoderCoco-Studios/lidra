@@ -742,6 +742,7 @@ One line in a terminal installs Lidra. You don’t need to be an administrator, 
 | Linux | `curl -fsSL https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.sh \| sh` |
 | Windows, in PowerShell | `irm https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.ps1 \| iex` |
 
+- The installer also tells your terminals where `lidra` is, so open a new one afterwards. On Linux it adds one line to the file that your shell reads, such as `~/.bashrc`.
 - `lidra version` says which one you have.
 - `lidra upgrade` takes the newest. If anything goes wrong on the way, the old one stays.
 - Lidra is open source under the AGPL: whoever hands out a changed Lidra has to share its code too. **Programs you write in Lidra are yours,** and their code can stay private.

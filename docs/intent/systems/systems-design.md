@@ -85,8 +85,17 @@ macOS, Linux    curl -fsSL https://<address>/install.sh | sh
 Windows         irm https://<address>/install.ps1 | iex
 ```
 
-It puts one file in the person's own folder and needs no administrator: `~/.local/bin` on Linux, `%LOCALAPPDATA%\Programs\lidra` on Windows. Windows is told to look
-there. On Linux the line says what to add when the shell does not. `lidra version` prints the version, and `lidra upgrade` takes a newer one.
+It puts one file in the person's own folder and needs no administrator: `~/.local/bin` on Linux, `%LOCALAPPDATA%\Programs\lidra` on Windows. The system is
+told to look there, and a new terminal finds `lidra`. On Windows that is the person's own Path. On Linux it is one line at the end of the file that the person's shell reads:
+
+| Shell | File |
+|---|---|
+| Bash | `~/.bashrc` |
+| Zsh | `~/.zshrc`, in `ZDOTDIR` where that is set |
+| Fish | `~/.config/fish/conf.d/lidra.fish`, a file of Lidra's own |
+| Another | `~/.profile` |
+
+The file is left alone where the shell looks there already, and holds the line only once. If it cannot be written, the installer prints the line instead. `lidra version` prints the version, and `lidra upgrade` takes a newer one.
 
 A release is a set of files on GitHub, where the install scripts are too, so no other address is needed:
 
@@ -163,6 +172,8 @@ month [R6]. A quick set on Windows is about 0.20 USD, so a month in which `main`
 | | | Emulators on Linux | Wine helps while building, but is not Windows. macOS has none |
 | `wasm2c` on Windows | A copy with a larger stack | Building WABT anew | People would need a build of Lidra's own |
 | Fingerprints | In one file beside the downloads | A signature with a key of Lidra's own | A key has to be kept safe for years, and it would guard only against somebody who took over the repository |
+| Telling a Linux shell | One line in the file of the person's own shell | Printing the line to add | Many would stop there, and an agent that installs Lidra would not find it |
+| | | The files of every shell | It changes files that nobody reads |
 | License | AGPL 3 or later, with an exception for programs, as GCC has | Apache 2.0, as LLVM has | Somebody could sell a changed Lidra and keep the changes secret |
 | | | AGPL alone | Every program holds parts of Lidra, so its author would have to give out its source |
 | | | One that forbids selling | Companies could not use it, and it would not be open source |
@@ -174,6 +185,7 @@ month [R6]. A quick set on Windows is about 0.20 USD, so a month in which `main`
 1. Building for another system than one's own: `lidra build shop.lid --for windows`. Until then, a program is built once on each.
 2. ARM Linux and ARM Windows.
 3. When the repository becomes public. The owner's, before the first public version.
+4. `winget install` on Windows. Microsoft's list takes only downloads that everybody can reach, so it follows the first public version.
 
 ## References
 
