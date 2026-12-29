@@ -326,3 +326,21 @@ fn a_release_says_what_is_new_with_or_without_a_summary() {
     let without = script(&folder, "release/notes.sh changes.md none.md").out;
     assert!(without.starts_with("What changed is listed below.\n\n<details>") && without.contains("- A thing"), "{without}");
 }
+
+/// With git-cliff itself, fetched from npm.
+// @spec SYS-056, SYS-058
+#[test]
+#[cfg(not(windows))]
+fn a_change_with_any_title_is_in_the_text_of_a_release() {
+    let folder = releasing("");
+    fs::remove_file(folder.0.join("bin/npx")).unwrap();
+    let commit = "git -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m";
+    assert_eq!(script(&folder, &format!("git tag v0.1.0; {commit} 'chore(release): v0.1.0'")).code, 0);
+    assert_eq!(script(&folder, "release/version.sh next").code, 1, "a release's own commit counts");
+
+    assert_eq!(script(&folder, &format!("{commit} 'Repair a thing' -m 'Why it broke.'")).code, 0);
+    assert_eq!(script(&folder, "release/version.sh next").out, "0.1.1\n");
+    assert_eq!(script(&folder, &format!("{commit} 'fix: another thing'")).code, 0);
+    let all = script(&folder, "npx --yes git-cliff@2.14.2 --config cliff.toml --unreleased");
+    assert!(all.out.contains("- Another thing (") && all.out.contains("- Repair a thing ("), "{}{}", all.out, all.err);
+}

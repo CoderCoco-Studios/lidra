@@ -12,7 +12,7 @@ body = """
 ### {{ group }}
 {% for commit in group_commits %}
 - {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
-{{ commit.message | upper_first }} \
+{{ commit.message | split(pat="\n") | first | upper_first }} \
 ({{ commit.id | truncate(length=7, end="") }})\
 {% if commit.breaking %} [**breaking**]{% endif %}\
 {%- endfor %}
@@ -27,7 +27,8 @@ postprocessors = [
 
 [git]
 conventional_commits = true
-filter_unconventional = true
+# A change whose title follows no convention is listed too, under "Other".
+filter_unconventional = false
 tag_pattern = "v[0-9]*"
 sort_commits = "oldest"
 commit_parsers = [
@@ -41,6 +42,8 @@ commit_parsers = [
   { message = "^ci", group = "Continuous Integration" },
   { message = "^style", group = "Style" },
   { message = "^chore\\(release\\):", skip = true },
+  # The changes that a merge brings are listed themselves.
+  { message = "^Merge (branch|remote-tracking branch|pull request|[0-9a-f]+ into) ", skip = true },
   { message = "^chore", group = "Chores" },
   { message = ".*", group = "Other" },
 ]

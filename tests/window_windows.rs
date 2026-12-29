@@ -100,6 +100,25 @@ fn nothing_is_typed_once_the_window_is_gone() {
     }
 }
 
+/// The same while the words are on their way: they stop at the letter where another window comes.
+#[test]
+fn typing_stops_when_another_window_comes_to_the_front() {
+    let _one = alone();
+    let folder = built(NOTES);
+    let mut app = App::new(&folder);
+    app.titled("Empty");
+    let theirs = built(&NOTES.replace("\"Empty\"", "\"Other\""));
+    let words = "a".repeat(3000);
+    let typed = std::thread::scope(|both| {
+        let typing = both.spawn(|| tried(&["type", &app.window, &words]));
+        std::thread::sleep(Duration::from_secs(1));
+        assert!(!typing.is_finished(), "the words were typed before another window came");
+        App::new(&theirs).titled("Other");
+        typing.join().unwrap()
+    });
+    assert_eq!((typed.status.code(), String::from_utf8_lossy(&typed.stderr).trim()), (Some(1), "another window is in front"));
+}
+
 // @spec WINDOW-005, WINDOW-010, WINDOW-020, WINDOW-021, WINDOW-023, WINDOW-024
 #[test]
 fn an_app_has_a_window_of_its_own() {
