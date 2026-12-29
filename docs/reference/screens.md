@@ -434,7 +434,7 @@ An app can open in a window of its own instead of a browser tab. You name the pl
 app Todo for Todo on window, page
 ```
 
-The first place in the line is where it opens. To pick another one from the line, write `lidra run todo.lid --on window`. For a program that is already built, set `LIDRA_ON=window`.
+The first place in the line is where it opens. To pick another one from the line, write `lidra run todo.lid --on page`. For a program that is already built, set `LIDRA_ON=page`.
 
 | System | What happens today |
 | --- | --- |
