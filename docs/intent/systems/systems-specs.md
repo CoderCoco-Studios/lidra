@@ -39,6 +39,8 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 ## Getting and handing on
 
 - [x] **SYS-040**: The install line shall put the tool in the person's own folder without an administrator's rights, after checking its fingerprint.
+- [x] **SYS-054**: If the person's shell does not look in the tool's folder, then the install line shall make new terminals look there: through the person's Path on Windows, and through one line in the file of their shell on Linux, written once.
+- [x] **SYS-055**: If that file cannot be written, then the install line shall print the line to add, and the tool shall still be installed.
 - [x] **SYS-041**: `lidra upgrade` shall replace the tool with the newest version, after checking its fingerprint, and leave the old one if anything fails.
 - [x] **SYS-045**: When `lidra version` is used, the tool shall print `lidra` and its version, and nothing else.
 - [x] **SYS-046**: If this version is the newest, or there is no download for this system, then `lidra upgrade` shall say so and change nothing.
