@@ -389,8 +389,10 @@ static int nt_measures(tt_window *win, tt_el *el, char what, int given) {
   }
   nt_made *made = nt_ready(win, el);
   bool box = el->kind == TT_FIELD || el->kind == TT_CHOICE || el->kind == TT_DAY || el->kind == TT_SLIDER || el->kind == TT_PROGRESS;
-  if (what == 'n') return made->least >= 0 ? made->least : (made->least = box ? 128 : nt.room(made, 'n', 0));
-  if (what == 'w') return made->own >= 0 ? made->own : (made->own = tt_most(nt.room(made, 'w', 0), box ? 192 : 0));
+  /* As on the page, so that keys of one letter stand in columns. @spec NATIVE-049 */
+  int least = el->kind == TT_BUTTON || el->kind == TT_MENU ? 56 : 0;
+  if (what == 'n') return made->least >= 0 ? made->least : (made->least = box ? 128 : tt_most(nt.room(made, 'n', 0), least));
+  if (what == 'w') return made->own >= 0 ? made->own : (made->own = tt_most(nt.room(made, 'w', 0), box ? 192 : least));
   for (int i = 0; i < 4; i++)
     if (made->given[i] == given) return made->high[i];
   int at = made->next++ % 4;
