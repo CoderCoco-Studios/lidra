@@ -1,0 +1,32 @@
+# What reads C for a tool that is being built: docs/intent/systems, "Getting Lidra".
+name: Clang for Windows and for WebAssembly
+description: Fetches the Clang that brings MinGW, on Windows, and the WASI SDK
+
+runs:
+  using: composite
+  steps:
+    - name: Clang with the headers and libraries that Lidra asks for
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        name=llvm-mingw-20260616-ucrt-x86_64
+        curl -sSfLo clang.zip "https://github.com/mstorsjo/llvm-mingw/releases/download/20260616/$name.zip"
+        echo "b9b68a4d276e16fa25802aaba458e4638f64b3884c290aaccdc2d87083b6ca35  clang.zip" | sha256sum -c
+        7z x -bso0 -o"$RUNNER_TEMP" clang.zip
+        rm clang.zip
+        cygpath -w "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
+
+    - name: The WASI SDK
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = Windows ]; then
+          to=$(cygpath "$RUNNER_TEMP") name=wasi-sdk-29.0-x86_64-windows print=6c19b820577486f00332ad8d04ac506da67b0892316b8d485371a58cbf216dee
+        else
+          to=$RUNNER_TEMP name=wasi-sdk-29.0-x86_64-linux print=87d1d1a2879d139cdc624b968efad3d4a97b8078cdff95e63ac88ecafd1a0171
+        fi
+        curl -sSfLo wasi.tgz "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/$name.tar.gz"
+        echo "$print  wasi.tgz" | sha256sum -c
+        tar xzf wasi.tgz -C "$to"
+        rm wasi.tgz
+        if [ "$RUNNER_OS" = Windows ]; then home=$(cygpath -w "$to/$name"); else home=$to/$name; fi
+        echo "WASI_SDK_PATH=$home" >> "$GITHUB_ENV"

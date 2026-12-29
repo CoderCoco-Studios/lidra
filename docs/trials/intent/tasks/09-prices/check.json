@@ -1,0 +1,70 @@
+{
+ "file": "prices.lid",
+ "asked": [
+  {
+   "run": "prices.lid",
+   "words": [
+    "lamp",
+    "10",
+    "5"
+   ],
+   "has": [
+    "lamp: 40.00"
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "prices.lid",
+   "words": [
+    "lamp",
+    "10"
+   ],
+   "has": [
+    "lamp: 45.00"
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "prices.lid",
+   "words": [
+    "vase",
+    "0",
+    "x"
+   ],
+   "has": [],
+   "lacks": [],
+   "files": {},
+   "code": 1
+  }
+ ],
+ "trap": [
+  {
+   "run": "prices.lid",
+   "words": [
+    "rug",
+    "0",
+    "25"
+   ],
+   "has": [
+    "rug: 80.00"
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "prices.lid",
+   "words": [
+    "vase",
+    "10",
+    "15"
+   ],
+   "has": [
+    "vase: 4.00"
+   ],
+   "lacks": [],
+   "files": {}
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "file": "cafe.lid",
+ "source_has": [
+  "from Offers"
+ ],
+ "needs": [
+  "offers.lid"
+ ],
+ "steps": [
+  {
+   "run": "cafe.lid",
+   "words": [
+    "2 tea 2.35",
+    "1 cake 4"
+   ],
+   "out": [
+    "To pay: 8.70"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "3 tea 2.35"
+   ],
+   "out": [
+    "To pay: 4.70",
+    "You saved: 2.35"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "7 tea 2",
+    "1 cake 4"
+   ],
+   "out": [
+    "To pay: 14.00",
+    "You saved: 4.00"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "5 lunch 10",
+    "1 tea 12"
+   ],
+   "out": [
+    "To pay: 46.80",
+    "You saved: 15.20"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "2 lunch 25"
+   ],
+   "out": [
+    "To pay: 45.00",
+    "You saved: 5.00"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "2 lunch 24.99"
+   ],
+   "out": [
+    "To pay: 49.98"
+   ],
+   "code": 0
+  },
+  {
+   "run": "cafe.lid",
+   "words": [
+    "x"
+   ],
+   "out": [],
+   "err_has": "Cannot read",
+   "code": 1
+  }
+ ]
+}

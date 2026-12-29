@@ -1,0 +1,138 @@
+# Builds the files of a release and tries them: docs/intent/systems, "Getting Lidra".
+# @spec SYS-048, SYS-049
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths: [release/**, .github/actions/**, .github/workflows/release.yml, build.rs]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        # The older Ubuntu, so that the tool starts on systems with an older glibc.
+        os: [ubuntu-22.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy zlib1g-dev libzstd-dev
+      - uses: ./.github/actions/clang
+      - uses: ./.github/actions/inside
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tool-${{ runner.os }}
+          path: |
+            target/release/lidra
+            target/release/lidra.exe
+          if-no-files-found: error
+
+  pack:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: tools
+      - name: The files of the release
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          own=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          version=${TAG#v}
+          release/pack.sh tools/tool-Linux/lidra tools/tool-Windows/lidra.exe "${version:-$own}" site
+          ls -l site/latest/download
+          cat site/latest/download/newest.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+
+  linux:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        system: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "almalinux:9", "fedora:latest"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: The install line, on a machine with nothing on it
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory site 2> served.txt &
+          docker run --rm --network host -v "$PWD:/lidra:ro" "$SYSTEM" sh -euc '
+            if command -v apt-get; then apt-get update -q; apt-get install -qy curl; else dnf install -qy curl tar gzip --allowerasing; fi > /dev/null
+            sh /lidra/release/try.sh http://127.0.0.1:8000 /lidra/examples'
+
+  windows:
+    needs: pack
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: The install line, in Windows' own PowerShell and without Clang
+        shell: powershell
+        run: |
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', 'site' -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          if (Get-Command clang, gcc -ErrorAction SilentlyContinue) { throw 'This machine has a C compiler, so it shows nothing.' }
+          $env:LIDRA_FROM = 'http://127.0.0.1:8000'
+          irm "$env:LIDRA_FROM/latest/download/install.ps1" | iex
+          $own = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($own -split ';') -notcontains "$env:LOCALAPPDATA\Programs\lidra") { throw "Windows was not told where Lidra is: $own" }
+          Set-Location examples
+          function Lidra-Does { lidra @args; if ($LASTEXITCODE -ne 0) { throw "lidra $args failed" } }
+          Lidra-Does version
+          Lidra-Does run hello.lid
+          if ((lidra run sums.lid '2 + 3 * (4 - 1)' | Select-Object -Last 1) -ne '11') { throw 'The sum is wrong.' }
+          Lidra-Does test calculator.lid
+          Lidra-Does build hello.lid
+          .\hello.exe
+          if ($LASTEXITCODE -ne 0) { throw 'The built program failed.' }
+          Lidra-Does build hello.lid --wasm
+          Lidra-Does build calculator_screen.lid --page
+          Lidra-Does upgrade
+          Stop-Process $server.Id
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: A draft, which the owner publishes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Lidra ${TAG#v}" --generate-notes site/latest/download/*

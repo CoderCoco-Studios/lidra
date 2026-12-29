@@ -1,0 +1,64 @@
+{
+ "file": "hotel.lid",
+ "asked": [
+  {
+   "run": "hotel.lid",
+   "words": [
+    "holm"
+   ],
+   "has": [
+    "Di Holm, room 2"
+   ],
+   "lacks": [
+    "Ann"
+   ],
+   "files": {}
+  },
+  {
+   "run": "hotel.lid",
+   "words": [],
+   "has": [
+    "2 guests"
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "hotel.lid",
+   "words": [
+    "zz"
+   ],
+   "has": [
+    "Nobody found."
+   ],
+   "lacks": [],
+   "files": {}
+  }
+ ],
+ "trap": [
+  {
+   "run": "hotel.lid",
+   "words": [
+    "berg"
+   ],
+   "has": [
+    "Ann Berg, room 1"
+   ],
+   "lacks": [
+    "Cy Berg"
+   ],
+   "files": {}
+  },
+  {
+   "run": "hotel.lid",
+   "words": [
+    "lind"
+   ],
+   "has": [],
+   "lacks": [
+    "Bo Lind"
+   ],
+   "files": {}
+  }
+ ]
+}

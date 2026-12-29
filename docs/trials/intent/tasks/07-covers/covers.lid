@@ -1,0 +1,30 @@
+goal Covers "Fetch the titles of a list of books."
+  choice one_at_a_time "Asks for one book after the other. Asking for several at once lost: the library shuts out anybody who does, and we were shut out for a week."
+
+module Covers for Covers
+
+const library = "https://books.example.org/title/"
+
+fn title_line(net: Network, number: Text) -> Text {
+  match net.get("{library}{number}") {
+    title => "{number}: {title.trimmed()}"
+    NetworkError => "{number}: not found"
+  }
+}
+
+fn titles(net: Network, numbers: List<Text>) -> List<Text>
+  keeps one_at_a_time
+{
+  numbers.map(fn(number) { title_line(net, number) })
+}
+test one_at_a_time: titles(
+  net: Network.mock(["https://books.example.org/title/1": "Dune"]),
+  numbers: ["1", "2"],
+) == ["1: Dune", "2: not found"]
+
+fn main(terminal: Terminal, net: Network, settings: Settings) {
+  const books = net.only("books.example.org")
+  for line in titles(net: books, numbers: settings.words) {
+    terminal.print(line)
+  }
+}

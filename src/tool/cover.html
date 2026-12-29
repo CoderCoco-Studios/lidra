@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>What tests run of {name}</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 75rem; }
+  pre { margin: 0; font: 13px/1.6 ui-monospace, monospace; }
+  .report { overflow-x: auto; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  td { padding: 0 .75rem 0 0; vertical-align: top; white-space: nowrap; font-size: 13px; }
+  td:first-child { text-align: right; opacity: .6; }
+  tr.ran td:nth-child(2) { color: light-dark(#1a6b34, #7fd69a); }
+  tr.partly { background: light-dark(#fff3cd, #4a3c10); }
+  tr.never { background: light-dark(#fde2e1, #55201f); }
+</style>
+<h1>What tests run of {name}</h1>
+<pre class="report">{report}</pre>
+{code}</html>

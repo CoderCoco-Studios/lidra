@@ -1,0 +1,3 @@
+// Loading the library, with no access to anything, lists the functions it really has.
+const {execFileSync}=require('child_process');let have=0,all=0;
+for(const l of process.argv.slice(2)){const o=execFileSync(process.execPath,['--permission','--allow-fs-read=*','-e',`const m=require(${JSON.stringify(l)});const d=m.default||m;const s=new Set();for(const x of [m,d])for(const k of Object.keys(x))if(typeof x[k]=='function')s.add(k+'/'+x[k].length);if(typeof d=='function')s.add('(itself)/'+d.length);console.log([...s].join(' '))`],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();console.log(l,o.split(' ').length,o.slice(0,120))}

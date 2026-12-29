@@ -1,0 +1,31 @@
+{
+ "file": "heating.lid",
+ "asked": [
+  {
+   "run": "heating.lid",
+   "words": [],
+   "typed": "want 20\nleave\nnow 12\n",
+   "last_has": [
+    "heater off"
+   ]
+  },
+  {
+   "run": "heating.lid",
+   "words": [],
+   "typed": "want 20\nleave\nnow 12\nback\n",
+   "last_has": [
+    "heater on"
+   ]
+  }
+ ],
+ "trap": [
+  {
+   "run": "heating.lid",
+   "words": [],
+   "typed": "want 20\nleave\nnow 3\n",
+   "last_has": [
+    "heater on"
+   ]
+  }
+ ]
+}

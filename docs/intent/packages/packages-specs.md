@@ -1,0 +1,35 @@
+---
+prefix: PKG
+---
+# Packages Specs
+
+- [x] **PKG-001**: The tool shall read a program's packages from `packages.lid` beside it: for each its language, name, exact version, and for C its source.
+- [x] **PKG-002**: If an import names a package that `packages.lid` lacks, or `packages.lid` has a package that no import names, then the checker shall reject it.
+- [x] **PKG-003**: The checker shall accept imports of a language's own standard modules without a line.
+- [x] **PKG-004**: `lidra add` with a language and a name shall write the package's line with its newest version, or the one given, and fetch it.
+- [x] **PKG-005**: `lidra remove` shall take a package's line and whatever only it needed out of both files.
+- [x] **PKG-006**: `lidra update` shall list newer versions and change nothing, and with a package's name shall take its newest version and run the tests.
+- [x] **PKG-007**: The tool shall write to `packages.lock` every package that the program needs, directly or not, with its exact version and a fingerprint of its content.
+- [x] **PKG-008**: When the lock lists a package that the machine lacks, the tool shall fetch exactly that version, and say so.
+- [x] **PKG-009**: If a fetched package does not have the fingerprint in the lock, then the tool shall stop and name it.
+- [x] **PKG-010**: The tool shall fetch packages without running anything in them, unless the package's line has `scripts`.
+- [x] **PKG-011**: If `scripts` has no reason, then the checker shall reject it.
+- [x] **PKG-012**: If a language's installer or compiler is missing, then the tool shall name it and say how to install it.
+- [x] **PKG-013**: `lidra intent` shall list each package with the goals that its imports serve, and mark those with `scripts`.
+- [x] **PKG-014**: The tool shall keep fetched packages once for the machine, outside the program's folder.
+- [x] **PKG-020**: The tool shall read `needs` lines from `packages.lid`, each with a runtime, its lowest version and, where given, `exactly`.
+- [x] **PKG-021**: When `lidra add` adds the first package of a language that needs a runtime, it shall write a `needs` line with the version on the machine.
+- [x] **PKG-022**: While building, the tool shall work out from the calls reachable from `main` which runtimes the program needs, and the built program shall look for and start only those.
+- [x] **PKG-023**: If a needed runtime is not on the machine, then the program shall end with exit code 1 before `main` begins, naming the runtime, the version needed and how to install it.
+- [x] **PKG-024**: If the runtime found is older than its `needs` line says, then the program shall write a warning with both versions to standard error and start.
+- [x] **PKG-025**: If a `needs` line says `exactly` and the runtime found is another version, then the program shall end with exit code 1 before `main` begins, naming both versions.
+- [x] **PKG-026**: Where a machine has several versions of a runtime, the program shall use the first on the path that fits its `needs` line.
+- [x] **PKG-027**: `lidra check` shall print each runtime that the program needs, its version, and a library that needs it.
+- [x] **PKG-028**: If a reachable library needs a runtime that has no `needs` line, then the checker shall reject the program and show the line to add.
+- [x] **PKG-029**: Where a JavaScript package's line has `from` with a folder, the tool shall take the package from that folder.
+- [x] **PKG-030**: When a program needs JavaScript or Python packages, `lidra build` shall put them in a folder beside it, named after it and ending in `.js` or `.python`, and the program shall use that folder where there is one.
+- [x] **PKG-031**: Where a C package's line has `from` with an address or a folder, the tool shall take its source from there, and shall fetch what comes from an address once.
+- [x] **PKG-032**: If a package's address is not `https`, then the tool shall refuse it, unless it is on the machine itself.
+- [x] **PKG-033**: If something fetched has a link that leads out of its own folder, then the tool shall refuse it and name the link.
+- [x] **PKG-034**: Where a Rust or Python package's line has `features`, the tool shall fetch and build the package with those optional parts.
+- [x] **PKG-035**: The tool shall fetch Rust packages with Cargo, Go packages with go, Python packages with uv or pip, and Java packages with Maven, and `packages.lock` shall hold each package that they need in turn.

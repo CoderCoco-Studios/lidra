@@ -1,0 +1,12 @@
+> check
+OK: 1 goal, 2 functions, 1 test (1 run)
+Not proved yet:
+  choice line_by_line: Reads and writes one line at a time. Whole file at once lost: logs can be larger than memory.
+native: yes. page: no, it has no Screen. wasm: yes.
+ends with 0
+> run a.txt
+2 lines written to a.txt.numbered
+ends with 0
+> run none.txt
+There is no file called none.txt.
+ends with 1

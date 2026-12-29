@@ -1,0 +1,54 @@
+# Builds what a released Lidra holds: docs/intent/llvm, "What the tool holds".
+# It needs what .github/actions/clang fetches. After it, `cargo build` gives a tool that needs no Clang.
+name: LLVM and the runtimes inside Lidra
+description: Fetches LLVM's libraries and builds Lidra's runtimes, for the builds that follow
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: llvm
+      with:
+        path: ${{ runner.temp }}/llvm
+        key: ${{ runner.os == 'Windows' && 'llvm-23.1.7-windows' || 'llvm-23.1.8-linux' }}
+
+    - name: LLVM's libraries
+      if: runner.os == 'Linux' && steps.llvm.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        name=LLVM-23.1.8-Linux-X64 to=$RUNNER_TEMP/llvm
+        curl -sSfLo "$RUNNER_TEMP/llvm.tar.xz" "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/$name.tar.xz"
+        echo "086f7f95f2273575072ad9adaabb5336eaa81ea3a9636543c08ef956de4e3d9e  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c
+        mkdir -p "$to"
+        tar xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$to" --strip-components=1 --wildcards \
+          "$name/include/*" "$name/lib/clang/*" "$name/lib/libLLVM*.a" "$name/lib/libPolly*.a" "$name/lib/liblld*.a" "$name/bin/clang*" "$name/bin/lld" "$name/bin/ld.lld" "$name/bin/wasm-ld" "$name/bin/llvm-config"
+        rm "$RUNNER_TEMP/llvm.tar.xz"
+
+    - name: LLVM's libraries
+      if: runner.os == 'Windows' && steps.llvm.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        name=clang+llvm-23.1.7-x86_64-pc-windows-msvc to=$(cygpath "$RUNNER_TEMP")/llvm
+        curl -sSfLo llvm.tar.xz "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/$name.tar.xz"
+        echo "3e54d03209f260e806a303304766ce1c8451b931f846fbfb94938416c632eac0  llvm.tar.xz" | sha256sum -c
+        mkdir -p "$to"
+        7z x -so -bso0 llvm.tar.xz | tar xf - -C "$to" --strip-components=1 --wildcards \
+          "$name/include/*" "$name/lib/clang/*" "$name/lib/LLVM*.lib" "$name/lib/lld*.lib" "$name/bin/clang++.exe" "$name/bin/llvm-config.exe"
+        rm llvm.tar.xz
+        vcpkg install --triplet x64-windows-static zlib zstd
+        from=$(cygpath "$VCPKG_INSTALLATION_ROOT")/installed/x64-windows-static/lib
+        cp "$from/zstd.lib" "$to/lib/zstd.lib"
+        # The other is zlib, whose name differs from version to version.
+        ls "$from"
+        cp "$(ls "$from"/*.lib | grep -v zstd | head -1)" "$to/lib/zlib.lib"
+
+    - name: Lidra's runtimes
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = Windows ]; then temp=$(cygpath -m "$RUNNER_TEMP"); else temp=$RUNNER_TEMP; fi
+        export LIDRA_LLVM=$temp/llvm
+        # On Linux LLVM's own Clang reads the C. On Windows it is the one that brings MinGW.
+        if [ "$RUNNER_OS" = Linux ]; then export PATH=$LIDRA_LLVM/bin:$PATH; fi
+        cargo build
+        target/debug/lidra llvm-inside hold "$temp/holds"
+        printf '%s\n' "LIDRA_LLVM=$LIDRA_LLVM" "LIDRA_HOLDS=$temp/holds" >> "$GITHUB_ENV"

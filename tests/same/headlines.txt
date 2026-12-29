@@ -1,0 +1,25 @@
+> check
+OK: 1 goal, 5 functions, 5 actions, 5 views, 9 tests (9 run)
+Layers: page yes. terminal yes. window yes. phone yes. native window yes.
+native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (headlines.lid:6).
+ends with 0
+> intent
+goal Headlines: Show today's headlines, and say plainly when they cannot be fetched.
+  rule never_blank: The screen always says whether it is loading, has failed or has the headlines.
+    kept by view FrontPage
+    proved by the tests on lines 85 and 133
+  rule never_stuck: The network is waited on for ten seconds at most.
+    kept by fn work
+    proved by the test on line 61
+  rule asks_once: Pressing Refresh while the headlines are loading does not ask again.
+    kept by fn jobs
+    proved by the test on line 39
+app Headlines
+  state feed: Feed
+  state reading: Option<Story>
+  action refresh()
+  action loaded(stories: List<Story>)
+  action failed(why: Text)
+  action open_story(story: Story)
+  action close_story()
+ends with 0

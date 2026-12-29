@@ -1,0 +1,27 @@
+{
+ "file": "books.lid",
+ "asked": [
+  {
+   "run": "books.lid",
+   "words": [],
+   "typed": "in 10 fee\nnew year\nin 5 fee\n",
+   "has": [
+    "= 0\n",
+    "= 5\n"
+   ],
+   "lacks": []
+  }
+ ],
+ "trap": [
+  {
+   "run": "books.lid",
+   "words": [],
+   "typed": "in 10 fee\nout 3 tea\nnew year\nin 5 gift\n",
+   "last_has": [
+    "in 10 fee",
+    "out 3 tea",
+    "in 5 gift"
+   ]
+  }
+ ]
+}

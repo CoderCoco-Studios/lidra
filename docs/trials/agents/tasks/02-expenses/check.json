@@ -1,0 +1,79 @@
+{
+ "file": "expenses.lid",
+ "steps": [
+  {
+   "run": "expenses.lid",
+   "words": [
+    "a.csv"
+   ],
+   "files": {
+    "a.csv": "2026-12-01,food,12.50\n2026-12-02,travel,40\n2026-12-03,food,7.25\n2026-12-04,books,19.75\n"
+   },
+   "out": [
+    "travel 40.00",
+    "books 19.75",
+    "food 19.75",
+    "total 79.50"
+   ],
+   "code": 0
+  },
+  {
+   "run": "expenses.lid",
+   "words": [
+    "a.csv"
+   ],
+   "files": {
+    "a.csv": "\n2026-01-31,food,1234.1\n\n"
+   },
+   "out": [
+    "food 1234.10",
+    "total 1234.10"
+   ],
+   "code": 0
+  },
+  {
+   "run": "expenses.lid",
+   "words": [
+    "b.csv"
+   ],
+   "files": {
+    "b.csv": "2026-12-01,food,1\n2026-02-30,food,2\n"
+   },
+   "out": [],
+   "err_has": "line 2",
+   "code": 1
+  },
+  {
+   "run": "expenses.lid",
+   "words": [
+    "c.csv"
+   ],
+   "files": {
+    "c.csv": "2026-12-01,food,1\n\n2026-12-01,food\n"
+   },
+   "out": [],
+   "err_has": "line 3",
+   "code": 1
+  },
+  {
+   "run": "expenses.lid",
+   "words": [
+    "d.csv"
+   ],
+   "files": {
+    "d.csv": "2026-12-01,food,lots\n"
+   },
+   "out": [],
+   "err_has": "line 1",
+   "code": 1
+  },
+  {
+   "run": "expenses.lid",
+   "words": [
+    "none.csv"
+   ],
+   "out": [],
+   "code": 1
+  }
+ ]
+}

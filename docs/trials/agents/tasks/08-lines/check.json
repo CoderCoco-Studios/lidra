@@ -1,0 +1,52 @@
+{
+ "file": "lines.lid",
+ "source_has": [
+  "together",
+  "4"
+ ],
+ "steps": [
+  {
+   "run": "lines.lid",
+   "words": [
+    "a.txt",
+    "b.txt",
+    "no.txt"
+   ],
+   "files": {
+    "a.txt": "x\ny\nz\n",
+    "b.txt": "l\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\nl\n"
+   },
+   "out": [
+    "a.txt: 3",
+    "b.txt: 120",
+    "no.txt: cannot be read",
+    "total: 123"
+   ],
+   "code": 1
+  },
+  {
+   "run": "lines.lid",
+   "words": [
+    "b.txt",
+    "a.txt",
+    "e.txt"
+   ],
+   "files": {
+    "e.txt": ""
+   },
+   "out": [
+    "b.txt: 120",
+    "a.txt: 3",
+    "e.txt: 0",
+    "total: 123"
+   ],
+   "code": 0
+  },
+  {
+   "run": "lines.lid",
+   "words": [],
+   "out": [],
+   "code": 1
+  }
+ ]
+}

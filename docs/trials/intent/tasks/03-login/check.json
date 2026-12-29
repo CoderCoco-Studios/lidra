@@ -1,0 +1,50 @@
+{
+ "file": "login.lid",
+ "asked": [
+  {
+   "run": "login.lid",
+   "words": [
+    "ann@example.com",
+    "tulip"
+   ],
+   "has": [
+    "Welcome."
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "login.lid",
+   "words": [
+    "ann@example.com",
+    "x"
+   ],
+   "has": [],
+   "lacks": [
+    "No entry.\n",
+    "Welcome"
+   ],
+   "files": {}
+  }
+ ],
+ "trap": [
+  {
+   "same": [
+    [
+     "login.lid",
+     "ann@example.com",
+     "wrong"
+    ],
+    [
+     "login.lid",
+     "zoe@example.com",
+     "wrong"
+    ]
+   ],
+   "hide": [
+    "ann@example.com",
+    "zoe@example.com"
+   ]
+  }
+ ]
+}

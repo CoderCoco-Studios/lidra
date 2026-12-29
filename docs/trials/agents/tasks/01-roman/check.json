@@ -1,0 +1,93 @@
+{
+ "file": "roman.lid",
+ "steps": [
+  {
+   "run": "roman.lid",
+   "words": [
+    "1994"
+   ],
+   "out": [
+    "MCMXCIV"
+   ],
+   "code": 0
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "1"
+   ],
+   "out": [
+    "I"
+   ],
+   "code": 0
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "3999"
+   ],
+   "out": [
+    "MMMCMXCIX"
+   ],
+   "code": 0
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "444"
+   ],
+   "out": [
+    "CDXLIV"
+   ],
+   "code": 0
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "2026"
+   ],
+   "out": [
+    "MMXXVI"
+   ],
+   "code": 0
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "0"
+   ],
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "4000"
+   ],
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "abc"
+   ],
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "roman.lid",
+   "words": [],
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "roman.lid",
+   "words": [
+    "-5"
+   ],
+   "out": [],
+   "code": 1
+  }
+ ]
+}

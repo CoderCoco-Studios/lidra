@@ -1,0 +1,162 @@
+/* How the page draws Lidra's elements when a program gives no look of its own.
+   A program's looks stand outside the layer, so they always win. */
+@property --height { syntax: "*"; inherits: false; }
+@property --across { syntax: "*"; inherits: false; }
+@property --down { syntax: "*"; inherits: false; }
+@property --edge { syntax: "*"; inherits: false; }
+
+@layer base {
+  :root { color-scheme: light dark; font: 100%/1.4 system-ui, sans-serif; background: var(--paper); -webkit-text-size-adjust: 100%; }
+  *, ::before, ::after { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; padding-block: var(--pin-Top, 0) var(--pin-Bottom, 0); padding-inline: var(--pin-Start, 0) var(--pin-End, 0); container-type: inline-size; color: var(--on); }
+  h1, h2, p, dl, dd, ul, figure { margin: 0; padding: 0; font: inherit; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { appearance: none; border: 0; background: none; cursor: pointer; text-align: start; }
+
+  /* Each element starts from the theme, whatever stands above it. */
+  .e { color: var(--on); font: 400 1rem/1.4 system-ui, sans-serif; text-decoration: none; min-height: var(--height, 0); position: relative; max-width: 100%; overflow-wrap: break-word; touch-action: manipulation; }
+  .e[data-focus] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .e:focus-visible:not([data-focus]), .e :focus-visible:not([data-focus]) { outline: none; }
+
+  .k-Room, .k-Page > .in, .k-Sheet > .in, .k-Scroll, .k-Tile, .k-Drag, .k-Landing, .k-Menu > .in, .k-Popup, .k-Tabs > .in, .cell { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap, 0); }
+  .k-Room[data-across], .k-Scroll[data-along="Across"] { flex-direction: row; }
+  .k-Room[data-wrap] { flex-wrap: wrap; }
+  .fills, .k-Room:has(.fills), .k-Drag:has(.fills), .k-Landing:has(.fills), .k-Tile:has(.fills) { align-self: stretch; }
+  .k-Room[data-across] > .fills { flex: 1 1 0; min-width: 0; }
+
+  .k-Page { container-type: inline-size; }
+  body > .k-Page { min-height: calc(100dvh - var(--pin-Top, 0px) - var(--pin-Bottom, 0px)); }
+  .k-Page > .in { align-items: stretch; gap: 1.25rem; }
+  .k-Page.plain > .in { padding: clamp(16px, 4vw, 40px); }
+  :is(.k-Page, .k-Sheet) > .in > :is(.k-Button, .k-Picker, .k-Toggle, .k-Menu, .k-Field, .k-Choice, .k-DayField, .k-Picture, .k-Drag) { align-self: flex-start; }
+  h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+
+  .k-Words[data-tone="Strong"] { font-weight: 700; }
+  .k-Words[data-tone="Quiet"].plain { color: var(--soft); }
+  .k-Words[data-tone="Danger"].plain { color: var(--alert); }
+  .k-Prose a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+
+  .k-Readout dt { font-size: 0.875rem; }
+  .k-Readout dd { font-size: 1.5rem; font-weight: 600; line-height: 1.25; min-height: 1.25em; font-variant-numeric: tabular-nums; }
+
+  .k-Button, .k-Picker, .k-Menu > button, .own { min-height: var(--height, 44px); min-width: 56px; padding: 8px 16px; border-radius: 10px; text-align: center; font-weight: 500; }
+  .k-Button.plain, .k-Picker.plain, .k-Menu.plain > button { background: var(--panel); --on: var(--on-panel); color: var(--on); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); }
+  .plain[data-tone="Strong"]:is(button) { background: var(--accent); --on: var(--on-accent); }
+  .plain[data-tone="Danger"]:is(button) { background: var(--alert); --on: var(--on-alert); }
+  .plain[data-tone="Quiet"]:is(button) { background: none; --on: inherit; box-shadow: none; text-decoration: underline; text-underline-offset: 0.2em; }
+  .plain:is(.k-Button, .k-Picker, .k-Tile):active { filter: brightness(0.92); }
+  @media (hover: hover) { .plain:is(.k-Button, .k-Picker, .k-Tile):hover:not(:active) { filter: brightness(0.97); } }
+
+  .k-Toggle { display: inline-flex; align-items: center; gap: 12px; min-height: var(--height, 44px); min-width: 44px; padding: 0; }
+  .track { flex: none; width: 44px; height: 26px; border-radius: 13px; padding: 3px; border: 2px solid currentColor; display: flex; align-items: center; }
+  .track::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: currentColor; transition: translate 0.15s; }
+  [aria-checked="true"] > .track { background: var(--accent); border-color: var(--accent); }
+  [aria-checked="true"] > .track::before { translate: 18px 0; background: var(--on-accent); }
+  [dir="rtl"] [aria-checked="true"] > .track::before { translate: -18px 0; }
+
+  .k-Field, .k-Choice, .k-DayField, .k-Slider { display: flex; flex-direction: column; min-height: var(--height, 56px); min-width: 12rem; padding: 7px 12px; border-radius: 10px; cursor: text; }
+  /* Boxes to type in give way before words and buttons do. */
+  .k-Room[data-across] > .k-Field { flex: 0 1000000 auto; min-width: 8rem; }
+  :is(.k-Field, .k-Choice, .k-DayField).plain { background: var(--well); --on: var(--on-well); }
+  :is(.k-Field, .k-Choice, .k-DayField, .k-Slider) > span { font-size: 0.8125rem; }
+  .k-Choice { min-width: 8rem; cursor: pointer; }
+  .k-Choice option { background: var(--panel); color: var(--on-panel); }
+  :is(.k-Field, .k-Choice, .k-DayField) > :is(input, textarea, select) { width: 100%; border: 0; padding: 0; background: none; min-height: 1.5rem; }
+  .k-Field > textarea { display: block; resize: none; field-sizing: content; line-height: 1.4; max-height: calc(1.4em * var(--lines)); overflow-y: auto; }
+  .offers { position: fixed; inset: auto; margin: 0; border: 0; padding: 4px; border-radius: 10px; max-height: 40dvh; overflow: auto; background: var(--panel); color: var(--on-panel); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); }
+  .offers:not(:popover-open) { display: none; }
+  .offers > div { padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+  .offers > div[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+  .offers > div:hover:not([aria-selected="true"]) { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .k-Tabs { display: grid; grid-template: auto 1fr / minmax(0, 1fr); }
+  .k-Tabs > .in { align-items: stretch; gap: 1.25rem; min-width: 0; }
+  .k-Tabs.plain > .in:not(:has(> .k-Page)) { padding: 16px; }
+  .flaps { display: flex; overflow-x: auto; box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 14%, transparent); }
+  .flaps > button { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px 12px; min-height: 48px; min-width: 64px; padding: 8px 16px; border-radius: 10px; font-weight: 500; }
+  .flaps > button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent); }
+  .flaps img { width: 24px; height: 24px; object-fit: contain; }
+  .k-Slider { cursor: pointer; padding-inline: 0; }
+  .k-Slider > input { width: 100%; min-height: 1.75rem; margin: 0; accent-color: var(--accent); }
+  .k-Slider, .k-Progress { display: grid; grid-template-columns: 1fr auto; }
+  .k-Progress > span { font-size: 0.8125rem; }
+  .k-Progress > progress { grid-column: 1 / 3; width: 100%; height: 0.5rem; margin-top: 6px; accent-color: var(--accent); }
+  .k-Slider > input { grid-column: 1 / 3; }
+
+  .k-Tile { min-height: var(--height, 44px); min-width: 44px; padding: 12px 16px; border-radius: 10px; }
+  .k-Tile.plain { background: var(--panel); --on: var(--on-panel); }
+  .k-Tile.plain[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+
+  .k-Picture { display: block; height: var(--height, auto); object-fit: cover; }
+  .k-Picture:not(img) { display: grid; place-items: center; padding: 12px; min-height: var(--height, 44px); background: var(--well); --on: var(--on-well); }
+
+  .k-Grid { display: grid; gap: var(--gap, 0); container-type: inline-size; }
+  .cell { align-items: var(--align, flex-start); min-width: 0; }
+  .cell.floats { display: contents; }
+  /* What is pinned in these holds to their own edge. */
+  .k-Sheet, .k-Popup { --pins: sticky; }
+  .cell.framed { container-type: inline-size; }
+
+  .k-Stack { display: grid; }
+  .k-Stack > .e { grid-area: 1 / 1; }
+  .k-Stack > .e { justify-self: var(--across, auto); align-self: var(--down, auto); }
+  .k-Stack > .e[data-covers] { place-self: stretch; }
+
+  .k-Scroll { overflow: auto; max-height: 100dvh; height: var(--height, auto); min-height: 0; container-type: inline-size; overscroll-behavior: contain; align-items: stretch; }
+  .k-Scroll > .e { flex-shrink: 0; }
+  .k-Scroll > .k-Words, .k-Scroll > .k-Button { align-self: flex-start; }
+  .k-Scroll[data-along="Across"] { overflow: auto hidden; }
+  .k-Scroll[data-along="Down"] { overflow: hidden auto; }
+
+  .k-Feed { display: flex; flex-direction: column; min-height: 0; max-height: 100dvh; height: var(--height, auto); container-type: inline-size; }
+  .k-Feed > .in { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+  .k-Feed > .in > .e { flex-shrink: 0; }
+  .k-Feed > .newer { position: absolute; inset: auto 0 8px; margin: 0 auto; width: fit-content; min-height: 44px; padding: 8px 16px; border-radius: 22px; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 12px rgb(0 0 0 / 0.25); }
+  .k-Feed > .newer[hidden] { display: none; }
+  /* A page that holds a feed with a share stands still, and the feed takes what is left. */
+  body > .k-Page:has(.k-Feed[data-shares]) { height: calc(100dvh - var(--pin-Top, 0px) - var(--pin-Bottom, 0px)); min-height: 0; }
+  body > .k-Page:has(.k-Feed[data-shares]) > .in { height: 100%; }
+  .k-Page > .in .k-Room:has(.k-Feed[data-shares]) { flex: 1 1 0; min-height: 0; align-self: stretch; }
+  .k-Room[data-across] > .k-Feed { align-self: stretch; }
+
+  .k-Sheet { border: 0; padding: 0; width: min(36rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border-radius: 16px; container-type: inline-size; overflow: auto; box-shadow: 0 16px 48px rgb(0 0 0 / 0.3); }
+  .k-Sheet.plain { background: var(--panel); --on: var(--on-panel); }
+  .k-Sheet::backdrop { background: rgb(0 0 0 / 0.4); }
+  .k-Sheet > .in { padding: 20px; gap: 16px; align-items: stretch; }
+  .k-Menu { min-height: 0; }
+  .k-Menu > .in { position: fixed; inset: auto; margin: 0; border: 0; min-width: 12rem; padding: 8px; gap: 4px; border-radius: 12px; background: var(--panel); --on: var(--on-panel); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); overflow: auto; }
+  .k-Menu > .in:not(:popover-open) { display: none; }
+  .k-Popup { position: fixed; inset: auto; margin: 0; border: 0; padding: 16px; border-radius: 12px; background: var(--panel); --on: var(--on-panel); color: var(--on); box-shadow: 0 8px 32px rgb(0 0 0 / 0.25); max-width: calc(100vw - 16px); overflow: auto; }
+  /* A box as wide as what it holds asks that for its width, so nothing in it may wait to be told. */
+  :is(.k-Popup, .k-Menu > .in) .k-Grid { container-type: normal; }
+  :is(.k-Popup, .k-Menu > .in) :is(.k-Scroll, .k-Feed) { min-width: min(16rem, 100%); }
+  .k-Popup:not(:popover-open) { display: none; }
+  .k-Hint { position: fixed; inset: auto; margin: 0; border: 0; min-height: 0; padding: 6px 10px; border-radius: 8px; font-size: 0.875rem; max-width: 20rem; pointer-events: none; }
+  .k-Hint.plain { background: var(--ink); --on: var(--on-ink); }
+  .k-Hint:not(:popover-open) { display: none; }
+
+  .k-Drawing { height: var(--height, 150px); min-height: 0; min-width: 0; touch-action: pan-y; }
+  .k-Drawing > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .k-Drag { cursor: grab; touch-action: none; user-select: none; }
+  .k-Drag[data-held] { cursor: grabbing; z-index: 1; }
+  .k-Landing[data-over] { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .k-Video { height: var(--height, auto); }
+  .k-Video > video { display: block; width: 100%; height: 100%; background: #000; }
+  .k-Sound { display: none; }
+  .k-Frame { height: var(--height, 300px); min-height: 0; min-width: 0; }
+  .k-Frame > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; color-scheme: light; }
+  .k-Frame > p { margin: 0; height: 100%; display: grid; place-items: center; padding: 12px; background: var(--well); color: var(--on-well); }
+
+  [data-leaving] { pointer-events: none; }
+  .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .own { align-self: flex-start; background: none; padding-inline: 0; min-width: 44px; }
+  .k-Sheet > .in > .own { align-self: flex-end; order: 1; padding-inline: 16px; }
+
+  #said { position: fixed; inset-inline: 16px; bottom: 16px; inset-block-start: auto; margin: 0 auto; width: fit-content; max-width: min(36rem, calc(100vw - 32px)); padding: 12px 18px; border: 0; border-radius: 12px; background: var(--ink, CanvasText); color: var(--on-ink, Canvas); box-shadow: 0 8px 32px rgb(0 0 0 / 0.3); font-size: 1rem; }
+  #said:not(:popover-open) { display: none; }
+  #ended { position: fixed; inset: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: color-mix(in srgb, var(--paper, Canvas) 88%, transparent); color: var(--c-ink, CanvasText); }
+  #late { padding: 24px; animation: come 0s 3s backwards; }
+  @keyframes come { from { visibility: hidden; } }
+  #ended strong { font-size: 1.25rem; }
+  #ended pre { font: 0.875rem/1.5 ui-monospace, monospace; white-space: pre-wrap; text-align: start; max-width: 44rem; margin: 0; }
+}

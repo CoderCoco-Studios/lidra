@@ -1,0 +1,20 @@
+{
+ "file": "stock.lid",
+ "steps": [
+  {
+   "run": "stock.lid",
+   "words": [],
+   "typed": "receive 5 Green Tea\nreceive 2 coffee\nsell 6 green tea\nsell 5 GREEN tea\nsell 1 milk\nreceive 0 milk\nreceive -3 milk\nreceive x milk\nhello\nsell 2 coffee\n",
+   "out_has": [
+    "green tea: 5",
+    "coffee: 2\ngreen tea: 5",
+    "Only 5 of green tea.",
+    "coffee: 2\n",
+    "Only 0 of milk.",
+    "Type: receive <count> <item> or sell <count> <item>.",
+    "Nothing in stock."
+   ],
+   "code": 0
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "file": "score.lid",
+ "steps": [
+  {
+   "add_tests": "\ntest doing [] shows [\"Score\", \"Home: 0\", \"Away: 0\", \"Level\"]\ntest doing [\n  Press(\"Home scores\"),\n  Press(\"Home scores\"),\n  Press(\"Away scores\"),\n] shows [\"Home: 2\", \"Away: 1\", \"Home leads by 1\"]\ntest doing [\n  Press(\"Home scores\"),\n  Press(\"Away scores\"),\n  Press(\"Away scores\"),\n  Press(\"Undo\"),\n  Press(\"Undo\"),\n  Press(\"Undo\"),\n] shows [\"Home: 0\", \"Away: 0\", \"Level\"]\ntest doing [\n  Press(\"Away scores\"),\n  Press(\"Away scores\"),\n  Press(\"Home scores\"),\n  Press(\"Undo\"),\n] shows [\"Home: 0\", \"Away: 2\", \"Away leads by 2\"]\ntest doing [Press(\"Undo\")] shows [\"Nothing to undo.\", \"Home: 0\"]\ntest doing [Press(\"Home scores\"), Press(\"New game\")] shows [\"Home: 0\", \"Level\"]\ntest doing [\n  Press(\"Home scores\"),\n  Press(\"New game\"),\n  Press(\"Undo\"),\n] shows [\"Nothing to undo.\", \"Home: 0\"]\n"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+> check
+OK: 1 goal, 4 functions, 6 actions, 3 tests (3 run)
+native: yes. page: no, it has no Screen. wasm: yes.
+ends with 0
+> draw
+This program has no Screen, so there is nothing to draw.
+ends with 2
+> draw --columns 40 --rows 12
+This program has no Screen, so there is nothing to draw.
+ends with 2

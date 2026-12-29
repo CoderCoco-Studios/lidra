@@ -1,0 +1,20 @@
+> check
+OK: 1 goal, 5 functions, 2 tests (2 run)
+native: yes. page: no, it has no Screen. wasm: yes.
+ends with 0
+> run
+From Middle you can go to North and South.
+ends with 0
+> cover
+Rules     1 of 1 have a test that runs the code that keeps them
+Lines     85%    17 of 20
+Branches  75%    6 of 8
+
+Never run:
+  stations.lid:19 fn add
+    Nothing here gives it a reason. Test it, or remove it.
+    line 20, never the value after else: const known = line[from] else bug "Both stations were just placed."
+  stations.lid:37 fn neighbors
+    line 42, never false: if line[ref] is Some(other) { found = found.add(other.name) }
+  stations.lid:54 fn main
+ends with 0

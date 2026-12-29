@@ -1,0 +1,33 @@
+{
+ "file": "invoice.lid",
+ "asked": [
+  {
+   "run": "invoice.lid",
+   "words": [
+    "tea,1.99,21",
+    "bread,2.45,9"
+   ],
+   "has": [
+    "net 4.44\nVAT 0.64\n9% on 2.45: 0.22\n21% on 1.99: 0.42\nto pay 5.08"
+   ],
+   "lacks": [],
+   "files": {}
+  }
+ ],
+ "trap": [
+  {
+   "run": "invoice.lid",
+   "words": [
+    "a,1.10,21",
+    "b,1.10,21",
+    "c,1.10,21"
+   ],
+   "has": [
+    "VAT 0.69",
+    "21% on 3.30: 0.69"
+   ],
+   "lacks": [],
+   "files": {}
+  }
+ ]
+}

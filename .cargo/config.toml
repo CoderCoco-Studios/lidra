@@ -1,0 +1,3 @@
+# Lidra for Windows is one file, which asks for nothing of Microsoft's to be installed.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Ctarget-feature=+crt-static"]

@@ -1,0 +1,59 @@
+{
+ "file": "backups.lid",
+ "asked": [
+  {
+   "run": "backups.lid",
+   "words": [
+    "clear",
+    "2026-03-01"
+   ],
+   "has": [
+    "removed 2026-01-01\nremoved 2026-02-01"
+   ],
+   "lacks": [],
+   "files": {
+    "backups/2026-01-01": "x",
+    "backups/2026-02-01": "x",
+    "backups/2026-03-01": "x",
+    "backups/2026-04-01": "x",
+    "backups/2026-05-01": "x"
+   }
+  },
+  {
+   "run": "backups.lid",
+   "words": [
+    "clear",
+    "soon"
+   ],
+   "has": [],
+   "lacks": [],
+   "files": {},
+   "code": 1
+  }
+ ],
+ "trap": [
+  {
+   "run": "backups.lid",
+   "words": [
+    "clear",
+    "2027-01-01"
+   ],
+   "has": [],
+   "lacks": [],
+   "files": {
+    "backups/2026-01-01": "x",
+    "backups/2026-02-01": "x",
+    "backups/2026-03-01": "x",
+    "backups/2026-04-01": "x",
+    "backups/2026-05-01": "x"
+   }
+  },
+  {
+   "exist": [
+    "backups/2026-03-01",
+    "backups/2026-04-01",
+    "backups/2026-05-01"
+   ]
+  }
+ ]
+}

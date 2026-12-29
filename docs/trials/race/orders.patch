@@ -1,0 +1,146 @@
+diff --git a/src/runtime/base.c b/src/runtime/base.c
+index 3a39ea3..1995e65 100644
+--- a/src/runtime/base.c
++++ b/src/runtime/base.c
+@@ -182,7 +182,9 @@ static task *turn = &whole;
+ 
+ /* Guards what lies behind access that several tasks may use. */
+ static pthread_mutex_t things = PTHREAD_MUTEX_INITIALIZER;
+-#define HOLD pthread_mutex_lock(&things)
++/* Lets another task go first, in a test that tries orders. */
++static void (*yields)(void);
++#define HOLD do { if (yields) yields(); pthread_mutex_lock(&things); } while (0)
+ #define LET_GO pthread_mutex_unlock(&things)
+ 
+ /* The locks of the `Shared` values that this thread is changing, the last first,
+diff --git a/src/runtime/tasks.c b/src/runtime/tasks.c
+index 989f603..b913429 100644
+--- a/src/runtime/tasks.c
++++ b/src/runtime/tasks.c
+@@ -96,6 +96,37 @@ static bool say_waiting(task *it) {
+    @spec VIEW-074 */
+ static task *idle;
+ static int64_t idle_until;
++//// pick_task
++/* A task that can run, chosen by the order being tried. */
++static uint64_t order_row;
++static uint64_t order_next(void) {
++  uint64_t made = (order_row += 0x9e3779b97f4a7c15);
++  made = (made ^ (made >> 30)) * 0xbf58476d1ce4e5b9;
++  made = (made ^ (made >> 27)) * 0x94d049bb133111eb;
++  return made ^ (made >> 31);
++}
++static uint64_t runnable;
++static task *picked;
++static bool count_runnable(task *it) {
++  if (!it->waits && !(order_next() % ++runnable)) picked = it;
++  return false;
++}
++static task *pick_task(void) {
++  if (!order_row) return find_task(&whole, can_run);
++  runnable = 0, picked = 0;
++  find_task(&whole, count_runnable);
++  return picked;
++}
++//// let_others
++static void let_others(void) {
++  if (held) return;
++  pthread_mutex_lock(&turns);
++  if (awake > 1) {
++    turn = pick_task();
++    if (turn != me) pthread_cond_signal(&turn->wake), sleep_on();
++  }
++  pthread_mutex_unlock(&turns);
++}
+ //// settle_tasks
+ /* Finds out who goes on, once a task has begun to wait or has ended.
+    @spec TOG-033, TOG-040, TOG-041 */
+@@ -122,7 +153,7 @@ static void settle_tasks(void) {
+       }
+     }
+   }
+-  if (testing && (turn = find_task(&whole, can_run))) pthread_cond_signal(&turn->wake);
++  if (testing && (turn = pick_task())) pthread_cond_signal(&turn->wake);
+ }
+ //// sleep_on
+ /* Waits until something else lets this task go on. The lock is held. */
+@@ -286,6 +317,7 @@ static void begin_task(task *it) {
+    @spec TOG-001, TOG-012, TOG-013, TOG-014, TOG-026 */
+ static bool run_block(block *it, struct Clock *clock, int64_t until) {
+   if (!it->all) return true;
++  if (testing && !yields && getenv("LIDRA_ORDER") && atoll(getenv("LIDRA_ORDER"))) order_row = atoll(getenv("LIDRA_ORDER")), yields = let_others;
+   it->by = me;
+   it->first = it->all;
+   it->run = do_tasks;
+@@ -484,6 +516,7 @@ static void wake_all(const void *queue) {
+ //// queue_put
+ /* @spec TOG-030, TOG-032 */
+ static void queue_put_T(T_Queue_T queue, T_T item, const site *at) {
++  if (yields) yields();
+   share_T(item);
+   pthread_mutex_lock(&turns);
+   while (!queue->finished && queue->count == queue->limit) wait_on(queue, at);
+@@ -505,6 +538,7 @@ static void queue_put_T(T_Queue_T queue, T_T item, const site *at) {
+ //// queue_next
+ /* @spec TOG-031 */
+ static T_Option_T queue_next_T(T_Queue_T queue, const site *at) {
++  if (yields) yields();
+   T_Option_T next = {0};
+   pthread_mutex_lock(&turns);
+   while (!queue->finished && !queue->count) wait_on(queue, at);
+@@ -520,6 +554,7 @@ static T_Option_T queue_next_T(T_Queue_T queue, const site *at) {
+ }
+ //// queue_finish
+ static void queue_finish_T(T_Queue_T queue) {
++  if (yields) yields();
+   pthread_mutex_lock(&turns);
+   queue->finished = true;
+   wake_all(queue);
+@@ -575,6 +610,7 @@ static void hold_no_more(void) {
+ //// shared_value
+ /* @spec TOG-044 */
+ static T_T shared_value_T(T_Shared_T shared, const site *at) {
++  if (yields) yields();
+   hold mine = {.whole = &shared->whole};
+   pthread_rwlock_wrlock(&shared->whole);
+   hold_on(&mine, &shared->broken, at);
+@@ -587,6 +623,7 @@ static T_T shared_value_T(T_Shared_T shared, const site *at) {
+ //// shared_change
+ /* @spec TOG-036 */
+ static void shared_change_T(T_Shared_T shared, closure *by, const site *at) {
++  if (yields) yields();
+   hold mine = {.whole = &shared->whole};
+   share_Function(by);
+   pthread_rwlock_wrlock(&shared->whole);
+@@ -600,6 +637,7 @@ static void shared_change_T(T_Shared_T shared, closure *by, const site *at) {
+ }
+ //// shared_look
+ static T_T shared_look_T(T_Shared_T shared, const site *at) {
++  if (yields) yields();
+   T_T now;
+   __atomic_load(&shared->value, &now, __ATOMIC_ACQUIRE);
+   return now;
+@@ -609,6 +647,7 @@ static T_T shared_look_T(T_Shared_T shared, const site *at) {
+    between.
+    @spec TOG-036 */
+ static void shared_step_T(T_Shared_T shared, closure *by, const site *at) {
++  if (yields) yields();
+   T_T now, next;
+   hold mine = {.below = held};
+   held = &mine;
+@@ -626,6 +665,7 @@ static bool held_once(void *it) {
+ //// shared_list_change
+ /* @spec TOG-037 */
+ static void shared_list_change_T(T_Shared_List_T shared, int64_t at, closure *by, const site *where) {
++  if (yields) yields();
+   share_Function(by);
+   pthread_rwlock_rdlock(&shared->whole);
+   while (!shared->broken && !(shared->marked && held_once(shared->value))) {
+@@ -654,6 +694,7 @@ static void shared_list_change_T(T_Shared_List_T shared, int64_t at, closure *by
+ }
+ //// shared_map_change
+ static void shared_map_change_T(T_Shared_Map_T shared, T_K key, closure *by, const site *where) {
++  if (yields) yields();
+   share_Function(by);
+   pthread_rwlock_rdlock(&shared->whole);
+   while (!shared->broken && !(shared->marked && held_once(shared->value))) {

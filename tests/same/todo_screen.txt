@@ -1,0 +1,49 @@
+> check
+OK: 1 goal, 4 functions, 7 actions, 3 views, 9 tests (9 run)
+Not proved yet:
+  choice draft_in_view: A half-typed task belongs to its box and is gone when the window closes. Keeping it in the app lost: every letter would be saved.
+Layers: page yes. terminal yes. window yes. phone yes. native window yes.
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (todo_screen.lid:10).
+ends with 0
+> draw
+  To do
+
+  New task                 [ Add ]
+  ▸
+
+  Nothing to do.
+
+  [ Clear finished ]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ends with 0
+> draw --columns 40 --rows 12
+  To do
+
+  New task                 [ Add ]
+  ▸
+
+  Nothing to do.
+
+  [ Clear finished ]
+
+
+
+
+
+ends with 0

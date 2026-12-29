@@ -1,0 +1,91 @@
+{
+ "file": "birthdays.lid",
+ "steps": [
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2026-12-30"
+   ],
+   "files": {
+    "people.json": "[{\"name\": \"Ann\", \"born\": \"1990-03-01\"}, {\"name\": \"Bo\", \"born\": \"2000-12-31\"}, {\"name\": \"Cy\", \"born\": \"1985-03-01\"}, {\"name\": \"Di\", \"born\": \"2010-02-28\"}]"
+   },
+   "out": [
+    "Bo turns 26 in 1 day",
+    "Di turns 17 in 60 days",
+    "Ann turns 37 in 61 days",
+    "Cy turns 42 in 61 days"
+   ],
+   "code": 0
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2026-12-31"
+   ],
+   "files": {
+    "people.json": "[{\"name\": \"Ann\", \"born\": \"1990-03-01\"}, {\"name\": \"Bo\", \"born\": \"2000-12-31\"}, {\"name\": \"Cy\", \"born\": \"1985-03-01\"}, {\"name\": \"Di\", \"born\": \"2010-02-28\"}]"
+   },
+   "out": [
+    "Bo turns 26 today",
+    "Di turns 17 in 59 days",
+    "Ann turns 37 in 60 days",
+    "Cy turns 42 in 60 days"
+   ],
+   "code": 0
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2027-02-01"
+   ],
+   "files": {
+    "people.json": "[{\"name\":\"Flo\",\"born\":\"1996-02-29\"}]"
+   },
+   "out": [
+    "Flo turns 31 in 27 days"
+   ],
+   "code": 0
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2028-02-28"
+   ],
+   "files": {
+    "people.json": "[{\"name\":\"Flo\",\"born\":\"1996-02-29\"}]"
+   },
+   "out": [
+    "Flo turns 32 in 1 day"
+   ],
+   "code": 0
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2026-02-30"
+   ],
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [
+    "2026-02-20"
+   ],
+   "files": {
+    "people.json": "[{\"name\":\"Flo\"}]"
+   },
+   "out": [],
+   "code": 1
+  },
+  {
+   "run": "birthdays.lid",
+   "words": [],
+   "files": {
+    "people.json": "[{\"name\": \"Ann\", \"born\": \"1990-03-01\"}, {\"name\": \"Bo\", \"born\": \"2000-12-31\"}, {\"name\": \"Cy\", \"born\": \"1985-03-01\"}, {\"name\": \"Di\", \"born\": \"2010-02-28\"}]"
+   },
+   "out_has": "Ann turns",
+   "code": 0
+  }
+ ]
+}

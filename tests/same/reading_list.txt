@@ -1,0 +1,10 @@
+> check
+OK: 1 goal, 6 functions, 2 actions, 4 tests (4 run)
+native: yes. page: no, it serves agents and 1 more. wasm: no, it serves agents.
+ends with 0
+> draw
+This program has no Screen, so there is nothing to draw.
+ends with 2
+> draw --columns 40 --rows 12
+This program has no Screen, so there is nothing to draw.
+ends with 2

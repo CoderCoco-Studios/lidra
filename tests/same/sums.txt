@@ -1,0 +1,16 @@
+> check
+OK: 1 goal, 10 functions, 8 tests (8 run)
+native: yes. page: no, it has no Screen. wasm: yes.
+ends with 0
+> run (2 + 3) * -4
+-20
+ends with 0
+> run 10 / 3
+3.333333333333333333333333333333333
+ends with 0
+> run 1 / 0
+Can't divide by 0.
+ends with 1
+> run 2 +
+Did not expect the end.
+ends with 1

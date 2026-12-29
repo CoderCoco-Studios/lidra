@@ -1,0 +1,20 @@
+> check
+OK: 1 goal, 5 functions, 5 tests (5 run)
+Not proved yet:
+  choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
+native: yes. page: no, it has no Screen. wasm: yes.
+ends with 0
+> run a.txt
+3 the
+2 and
+1 cat
+1 dog
+1 bird
+1 über
+ends with 0
+> run none.txt
+There is no file called none.txt.
+ends with 1
+> run
+Give the names of one or more files.
+ends with 1

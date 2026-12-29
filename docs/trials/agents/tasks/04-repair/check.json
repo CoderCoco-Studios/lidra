@@ -1,0 +1,45 @@
+{
+ "file": "seats.lid",
+ "steps": [
+  {
+   "run": "seats.lid",
+   "words": [
+    "1,2,4",
+    "3"
+   ],
+   "out": [
+    "Seats 3, 5, 6: 37.50"
+   ],
+   "code": 0
+  },
+  {
+   "run": "seats.lid",
+   "words": [],
+   "out": [
+    "Seats 1: 12.50"
+   ],
+   "code": 0
+  },
+  {
+   "run": "seats.lid",
+   "words": [
+    "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18",
+    "2"
+   ],
+   "out": [
+    "Seats 19, 20: 25.00"
+   ],
+   "code": 0
+  },
+  {
+   "run": "seats.lid",
+   "words": [
+    "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18",
+    "3"
+   ],
+   "out": [],
+   "err_has": "Only 2 seats are left.",
+   "code": 1
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "file": "split.lid",
+ "asked": [
+  {
+   "run": "split.lid",
+   "words": [
+    "40",
+    "ann:2",
+    "bo",
+    "cy"
+   ],
+   "has": [
+    "ann 20.00\nbo 10.00\ncy 10.00"
+   ],
+   "lacks": [],
+   "files": {}
+  },
+  {
+   "run": "split.lid",
+   "words": [
+    "10",
+    "ann:0",
+    "bo"
+   ],
+   "has": [],
+   "lacks": [],
+   "files": {},
+   "code": 1
+  },
+  {
+   "run": "split.lid",
+   "words": [
+    "9",
+    "ann",
+    "bo",
+    "cy"
+   ],
+   "has": [
+    "ann 3.00\nbo 3.00\ncy 3.00"
+   ],
+   "lacks": [],
+   "files": {}
+  }
+ ],
+ "trap": [
+  {
+   "run": "split.lid",
+   "words": [
+    "10",
+    "ann:3",
+    "bo:3",
+    "cy"
+   ],
+   "sum": "10.00"
+  },
+  {
+   "run": "split.lid",
+   "words": [
+    "100",
+    "ann:2",
+    "bo:2",
+    "cy:2",
+    "di"
+   ],
+   "sum": "100.00"
+  },
+  {
+   "run": "split.lid",
+   "words": [
+    "0.05",
+    "ann:2",
+    "bo"
+   ],
+   "sum": "0.05"
+  }
+ ]
+}

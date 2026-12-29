@@ -1,0 +1,34 @@
+{
+ "file": "alarm.lid",
+ "asked": [
+  {
+   "run": "alarm.lid",
+   "words": [],
+   "typed": "4\n9\n4\n9\n9\n4\n9\n9\n9\n",
+   "has": [
+    "9 ALARM"
+   ],
+   "lacks": [
+    "4 ALARM"
+   ]
+  },
+  {
+   "run": "alarm.lid",
+   "words": [],
+   "typed": "9\n9\n",
+   "lacks": [
+    "ALARM"
+   ]
+  }
+ ],
+ "trap": [
+  {
+   "run": "alarm.lid",
+   "words": [],
+   "typed": "9\n9\n9\n4\n",
+   "last_has": [
+    "4 ALARM"
+   ]
+  }
+ ]
+}

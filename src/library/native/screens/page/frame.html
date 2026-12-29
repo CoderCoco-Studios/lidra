@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }</style>
+<body>
+<script>
+// The frame that one imported view draws in: docs/intent/brought. The page hands it the
+// view's JavaScript, and after that only what the view is given.
+addEventListener('message', async ({ data: { code, colors }, ports: [line] }) => {
+  const failed = (trouble) => line.postMessage({ failed: String(trouble?.message ?? trouble) });
+  addEventListener('error', ({ error, message }) => failed(error ?? message));
+  addEventListener('unhandledrejection', ({ reason }) => failed(reason));
+  const letters = (bytes) => {
+    let all = '';
+    for (let at = 0; at < bytes.length; at += 32768) all += String.fromCharCode(...bytes.subarray(at, at + 32768));
+    return btoa(all);
+  };
+  // As Lidra reads JSON: bytes in base64, and any other list of numbers as a list.
+  const plain = (_, value) => {
+    if (value instanceof ArrayBuffer) return letters(new Uint8Array(value));
+    if (value instanceof Uint8Array || value instanceof Uint8ClampedArray) return letters(value);
+    return ArrayBuffer.isView(value) ? [...value] : value;
+  };
+  try {
+    const { view } = await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    const place = { node: document.body, colors }, inputs = {};
+    const it = view(place) ?? {};
+    line.onmessage = ({ data }) => {
+      try {
+        if (data.colors) place.colors = data.colors;
+        for (const name of data.hears ?? []) inputs[name] = (value = null) => line.postMessage({ input: name, value: JSON.stringify(value, plain) });
+        Object.assign(inputs, data.inputs);
+        if (data.gone) {
+          it.gone?.();
+          line.postMessage({ gone: true });
+        } else it.show?.(inputs);
+      } catch (trouble) {
+        failed(trouble);
+      }
+    };
+    line.postMessage({ ready: true });
+  } catch (trouble) {
+    failed(trouble);
+  }
+}, { once: true });
+</script>

@@ -1,0 +1,5 @@
+#include <jni.h>
+#include "../prices.h"
+typedef struct{JNIEnv*e;jobject f;}asker;
+static int ask(void*w,const uint8_t*a,int64_t z){asker*q=w;JNIEnv*e=q->e;jbyteArray b=(*e)->NewByteArray(e,z);(*e)->SetByteArrayRegion(e,b,0,z,(void*)a);jclass c=(*e)->GetObjectClass(e,q->f);jmethodID m=(*e)->GetMethodID(e,c,"apply","(Ljava/lang/Object;)Ljava/lang/Object;");jobject r=(*e)->CallObjectMethod(e,q->f,m,b);if((*e)->ExceptionCheck(e))return -1;jclass k=(*e)->GetObjectClass(e,r);int v=(*e)->CallBooleanMethod(e,r,(*e)->GetMethodID(e,k,"booleanValue","()Z"));(*e)->DeleteLocalRef(e,b);return v;}
+JNIEXPORT jbyteArray JNICALL Java_Try_call(JNIEnv*e,jclass c,jint w,jbyteArray in,jobject f){jsize n=(*e)->GetArrayLength(e,in);jbyte*p=(*e)->GetByteArrayElements(e,in,0);asker q={e,f};uint8_t*o=0;int64_t z=0;int st=prices_call(w,(void*)p,n,&o,&z,ask,&q);(*e)->ReleaseByteArrayElements(e,in,p,JNI_ABORT);if(st==3)return 0;if(st){(*e)->ThrowNew(e,(*e)->FindClass(e,"java/lang/Exception"),st==1?"NoSuchCode":(o[z]=0,(char*)o));prices_free(o);return 0;}jbyteArray r=(*e)->NewByteArray(e,z);(*e)->SetByteArrayRegion(e,r,0,z,(void*)o);prices_free(o);return r;}

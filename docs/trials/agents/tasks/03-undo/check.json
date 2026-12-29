@@ -1,0 +1,88 @@
+{
+ "file": "todo.lid",
+ "steps": [
+  {
+   "run": "todo.lid",
+   "words": [
+    "add",
+    "Milk"
+   ],
+   "out": [
+    "1. Milk"
+   ],
+   "code": 0
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "undo",
+    "1"
+   ],
+   "out": [],
+   "err_has": "Task 1 is not finished.",
+   "code": 1
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "done",
+    "1"
+   ],
+   "out_has": "1. Milk (done 2",
+   "code": 0
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "rename",
+    "1",
+    "Oat",
+    "milk",
+    "two"
+   ],
+   "out_has": "1. Oat milk two (done 2",
+   "code": 0
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "undo",
+    "1"
+   ],
+   "out": [
+    "1. Oat milk two"
+   ],
+   "code": 0
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "undo",
+    "7"
+   ],
+   "out": [],
+   "err_has": "There is no task 7.",
+   "code": 1
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "rename",
+    "7",
+    "x"
+   ],
+   "out": [],
+   "err_has": "There is no task 7.",
+   "code": 1
+  },
+  {
+   "run": "todo.lid",
+   "words": [
+    "what"
+   ],
+   "out": [],
+   "err_has": "undo",
+   "code": 1
+  }
+ ]
+}

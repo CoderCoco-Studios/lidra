@@ -1,0 +1,22 @@
+> check
+OK: 1 goal, 4 functions, 2 tests (2 run)
+Not proved yet:
+  choice one_printer: One task prints, fed by a queue. Printing from every task lost: two tasks would share the terminal.
+  choice as_they_come: Lines print as answers arrive. The order of the file lost: one slow address would hold back the rest.
+native: yes. page: no, it has no Screen. wasm: no, it reaches the network (links.lid:79) and 1 more.
+ends with 0
+> intent
+goal Links: Say which of a list of web addresses still answer.
+  rule every_address: Every address gets exactly one line, whatever went wrong.
+    kept by fn check_all
+    proved by the test on line 48
+  rule never_stuck: No address is waited on for more than five seconds.
+    kept by fn check
+    proved by the test on line 27
+  choice one_printer: One task prints, fed by a queue. Printing from every task lost: two tasks would share the terminal.
+    kept by fn print_all
+    not proved yet
+  choice as_they_come: Lines print as answers arrive. The order of the file lost: one slow address would hold back the rest.
+    kept by fn print_all
+    not proved yet
+ends with 0

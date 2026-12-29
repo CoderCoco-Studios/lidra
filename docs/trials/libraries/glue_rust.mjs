@@ -1,0 +1,13 @@
+import fs from "node:fs"; import { WASI } from "node:wasi";
+const mod = await WebAssembly.compile(fs.readFileSync("target/wasm32-wasip1/release/trial.wasm"));
+let it;
+const words = n => Buffer.from(it.memory.buffer, it.roomfor(), n).toString();
+const put = t => { const b = Buffer.from(t); b.copy(Buffer.from(it.memory.buffer, it.roomfor(), 4096)); return b.length; };
+let keep;
+const fns = { 1: at => { keep = +at; return "'" + words(it.year(+at)).slice(2); }, 2: t => { if (t == "fig") throw Error("no figs"); return t; }, 3: t => t };
+const start = async () => { const wasi = new WASI({ version: "preview1" }); const made = await WebAssembly.instantiate(mod, { ...wasi.getImportObject(), lidra: { stopped() { throw Error("stopped"); }, call: (w, at, n) => { try { return put(fns[w](words(n))); } catch (e) { console.log("  in the program:", e.message); return -1; } } } }); it = made.exports; wasi.initialize(made); };
+await start();
+const show = (name, n) => console.log(name, n, n > 0 ? words(n) : "");
+show("replace, asking the library inside", it.replace(1)); show("used after", it.year(keep));
+show("sort", it.sort(3)); try { it.sort(2); } catch (e) { console.log("sort", e.message); } await start(); show("sort anew", it.sort(3));
+let t = performance.now(); show("async", it.later()); console.log("ms", performance.now() - t);

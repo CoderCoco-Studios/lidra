@@ -1,0 +1,209 @@
+[Int]
+Int(text: Text) -> Int fails NotANumber    reads "42", "-5" and " 5 ", and whole numbers only
+Holds about 9 quintillion either way. Going past that stops the program; .plus and .times give TooBig instead.
+[Decimal]
+Decimal(text: Text) -> Decimal fails NotANumber    reads "2.50", "-5" and " 5 "
+34 digits, exact. round and to_text take a half to the even digit: 2.345 is 2.34.
+[Float]
+Float(0.1) makes one. Binary, so not exact.
+[Duration]
+5.seconds    1.5.hours    also .minutes and .milliseconds    added, compared and multiplied like numbers
+[Locked]
+Locked(start: 0, why: "Every task counts here.") makes one
+[Pool]
+var stations: Pool<Station> = Pool()    makes an empty one, for things that point at each other: next: List<Ref<Station>>
+const north = Pool.place(item: Station(name: "North", next: []), into: shared stations)    gives its Ref
+stations[north] gives an Option. stations[north].next = [south] changes that one. stations = stations.remove(north)
+for ref, station in stations { ... }    in the order they were placed
+[Ref]
+Pool.place gives one, and only pool[ref] finds what it points at. None after that was removed.
+[include]
+type Invoice { include Dated, total: Decimal }    has the fields and rules of the record Dated beside its own: invoice.made
+fn age<T: Dated>(item: T) -> Int { item.made }    takes whatever includes Dated. <T: Dated + Addressed> asks for both.
+fn touched<T: Dated>(item: T) -> T fails T { try item.copy(made: 1) }    gives back the type it was given. fails T is for the rules of that type.
+type Letter keeps apart { ... } names a choice that says why its fields, alike by accident, are written again.
+lidra guide Dated    lists what a type of your own offers to those that include it.
+lidra guide invoices    a whole example, which also sorts by several fields
+[Queue]
+Queue(limit: 10) makes one: const found: Queue<Text> = Queue(limit: 10)
+for item in found { ... } takes items out until .finish() was called and none are left
+[Set]
+Set(["a", "b"]) makes one
+[List]
+[1, 2] makes one, and list[0] gives an Option. list[0] = 5 changes a var.
+sorted_by and sorted_by_each leave equal items in the order they had, unless stable: false, which is quicker.
+orders.sorted_by_each([rising(fn(order) { order.customer }), falling(fn(order) { order.total })]) sorts by customer, and each one's by total, largest first.
+[Map]
+["a": 1] makes one, [:] an empty one, and map["a"] gives an Option. map["a"] = 5 changes a var.
+Entries stay in the order they were added. for key, value in map { ... }
+[Option]
+Some(value) or None
+found else "nothing"    if found is Some(name) { ... }    match found { Some(name) => ...  None => ... }
+[Terminal]
+.run(read, show, start: saved, save: keep)    runs an app: read is fn(Text) -> Action, show is fn(App) -> Text
+Empty lines are passed over by run. for line in terminal.lines() { ... } gives them all.
+[Screen]
+.run(Front, start: saved, save: keep, jobs, work)    draws an app. All but the first can be left out.
+[Agents]
+.run(tools: [Tool(...)], show, start: saved, save: keep)    lets an AI app use this app, over MCP
+.serve(tools: [Tool(...)])                                  the same for a program without an app
+Only what is in tools can be used. See Tool, asking, and the example reading_list.
+[Tool]
+Tool(do: add, why: "Put a book on the list.")    do is an action, or a function given only data or the app
+Tool(do: fn(word: Text) { search(notes, word) }, name: "search", why: "Find notes with a word.")
+An agent is told each input's type, the rules it must keep, and the words of an error.
+[asking]
+test asking [add("Tea"), drop("Tea")] shows ["1 open: Tea", "There is no tool called drop, only add."]
+Runs main as an agent does, with "mcp" as the program's words. An action answers with what show gives.
+[Date]
+Date(year: 2027, month: 1, day: 5), and Date.read("2027-01-05"). Compared with < and ==. As JSON: "2027-01-05".
+Another form is said in words: Date.read(text, as: "day/month/year"), date.to_text(as: "weekday, month_name nth_day, year"). lidra guide forms lists the words.
+add_months and add_years stop at the end of a shorter month: February 29 becomes 28.
+due + Period(years: 1, months: 2). start.up_to(finish) is a DateRange with both ends in it.
+[forms]
+year short_year    month padded_month month_name short_month    day padded_day nth_day    weekday short_weekday
+hour padded_hour, or hour_12 with am_pm    minute second millisecond    week week_year quarter day_of_year    offset zone (ZonedTime only)
+"hour_12:minute am_pm" gives 3:04 PM. Letters that are no part go in quotes: "day 'of' month_name". Two quotes keep parts apart: "year''padded_month''padded_day".
+[Period]
+Period(months: 2, days: 3). What is left out is 0. start.period_until(finish) gives the exact gap.
+[ZonedTime]
+clock.now().in_zone(paris), where paris is try clock.zone_of("Europe/Paris"). It has time, zone and local().
+[Popup]
+Popup(shows: Calendar(day), open: picking, close: hide()) { Button(label: "Pick a day", press: show()) }
+The program says when it is open. close is sent for Escape and for a press outside.
+[Placed]
+Words("3", look: [Placed(across: End, down: Start)]) directly in a Stack stands in its corner. Stretch fills that direction.
+[Pinned]
+Row(look: [Pinned(Bottom), Fill(Panel)]) { ... } stays at the edge of the window, and the page leaves room for it. Stick stays in the page.
+[Menu]
+look is for the button, and list for the box that opens.
+[Json]
+const people: List<Person> = try Json.read(text)    the type on the name says what to read
+In a text in the code, { and } of JSON are written \{ and \}.
+[Files]
+Names are looked for from the current folder. list gives bare names, without the folder.
+try with file = files.edit("scores.bin") { ... } opens one to change. create_new fails with AlreadyThere, add_to adds to the end.
+[Editor]
+try file.go_to(16)    byte 16, the first being 0. try file.read(4) gives the next 4 as Bytes, try file.write_bytes(b) writes over what is there.
+file.place and file.size are in bytes. file.cut(at: 100) drops the rest, file.keep() waits for the disk.
+[Bytes]
+bytes.number(at: 0, size: 4, order: Big) reads a number, Bytes.from_number(number: 500, size: 4, order: Little) writes one.
+"text".bytes, Bytes.from_list([80, 75])    make some. bytes[0] gives an Option of a number from 0 to 255.
+[words]
+Keeps only letters and digits: "-5, ok!" gives ["5", "ok"]. To keep the rest, use split(" ").
+[map_together]
+Results stand in the order of the list. In a test, a mock clock counts tasks side by side as one wait.
+[to_text]
+A half goes to the even digit: 2.345 with two places is 2.34.
+[goal]
+goal Shop "Sell tea."    goal Receipts in Shop "Prove what was bought."
+[rule]
+rule never_twice "A seat is never sold twice."    under a goal, or above the { of its fn; every rule needs a test
+In a type: rule not_empty "An order has a line." { lines.count > 0 }
+[choice]
+choice one_price "All seats cost the same. Dearer front seats lost: no arguments."    under a goal, or on a fn, type or value
+[module]
+module Shop for Shop    in shop.lid, after the goals
+[app]
+app Todo for Todo    in todo.lid, instead of module, when the program remembers something
+[state]
+state tasks: List<Task> = []    under app, or at the top of a view
+[action]
+action add(title: Text) fails Full { tasks = tasks.add(title) }    the only code that changes state
+[fn]
+fn price(tea: Tea, count: Int) -> Decimal { ... }    without a name: fn(x) { x + 1 }, which never says its result type
+[type]
+type Tea { name: Text  price: Decimal }    type Size = Small | Large(extra: Int)    type Email: Text "Why."
+Fields stand on lines of their own. Making a type whose rule is broken fails with Order.not_empty.
+[error]
+error Full(most: Int) "Only {most} fit."    all on one line; problem.message gives its words
+[const]
+const most = 5    in a function or in the file
+[var]
+var sum = 0    only inside a function; sum += 1 changes it
+[shared]
+fn add_line(shared basket: List<Line>, line: Line) { basket = basket.add(line) }    may change the caller's var
+add_line(shared basket, line)    add_line(basket: shared order.lines, line)    the call says it too. A failure changes nothing.
+[test]
+test price(tea, count: 2) == 5    test never_twice: sell(1) fails Sold    test for any n: Int { n + 0 == n }
+test { const files = Files.mock([:])  report(files) == [] }    the last line holds or not
+test after [add("a")] tasks.count == 1    test typing ["add a"] shows ["1. a"]    test doing [Press("Add")] shows ["a: off"]
+After typing, shows has one entry for each line typed. After doing, it has lines to be found
+on the screen, not all of them. A test beside the code cannot call main. More: lidra guide tests
+test never_negative: for any n: Int { size(n) >= 0 }    a name goes before for any
+[import]
+import total, Order from Orders    from orders.lid beside this file
+[export]
+export fn total(...) ...    other files can import it. Also before type, const and error.
+[mock]
+mock Bank at "https://..." { state ... action answer(request: Request) -> Answer { ... } }    in a tests file: lidra guide tests
+[swap]
+swap price_today with fn(_) { 4.50 } "The real one changes."    in a tests file, for the rest of that test
+[step]
+step "Ann presses Pay" { ... }    a named part of a test in a tests file
+[untested]
+fn ring() untested "Only a person can hear it." { ... }    leaves it out of lidra cover; never on code that keeps a rule
+[speed]
+speed "a year of orders" { totals(year) }    timed by lidra speed file.lid
+[keeps]
+fn sell(seat: Int) -> Sale keeps never_twice { ... }    links code to the rules and choices at the top of the file
+[fails]
+fn sell(seat: Int) -> Sale fails Sold, Closed { ... }    every error it can give back
+In a test: test sell(1) fails Sold
+[fail]
+if taken { fail Sold }    gives back an error. From main, its words go to standard error and the exit code is 1.
+[try]
+const sale = try sell(1)    passes any error on. One try covers all of its line.
+[match]
+match sell(1) { sale => sale.cost  Sold => 0 }    one branch for the result and one for each error
+match text { "add {title}" => ...  _ => ... }    "move {from} to {place}" works too: each gap ends where the text after it begins
+A call that gives nothing has only error branches: match save(x) { Full => { ... } }
+[if]
+if a > b { a } else { b }    if list[0] is Some(first) and first > 5 { ... }
+[else]
+found else 0    for an Option only. For an error, use match or try.
+[for]
+for name in names { ... }    for at, name in names { ... }    for n in 1 to 10 { ... }    for key, value in map { ... }
+[in]
+for name in names { ... }
+[while]
+while left > 0 { left -= 1 }    while true { if done { break } }
+[break]
+for n in names { if n == "" { break } }    leaves the loop
+[continue]
+for n in names { if n == "" { continue } }    goes on with the next
+[return]
+if names.is_empty() { return 0 }    only for leaving early. The last line is the result by itself.
+[with]
+with file = try files.open("a.txt") { for line in file.lines() { ... } }    closes it at the end, whatever happens
+[together]
+together { const a = left()  const b = right() }    runs the lines side by side, and a and b can be used after it
+For a list: names.map_together(work, limit: 4)
+[bug]
+found else bug "The list is never empty here."    stops the program: for what cannot happen
+[and]
+a and b    with or, use parentheses: (a and b) or c
+[or]
+a or b    with and, use parentheses: (a and b) or c
+[not]
+not names.is_empty()
+[is]
+task is Done    if task is Done(on) { ... }
+[to]
+1 to 10    10 included. Loop over it with for; it is not a list.
+[until]
+0 until 10    10 left out. Loop over it with for; it is not a list.
+[as]
+import total as sum from Orders    FileError as problem => problem.message
+[true]
+true
+[false]
+false
+[recursive]
+recursive fn size(tree: Tree) -> Int ends "Each call is given a smaller part." { ... }
+[ends]
+ends "Each call is given a smaller part."    on a recursive fn, after its result
+[view]
+view Row(task: Task) { Words(task.title) }    see: lidra guide screens
+[keyed]
+for task in tasks keyed task.id { Row(task) }    in a view, tells the rows apart

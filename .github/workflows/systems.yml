@@ -1,0 +1,142 @@
+# Lidra's tests on the systems it promises: docs/intent/systems.
+name: systems
+
+on:
+  schedule:
+    # Once a day, and only if something changed: see `changed`.
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      every:
+        description: Run every test, as before a release
+        type: boolean
+        default: false
+      tests:
+        description: Only these tests, such as "--test page --test time"
+        default: ""
+      inside:
+        description: Build LLVM into the tool on Windows, as for a release
+        type: boolean
+        default: false
+      system:
+        description: Where to run them. A Mac costs six times as much as Windows
+        type: choice
+        options: [windows, macos]
+        default: windows
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systems-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      any: ${{ steps.look.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: look
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != schedule ] || [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 90000 ]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Only when a person asks for it.
+  macos:
+    if: inputs.system == 'macos'
+    runs-on: macos-15
+    timeout-minutes: ${{ (inputs.every || inputs.tests) && 60 || 15 }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install --quiet tmux
+      - name: What libraries of other languages need
+        if: inputs.every || inputs.tests
+        run: |
+          brew install --quiet wabt go maven
+          rustup target add wasm32-wasip1
+          wasi=wasi-sdk-29.0-arm64-macos
+          curl -sSfLo wasi.tgz "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-29/$wasi.tar.gz"
+          echo "e11552913e3f99e834d7fe7da1bd081abaf764759ed76b6097a34c63fc83665e  wasi.tgz" | shasum -a 256 -c
+          tar xzf wasi.tgz -C "$RUNNER_TEMP"
+          rm wasi.tgz
+          echo "WASI_SDK_PATH=$RUNNER_TEMP/$wasi" >> "$GITHUB_ENV"
+      - run: npm install --global playwright@1.63 && playwright install chromium
+      - run: cargo build --tests
+      - name: The tests
+        env:
+          NODE_PATH: /opt/homebrew/lib/node_modules:/usr/local/lib/node_modules
+          EVERY: ${{ inputs.every }}
+          TESTS: ${{ inputs.tests }}
+          QUICK: >-
+            --test examples --test tool --test running --test outside --test saving --test jobs
+            --test terminal --test live --test page --test network --test time --test values --test same
+        run: if [ "$EVERY" = true ]; then cargo test --no-fail-fast; else cargo test --no-fail-fast ${TESTS:-$QUICK}; fi
+
+  windows:
+    needs: changed
+    if: needs.changed.outputs.any == 'true' && inputs.system != 'macos'
+    # Every test takes longer than one machine may, so four share them.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.every && '[0, 1, 2, 3]' || '[0]') }}
+    runs-on: windows-2025
+    timeout-minutes: ${{ (inputs.every || inputs.tests) && 90 || 25 }}
+    steps:
+      # The tests compare whole files, so Git must not change their line ends.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/clang
+      - name: What seals C libraries
+        shell: bash
+        run: |
+          wabt=wabt-1.0.39
+          curl -sSfLo wabt.tgz "https://github.com/WebAssembly/wabt/releases/download/1.0.39/$wabt-windows-x64.tar.gz"
+          echo "c2215e52d3beff6cc0b6496aaef652399327084b9709ac5ec037b910c311a6c9  wabt.tgz" | sha256sum -c
+          tar xzf wabt.tgz -C "$(cygpath "$RUNNER_TEMP")"
+          rm wabt.tgz
+          cygpath -w "$RUNNER_TEMP/$wabt/bin" >> "$GITHUB_PATH"
+          echo 'C:\Program Files\OpenSSL\bin' >> "$GITHUB_PATH"
+      - name: SQLite, which stands for a library that the system has
+        shell: bash
+        run: |
+          vcpkg install --triplet x64-windows sqlite3
+          from=$(cygpath "$VCPKG_INSTALLATION_ROOT")/installed/x64-windows to=$(cygpath "$RUNNER_TEMP")/sqlite
+          mkdir "$to"
+          cp "$from"/include/sqlite3*.h "$from/lib/sqlite3.lib" "$from/bin/sqlite3.dll" "$to"
+          own=$(cygpath -m "$to")
+          printf '%s\n' "CPATH=$own" "LIBRARY_PATH=$own" >> "$GITHUB_ENV"
+          cygpath -w "$to" >> "$GITHUB_PATH"
+      - run: npm install --global playwright@1.63 && playwright install chromium
+        shell: bash
+      - run: rustup target add wasm32-wasip1 x86_64-pc-windows-gnullvm
+        if: inputs.every || inputs.tests
+      # docs/intent/llvm, "What the tool holds".
+      - uses: ./.github/actions/inside
+        if: inputs.inside
+      - run: cargo build --tests
+      - name: The tests
+        shell: bash
+        env:
+          EVERY: ${{ inputs.every }}
+          PART: ${{ matrix.part }}
+          TESTS: ${{ inputs.tests }}
+          QUICK: >-
+            --test examples --test tool --test running --test outside --test saving --test jobs
+            --test terminal --test console --test windows --test window_windows --test native_windows --test page --test network --test time --test values --test same
+            --test clang --test agents
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          if [ "$EVERY" = true ]; then
+            mine=$(ls tests/*.rs | awk -v part="$PART" 'NR % 4 == part { sub(".*/", ""); sub("\\.rs$", ""); printf "--test %s ", $0 }')
+            if [ "$PART" = 0 ]; then mine="--bins $mine"; fi
+            echo "$mine"
+            cargo test --no-fail-fast $mine
+          else
+            cargo test --no-fail-fast ${TESTS:-$QUICK}
+          fi
