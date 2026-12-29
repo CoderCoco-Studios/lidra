@@ -252,3 +252,77 @@ fn a_file_that_cannot_be_written_leaves_the_line_to_the_person() {
     assert!(ran.out.contains("export PATH=") && ran.out.contains("Please add this line"), "{}", ran.out);
     assert!(folder.0.join("home").join(TOOL).exists());
 }
+
+/// A folder with the scripts of a release, its files and one commit. In it `npx` stands in for
+/// git-cliff, and answers with the version that `says` holds.
+#[cfg(not(windows))]
+fn releasing(says: &str) -> Folder {
+    let folder = Folder::new();
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in ["release", "bin"] {
+        fs::create_dir_all(folder.0.join(name)).unwrap();
+    }
+    for file in ["release/version.sh", "release/notes.sh", "Cargo.toml", "Cargo.lock", "cliff.toml"] {
+        fs::copy(here.join(file), folder.0.join(file)).unwrap();
+    }
+    folder.write("bin/npx", format!("#!/bin/sh\necho \"$@\" >asked\necho {says}\n"));
+    let set_up = "chmod +x bin/npx; git init -q .; git -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m 'feat: a thing'";
+    assert!(Command::new("sh").args(["-c", set_up]).current_dir(&folder.0).status().unwrap().success());
+    folder
+}
+
+#[cfg(not(windows))]
+fn script(folder: &Folder, line: &str) -> Ran {
+    let path = format!("{}:{}", folder.0.join("bin").display(), std::env::var("PATH").unwrap());
+    ran(Command::new("sh").args(["-c", line]).current_dir(&folder.0).env("PATH", path))
+}
+
+// @spec SYS-056
+#[test]
+#[cfg(not(windows))]
+fn a_release_takes_its_version_from_the_changes_or_the_owner() {
+    let folder = releasing("v0.2.0");
+    // Nothing is released yet.
+    assert_eq!(script(&folder, "release/version.sh next major").out, format!("{THIS}\n"));
+
+    assert_eq!(script(&folder, "git tag v0.1.0").code, 0);
+    assert_eq!(script(&folder, "release/version.sh next").out, "0.2.0\n");
+    assert!(!fs::read_to_string(folder.0.join("asked")).unwrap().contains("--bump "));
+    assert_eq!(script(&folder, "release/version.sh next patch").out, "0.2.0\n");
+    assert!(fs::read_to_string(folder.0.join("asked")).unwrap().ends_with("--bump patch\n"));
+    assert_eq!(script(&folder, "release/version.sh next 7").code, 1);
+
+    assert_eq!(script(&folder, "git tag v0.2.0").code, 0);
+    let ran = script(&folder, "release/version.sh next");
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("Nothing has changed since v0.2.0"), "{}", ran.err);
+}
+
+// @spec SYS-057
+#[test]
+#[cfg(not(windows))]
+fn a_version_is_written_where_the_tool_reads_its_own() {
+    let folder = releasing("");
+    let both = || ["Cargo.toml", "Cargo.lock"].map(|file| fs::read_to_string(folder.0.join(file)).unwrap());
+    let old = both();
+    assert_eq!(script(&folder, "release/version.sh set 1.2").code, 1);
+    assert_eq!(both(), old);
+    assert_eq!(script(&folder, "release/version.sh set 98.7.6").err, "");
+    let own = |version: &str| format!("name = \"lidra\"\nversion = \"{version}\"\n");
+    assert_eq!(both(), old.map(|text| text.replace(&own(THIS), &own("98.7.6"))));
+    assert!(both().iter().all(|text| text.contains("98.7.6")));
+}
+
+// @spec SYS-058
+#[test]
+#[cfg(not(windows))]
+fn a_release_says_what_is_new_with_or_without_a_summary() {
+    let folder = releasing("");
+    folder.write("changes.md", "- A thing");
+    folder.write("summary.md", "Lidra can do a thing.");
+    let with = script(&folder, "release/notes.sh changes.md summary.md").out;
+    assert!(with.starts_with("Lidra can do a thing.\n<details>") || with.starts_with("Lidra can do a thing.\n\n<details>"), "{with}");
+    assert!(with.contains("\n\n- A thing\n</details>\n"), "{with}");
+    let without = script(&folder, "release/notes.sh changes.md none.md").out;
+    assert!(without.starts_with("What changed is listed below.\n\n<details>") && without.contains("- A thing"), "{without}");
+}

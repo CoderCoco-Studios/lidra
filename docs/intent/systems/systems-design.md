@@ -112,7 +112,28 @@ who can change the release itself. `LIDRA_FROM` names another address to fetch f
 [Lidra's license](../../../LICENSE-EXCEPTION.md) asks whoever hands out a changed Lidra, or offers it over a network, to give its source under the same license. Its exception leaves
 programs written in Lidra to their authors, though parts of Lidra are inside them.
 
-GitHub builds the files when a tag such as `v0.1.0` is pushed, and tries the install line on machines that have no Clang. The release stays a draft until the owner publishes it.
+The owner starts a release by hand on GitHub, from `main`. They can say which number of the version to raise, or leave it to the changes:
+
+```mermaid
+flowchart LR
+  B["Run workflow"] --> V["Version and changelog,<br/>from the commits"]
+  V --> S["Summary,<br/>by Claude"]
+  V --> T["Build, then try the install line<br/>on machines without Clang"]
+  S --> D["Draft"]
+  T --> D
+  D -->|the owner publishes| P["Release and its tag"]
+```
+
+| Commits since the last release | Version |
+|---|---|
+| Only fixes and the like | 0.1.0 to 0.1.1 |
+| A new feature, or a change that breaks programs | 0.1.0 to 0.2.0 |
+| Any, where the owner picks `major` | 0.1.0 to 1.0.0 |
+
+The first release has the version that the tool has already. The text of a release is the summary, with every change folded away under it. Claude writes the summary from the changelog, with the owner's
+Claude subscription, whose token GitHub keeps as the secret `CLAUDE_CODE_OAUTH_TOKEN`. Without it, or if Claude fails, the release says only what changed, change by change. The new version goes into `main` as a commit once the trials pass.
+
+A published release can also be fetched with `gh release download --repo CoderCoco-Studios/lidra`.
 
 The tool holds [what it builds programs with](../llvm/llvm-design.md). Only programs that import C, Rust or Go libraries need more:
 
@@ -177,6 +198,9 @@ month [R6]. A quick set on Windows is about 0.20 USD, so a month in which `main`
 | License | AGPL 3 or later, with an exception for programs, as GCC has | Apache 2.0, as LLVM has | Somebody could sell a changed Lidra and keep the changes secret |
 | | | AGPL alone | Every program holds parts of Lidra, so its author would have to give out its source |
 | | | One that forbids selling | Companies could not use it, and it would not be open source |
+| Starting a release | A button on GitHub, which leaves a draft | Pushing a tag | The version would have to be put into the code by hand first, and a tag stays behind when a trial fails |
+| | | Publishing at once | Nobody would have seen the summary or the files before everybody can fetch them |
+| Text of a release | A summary by Claude over the list of changes | The list alone | It is made of commit subjects, which say little to those who only write Lidra |
 | Signing | Later, and by the author's own certificate | From the start | It costs money every month before anybody downloads anything |
 
 ## Open Questions & Future Decisions

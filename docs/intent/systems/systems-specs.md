@@ -45,9 +45,12 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 - [x] **SYS-045**: When `lidra version` is used, the tool shall print `lidra` and its version, and nothing else.
 - [x] **SYS-046**: If this version is the newest, or there is no download for this system, then `lidra upgrade` shall say so and change nothing.
 - [x] **SYS-047**: Where `LIDRA_FROM` names an address, the install line and `lidra upgrade` shall fetch from there. They shall take `http` only from this machine.
-- [ ] **SYS-048**: When a version's tag is pushed, GitHub shall build the files of the release, install them on machines without Clang, run a sample there, and leave the release as a draft.
-- [x] **SYS-049**: If the tag's version is not the tool's own, or the Linux tool needs a newer glibc than 2.34, then no release shall be made.
+- [ ] **SYS-048**: When the owner starts a release, GitHub shall build the files of the release, install them on machines without Clang, run a sample there, and leave the release as a draft.
+- [x] **SYS-049**: If the release's version is not the tool's own, or the Linux tool needs a newer glibc than 2.34, then no release shall be made.
 - [x] **SYS-053**: Every download shall hold Lidra's license, its exception for programs, and the notices of the work of others inside.
+- [ ] **SYS-056**: The version of a release shall follow from the commits since the last one, or from the number the owner picks to raise. The first release shall have the tool's own version. If no commit since the last release counts, then no release shall be made.
+- [ ] **SYS-057**: When the trials of a release pass, its version shall be in `main`, where the tool reads its own.
+- [ ] **SYS-058**: The text of a release shall be a summary by Claude and every change under it. If there is no summary, then the release shall be made without one.
 - [x] **SYS-042**: If Clang is missing on Windows, then the tool shall name the package that brings its headers and libraries too.
 - [x] **SYS-043**: `lidra build --sign` shall sign the program with the author's certificate through the system's own tools, and fail when there is none.
 - [x] **SYS-044**: The tool shall never read a certificate or a password from a file of the program.
