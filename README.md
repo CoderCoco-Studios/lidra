@@ -65,6 +65,10 @@ This is version 0.1. It works, and it will still change in ways that break progr
 
 Open an [issue](https://github.com/CoderCoco-Studios/lidra/issues). For a security hole, see [SECURITY.md](SECURITY.md). To change Lidra itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Thanks
+
+Lidra is inspired by [Linked-Intent Development](https://github.com/jszmajda/lid) (LID) by Jess Szmajda, a way of working with AI agents in which the intent comes before the code and stays linked to it. Lidra takes that idea into the language itself, and is built with LID too.
+
 ## License
 
 Lidra is free software under the [GNU AGPL, version 3 or later](LICENSE), with [an exception](LICENSE-EXCEPTION.md): programs that you write in Lidra are yours, under any terms,
