@@ -203,9 +203,10 @@ jobs:
           Lidra-Does build calculator_screen.lid --page
           # An app in a window needs no compiler either.
           $code = [IO.File]::ReadAllText("$PWD\calculator_screen.lid") -replace '(?m)^app .*$', '$0 on native window, window'
-          [IO.File]::WriteAllText("$PWD\windowed.lid", $code)
-          Lidra-Does build windowed.lid
-          if (-not (Test-Path windowed_window\windowed.exe)) { throw 'There is no app in a window.' }
+          New-Item -ItemType Directory windowed | Out-Null
+          [IO.File]::WriteAllText("$PWD\windowed\calculator_screen.lid", $code)
+          Lidra-Does build windowed/calculator_screen.lid
+          if (-not (Test-Path windowed\calculator_screen_window\calculator_screen.exe)) { throw 'There is no app in a window.' }
           Lidra-Does upgrade
           Stop-Process $server.Id
 
