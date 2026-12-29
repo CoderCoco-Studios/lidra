@@ -41,3 +41,4 @@ Design: [native-design.md](native-design.md). `[x]` implemented, `[ ]` to do, `[
 - [x] **NATIVE-048**: The words of a tab without a picture shall stand in the middle of it, also beside a tab with one.
 - [x] **NATIVE-049**: A button shall be at least 56 points wide, as on the page, so that buttons with one letter are alike.
 - [ ] **NATIVE-050**: Where the app sets no theme, a window on Windows shall have the background of the system's own apps, in light and dark.
+- [ ] **NATIVE-051**: When the person presses Enter in a field on Windows or leaves it, the program shall first have every letter typed before that.

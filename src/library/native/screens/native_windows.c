@@ -279,16 +279,22 @@ static void wn_switched(wn_hearer *it, void *from, void *given) {
   WN(wn_of(el->made)->box, WN_SWITCH, 6, (void *, bool *), &on);
   if (on != (wn_of(el->made)->on == 1)) wn_of(el->made)->on = on, nt_pressed(it->id, 0);
 }
-static void wn_typed(wn_hearer *it, void *from, void *given) {
-  nt_made *made = wn_made(it->id);
-  if (!made) return;
-  bool secret = wn_of(made)->secret == wn_of(made)->box;
-  if (secret != it->part) return;
-  char *words = secret ? wn_reads(wn_of(made)->box, &WN_SECRET, 6) : wn_reads(wn_of(made)->box, &WN_FIELD, 6);
-  nt_typed(it->id, words);
+static void wn_takes(int id, nt_made *made) {
+  char *words = wn_reads(wn_of(made)->box, wn_of(made)->secret == wn_of(made)->box ? &WN_SECRET : &WN_FIELD, 6);
+  nt_typed(id, words);
   free(words);
 }
-static void wn_focused(wn_hearer *it, void *from, void *given) { nt_focused(it->id, it->part); }
+static void wn_typed(wn_hearer *it, void *from, void *given) {
+  nt_made *made = wn_made(it->id);
+  if (made && (wn_of(made)->secret == wn_of(made)->box) == it->part) wn_takes(it->id, made);
+}
+/* A field tells of its last letters later than of the key or the focus after them.
+   @spec NATIVE-051 */
+static void wn_focused(wn_hearer *it, void *from, void *given) {
+  nt_made *made = wn_made(it->id);
+  if (made && !it->part) wn_takes(it->id, made);
+  nt_focused(it->id, it->part);
+}
 static int wn_key_of(void *given) {
   int key = 0;
   WN(given, WN_KEY, 6, (void *, int *), &key);
@@ -296,7 +302,7 @@ static int wn_key_of(void *given) {
 }
 static void wn_entered(wn_hearer *it, void *from, void *given) {
   nt_made *made = wn_made(it->id);
-  if (made && wn_key_of(given) == VK_RETURN && !wn_of(made)->lines) nt_entered(it->id);
+  if (made && wn_key_of(given) == VK_RETURN && !wn_of(made)->lines) wn_takes(it->id, made), nt_entered(it->id);
 }
 static void wn_slid(wn_hearer *it, void *from, void *given) {
   nt_made *made = wn_made(it->id);
