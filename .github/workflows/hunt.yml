@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [3296ad9, c6f7f6e, 858eefd, 5104b28]
+        code: [5104b28]
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
@@ -36,7 +36,7 @@ jobs:
       - name: Again and again
         shell: bash
         run: |
-          for i in $(seq 12); do
+          for i in $(seq 7); do
             echo "== $i"
             cargo test --test native_windows tabs_choices 2>&1 | grep -E " left: |^test tabs" || true
           done
@@ -46,4 +46,4 @@ jobs:
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object Message
           $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
           Get-ChildItem C:\dumps
-          if (Test-Path $cdb) { Get-ChildItem C:\dumps\*.dmp | Select-Object -First 3 | ForEach-Object { & $cdb -z $_.FullName -y 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols' -c '!analyze -v; ~*kn 40; q' | Select-Object -Last 260 } }
+          if (Test-Path $cdb) { Get-ChildItem C:\dumps\*.dmp | Select-Object -First 2 | ForEach-Object { & $cdb -z $_.FullName -y 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols' -c '.exr -1; !analyze -v; .foreach /pS 0 (p { dps @rsp L1 }) { }; q' } }
