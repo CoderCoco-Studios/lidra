@@ -278,5 +278,5 @@ fn an_app_lists_a_native_window() {
     assert!(refused.err.contains("Picker cannot be shown on native window, which this app says it runs on"), "{}", refused.err);
     folder.write("try.lid", DESK.replace("native window, ", ""));
     let run = folder.lidra(&["run", "try.lid", "--on", "native", "window"]);
-    assert_eq!((run.code, run.err.contains("This program does not run on native window. It runs on page.")), (2, true), "{}", run.err);
+    assert_eq!((run.code, run.err.contains("This program does not run on native window. It runs on page.\n  try: in the app line of the program, write on page, native window\n")), (2, true), "{}", run.err);
 }

@@ -81,8 +81,8 @@ fn the_person_picks_among_the_layers_that_the_app_lists() {
     let is = |ran: Ran, code: i32, err: &str| assert_eq!((ran.code, ran.err.as_str()), (code, err));
     let page = app_on("");
     is(run_on(&page, None), 0, "");
-    is(run_on(&page, Some("terminal")), 2, "This program does not run on terminal. It runs on page.\n");
-    is(run_on(&page, Some("lines")), 2, "This program does not run on lines. It runs on page.\n");
+    is(run_on(&page, Some("terminal")), 2, "This program does not run on terminal. It runs on page.\n  try: in the app line of the program, write on page, terminal\n");
+    is(run_on(&page, Some("lines")), 2, "This program does not run on lines. It runs on page.\n  try: in the app line of the program, write on page, terminal\n");
     let both = app_on(" on page, terminal");
     is(run_on(&both, None), 0, "");
     is(run_on(&both, Some("paper")), 2, "This program does not run on paper. It runs on page, terminal or lines.\n");

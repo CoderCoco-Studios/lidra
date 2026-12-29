@@ -41,7 +41,7 @@ pub struct Controls {
 /// Fetches Microsoft's files, unless this machine has them.
 // @spec NATIVE-047
 pub fn controls() -> Result<Controls, String> {
-    let home = crate::shared::names::cache().join("windows").join(format!("controls-{VERSION}-{}", std::env::consts::ARCH));
+    let home = crate::shared::names::cache().join("windows").join(format!("winui-{VERSION}-{}", std::env::consts::ARCH));
     let made: Result<(), String> = filled(&home, |half| {
         eprintln!("Fetching Microsoft's controls, about 60 MB, which happens once");
         let files = half.join("files");
@@ -58,13 +58,12 @@ pub fn controls() -> Result<Controls, String> {
         }
         // The controls look up their own looks under this name beside the program.
         fs::copy(files.join("Microsoft.UI.Xaml.Controls.pri"), files.join("resources.pri")).map_err(cannot(&files))?;
-        let manifest = half.join("app.manifest");
-        fs::write(&manifest, manifest_of(&classes)).map_err(cannot(&manifest))?;
-        fs::write(half.join("app.rc"), "1 24 \"app.manifest\"\n").map_err(cannot(half))?;
-        link(half).map(Ok)
+        let manifest = half.join("app.res");
+        fs::write(&manifest, resource(&manifest_of(&classes))).map_err(cannot(&manifest))?;
+        Ok(Ok(()))
     })?;
     made?;
-    Ok(Controls { files: home.join("files"), linked: home.join("app.o") })
+    Ok(Controls { files: home.join("files"), linked: home.join("app.res") })
 }
 
 /// Windows finds what a program uses of Microsoft's files by a list inside the program.
@@ -85,13 +84,20 @@ fn manifest_of(classes: &str) -> String {
     manifest + "</assembly>\n"
 }
 
-fn link(half: &Path) -> Result<(), String> {
-    let said = Command::new("windres").args(["app.rc", "app.o"]).current_dir(half).output();
-    match said {
-        Ok(done) if done.status.success() => Ok(()),
-        Ok(done) => Err(format!("windres could not read Lidra's list of Microsoft's controls. That is a fault in Lidra or its setup, not in your file.\n{}", String::from_utf8_lossy(&done.stderr).trim_end())),
-        Err(why) => Err(crate::compiler::output::build::no_clang(&why)),
-    }
+/// The manifest as a file of resources, which the linker puts into a program.
+// @spec LLVM-001
+fn resource(manifest: &str) -> Vec<u8> {
+    // Each has the length of what it holds and of this head, what it is and its number, both
+    // marked as numbers, and then its version, flags, language, version and notes.
+    let head = |holds: usize, kind: u16, number: u16, flags: u16| {
+        let mut head = [holds as u32, 32].map(u32::to_le_bytes).concat();
+        head.extend([0xFFFF, kind, 0xFFFF, number, 0, 0, flags, 0, 0, 0, 0, 0].map(u16::to_le_bytes).concat());
+        head
+    };
+    // An empty one begins the file. A manifest is of kind 24, and a program's own has the number 1.
+    let mut made = [head(0, 0, 0, 0), head(manifest.len(), 24, 1, 0x30), manifest.into()].concat();
+    made.resize(made.len().next_multiple_of(4), 0);
+    made
 }
 
 /// Fetches one package, and unpacks it. One that is not as Lidra knows it is not used.
@@ -166,5 +172,15 @@ mod tests {
         let classes = "<InProcessServer><Path>A.dll</Path><ActivatableClass ActivatableClassId=\"A.One\" ThreadingModel=\"both\" /></InProcessServer><InProcessServer><Path>Microsoft.Web.WebView2.Core.dll</Path><ActivatableClass ActivatableClassId=\"B\" /></InProcessServer>";
         let made = manifest_of(classes);
         assert!(made.ends_with("<file name=\"A.dll\">\n<activatableClass name=\"A.One\" threadingModel=\"both\" xmlns=\"urn:schemas-microsoft-com:winrt.v1\"/>\n</file>\n</assembly>\n"), "{made}");
+    }
+
+    // @spec LLVM-001
+    #[test]
+    fn a_list_is_a_file_of_resources_without_another_tool() {
+        let made = resource("<list>");
+        let begins = [0, 0, 0, 0, 32, 0, 0, 0, 0xFF, 0xFF, 0, 0, 0xFF, 0xFF, 0, 0];
+        assert_eq!((&made[..16], &made[16..32]), (&begins[..], &[0; 16][..]));
+        assert_eq!(made[32..56], [6, 0, 0, 0, 32, 0, 0, 0, 0xFF, 0xFF, 24, 0, 0xFF, 0xFF, 1, 0, 0, 0, 0, 0, 0x30, 0, 0, 0]);
+        assert_eq!(&made[56..], b"\0\0\0\0\0\0\0\0<list>\0\0");
     }
 }

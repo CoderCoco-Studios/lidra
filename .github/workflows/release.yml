@@ -201,6 +201,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'The built program failed.' }
           Lidra-Does build hello.lid --wasm
           Lidra-Does build calculator_screen.lid --page
+          # An app in a window needs no compiler either.
+          $code = [IO.File]::ReadAllText("$PWD\calculator_screen.lid") -replace '(?m)^app .*$', '$0 on native window, window'
+          [IO.File]::WriteAllText("$PWD\windowed.lid", $code)
+          Lidra-Does build windowed.lid
+          if (-not (Test-Path windowed_window\windowed.exe)) { throw 'There is no app in a window.' }
           Lidra-Does upgrade
           Stop-Process $server.Id
 

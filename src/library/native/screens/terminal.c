@@ -23,6 +23,13 @@ static bool pick_layer(const char *const *names, int count) {
     fprintf(stderr, "This program does not run on %s. It runs on ", asked);
     for (int i = 0; i < count; i++) fprintf(stderr, "%s%s", i == 0 ? "" : i + 1 == count && !lines ? " or " : ", ", names[i]);
     fprintf(stderr, "%s.\n", lines ? " or lines" : "");
+    const char *adds = strcmp(asked, "lines") ? asked : "terminal";
+    for (int i = 0; i < 6; i++) {
+      if (i == 2 || i == 4 || strcmp(all[i], adds)) continue;
+      fprintf(stderr, "  try: in the app line of the program, write on ");
+      for (int j = 0; j < count; j++) fprintf(stderr, "%s, ", names[j]);
+      fprintf(stderr, "%s\n", adds);
+    }
     return false;
   }
   while (strcmp(all[layer], asked)) layer++;
