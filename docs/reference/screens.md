@@ -19,6 +19,7 @@ The same views run as a page in the browser, in a window of their own, and as ro
 - [Drag, files and keys](#drag-files-and-keys)
 - [Testing a screen](#testing-a-screen)
 - [Terminal views](#terminal-views)
+- [Where an app opens](#where-an-app-opens)
 - [In its own window](#in-its-own-window)
 - [With the computer’s own buttons](#with-the-computers-own-buttons)
 - [On an Android phone](#on-an-android-phone)
@@ -426,9 +427,44 @@ This is a small journal app, where the notes grow and you type at the bottom:
 
 Terminal views are tested on Linux only so far.
 
+## Where an app opens
+
+From version 0.2.0, Lidra picks the place each time the app starts, so you don’t need `--on` or an `on` in the code:
+
+```
+app Todo for Todo
+```
+
+A place that you name wins. Otherwise the app opens in its own window, or in the browser where no window can open:
+
+| Where the app starts | What opens |
+| --- | --- |
+| Windows | Its own window, or the browser on an older Windows without WebView2 |
+| Linux desktop | Its own window. Without WebKitGTK, the browser, and the terminal names the package to install |
+| macOS | The browser, until windows are built there |
+| A server, a container or SSH, with no desktop | No window. The app prints the address of its page |
+
+An app that shows a view drawn by JavaScript, such as the camera, opens in the browser everywhere, since a window can’t show those yet. So does an app with a JavaScript library that calls the browser.
+
+**To pick the place yourself:**
+
+| You write | What it does |
+| --- | --- |
+| `lidra run todo.lid --on page` | Opens it in the browser this time. If the app lists no places, `--on` takes any place that can show it |
+| `LIDRA_ON=page` | The same for a built program, which takes `page` or `window` |
+| `app Todo for Todo on page` | Always the browser |
+| `app Todo for Todo on terminal, page` | The first place is where it opens |
+
+**One build for both.** `lidra build todo.lid` makes one program, which picks the place on the computer it runs on. You still write `--page`, `--wasm` or `--android`, since your PC can’t know that you’re building for a phone or a website.
+
+**The computer’s own buttons stay a choice you write**, as `on native window`. Lidra doesn’t pick them for you, for two reasons:
+
+- They can’t show films, dragging or file pickers yet. Adding a film would change the look of the whole app.
+- On Windows, every built app would become a folder of about 56 MB instead of one file.
+
 ## In its own window
 
-An app can open in a window of its own instead of a browser tab. You name the place, and nothing else in your code changes:
+An app that names no place opens in a window of its own where it can. To name the window yourself, write it first in the line. Nothing else in your code changes:
 
 ```
 app Todo for Todo on window, page
