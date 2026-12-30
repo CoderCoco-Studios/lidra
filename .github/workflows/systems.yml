@@ -98,8 +98,6 @@ jobs:
           npm install --global playwright@1.63 && playwright install --with-deps chromium
       - uses: ./.github/actions/clang
       - uses: ./.github/actions/inside
-      # The tests of sealed libraries take the system's own WebAssembly library.
-      - run: echo "WASI_SDK_PATH=" >> "$GITHUB_ENV"
       - run: cargo build --tests
       - name: The tests
         env:
@@ -111,6 +109,8 @@ jobs:
             --test terminal --test page --test network --test time --test values --test numbers --test same --test clang --test agents
         run: |
           export NODE_PATH="$(npm root --global)"
+          # Sealed libraries take the system's own library for WebAssembly.
+          unset WASI_SDK_PATH
           if [ "$EVERY" = true ]; then
             mine=$(ls tests/*.rs | awk -v part="$PART" 'NR % 4 == part { sub(".*/", ""); sub("\\.rs$", ""); printf "--test %s ", $0 }')
             if [ "$PART" = 0 ]; then mine="--bins $mine"; fi
