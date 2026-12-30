@@ -177,7 +177,14 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
         listed: command == Command::BuildListed,
     })?;
     if command == Command::Run {
-        layers::ask_for(&mut trees, given);
+        let name = trees[1].module.as_ref().map_or("", |module| module.name.text.as_str());
+        let asked = given.first().is_some_and(|on| on == "--on") || std::env::var_os("LIDRA_ON").is_some_and(|on| !on.is_empty());
+        // @spec PKG-047
+        if !asked && libraries.builds(name) == ["page"] {
+            layers::ask_for(&mut trees, &["--on".into(), "page".into()]);
+        } else {
+            layers::ask_for(&mut trees, given);
+        }
     }
     // @spec PUB-013
     if std::env::var_os(packs::ONLY_SEALED).is_some() && !libraries.all_sealed(&trees) {

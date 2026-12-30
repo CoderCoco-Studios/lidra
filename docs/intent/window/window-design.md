@@ -23,7 +23,7 @@ app Todo for Todo on window, page
 
 ## When an app names no place
 
-Most apps list no layer. Such a program picks one each time it starts:
+Most apps list no layer. Such a program picks one each time it starts, but for `lidra run` in a [project that builds only a page](../packages/packages-design.md#what-lidra-build-makes):
 
 ```mermaid
 flowchart LR

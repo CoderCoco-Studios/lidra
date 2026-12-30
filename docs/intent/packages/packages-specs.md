@@ -40,5 +40,5 @@ prefix: PKG
 - [x] **PKG-044**: If nothing in the `builds` line can be built on this computer's system, then `lidra build` shall say so and exit with 1.
 - [x] **PKG-045**: If a `builds` line has `native` beside `linux`, `mac` or `windows`, then the checker shall reject it.
 - [x] **PKG-046**: Where the `builds` line lists `android`, `lidra check` shall refuse a program that cannot run on a phone or whose file has no `app` line.
-- [ ] **PKG-047**: Where the `builds` line lists only `page`, `lidra run` shall open an app that lists no layer on `page`, unless `--on` or `LIDRA_ON` names another.
+- [x] **PKG-047**: Where the `builds` line lists only `page`, `lidra run` shall open an app that lists no layer on `page`, unless `--on` or `LIDRA_ON` names another.
 - [x] **PKG-048**: When `lidra build` is given `--sign` or `--debug`, the tool shall make only the program for this computer.

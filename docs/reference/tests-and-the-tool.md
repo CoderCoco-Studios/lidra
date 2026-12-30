@@ -528,6 +528,7 @@ project Todo
 - **A flag replaces the line for one build.** `--page` makes only the page, and `--native` only the program for your computer. `--wasm` and `--android` work the same way.
 - **All or nothing.** `lidra check` looks at everything in the line. If one can’t be built, it names the line of code in the way, and `lidra build` writes nothing.
 - **Windows programs are built on Windows, and Linux ones on Linux.** Lidra says which ones are left to build elsewhere.
+- **Only `page` in the line?** Then `lidra run` opens an app that names no place in the browser, not in a window. `--on` still picks another.
 
 ## A program as WebAssembly
 
