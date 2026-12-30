@@ -71,10 +71,10 @@ Tests can still ask what differs on purpose: `settings.system`.
 native: linux, mac. not windows: c "readline" is not there (shell.lid:4)
 ```
 
-It knows this from the package, not by trying: a C library `from system` is not there on Windows, and npm's packages name their systems. As with `builds page`, a program that must run somewhere says so in `packages.lid`, and then `lidra check` refuses:
+It knows this from the package, not by trying: a C library `from system` is not there on Windows, and npm's packages name their systems. As with `builds page`, a program that must run somewhere says so in `project.lid`, and then `lidra check` refuses:
 
 ```
-packages for Shell
+project Shell
   builds linux, mac, windows
 ```
 
@@ -159,7 +159,7 @@ get a warning at first [R4]. So Lidra itself starts unsigned, with the install l
 bought when many people download it.
 
 `lidra build shop.lid --sign` signs with the author's own certificate, through the system's tools: `codesign` and Apple's check on macOS, `signtool` on Windows. The certificate stays in
-the system's own store, and the Apple account in the keychain under the name `lidra`. A certificate or password in `packages.lid` is an error.
+the system's own store, and the Apple account in the keychain under the name `lidra`. A certificate or password in `project.lid` is an error.
 
 ## How it is tested
 

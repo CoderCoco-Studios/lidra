@@ -84,7 +84,7 @@ Another function of the same crate then needs no new build. Cargo compiles it to
 - **A crate with `access Network`, threads, or C code that does not compile to WebAssembly runs in a helper**, which is the same bridge
   compiled as a small program. Nothing holds it to its `access` lines there, and `lidra check` says so.
 - **`unsafe`** links the bridge into the program. A panic is still caught there; a memory fault is not.
-- **A crate's features** stand under its line in `packages.lid`: `features "png", "jpeg"`.
+- **A crate's features** stand under its line in `project.lid`: `features "png", "jpeg"`.
 - **A sealed crate makes one call at a time.** With `together` it runs in a helper, where calls that hold no value of the crate run at once.
 - **What Rust refuses** is left out of the bridge, and asking for it shows Rust's reason.
 - **Build scripts of crates run** when Cargo builds them, as they do in any Rust program.

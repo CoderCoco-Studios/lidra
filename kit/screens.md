@@ -116,7 +116,7 @@ test doing [
   `lidra build shopping.lid` makes a folder, `shopping_window`, that is handed on whole.
 - **On an Android phone:** `app Shopping for Shopping on phone, window`, and
   `lidra run shopping.lid --on phone` puts it on the phone that is plugged in, with the
-  phone's own buttons. With `app "com.example.shopping" 1.0.0` in `packages.lid`,
+  phone's own buttons. With `app "com.example.shopping" 1.0.0` in `project.lid`,
   `lidra build shopping.lid --android` writes the files to hand out. A phone may end an
   app that is out of sight. Lidra brings it back as it was, and the step `SetAside` tests it.
 - **As a web page:** `lidra run shopping.lid --on web` shows it running in the browser alone, and

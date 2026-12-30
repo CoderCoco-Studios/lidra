@@ -45,7 +45,7 @@ and the page was there after about a quarter of a second.
 | Part | Where it comes from |
 |---|---|
 | Name in the title bar | The `title` of the `Page` shown |
-| Icon, and name in the system's lists | The `app` lines in `packages.lid`, as the [phones design](../phones/phones-design.md) says |
+| Icon, and name in the system's lists | The `app` lines in `project.lid`, as the [phones design](../phones/phones-design.md) says |
 | Size and place | Those it had last time. The first time, 1000 by 700 points, or the screen if that is smaller. On Linux only the size, since GTK leaves the place to the system |
 | Menu bar on a Mac | The usual menus, and one called Actions with every `Shortcut` shown, by its label and keys |
 | Closing it | Ends the program, as closing the page does, but at once |

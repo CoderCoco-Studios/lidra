@@ -22,7 +22,7 @@ pub enum Target {
     Phone,
 }
 
-/// What `packages.lid` and `lidra check` call each.
+/// What `project.lid` and `lidra check` call each.
 pub const TARGETS: [(&str, Target); 2] = [("page", Target::Page), ("wasm", Target::CommandLine)];
 
 pub const HOST: &str = include_str!("../../library/native/wasm/host.h");

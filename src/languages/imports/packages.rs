@@ -1,4 +1,4 @@
-//! `packages.lid`: the packages of a program in other languages, their lock, and
+//! `project.lid`: the packages of a program in other languages, their lock, and
 //! the runtimes they need.
 
 use crate::compiler::ast::problem::{show, Problem};
@@ -20,7 +20,7 @@ pub use fetch::*;
 pub use file::*;
 pub use files::*;
 
-pub const FILE: &str = "packages.lid";
+pub const FILE: &str = "project.lid";
 pub const LOCK: &str = "packages.lock";
 
 /// What the helper is called where the packages are.
@@ -295,7 +295,7 @@ pub fn needs_line(runtime: &str) -> String {
     format!("needs {runtime} {}", need_here(runtime).version)
 }
 
-/// The package file of a folder. One that has none gets its name from its program.
+/// The project's file of a folder. One that has none gets its name from its program.
 pub fn open(folder: &Path) -> Result<Packages, String> {
     let path = folder.join(FILE);
     if let Ok(text) = fs::read_to_string(&path) {
@@ -312,7 +312,7 @@ pub fn open(folder: &Path) -> Result<Packages, String> {
         [one] => module(one).map(|program| Packages { program, ..Packages::default() }),
         _ => None,
     }
-    .ok_or_else(|| format!("This folder has no {}, and no one program to start it for.\n  try: write {} with the line: packages for Shop", FILE, FILE))
+    .ok_or_else(|| format!("This folder has no {}, and no one program to start it for.\n  try: write {} with the line: project Shop", FILE, FILE))
 }
 
 #[cfg(test)]

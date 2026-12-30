@@ -53,10 +53,10 @@ OK: 3 goals, 12 functions, 9 tests
 native: yes. page: no, sharp needs Node's fs (blog.lid:3). wasm: no, it has a Screen
 ```
 
-Only `build` and `run` refuse. A program that must stay able to run there says so in `packages.lid`, and then `check` refuses too:
+Only `build` and `run` refuse. A program that must stay able to run there says so in `project.lid`, and then `check` refuses too:
 
 ```
-packages for Blog
+project Blog
   builds page
 ```
 

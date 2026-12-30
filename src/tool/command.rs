@@ -96,7 +96,7 @@ lidra speed file.lid   times each speed in it, beside its last time here
 lidra record file.lid name
                          runs the tests that use the recording of that name with
                          the real service, and keeps what it says in recordings
-lidra add js name        adds a package of another language to packages.lid, in its
+lidra add js name        adds a package of another language to project.lid, in its
                          newest version (or the one written after its name)
 lidra add c name 1.2 from address
                          adds a C library from its source: an https address or a

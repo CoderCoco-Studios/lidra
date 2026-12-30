@@ -20,7 +20,7 @@ export default made;
 
 fn program(names: &str, code: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"no-types-here\" 1.0.0 from \"kit\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"no-types-here\" 1.0.0 from \"kit\"\n");
     fs::create_dir(folder.0.join("kit")).unwrap();
     folder.write("kit/package.json", r#"{"name":"no-types-here","version":"1.0.0","type":"module","exports":"./index.js"}"#);
     folder.write("kit/index.js", CODE);
@@ -142,7 +142,7 @@ fn a_better_source_takes_the_place_of_a_guess() {
     checked(&folder);
     let text = fs::read_to_string(folder.0.join(FILE)).unwrap();
     fs::write(folder.0.join(FILE), text.replacen("guess", "ai \"the README\"", 1)).unwrap();
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"no-types-here\" 1.1.0 from \"kit\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"no-types-here\" 1.1.0 from \"kit\"\n");
     folder.write("kit/package.json", r#"{"name":"no-types-here","version":"1.1.0","type":"module","exports":{"types":"./index.d.ts","default":"./index.js"}}"#);
     folder.write("kit/index.d.ts", "export function shout(text: string): string;\nexport function twice(n: number): number;\n");
     checked(&folder);

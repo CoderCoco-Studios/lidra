@@ -357,7 +357,7 @@ fn sqlite3_column_text(stmt: Sqlite3Stmt, i_col: Int32) -> Option<Text>
 #[test]
 fn a_library_of_the_system_runs_in_a_helper() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  c \"sqlite3\" from system\n");
+    folder.write("project.lid", "project Try\n  c \"sqlite3\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/sqlite3.c.types.lid", format!("typings for c \"sqlite3\"\n\n{NOTES}"));
     let code = "\
@@ -390,7 +390,7 @@ fn main(terminal: Terminal) fails CError {
 #[test]
 fn check_names_a_system_that_a_library_is_not_there_on() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  c \"zlib\" from system\n");
+    folder.write("project.lid", "project Try\n  c \"zlib\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn zlibVersion() -> Text\n");
     folder.write("try.lid", format!("{TOP}\nimport zlibVersion from c \"zlib\" for Try\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(try zlibVersion())\n}}\n"));
@@ -398,10 +398,10 @@ fn check_names_a_system_that_a_library_is_not_there_on() {
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     let line = 1 + fs::read_to_string(folder.0.join("try.lid")).unwrap().lines().position(|line| line.starts_with("import zlib")).unwrap();
     assert!(ran.out.contains(&format!("\nnative: linux, mac. not windows: c \"zlib\" is not there (try.lid:{line}). page: no")), "{}", ran.out);
-    folder.write("packages.lid", "packages for Try\n  builds linux, windows\n  c \"zlib\" from system\n");
+    folder.write("project.lid", "project Try\n  builds linux, windows\n  c \"zlib\" from system\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
-    assert!(ran.err.contains("c \"zlib\" is not there on windows, and packages.lid says that the program must run there"), "{}", ran.err);
+    assert!(ran.err.contains("c \"zlib\" is not there on windows, and project.lid says that the program must run there"), "{}", ran.err);
 }
 
 // @spec CLIB-024
@@ -409,7 +409,7 @@ fn check_names_a_system_that_a_library_is_not_there_on() {
 #[test]
 fn a_built_program_has_its_helper_beside_it() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  c \"zlib\" from system\n");
+    folder.write("project.lid", "project Try\n  c \"zlib\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn compress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\nfn uncompress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\n");
     let code = "fn main(terminal: Terminal) fails CError, NotText {\n  const small = try compress(room: 100, source: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\".bytes)\n  const again = try uncompress(room: 100, source: small)\n  terminal.print(\"{small.count} {again.count}\")\n}\n";
@@ -1056,7 +1056,7 @@ fn a_mock_runs_the_function_that_a_c_library_would() {
 #[test]
 fn sqlite_asks_the_program() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  c \"sqlite3\" from system\n");
+    folder.write("project.lid", "project Try\n  c \"sqlite3\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     let more = "fn sqlite3_set_authorizer(db: Sqlite3, x_auth: fn(data = None, what: Int32, first: Option<Text>, second: Option<Text>, database: Option<Text>, by: Option<Text>) -> Int32 fails if SQLITE_DENY kept by db, data = None) fails unless 0\nfn sqlite3_exec(db: Sqlite3, sql: Text, each: fn(data = None, columns: Int32, values = None, names = None) -> Int32 fails if 1, data = None, errmsg = None) fails unless 0, says sqlite3_errmsg(db)\n";
     folder.write("typings/sqlite3.c.types.lid", format!("typings for c \"sqlite3\"\n\n{NOTES}{more}"));

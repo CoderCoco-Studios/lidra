@@ -26,7 +26,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use wasm::Target;
 
-/// What keeps a program from being built where its packages file says it must be, and
+/// What keeps a program from being built where its project's file says it must be, and
 /// for phones if it has that layer.
 pub fn bars_where_it_must_build(checked: &checker::Checked, libraries: &Libraries, drawn: bool, path: &str) -> Vec<Problem> {
     let mut problems = Vec::new();
@@ -37,7 +37,7 @@ pub fn bars_where_it_must_build(checked: &checker::Checked, libraries: &Librarie
     }
     for (system, _) in packages::SYSTEMS.iter().filter(|(system, _)| libraries.must_build(name, system)) {
         let not = libraries.not_there(checked, system, Path::new(path));
-        problems.extend(not.into_iter().map(|(span, library)| Problem::new(span, format!("{library} is not there on {system}, and packages.lid says that the program must run there"))));
+        problems.extend(not.into_iter().map(|(span, library)| Problem::new(span, format!("{library} is not there on {system}, and project.lid says that the program must run there"))));
     }
     // @spec PHONE-008
     if problems.is_empty() && drawn && layers::chosen(&checked.world).contains(&"phone") {
@@ -130,7 +130,7 @@ pub fn for_phone(command: &Command, given: &[String], checked: &checker::Checked
     let whole = android::Whole { app: &app, reaches, folder: path.parent().unwrap_or(Path::new("")) };
     if *command != Command::Run && libraries.app().is_none() {
         let line = format!("app \"com.example.{}\" 1.0.0", name.to_lowercase());
-        return Err(format!("An app that is handed out needs an identity of its own, which never changes, and a version.\n  try: in {} beside the program, under packages for {name}, the line {line}", packages::FILE).into());
+        return Err(format!("An app that is handed out needs an identity of its own, which never changes, and a version.\n  try: in {} beside the program, under project {name}, the line {line}", packages::FILE).into());
     }
     android::icon_fits(&whole)?;
     emitter.for_android();

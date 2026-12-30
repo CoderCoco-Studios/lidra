@@ -108,7 +108,7 @@ SQLite's header has 44 functions that take one. In 16 it only frees something, w
 
 ## Finding a library
 
-| Line in `packages.lid` | Header | Library |
+| Line in `project.lid` | Header | Library |
 |---|---|---|
 | `c "sqlite3" 3.45.1 from "https://..."` | `sqlite3.h` in it | Built from the source there |
 | `c "openssl" from system` | As the typings' `header "openssl/ssl.h"` says | What `pkg-config openssl` says, or `-lopenssl` |

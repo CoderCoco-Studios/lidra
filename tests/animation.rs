@@ -37,9 +37,9 @@ fn main(screen: Screen) {{ screen.run(Front) }}
 test Front(Try()).read() == [\"Slides\", \"A square\", \"Turn\", \"More\", \"0\"]
 "));
     fs::write(folder.0.join("slide.lottie"), slide).unwrap();
-    folder.write("packages.lid", "packages for Try\n  lidra \"codercoco-studios/animation\" 1.0.0 from \"animation\"\n");
+    folder.write("project.lid", "project Try\n  lidra \"codercoco-studios/animation\" 1.0.0 from \"animation\"\n");
     fs::create_dir(folder.0.join("animation")).unwrap();
-    for name in ["animation.lid", "animation.js", "packages.lid"] {
+    for name in ["animation.lid", "animation.js", "project.lid"] {
         fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("packages/animation").join(name), folder.0.join("animation").join(name)).unwrap();
     }
     folder

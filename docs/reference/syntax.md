@@ -451,10 +451,10 @@ There are no comments. A note goes in a `goal`, `rule` or `choice`, where Lidra 
 
 Lidra writes both of these for you. You only read them, or correct a line.
 
-`packages.lid` lists the libraries and their versions:
+`project.lid` lists the libraries and their versions:
 
 ```
-packages for Address
+project Address
   needs node 22.24
   js "slugify" 1.6.9
   rust "regex" 1.13.2

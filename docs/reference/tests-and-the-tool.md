@@ -554,10 +554,10 @@ OK: 3 goals, 12 functions, 9 tests
 native: yes. page: no, sharp needs Node (blog.lid:3). wasm: no, it has a Screen
 ```
 
-Must a program always work as a page? Say so in `packages.lid`, and `lidra check` then refuses anything that breaks it:
+Must a program always work as a page? Say so in `project.lid`, and `lidra check` then refuses anything that breaks it:
 
 ```
-packages for Blog
+project Blog
   builds page
 ```
 
@@ -713,10 +713,10 @@ A web page keeps using the browser’s engine. It is already there and faster, a
 native: linux, mac. not windows: c "zlib" is not there (shell.lid:5).
 ```
 
-If your program must run on all three, say so in `packages.lid`. Then the check refuses anything that can’t:
+If your program must run on all three, say so in `project.lid`. Then the check refuses anything that can’t:
 
 ```
-packages for Shell
+project Shell
   builds linux, mac, windows
 ```
 

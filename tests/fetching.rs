@@ -85,7 +85,7 @@ impl Machine {
         // The real registry has TypeScript, which the tests share.
         static TYPES: OnceLock<()> = OnceLock::new();
         TYPES.get_or_init(|| {
-            let other = Folder::with("packages.lid", "packages for Try\n  needs node 22.0\n");
+            let other = Folder::with("project.lid", "project Try\n  needs node 22.0\n");
             assert_eq!(other.lidra(&["guide", "js", "node:path", "basename"]).code, 0);
         });
         let shared = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("types");
@@ -150,7 +150,7 @@ fn the_communitys_types_stand_in_for_a_librarys_own() {
 fn add_takes_the_newest_version() {
     let machine = Machine::new();
     assert_eq!(machine.says(&["add", "js", "shout"]), "Added shout 1.1.0, and 1 package that it needs.\n");
-    assert_eq!(machine.read("packages.lid"), format!("packages for Try\n  needs node {}\n  js \"shout\" 1.1.0\n", node()));
+    assert_eq!(machine.read("project.lid"), format!("project Try\n  needs node {}\n  js \"shout\" 1.1.0\n", node()));
     assert_eq!(machine.locked(), ["\"echo\" 2.0.0", "\"shout\" 1.1.0"]);
     assert!(machine.read("packages.lock").lines().all(|line| line.contains(" \"sha512-")), "{}", machine.read("packages.lock"));
     let ran = machine.lidra(&["run", "try.lid"]);
@@ -161,11 +161,11 @@ fn add_takes_the_newest_version() {
 #[test]
 fn add_takes_the_version_given_and_keeps_the_rest() {
     let machine = Machine::new();
-    machine.write("packages.lid", "packages for Try\n  needs node 20.1\n");
+    machine.write("project.lid", "project Try\n  needs node 20.1\n");
     assert_eq!(machine.says(&["add", "js", "shout", "1.0.0"]), "Added shout 1.0.0.\n");
-    assert_eq!(machine.read("packages.lid"), "packages for Try\n  needs node 20.1\n  js \"shout\" 1.0.0\n");
+    assert_eq!(machine.read("project.lid"), "project Try\n  needs node 20.1\n  js \"shout\" 1.0.0\n");
     let again = machine.lidra(&["add", "js", "shout"]);
-    assert_eq!((again.code, again.err.as_str()), (2, "packages.lid has shout 1.0.0 already.\n  try: lidra update js shout\n"));
+    assert_eq!((again.code, again.err.as_str()), (2, "project.lid has shout 1.0.0 already.\n  try: lidra update js shout\n"));
 }
 
 // @spec PKG-004, PKG-012
@@ -176,7 +176,7 @@ fn add_that_fails_changes_nothing() {
     assert_eq!((ran.code, ran.err.as_str()), (2, "npm has no package called nowhere.\n"));
     let ran = machine.lidra(&["add", "js", "shout", "3.0.0"]);
     assert_eq!((ran.code, ran.err.as_str()), (2, "shout has no version 3.0.0. The newest is 1.1.0.\n"));
-    assert_eq!((machine.read("packages.lid"), machine.read("packages.lock")), (String::new(), String::new()));
+    assert_eq!((machine.read("project.lid"), machine.read("packages.lock")), (String::new(), String::new()));
     let ran = machine.lidra(&["add", "perl", "shout"]);
     assert_eq!((ran.code, ran.err.as_str()), (2, "perl is no language that Lidra calls. It calls js, python, java, rust, go, c\n"));
 }
@@ -188,10 +188,10 @@ fn remove_takes_out_what_only_it_needed() {
     machine.says(&["add", "js", "shout"]);
     machine.says(&["add", "js", "made"]);
     assert_eq!(machine.says(&["remove", "js", "shout"]), "Removed shout.\n");
-    assert_eq!(machine.read("packages.lid"), format!("packages for Try\n  needs node {}\n  js \"made\" 1.0.0\n", node()));
+    assert_eq!(machine.read("project.lid"), format!("project Try\n  needs node {}\n  js \"made\" 1.0.0\n", node()));
     assert_eq!(machine.locked(), ["\"made\" 1.0.0"]);
     let again = machine.lidra(&["remove", "js", "shout"]);
-    assert_eq!((again.code, again.err.as_str()), (2, "packages.lid has no line for shout.\n"));
+    assert_eq!((again.code, again.err.as_str()), (2, "project.lid has no line for shout.\n"));
 }
 
 // @spec PKG-006
@@ -200,9 +200,9 @@ fn update_lists_and_takes_one_when_asked() {
     let machine = Machine::new();
     machine.says(&["add", "js", "shout", "1.0.0"]);
     machine.says(&["add", "js", "made"]);
-    let before = machine.read("packages.lid");
+    let before = machine.read("project.lid");
     assert_eq!(machine.says(&["update"]), "js shout 1.0.0, newest 1.1.0\n  try: lidra update js shout\n");
-    assert_eq!(machine.read("packages.lid"), before);
+    assert_eq!(machine.read("project.lid"), before);
     // The program imports only the one.
     machine.says(&["remove", "js", "made"]);
     assert!(machine.says(&["update", "js", "shout"]).starts_with(&"Updated shout from 1.0.0 to 1.1.0.\nOK: 1 goal, 1 function, 0 tests\nNeeds Node 22.22, for shout\n".replace("22.22", &node())));
@@ -216,14 +216,14 @@ fn another_machine_gets_the_same_packages() {
     let machine = Machine::new();
     machine.says(&["add", "js", "shout", "1.0.0"]);
     let other = Machine::new();
-    for file in ["packages.lid", "packages.lock"] {
+    for file in ["project.lid", "packages.lock"] {
         other.write(file, &machine.read(file));
     }
     let ran = other.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "a!\n", "Fetching shout 1.0.0\n"));
     let ran = other.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "a!\n", ""));
-    assert_eq!(names(&other.0 .0.join("shop")), ["packages.lid", "packages.lock", "try.lid", "typings"].map(String::from));
+    assert_eq!(names(&other.0 .0.join("shop")), ["project.lid", "packages.lock", "try.lid", "typings"].map(String::from));
 }
 
 // @spec PKG-009
@@ -233,7 +233,7 @@ fn a_package_that_changed_stops_the_build() {
     machine.says(&["add", "js", "shout"]);
     let lock = machine.read("packages.lock");
     let other = Machine::new();
-    other.write("packages.lid", &machine.read("packages.lid"));
+    other.write("project.lid", &machine.read("project.lid"));
     let start = lock.find("sha512-").unwrap() + 7;
     other.write("packages.lock", &format!("{}AAAA{}", &lock[..start], &lock[start + 4..]));
     let ran = other.lidra(&["check", "try.lid"]);
@@ -249,8 +249,8 @@ fn install_scripts_run_only_where_their_line_says_so() {
     let said = machine.says(&["add", "js", "made"]);
     assert_eq!(said, "Added made 1.0.0.\nmade has a script for when it is installed, which did not run. If it needs it, put this under its line:\n  scripts \"why it may run\"\n");
     assert_eq!(machine.says(&["run", "try.lid"]), "afalse\n");
-    let allowed = machine.read("packages.lid") + "    scripts \"It makes a file.\"\n";
-    machine.write("packages.lid", &allowed);
+    let allowed = machine.read("project.lid") + "    scripts \"It makes a file.\"\n";
+    machine.write("project.lid", &allowed);
     assert_eq!(machine.says(&["run", "try.lid"]), "atrue\n");
 }
 
@@ -259,7 +259,7 @@ fn install_scripts_run_only_where_their_line_says_so() {
 fn check_and_intent_show_the_packages() {
     let machine = Machine::new();
     machine.write("try.lid", &format!("{TOP}\n{}", PROGRAM.replace("for Try\n", "for Try\n  access Files\n")));
-    machine.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"shout\" 1.0.0\n    scripts \"It fetches its native part.\"\n");
+    machine.write("project.lid", "project Try\n  needs node 22.0\n  js \"shout\" 1.0.0\n    scripts \"It fetches its native part.\"\n");
     assert!(machine.says(&["check", "try.lid"]).contains("\nNeeds Node 22.0, for shout\n"));
     let said = machine.says(&["intent", "try.lid"]);
     assert!(said.ends_with("\npackages\n  js shout 1.0.0 for Try\n    scripts: It fetches its native part.\n  js together may reach: Files\n"), "{said}");

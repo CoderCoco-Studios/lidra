@@ -97,7 +97,7 @@ pub(super) fn check_imports(folder: &Path, imports: &[Import], packages: &Packag
             } else {
                 format!("try: lidra add {language} {package}{}", if language == "c" { " from system" } else { "" })
             };
-            problems.push(Problem::new(import.span, format!("{package} is not in packages.lid")).note(hint));
+            problems.push(Problem::new(import.span, format!("{package} is not in project.lid")).note(hint));
         }
         // @spec CLIB-021
         if language == "js" && packages::is_js_file(name) && packages::within(Path::new(""), name).is_none() {

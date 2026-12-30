@@ -62,7 +62,7 @@ Lidra runs a small Go program that uses Go's own type checker, `go/types`. Ten p
   its functions.
 - **A held type that fits an interface** of its package gives itself as one: `picture.as_image()`.
 - **A type that can be read from**, such as a response's body, has `read_all`.
-- **A `.go` file beside the program** covers what does not map. It can use every module in `packages.lid`.
+- **A `.go` file beside the program** covers what does not map. It can use every module in `project.lid`.
 
 In ten packages, 399 of 478 functions map.
 

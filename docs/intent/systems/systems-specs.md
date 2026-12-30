@@ -34,7 +34,7 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 ## What a program can run on
 
 - [x] **SYS-030**: If something that a program can reach is known not to work on one of the systems, then `lidra check` shall name the system, what is in the way, and its line.
-- [x] **SYS-031**: Where `packages.lid` has `builds` with `linux`, `mac` or `windows`, the checker shall reject a program that is known not to work there.
+- [x] **SYS-031**: Where `project.lid` has `builds` with `linux`, `mac` or `windows`, the checker shall reject a program that is known not to work there.
 
 ## Getting and handing on
 

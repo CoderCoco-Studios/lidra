@@ -157,7 +157,7 @@ interface: load a library, call a function, hold and release a
 handle, report a failure. Lidra code and the checker see only that interface, so
 a bridge can be replaced, or a new language added, without changing a program.
 
-**One file of packages.** `packages.lid` lists what a program uses from every language, and
+**One file of packages.** `project.lid` lists what a program uses from every language, and
 `lidra add` fetches it. Underneath, each language's own installer picks the versions.
 
 **A crash stays outside.** A C, Rust or Go library is compiled to WebAssembly and that is built

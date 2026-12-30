@@ -3,8 +3,8 @@ prefix: PKG
 ---
 # Packages Specs
 
-- [x] **PKG-001**: The tool shall read a program's packages from `packages.lid` beside it: for each its language, name, exact version, and for C its source.
-- [x] **PKG-002**: If an import names a package that `packages.lid` lacks, or `packages.lid` has a package that no import names, then the checker shall reject it.
+- [x] **PKG-001**: The tool shall read a program's packages from `project.lid` beside it: for each its language, name, exact version, and for C its source.
+- [x] **PKG-002**: If an import names a package that `project.lid` lacks, or `project.lid` has a package that no import names, then the checker shall reject it.
 - [x] **PKG-003**: The checker shall accept imports of a language's own standard modules without a line.
 - [x] **PKG-004**: `lidra add` with a language and a name shall write the package's line with its newest version, or the one given, and fetch it.
 - [x] **PKG-005**: `lidra remove` shall take a package's line and whatever only it needed out of both files.
@@ -17,7 +17,7 @@ prefix: PKG
 - [x] **PKG-012**: If a language's installer or compiler is missing, then the tool shall name it and say how to install it.
 - [x] **PKG-013**: `lidra intent` shall list each package with the goals that its imports serve, and mark those with `scripts`.
 - [x] **PKG-014**: The tool shall keep fetched packages once for the machine, outside the program's folder.
-- [x] **PKG-020**: The tool shall read `needs` lines from `packages.lid`, each with a runtime, its lowest version and, where given, `exactly`.
+- [x] **PKG-020**: The tool shall read `needs` lines from `project.lid`, each with a runtime, its lowest version and, where given, `exactly`.
 - [x] **PKG-021**: When `lidra add` adds the first package of a language that needs a runtime, it shall write a `needs` line with the version on the machine.
 - [x] **PKG-022**: While building, the tool shall work out from the calls reachable from `main` which runtimes the program needs, and the built program shall look for and start only those.
 - [x] **PKG-023**: If a needed runtime is not on the machine, then the program shall end with exit code 1 before `main` begins, naming the runtime, the version needed and how to install it.

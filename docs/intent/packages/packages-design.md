@@ -15,10 +15,10 @@ works out which versions fit together, since each registry has its own rules and
 
 ## The file
 
-`packages.lid` stands beside the program:
+`project.lid` stands beside the program:
 
 ```
-packages for Shop
+project Shop
   needs node 22.13
   needs python 3.12 exactly
   js "slugify" 1.6.6
@@ -50,7 +50,7 @@ is not published.
 Proposed. A `builds` line under the first one lists it:
 
 ```
-packages for Todo
+project Todo
   app "com.example.todo" 1.2.0
   builds native, page, android
 ```
@@ -152,7 +152,7 @@ When a tool is missing, the check says how to install it.
 
 | Decision | Chosen | Alternatives Considered | Rationale |
 |---|---|---|---|
-| One file | `packages.lid` for all languages | Each language's own files | The owner's decision. The whole is seen in one place |
+| One file | `project.lid` for all languages | Each language's own files | The owner's decision. The whole is seen in one place |
 | | | Versions in the imports | Two files could ask for different versions |
 | Working out versions | Each language's own installer, driven by Lidra | Lidra's own for all | Five sets of rules to copy and keep up with, and a mistake gives a different program |
 | Versions | Exact, with a lock for the rest | Ranges | A range says nothing that `lidra update` does not |

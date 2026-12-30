@@ -51,7 +51,7 @@ Every word of the language, from A to Z.
 | `None`, `Some` | Missing, and there | `Some("note")` |
 | `on` | Where an app runs | `app Helper for Helper on terminal` |
 | `own` | Your correction to a library’s types | `own "It gives back a list."` |
-| `packages for` | Starts the package file | `packages for Shop` |
+| `project` | Starts the project's file | `project Shop` |
 | `Pool`, `Ref` | Let things point at each other | `Pool<Station>`, `Ref<Station>` |
 | `Queue` | Hands things from one job to another | `Queue(limit: 10)` |
 | `Recording` | The saved answers of a real service, for a test | `Recording(name: "bank", at: "https://...")` |

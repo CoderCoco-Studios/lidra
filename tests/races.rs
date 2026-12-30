@@ -194,7 +194,7 @@ fn a_data_race_in_a_ready_built_library_is_a_warning() {
     folder.write("shaky.h", "int bump(int by);\n");
     let made = std::process::Command::new("clang").current_dir(&folder.0).args(["-shared", "-fPIC", "-O1", "-o", "libshaky.so", "shaky.c"]).status().unwrap();
     assert!(made.success());
-    folder.write("packages.lid", "packages for Try\n  c \"shaky\" from system\n");
+    folder.write("project.lid", "project Try\n  c \"shaky\" from system\n");
     std::fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/shaky.c.types.lid", "typings for c \"shaky\"\n\nfn bump(by: Int32) -> Int32\n");
     folder.write("try.lid", twice("shaky", "  together\n"));
