@@ -21,7 +21,8 @@ app Helper for Helper on terminal, page
 ```
 
 `on` lists the layers the app promises to work on. It opens on the first, and `lidra run helper.lid --on page`
-picks another. For a built program the person sets `LIDRA_ON=page`. With no `on`, it is `page`.
+picks another. For a built program the person sets `LIDRA_ON=page`. With no `on`, the program
+picks a window or the page, as the [window design](../window/window-design.md#when-an-app-names-no-place) says.
 
 `main` still asks for a `Screen`, and no code asks which layer it got. What a listed layer cannot show is an error
 that names the line. Where there is no terminal to draw in, the program says so and ends with code 2.
@@ -151,7 +152,7 @@ changes and draws at most 60 times a second, only the cells that differ, as one 
 |---|---|---|---|
 | Views for the terminal | The same ones | Elements of its own | An app would be written twice |
 | A chat's rows | Whole window, printed at the end | Printed as they finish | Resizing tears it, and a printed row cannot change |
-| Where it runs | Listed by the app, chosen by the person | Worked out from how it was started | The same command would open different things |
+| Where it runs | Listed by the app, chosen by the person | Worked out from how it was started | An app drawn for a terminal would open elsewhere at times. Only an app that lists nothing leaves it open |
 | Asking which layer | Two variants of a look | A value the code can test | Logic would differ by layer |
 | Pictures | Read while building | A reader inside each program | A program needs only the colors, and a broken file is found by the tool |
 | Ctrl+C | Always closes | A key like others | A person must always be able to get out |

@@ -20,7 +20,7 @@ wrong, where, how to fix it, and what the code is for.
 | `lidra check file.lid` | Reads the file, checks it, runs the tests a change could affect. `--all` runs every test |
 | `lidra test file.lid` | Does what `check` does, and fails if a rule has no test. Its [options](../testlib/testlib-design.md) choose tests, watch, try more values and write reports |
 | `lidra run file.lid words` | Checks, then runs the program, which is given every word after the file's name |
-| `lidra run file.lid --on terminal` | The same, on that [layer](../terminal/terminal-design.md): `terminal`, `page`, `window`, `lines` or [`phone`](../phones/phones-design.md) |
+| `lidra run file.lid --on terminal` | The same, on that [layer](../terminal/terminal-design.md): `terminal`, `page`, `window`, `lines` or [`phone`](../phones/phones-design.md). An app that lists none [picks for itself](../window/window-design.md#when-an-app-names-no-place) |
 | `lidra build file.lid --android` | Write `file.apk`, and `file.aab` for Google Play |
 | `lidra draw file.lid` | Prints the first screen of an app as a terminal shows it. `--columns 80` and `--rows 24` say how large |
 | `lidra build file.lid` | Checks, then writes a native program beside the file |

@@ -6,15 +6,31 @@ static bool terminal_first(void) { return first_layer; }
 /* The layer the program runs on: 0 for the page, 1 for the terminal, 2 for lines, 3 for a window, 4 for a phone,
    5 for a window with the system's own controls. */
 static int layer;
+//// has_desktop
+/* Whether a window that opens here would be seen. A service of Windows and what is started
+   over SSH have a desktop too, but one that nobody sees. On macOS no window is drawn yet.
+   @spec WINDOW-030, WINDOW-031 */
+static bool has_desktop(void) {
+#ifdef _WIN32
+  USEROBJECTFLAGS how = {0};
+  return GetUserObjectInformationW(GetProcessWindowStation(), UOI_FLAGS, &how, sizeof how, 0) && how.dwFlags & WSF_VISIBLE;
+#elif defined __linux__
+  const char *wayland = getenv("WAYLAND_DISPLAY"), *x = getenv("DISPLAY");
+  return (wayland && *wayland) || (x && *x);
+#else
+  return false;
+#endif
+}
 //// pick_layer
-/* Finds the layer that the person asks for, or the first of these. Says why and gives
-   false when the program cannot run there.
-   @spec TERM-003, TERM-004, TERM-005 */
-static bool pick_layer(const char *const *names, int count) {
+/* Finds the layer that the person asks for, or the first of these. A program that `picks`
+   takes the page where no window can be seen. Says why and gives false when the program
+   cannot run there.
+   @spec TERM-003, TERM-004, TERM-005, WINDOW-030 */
+static bool pick_layer(const char *const *names, int count, bool picks) {
   static const char *const all[] = {"page", "terminal", "lines", "window", "phone", "native window"};
   const char *asked = getenv("LIDRA_ON");
   bool found = false, lines = false;
-  if (!asked || !*asked) asked = names[0];
+  if (!asked || !*asked) asked = picks && !has_desktop() ? names[count - 1] : names[0];
   for (int i = 0; i < count; i++) {
     found |= !strcmp(names[i], asked);
     lines |= !strcmp(names[i], "terminal");

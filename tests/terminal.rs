@@ -79,7 +79,7 @@ fn run_on(folder: &Folder, layer: Option<&str>) -> Ran {
 #[test]
 fn the_person_picks_among_the_layers_that_the_app_lists() {
     let is = |ran: Ran, code: i32, err: &str| assert_eq!((ran.code, ran.err.as_str()), (code, err));
-    let page = app_on("");
+    let page = app_on(" on page");
     is(run_on(&page, None), 0, "");
     is(run_on(&page, Some("terminal")), 2, "This program does not run on terminal. It runs on page.\n  try: in the app line of the program, write on page, terminal\n");
     is(run_on(&page, Some("lines")), 2, "This program does not run on lines. It runs on page.\n  try: in the app line of the program, write on page, terminal\n");
@@ -99,6 +99,37 @@ fn the_first_layer_is_the_one_an_app_opens_on() {
     is(run_on(&folder, Some("page")), 0, "");
     is(run_on(&folder, Some("lines")), 0, "");
     is(folder.lidra(&["run", "try.lid", "--on", "page"]), 0, "");
+}
+
+// @spec TERM-001, WINDOW-033
+#[test]
+fn an_app_that_lists_no_layer_is_built_for_a_window_and_a_page() {
+    let is = |ran: Ran, code: i32, err: &str| assert_eq!((ran.code, ran.err.as_str()), (code, err));
+    let folder = app_on("");
+    for layer in [None, Some(""), Some("page"), Some("window")] {
+        is(run_on(&folder, layer), 0, "");
+    }
+    is(run_on(&folder, Some("terminal")), 2, "This program does not run on terminal. It runs on window or page.\n  try: in the app line of the program, write on window, page, terminal\n");
+    is(run_on(&folder, Some("paper")), 2, "This program does not run on paper. It runs on window or page.\n");
+}
+
+// @spec WINDOW-032
+#[test]
+fn an_app_that_lists_no_layer_is_run_on_any_that_shows_it() {
+    let folder = app_on("");
+    let on = |layer: &[&str]| folder.lidra(&[&["run", "try.lid", "--on"], layer].concat());
+    let is = |ran: Ran, code: i32, err: &str| assert_eq!((ran.code, ran.err.as_str()), (code, err));
+    for layer in ["page", "window", "lines"] {
+        is(on(&[layer]), 0, "");
+    }
+    is(on(&["terminal"]), 2, "This program draws in a terminal, and there is none here.\n");
+    is(on(&["paper"]), 2, "This program does not run on paper. It runs on window or page.\n");
+    let picks = "action given(files: List<Given>) { notes = notes.add(\"{files.count}\") }\nview Front(_: Try) { Picker(label: \"Hand over\", given: fn(files) { given(files) }) }\n";
+    folder.write("try.lid", notes("", picks));
+    let refused = on(&["native", "window"]);
+    assert!(refused.code == 1 && refused.err.contains("Picker cannot be shown on native window, which --on asks for"), "{}", refused.err);
+    let kept = std::fs::read_to_string(folder.0.join("try.lid")).unwrap();
+    assert!(kept.contains("app Try for Try\n"), "{kept}");
 }
 
 // @spec TOOL-007

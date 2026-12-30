@@ -89,11 +89,41 @@ const LAYERS: [Layer; 5] = [
     Layer { name: "native window", lacks: CONTROLS_LACK },
 ];
 
-/// The layers the program runs on, the first of them where it opens.
-// @spec TERM-001
+/// Whether a program uses substance that a window lacks and a page has.
+// @spec WINDOW-030
+pub fn needs_browser(drawn: &[(String, Span)]) -> bool {
+    drawn.iter().any(|(used, _)| used == BROUGHT)
+}
+
+/// Whether the app lists no layer, so that the program picks one when it starts.
+pub fn lists_none(world: &crate::compiler::check::world::World) -> bool {
+    world.trees[1].module.as_ref().is_none_or(|module| module.layers.is_empty())
+}
+
+/// Has an app that lists no layer list the one that `--on` asks for.
+// @spec WINDOW-032
+pub fn ask_for(trees: &mut [tree::File], given: &[String]) {
+    let asked = match given {
+        [on, native, window, ..] if on == "--on" && native == "native" && window == "window" => "native window",
+        [on, lines, ..] if on == "--on" && lines == "lines" => "terminal",
+        [on, layer, ..] if on == "--on" => layer,
+        _ => return,
+    };
+    if let Some(module) = trees[1].module.as_mut().filter(|module| module.app && module.layers.is_empty() && LAYERS.iter().any(|layer| layer.name == asked)) {
+        module.layers.push(tree::Name { text: asked.into(), ..module.name.clone() });
+    }
+}
+
+/// The layers the program runs on. It opens on the first of those that its app lists, or
+/// else on one of these.
+// @spec TERM-001, WINDOW-033
 pub fn chosen<'w>(world: &crate::compiler::check::world::World<'w>) -> Vec<&'w str> {
     let named: Vec<&str> = world.trees[1].module.iter().flat_map(|module| &module.layers).map(|name| name.text.as_str()).collect();
-    if named.is_empty() { vec!["page"] } else { named }
+    match (named.is_empty(), world.needs_browser) {
+        (false, _) => named,
+        (true, true) => vec!["page"],
+        (true, false) => vec!["window", "page"],
+    }
 }
 
 /// Says which of the listed layers do not exist, and what is used that one lacks.
@@ -114,7 +144,9 @@ pub fn listed(trees: &[tree::File], drawn: &[(String, Span)]) -> Vec<Problem> {
             }
             let cannot = |used: &str| layer.lacks.contains(&used) && NEEDS.contains(&(used, Needs::Substance));
             for (used, span) in drawn.iter().filter(|(used, _)| cannot(used)) {
-                problems.push(Problem::new(*span, format!("{used} cannot be shown on {}, which this app says it runs on", layer.name)));
+                // One that the app does not list stands where its name is.
+                let why = if name.span == module.name.span { "--on asks for" } else { "this app says it runs on" };
+                problems.push(Problem::new(*span, format!("{used} cannot be shown on {}, which {why}", layer.name)));
             }
         }
     }

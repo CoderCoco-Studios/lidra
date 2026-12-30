@@ -168,10 +168,13 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
     }
     let mut files = Files::default();
     files.0.push(File::new("core.lid".into(), LIBRARY.into()));
-    let (trees, mut libraries) = load(path, &mut files, matches!(command, Command::Check(_)), matches!(command, Command::Test(Options { race: true, .. })), clang::For {
+    let (mut trees, mut libraries) = load(path, &mut files, matches!(command, Command::Check(_)), matches!(command, Command::Test(Options { race: true, .. })), clang::For {
         fast: matches!(command, Command::Build(_) | Command::Speed),
         wasm: matches!(&command, Command::Check(_) | Command::Export(_) | Command::Build(Some(_)) | Command::Test(Options { wasm: true, .. })) || command == Command::Run && given.starts_with(&["--on".into(), "web".into()]),
     })?;
+    if command == Command::Run {
+        layers::ask_for(&mut trees, given);
+    }
     // @spec PUB-013
     if std::env::var_os(packs::ONLY_SEALED).is_some() && !libraries.all_sealed(&trees) {
         return Ok(0);

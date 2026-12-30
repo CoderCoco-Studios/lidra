@@ -227,6 +227,7 @@ pub fn check<'a>(files: &'a Files, trees: &'a [tree::File]) -> (Checked<'a>, Vec
         start: vec![],
         actions: vec![],
         packed: vec![],
+        needs_browser: false,
         shown: HashSet::new(),
         mocks: vec![],
         swapped: HashSet::new(),
@@ -297,9 +298,10 @@ pub fn check<'a>(files: &'a Files, trees: &'a [tree::File]) -> (Checked<'a>, Vec
     checker.tests_that_lean();
     let mut looks = checker.looks_to_read();
     looks.extend(checker.likenesses());
-    let Checker { world, stands, unrecorded, speeds, problems, tests, known, mut drawn, mut unsent, mut bugs, mut shares, mut sorts, .. } = checker;
+    let Checker { mut world, stands, unrecorded, speeds, problems, tests, known, mut drawn, mut unsent, mut bugs, mut shares, mut sorts, .. } = checker;
     drawn.sort_by_key(|(_, span)| *span);
     drawn.dedup();
+    world.needs_browser = crate::compiler::check::screens::layers::needs_browser(&drawn);
     unsent.sort_by_key(|(_, span)| *span);
     unsent.dedup();
     for reasons in [&mut bugs, &mut shares, &mut sorts] {
