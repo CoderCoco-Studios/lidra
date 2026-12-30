@@ -223,7 +223,7 @@ fn another_machine_gets_the_same_packages() {
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "a!\n", "Fetching shout 1.0.0\n"));
     let ran = other.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "a!\n", ""));
-    assert_eq!(names(&other.0 .0.join("shop")), ["project.lid", "packages.lock", "try.lid", "typings"].map(String::from));
+    assert_eq!(names(&other.0 .0.join("shop")), ["packages.lock", "project.lid", "try.lid", "typings"].map(String::from));
 }
 
 // @spec PKG-009
