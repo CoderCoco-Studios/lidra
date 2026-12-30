@@ -17,6 +17,17 @@ pub type Run<'a> = &'a dyn Fn(Command) -> Result<(), String>;
 /// Names a folder for the runtimes that a program needs, for the next build of the tool to hold.
 pub const HOLD: &str = "LIDRA_HOLD";
 
+/// Names the folder with musl for the runtimes of static programs, while those are made to be held.
+pub const HOLD_MUSL: &str = "LIDRA_HOLD_MUSL";
+
+/// The C library that a program is for, where the tool holds a runtime for each.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Library {
+    /// The only one that a system has, or glibc on Linux.
+    Usual,
+    Musl,
+}
+
 /// What the runtime is made of before Clang builds it.
 pub struct Made {
     pub c: String,
@@ -90,10 +101,15 @@ impl Ready {
     /// The runtime that these texts tell from others, made if this machine has none. The one
     /// that the tool holds is only for programs that it builds by itself.
     // @spec LLVM-020
-    pub fn of(key: &[&str], by_clang: bool, make: impl FnOnce() -> Made) -> Result<Ready, String> {
-        let key = fingerprint(key.join("\n//\n") + crate::LIBRARY);
-        if let Some(held) = inside::held(&key).filter(|_| !by_clang) {
+    pub fn of(key: &[&str], by_clang: bool, library: Library, make: impl FnOnce() -> Made) -> Result<Ready, String> {
+        let musl = |key: &str| format!("{key}-musl");
+        let mut key = fingerprint(key.join("\n//\n") + crate::LIBRARY);
+        let fits = Some(library).filter(|library| *library == Library::Musl).and_then(|_| inside::held(&musl(&key)));
+        if let Some(held) = fits.or_else(|| inside::held(&key)).filter(|_| !by_clang) {
             return Ok(Ready::told(PathBuf::new(), Some(held), held.names));
+        }
+        if std::env::var_os(HOLD_MUSL).is_some() {
+            key = musl(&key);
         }
         let folder = cache().join("runtime").join(fingerprint(this_tool() + &key));
         let names = folder.join("names");
@@ -188,6 +204,39 @@ impl Ready {
 }
 
 impl Ready {
+    /// Keeps how a static program is linked with this runtime, with musl's files in a folder.
+    /// Gives what links this one so.
+    // @spec LINUX-010
+    pub fn hold_static(&self, musl: &Path, parts: &[PathBuf], built: &Path) -> Result<Command, String> {
+        const START: [&str; 14] = ["ld.lld", "-static", "-pie", "--no-dynamic-linker", "-z", "text", "-z", "relro", "-z", "now", "--gc-sections", "--eh-frame-hdr", "-o", "BUILT"];
+        let to = PathBuf::from(read(&self.folder.join("held"))?);
+        let files = to.with_file_name("files");
+        let cannot = |why: std::io::Error| format!("Lidra could not write {}: {why}", files.display());
+        fs::create_dir_all(&files).map_err(cannot)?;
+        let mut said: Vec<String> = START[1..].iter().map(|word| word.to_string()).collect();
+        let mut link = Command::new(START[0]);
+        link.args(&START[1..START.len() - 1]).arg(built);
+        for part in ["rcrt1.o", "crti.o", "PROGRAM", "RUNTIME", "memory.o", "libc.a", "builtins.a", "crtn.o"] {
+            match part {
+                "PROGRAM" => {}
+                "RUNTIME" => {
+                    link.args(parts);
+                }
+                name => {
+                    let path = musl.join(name);
+                    let named = format!("{}-{name}", fingerprint(fs::read(&path).map_err(|why| format!("Lidra could not read {}: {why}", path.display()))?));
+                    fs::copy(&path, files.join(&named)).map_err(cannot)?;
+                    link.arg(&path);
+                    said.push(format!("FILE {named}"));
+                    continue;
+                }
+            }
+            said.push(part.into());
+        }
+        write(&to.join("link"), &(said.join("\n") + "\n"))?;
+        Ok(link)
+    }
+
     /// Keeps how Clang links a program with this runtime, and each file that it links with it.
     pub fn hold_link(&self, link: &Command, parts: &[PathBuf], built: &Path) -> Result<(), String> {
         if std::env::var_os(HOLD).is_none() {

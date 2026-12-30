@@ -117,7 +117,7 @@ fn with_nothing(folder: &Folder, words: &[&str]) -> Ran {
     ran(folder.command().args(words).env("PATH", folder.0.join("no-tools")))
 }
 
-// @spec LLVM-001, LLVM-004
+// @spec LLVM-001
 #[test]
 #[cfg(target_os = "linux")]
 fn nothing_has_to_be_installed() {
@@ -131,10 +131,6 @@ fn nothing_has_to_be_installed() {
     }
     assert_eq!(with_nothing(&folder, &["run", "try.lid"]).out, "42 1.5\n");
     assert_eq!(ran(&mut std::process::Command::new(folder.0.join("try"))).out, "42 1.5\n");
-    // The versions of glibc that the program asks for.
-    let program = fs::read(folder.0.join("try")).unwrap();
-    let asks: Vec<u32> = String::from_utf8_lossy(&program).split("GLIBC_2.").skip(1).map(|rest| rest.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap()).collect();
-    assert!(!asks.is_empty() && asks.iter().all(|version| *version <= 34), "{asks:?}");
 }
 
 // @spec LLVM-003

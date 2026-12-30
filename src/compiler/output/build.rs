@@ -1,6 +1,6 @@
 //! Turns C into programs with Clang, and runs the ones that hold tests.
 
-use crate::compiler::output::llvm::ready::HOLD;
+use crate::compiler::output::llvm::ready::{HOLD, HOLD_MUSL};
 use crate::compiler::output::Program;
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -45,18 +45,11 @@ impl Workshop {
         if code.build_inside(&source, &program, how == Speed::OfTheBuild, &self.1)? {
             return Ok(program);
         }
-        let clang = || {
-            let mut clang = Command::new("clang");
-            if cfg!(all(target_os = "linux", target_arch = "aarch64")) && std::env::var_os(HOLD).is_some() {
-                // Clang would call small functions of its own library, to use what newer chips have.
-                // @spec LINUX-014
-                clang.arg("-mno-outline-atomics");
-            }
-            clang.args(["-std=c11", if how == Speed::OfTheBuild { "-O0" } else { "-O1" }, "-ffp-contract=off", "-fno-math-errno", "-w"]);
-            clang
-        };
-        let source = code.source(&source, clang(), &done)?;
-        let mut clang = clang();
+        let source = code.source(&source, clang_for(how), &done)?;
+        if let Some(musl) = std::env::var_os(HOLD_MUSL) {
+            return hold_static(code, Path::new(&musl), &source, &program, how).map(|()| program);
+        }
+        let mut clang = clang_for(how);
         clang.arg("-o").arg(&program).args(&source).args(&self.1);
         clang.args(if cfg!(windows) { &["-static", "-lpthread", "-lws2_32", "-lwinhttp", "-Wl,--gc-sections"][..] } else if cfg!(target_os = "linux") { &["-lm", "-ldl", "-Wl,--gc-sections"][..] } else { &["-lm"][..] });
         if cfg!(target_os = "linux") && std::env::var_os(HOLD).is_some() {
@@ -68,6 +61,38 @@ impl Workshop {
         }
         done(clang).map(|()| program)
     }
+}
+
+/// Lidra's own C takes a `char` as signed, as it is on x64 and not on ARM64 with Linux or Android.
+// @spec LINUX-002
+pub const SIGNED: &str = "-fsigned-char";
+
+/// Clang, told how every program is compiled.
+fn clang_for(how: Speed) -> Command {
+    let mut clang = Command::new("clang");
+    if cfg!(all(target_os = "linux", target_arch = "aarch64")) && std::env::var_os(HOLD).is_some() {
+        // Clang would call small functions of its own library, to use what newer chips have.
+        // @spec LINUX-014
+        clang.arg("-mno-outline-atomics");
+    }
+    if let Some(musl) = std::env::var_os(HOLD_MUSL) {
+        clang.arg(format!("--target={}-linux-musl", std::env::consts::ARCH)).args(["-fPIC", "-nostdlibinc", "-isystem"]).arg(PathBuf::from(musl).join("include"));
+    }
+    clang.args(["-std=c11", SIGNED, if how == Speed::OfTheBuild { "-O0" } else { "-O1" }, "-ffp-contract=off", "-fno-math-errno", "-w"]);
+    clang
+}
+
+/// Keeps how a static program is linked with its runtime, for the next build of the tool, and links this one.
+// @spec LINUX-010
+fn hold_static(code: &Program, musl: &Path, source: &[PathBuf], program: &Path, how: Speed) -> Result<(), String> {
+    let ready = code.ready.as_ref().ok_or("This runtime cannot be held.")?;
+    // The linker takes nothing that is not machine code.
+    let object = source[0].with_extension("o");
+    let mut clang = clang_for(how);
+    clang.arg("-c").arg("-o").arg(&object).arg(&source[0]);
+    done(clang)?;
+    let parts = [&[object], &source[1..]].concat();
+    done(ready.hold_static(&musl.join("lib"), &parts, program)?)
 }
 
 fn done(mut clang: Command) -> Result<(), String> {

@@ -233,7 +233,7 @@ pub fn untested() -> Option<String> {
 /// What a system without tests is called, or nothing where they run.
 fn kind_untested(system: &str, chip: &str) -> Option<String> {
     let name = match (system, chip) {
-        ("linux", "x86_64") | ("windows", "x86_64") => return None,
+        ("linux", "x86_64" | "aarch64") | ("windows", "x86_64") => return None,
         ("macos", "aarch64") => "macOS".into(),
         ("macos", _) => "a Mac with an Intel chip".into(),
         ("linux", _) => format!("Linux on {chip}"),
@@ -327,7 +327,8 @@ mod tests {
         }
         assert_eq!(kind_untested("macos", "aarch64").unwrap(), "macOS");
         assert_eq!(kind_untested("macos", "x86_64").unwrap(), "a Mac with an Intel chip");
-        assert_eq!(kind_untested("linux", "aarch64").unwrap(), "Linux on aarch64");
+        assert_eq!(kind_untested("linux", "aarch64"), None);
+        assert_eq!(kind_untested("linux", "riscv64").unwrap(), "Linux on riscv64");
     }
 
     // @spec SYS-030

@@ -1,5 +1,5 @@
 //! Getting Lidra and a newer one: docs/intent/systems.
-#![cfg(any(all(target_os = "linux", target_arch = "x86_64"), windows))]
+#![cfg(any(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")), windows))]
 
 mod common;
 use common::*;
@@ -9,7 +9,7 @@ use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const FILE: &str = if cfg!(windows) { "lidra-windows-x64.zip" } else { "lidra-linux-x64.tar.gz" };
+const FILE: &str = if cfg!(windows) { "lidra-windows-x64.zip" } else if cfg!(target_arch = "aarch64") { "lidra-linux-arm64.tar.gz" } else { "lidra-linux-x64.tar.gz" };
 const TOOL: &str = if cfg!(windows) { "lidra.exe" } else { "lidra" };
 const THIS: &str = env!("CARGO_PKG_VERSION");
 
@@ -184,6 +184,49 @@ fn the_install_line_puts_the_tool_in_a_folder() {
         assert_eq!(there, [TOOL]);
     }
     assert_eq!(ran(&mut Command::new(folder.0.join("home").join(TOOL))).out, "lidra 99.0.0\n");
+}
+
+/// Links to programs of this system, and `uname`, which says that the chip is this one.
+#[cfg(target_os = "linux")]
+fn small_system(folder: &Folder, chip: &str, tools: &[&str]) -> String {
+    use std::os::unix::fs::PermissionsExt;
+    let bin = folder.0.join("small");
+    fs::create_dir_all(&bin).unwrap();
+    for tool in tools.iter().chain(&["sh", "tar", "gzip", "sha256sum", "mkdir", "mktemp", "rm", "mv", "sed", "grep", "tail", "dirname", "cat"]) {
+        let real = ["/usr/bin", "/bin"].map(|folder| Path::new(folder).join(tool)).into_iter().find(|path| path.exists()).unwrap();
+        std::os::unix::fs::symlink(real, bin.join(tool)).unwrap();
+    }
+    folder.write("small/uname", format!("#!/bin/sh\ncase $1 in -s) echo Linux ;; -m) echo {chip} ;; esac\n"));
+    fs::set_permissions(bin.join("uname"), fs::Permissions::from_mode(0o755)).unwrap();
+    bin.display().to_string()
+}
+
+// @spec LINUX-030
+#[test]
+#[cfg(target_os = "linux")]
+fn the_install_line_takes_the_download_for_the_chip() {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    let path = small_system(&folder, "riscv64", &["curl"]);
+    let ran = install_with(&folder, "/bin/sh", &path);
+    assert_ne!(ran.code, 0);
+    assert_eq!(ran.err, "There is no download of Lidra for Linux on riscv64 yet. It runs on Linux on x64 and ARM64, and on Windows on x64.\n");
+    assert!(!folder.0.join("home").exists());
+}
+
+// @spec LINUX-031
+#[test]
+#[cfg(target_os = "linux")]
+fn the_install_line_needs_no_curl_where_there_is_wget() {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
+    let ran = install_with(&folder, "/bin/sh", &path);
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+    assert_eq!(installed(&folder), "lidra 99.0.0\n");
+}
+
+#[cfg(target_os = "linux")]
+fn installed(folder: &Folder) -> String {
+    ran(&mut Command::new(folder.0.join("home").join(TOOL))).out
 }
 
 // @spec SYS-040

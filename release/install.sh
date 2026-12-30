@@ -1,7 +1,7 @@
 #!/bin/sh
 # Puts Lidra in ~/.local/bin, or in the folder that LIDRA_TO names. It needs no administrator.
 # docs/intent/systems/systems-design.md
-# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055
+# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055, LINUX-030, LINUX-031
 set -eu
 
 stop() {
@@ -16,9 +16,14 @@ install_lidra() {
   to=${LIDRA_TO:-$HOME/.local/bin}
   case "$(uname -s) $(uname -m)" in
     "Linux x86_64") file=lidra-linux-x64.tar.gz ;;
-    *) stop "There is no download of Lidra for $(uname -s) on $(uname -m) yet. It runs on Linux and Windows, on x64." ;;
+    "Linux aarch64" | "Linux arm64") file=lidra-linux-arm64.tar.gz ;;
+    *) stop "There is no download of Lidra for $(uname -s) on $(uname -m) yet. It runs on Linux on x64 and ARM64, and on Windows on x64." ;;
   esac
-  for tool in curl tar gzip sha256sum; do
+  # A 32-bit system on such a chip cannot start it.
+  [ "$(getconf LONG_BIT 2>/dev/null || echo 64)" = 64 ] || stop "This is a 32-bit system, and Lidra needs one of 64 bits."
+  # A small system may have only wget, which takes whatever the address says.
+  if command -v curl >/dev/null || ! command -v wget >/dev/null; then with=curl; else with=wget; fi
+  for tool in $with tar gzip sha256sum; do
     command -v "$tool" >/dev/null || stop "Installing Lidra needs $tool. Install it, and try again."
   done
   case $from in
@@ -26,6 +31,12 @@ install_lidra() {
     *) ways='=https' ;;
   esac
   fetch() {
+    if [ $with = wget ]; then
+      case $1 in
+        https://* | http://127.0.0.1:* | http://localhost:*) wget -q -O "$2" "$1" && return ;;
+      esac
+      stop "Lidra could not be fetched from $1."
+    fi
     curl -fsSL --proto "$ways" --proto-redir "$ways" --retry 3 -o "$2" -- "$1" || stop "Lidra could not be fetched from $1."
   }
 
@@ -44,7 +55,7 @@ install_lidra() {
   print=$(sha256sum <"$beside/$file")
   [ "${print%% *}" = "$known" ] || stop "What came is not Lidra $version: its fingerprint differs. Nothing was installed."
   tar -xzf "$beside/$file" -C "$beside" lidra
-  "$beside/lidra" version >/dev/null || stop "Lidra $version does not start on this machine. It needs glibc 2.34 or newer. Nothing was installed."
+  "$beside/lidra" version >/dev/null || stop "Lidra $version does not start on this machine. Nothing was installed."
   mv -f "$beside/lidra" "$to/lidra"
 
   echo "Lidra $version is in $to."

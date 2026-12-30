@@ -54,6 +54,12 @@ runs:
         export LIDRA_LLVM=$temp/llvm
         # On Linux LLVM's own Clang reads the C. On Windows it is the one that brings MinGW.
         if [ "$RUNNER_OS" = Linux ]; then export PATH=$LIDRA_LLVM/bin:$PATH; fi
+        if [ "$RUNNER_OS" = Linux ]; then
+          # What static programs are linked with: docs/intent/linux.
+          release/musl.sh "$temp/musl"
+          export LIDRA_MUSL=$temp/musl
+          echo "LIDRA_MUSL=$LIDRA_MUSL" >> "$GITHUB_ENV"
+        fi
         cargo build
         target/debug/lidra llvm-inside hold "$temp/holds"
         printf '%s\n' "LIDRA_LLVM=$LIDRA_LLVM" "LIDRA_HOLDS=$temp/holds" >> "$GITHUB_ENV"

@@ -1,16 +1,36 @@
 /* How a program on Linux starts, and what a compiler's own library has, for programs that are
    linked where neither is installed. */
 #if defined LIDRA_HELD && defined __linux__
+/* What is to run before `main`. Before glibc 2.34 only the program itself knew of it. musl and
+   a static program do this themselves, and a static one has its own `_start` too. */
+typedef void begins(int, char **, char **);
+extern begins *const __init_array_start[] __attribute__((weak, visibility("hidden"))), *const __init_array_end[] __attribute__((weak, visibility("hidden")));
+__attribute__((used, visibility("hidden"))) void lidra_begins(int count, char **words, char **settings) {
+  for (begins *const *at = __init_array_start; at < __init_array_end; at++) (*at)(count, words, settings);
+}
+#ifdef __GLIBC__
+/* glibc has these by their own names only since 2.33.
+   @spec LINUX-021 */
 #ifdef __x86_64__
-__asm__(".globl _start\n.type _start, @function\n_start:\n  xorl %ebp, %ebp\n  movq %rdx, %r9\n  popq %rsi\n  movq %rsp, %rdx\n  andq $-16, %rsp\n"
-        "  pushq %rax\n  pushq %rsp\n  xorl %r8d, %r8d\n  xorl %ecx, %ecx\n  leaq main(%rip), %rdi\n  callq *__libc_start_main@GOTPCREL(%rip)\n  hlt\n");
+#define STAT_KIND 1
 #else
-__asm__(".globl _start\n.type _start, %function\n_start:\n  mov x29, #0\n  mov x30, #0\n  mov x5, x0\n  ldr x1, [sp]\n  add x2, sp, #8\n  mov x6, sp\n"
-        "  adrp x0, main\n  add x0, x0, :lo12:main\n  mov x3, #0\n  mov x4, #0\n  bl __libc_start_main\n  bl abort\n");
+#define STAT_KIND 0
+#endif
+extern int __xstat(int, const char *, struct stat *), __lxstat(int, const char *, struct stat *), __fxstat(int, int, struct stat *);
+int stat(const char *path, struct stat *to) { return __xstat(STAT_KIND, path, to); }
+int lstat(const char *path, struct stat *to) { return __lxstat(STAT_KIND, path, to); }
+int fstat(int file, struct stat *to) { return __fxstat(STAT_KIND, file, to); }
+#endif
+#ifdef __x86_64__
+__asm__(".weak _start\n.type _start, @function\n_start:\n  xorl %ebp, %ebp\n  movq %rdx, %r9\n  popq %rsi\n  movq %rsp, %rdx\n  andq $-16, %rsp\n"
+        "  pushq %rax\n  pushq %rsp\n  xorl %r8d, %r8d\n  leaq lidra_begins(%rip), %rcx\n  leaq main(%rip), %rdi\n  callq *__libc_start_main@GOTPCREL(%rip)\n  hlt\n");
+#else
+__asm__(".weak _start\n.type _start, %function\n_start:\n  mov x29, #0\n  mov x30, #0\n  mov x5, x0\n  ldr x1, [sp]\n  add x2, sp, #8\n  mov x6, sp\n"
+        "  adrp x0, main\n  add x0, x0, :lo12:main\n  adrp x3, lidra_begins\n  add x3, x3, :lo12:lidra_begins\n  mov x4, #0\n  bl __libc_start_main\n  bl abort\n");
 #endif
 extern int __cxa_atexit(void (*does)(void *), void *with, void *of);
 __attribute__((visibility("hidden"))) void *__dso_handle = 0;
-int atexit(void (*does)(void)) { return __cxa_atexit((void (*)(void *))does, 0, 0); }
+__attribute__((weak)) int atexit(void (*does)(void)) { return __cxa_atexit((void (*)(void *))does, 0, 0); }
 
 /* (high * 2^64 + low) / by, where high is less than by. */
 static inline uint64_t divided(uint64_t high, uint64_t low, uint64_t by, uint64_t *left) {

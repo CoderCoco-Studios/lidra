@@ -35,6 +35,8 @@ pub struct Program {
     pub ready: Option<llvm::ready::Ready>,
     /// Whether the libraries of a page run functions of it.
     pub lends: bool,
+    /// What it uses that loads a library which only the system has.
+    pub uses: Option<&'static str>,
 }
 
 impl Program {
@@ -71,6 +73,15 @@ impl Program {
         llvm::join::merged(&llvm::small::needed(small, program), program, &self.own)
     }
 
+    /// What the program needs of a Linux that is to run it, if it takes the system's C library
+    /// and the tool knows that well.
+    // @spec LINUX-022
+    pub fn needs(&self) -> Option<String> {
+        let held = self.ready.as_ref().and_then(|ready| ready.held).filter(|_| cfg!(target_os = "linux"))?;
+        let library = if held.is_musl() { "musl 1.2" } else { "glibc 2.17" };
+        self.uses.map(|uses| format!("It uses {uses}, so it runs on Linux with {library} or newer."))
+    }
+
     /// Builds the program with the LLVM and the runtime inside the tool, or says that it
     /// takes Clang. What is `linked` with it is machine code already.
     // @spec LLVM-001, NATIVE-042
@@ -83,7 +94,7 @@ impl Program {
             let path = source.with_extension(format!("{at}.ll"));
             llvm::ready::write(&path, &piece).map(|()| path)
         });
-        llvm::inside::build(&pieces.collect::<Result<Vec<_>, _>>()?, held, program, if soon { 0 } else { 1 }, linked).map(|()| true)
+        llvm::inside::build(&pieces.collect::<Result<Vec<_>, _>>()?, held, program, if soon { 0 } else { 1 }, self.uses.is_none(), linked).map(|()| true)
     }
 
     /// The same for WebAssembly, whose own library the tool holds too. The host calls `reached`.
@@ -93,6 +104,6 @@ impl Program {
         let source = source.with_extension("ll");
         llvm::ready::write(&source, &self.with_runtime(held.small, false))?;
         let reached: Vec<String> = reached.iter().map(|name| format!("--export={name}")).collect();
-        llvm::inside::build(&[source], held, program, 2, &reached).map(|()| true)
+        llvm::inside::build(&[source], held, program, 2, true, &reached).map(|()| true)
     }
 }

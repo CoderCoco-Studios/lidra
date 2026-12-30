@@ -5,7 +5,7 @@
 
 #ifdef __linux__
 /* Newer systems read numbers with functions that older ones lack. Lidra has no use for them.
-   @spec LLVM-004 */
+   @spec LINUX-021 */
 #include <features.h>
 #undef __GLIBC_USE_C2X_STRTOL
 #define __GLIBC_USE_C2X_STRTOL 0

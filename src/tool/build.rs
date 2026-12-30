@@ -117,6 +117,7 @@ pub fn for_this_machine(command: &Command, given: &[String], checked: &checker::
     save(&built, &wanted)?;
     let whole = if controls.is_some() { ", which needs the folder it is in" } else { "" };
     say(&format!("Built {}{more}{whole}", wanted.display()));
+    code.needs().iter().for_each(|needs| say(needs));
     Ok(0)
 }
 

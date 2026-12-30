@@ -23,6 +23,36 @@ pub struct Held {
     pub link: &'static str,
 }
 
+impl Held {
+    pub fn is_musl(&self) -> bool {
+        self.key.ends_with("-musl")
+    }
+}
+
+/// Whether this machine's own C library is musl. Its shell says so, which every Linux has.
+// @spec LINUX-020
+pub fn has_musl() -> bool {
+    static MUSL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let loader = |name: &str| std::fs::read_dir("/lib").into_iter().flatten().flatten().any(|entry| entry.file_name().to_string_lossy().starts_with(name));
+    *MUSL.get_or_init(|| cfg!(target_os = "linux") && asked_loader(Path::new("/bin/sh")).map_or_else(|| loader("ld-musl-"), |asked| asked.contains("/ld-musl-")))
+}
+
+/// The loader that a program of 64 bits asks for, if it does.
+fn asked_loader(program: &Path) -> Option<String> {
+    use std::io::Read;
+    let mut start = Vec::new();
+    std::fs::File::open(program).ok()?.take(4096).read_to_end(&mut start).ok()?;
+    let number = |at: usize, size: usize| start.get(at..at + size).map(|bytes| bytes.iter().rev().fold(0usize, |all, byte| all << 8 | usize::from(*byte)));
+    if !start.starts_with(b"\x7fELF\x02") {
+        return None;
+    }
+    let (first, each, count) = (number(32, 8)?, number(54, 2)?, number(56, 2)?);
+    let parts = (0..count).map(|part| first.saturating_add(part * each));
+    let at = parts.into_iter().find(|at| number(*at, 4) == Some(3))?;
+    let path = start.get(number(at + 8, 8)?..)?;
+    Some(String::from_utf8_lossy(path.split(|byte| *byte == 0).next()?).into_owned())
+}
+
 /// The runtimes, and the files that programs are linked with.
 const HELD: (&[Held], &[(&str, &[u8])]) = include!(concat!(env!("OUT_DIR"), "/held.rs"));
 
@@ -114,22 +144,34 @@ fn hold(to: &Path) -> Result<(), String> {
     let cannot = |what: &Path, why: std::io::Error| format!("Lidra could not write {}: {why}", what.display());
     let to = std::path::absolute(to).map_err(|why| cannot(to, why))?;
     let work = to.join("work");
-    std::fs::create_dir_all(&work).map_err(|why| cannot(&work, why))?;
-    for (name, code) in SAMPLES {
-        std::fs::write(work.join(name), code).map_err(|why| cannot(&work.join(name), why))?;
+    // What a folder's tests came to is kept in it, and they would not be built again.
+    let with_musl = work.join("musl");
+    std::fs::create_dir_all(&with_musl).map_err(|why| cannot(&with_musl, why))?;
+    for path in SAMPLES.iter().flat_map(|(name, code)| [(work.join(name), code), (with_musl.join(name), code)]) {
+        std::fs::write(&path.0, path.1).map_err(|why| cannot(&path.0, why))?;
     }
     let own = std::env::current_exe().map_err(|why| format!("Lidra could not find itself: {why}"))?;
-    let each = &|words: &[&str]| {
-        let done = Command::new(&own).args(words).current_dir(&work).env(super::ready::HOLD, &to).env("LIDRA_CACHE", work.join("cache")).output().map_err(|why| format!("Lidra could not start itself: {why}"))?;
+    let each = &|words: &[&str], musl: Option<&std::ffi::OsStr>| {
+        let folder = if musl.is_some() { &with_musl } else { &work };
+        let musl = musl.map(|musl| (super::ready::HOLD_MUSL, musl));
+        let done = Command::new(&own).args(words).current_dir(folder).env(super::ready::HOLD, &to).env("LIDRA_CACHE", folder.join("cache")).envs(musl).output().map_err(|why| format!("Lidra could not start itself: {why}"))?;
         if done.status.success() { Ok(()) } else { Err(format!("lidra {} failed:\n{}", words.join(" "), String::from_utf8_lossy(&done.stderr))) }
     };
     let all = [&["test", "hello.lid"][..], &["build", "hello.lid"], &["test", "hello.lid", "--wasm"], &["build", "hello.lid", "--wasm"], &["build", "calculator_screen.lid", "--page"]];
     std::thread::scope(|scope| {
-        let begun = all.map(|words| scope.spawn(move || each(words)));
+        let begun = all.map(|words| scope.spawn(move || each(words, None)));
         begun.into_iter().try_for_each(|one| one.join().unwrap_or_else(|_| Err("Lidra could not build a runtime".into())))
     })?;
+    if let Some(musl) = std::env::var_os(MUSL).filter(|_| cfg!(target_os = "linux")) {
+        for words in &all[..2] {
+            each(words, Some(&musl))?;
+        }
+    }
     std::fs::remove_dir_all(&work).map_err(|why| cannot(&work, why))
 }
+
+/// Names the folder that `release/musl.sh` made, for the runtimes of static programs.
+const MUSL: &str = "LIDRA_MUSL";
 
 /// Starts the tool again for this work.
 // @spec LLVM-003
@@ -159,15 +201,21 @@ pub fn machine_code(program: &Path, speed: i32) -> Result<PathBuf, String> {
 /// version of it that has them.
 const LINUX: &str = include_str!("linux.txt");
 
+/// The names in musl that programs use.
+const OF_MUSL: &str = include_str!("musl.txt");
+
 /// A stand-in for one of Linux's own libraries, which has its names and no code. What runs
 /// the program finds the real one.
-// @spec LLVM-001, LLVM-004
+// @spec LLVM-001, LINUX-020, LINUX-021
 fn stand_in(library: &str, name: &str) -> Result<PathBuf, String> {
-    let key = fingerprint(format!("{LINUX}{}", std::env::consts::ARCH));
+    let key = fingerprint(format!("{LINUX}{OF_MUSL}{}", std::env::consts::ARCH));
+    // musl keeps every name in one library, and tells no versions apart.
+    let musl = name == "libc.so";
+    let all: String = if musl { OF_MUSL.lines().map(|line| line.replacen(' ', " 0 ", 1)).map(|line| format!("c {line}{}\n", if line.contains(' ') { "" } else { " 0" })).collect() } else { LINUX.into() };
     kept(&format!("{key}-{name}"), |path| {
         let mut versions: std::collections::BTreeMap<String, Vec<&str>> = Default::default();
         let mut code = format!("target triple = \"{}-unknown-linux-gnu\"\n", std::env::consts::ARCH);
-        for line in LINUX.lines() {
+        for line in all.lines() {
             let parts: Vec<&str> = line.split(' ').collect();
             let [of, own, version, rest @ ..] = parts.as_slice() else { continue };
             if *of != library {
@@ -184,7 +232,8 @@ fn stand_in(library: &str, name: &str) -> Result<PathBuf, String> {
         write(&from, &code)?;
         write(&told, &script)?;
         let object = machine_code(&from, 0)?;
-        start(&["link", "ld.lld", "-shared", "-soname", name, "--version-script", word(&told), "-o", word(path), word(&object)])?;
+        let versions = if musl { &[][..] } else { &["--version-script", word(&told)] };
+        start(&[&["link", "ld.lld", "-shared", "-soname", name], versions, &["-o", word(path), word(&object)]].concat())?;
         let _ = [from, told, object].map(std::fs::remove_file);
         Ok(())
     })
@@ -192,13 +241,13 @@ fn stand_in(library: &str, name: &str) -> Result<PathBuf, String> {
 
 /// Builds a program from the pieces of what it does in LLVM's form and the runtime that the tool holds.
 /// The higher `speed`, from 0 to 2, the longer that takes and the shorter the program runs.
-/// The linker is given these `more` words.
-// @spec LLVM-001, LLVM-012, LLVM-021
-pub fn build(pieces: &[PathBuf], held: &Held, program: &Path, speed: i32, more: &[String]) -> Result<(), String> {
+/// The linker is given these `more` words. On Linux a program that is `whole` brings its C library along.
+// @spec LLVM-001, LLVM-012, LLVM-021, LINUX-010
+pub fn build(pieces: &[PathBuf], held: &Held, program: &Path, speed: i32, whole: bool, more: &[String]) -> Result<(), String> {
     let objects: Vec<PathBuf> = pieces.iter().map(|piece| piece.with_extension("o")).collect();
     let runtime = as_file(&format!("{}-runtime.o", fingerprint(held.object)), held.object)?;
-    if held.link.is_empty() {
-        return start_build(pieces, speed, &[&on_linux(&objects, &runtime, program)?, more].concat());
+    if held.link.is_empty() || !whole && held.is_musl() {
+        return start_build(pieces, speed, &[&on_linux(&objects, &runtime, program, held.is_musl())?, more].concat());
     }
     let linker = if program.extension().is_some_and(|ending| ending == "wasm") { "wasm-ld" } else { "ld.lld" };
     let mut words = vec![linker.to_string()];
@@ -228,9 +277,17 @@ fn start_build(pieces: &[PathBuf], speed: i32, link: &[String]) -> Result<(), St
 }
 
 /// How the pieces are linked on Linux.
-fn on_linux(objects: &[PathBuf], runtime: &Path, program: &Path) -> Result<Vec<String>, String> {
-    let (c, m) = (stand_in("c", "libc.so.6")?, stand_in("m", "libm.so.6")?);
-    let starts = if cfg!(target_arch = "aarch64") { "/lib/ld-linux-aarch64.so.1" } else { "/lib64/ld-linux-x86-64.so.2" };
+fn on_linux(objects: &[PathBuf], runtime: &Path, program: &Path, musl: bool) -> Result<Vec<String>, String> {
+    // Newer systems have all of glibc in the first, and small ones for the rest that older programs name.
+    let of_glibc = [("c", "libc.so.6"), ("pthread", "libpthread.so.0"), ("dl", "libdl.so.2"), ("m", "libm.so.6")];
+    let libraries = if musl { &[("c", "libc.so")][..] } else { &of_glibc };
+    let libraries: Vec<PathBuf> = libraries.iter().map(|(library, name)| stand_in(library, name)).collect::<Result<_, _>>()?;
+    let starts = match (musl, cfg!(target_arch = "aarch64")) {
+        (true, _) => format!("/lib/ld-musl-{}.so.1", std::env::consts::ARCH),
+        (false, true) => "/lib/ld-linux-aarch64.so.1".into(),
+        (false, false) => "/lib64/ld-linux-x86-64.so.2".into(),
+    };
+    let starts = starts.as_str();
     let words = ["ld.lld", "-pie", "--gc-sections", "--as-needed", "--eh-frame-hdr", "-z", "relro", "-z", "now", "--dynamic-linker", starts, "-o", word(program)];
-    Ok(words.into_iter().chain(objects.iter().map(|object| word(object))).chain([word(runtime), word(&c), word(&m)]).map(String::from).collect())
+    Ok(words.into_iter().chain(objects.iter().map(|object| word(object))).chain([word(runtime)]).chain(libraries.iter().map(|library| word(library))).map(String::from).collect())
 }

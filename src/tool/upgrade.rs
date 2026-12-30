@@ -12,11 +12,12 @@ const HOME: &str = "https://github.com/CoderCoco-Studios/lidra/releases";
 const FROM: &str = "LIDRA_FROM";
 const NEWEST: &str = "newest.txt";
 /// The file of a release for this system, if there is one.
-const FILE: Option<&str> = if !cfg!(target_arch = "x86_64") {
-    None
-} else if cfg!(all(target_os = "linux", target_env = "gnu")) {
+// @spec LINUX-030
+const FILE: Option<&str> = if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
     Some("lidra-linux-x64.tar.gz")
-} else if cfg!(windows) {
+} else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+    Some("lidra-linux-arm64.tar.gz")
+} else if cfg!(all(windows, target_arch = "x86_64")) {
     Some("lidra-windows-x64.zip")
 } else {
     None
@@ -100,7 +101,17 @@ fn fetch(from: &str, to: &Path) -> Result<(), String> {
     let ways = if here { "=http,https" } else { "=https" };
     let mut curl = Command::new("curl");
     curl.args(["-fsSL", "--proto", ways, "--proto-redir", ways, "--max-time", "1800", "--retry", "3", "-o"]).arg(to).arg("--").arg(from);
-    run(&mut curl).map(|_| ()).map_err(|why| format!("Lidra could not fetch {from}: {why}"))
+    let done = match curl.output() {
+        // A small system may have only this one, which takes whatever the address says.
+        // @spec LINUX-030
+        Err(why) if why.kind() == std::io::ErrorKind::NotFound && has_wget() && (here || from.starts_with("https://")) => run(Command::new("wget").arg("-q").arg("-O").arg(to).arg(from)),
+        _ => run(&mut curl),
+    };
+    done.map(|_| ()).map_err(|why| format!("Lidra could not fetch {from}: {why}"))
+}
+
+fn has_wget() -> bool {
+    std::env::var_os("PATH").is_some_and(|folders| std::env::split_paths(&folders).any(|folder| folder.join("wget").exists()))
 }
 
 /// Runs a program, and gives what it printed.

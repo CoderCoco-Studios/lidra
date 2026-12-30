@@ -300,7 +300,7 @@ fn code_for(kit: &Kit, workshop: &Workshop, code: &Program, only: Option<&str>) 
         make(&folder)?;
         let with = || {
             let mut clang = Command::new(&kit.clang);
-            clang.arg(format!("--target={target}{OLDEST}")).args(["-std=c11", "-O2", "-w", "-fPIC", "-ffp-contract=off", "-fno-math-errno", "-fvisibility=hidden"]).args(INSTEAD);
+            clang.arg(format!("--target={target}{OLDEST}")).args(["-std=c11", super::build::SIGNED, "-O2", "-w", "-fPIC", "-ffp-contract=off", "-fno-math-errno", "-fvisibility=hidden"]).args(INSTEAD);
             clang
         };
         let source = code.source(&workshop.0.join(format!("{machine}.c")), with(), &|mut command| done(&mut command, "Android's Clang").map(|_| ()))?;

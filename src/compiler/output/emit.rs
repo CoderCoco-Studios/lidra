@@ -13,6 +13,7 @@ use crate::compiler::check::tests::places::Counted;
 use crate::shared::fingerprint::fingerprint;
 use crate::compiler::check::typed::*;
 use crate::compiler::check::world::*;
+use crate::compiler::output::llvm::ready::Library;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
@@ -466,18 +467,20 @@ impl<'w> Emitter<'w> {
         let purpose = Purpose { tests: defines.contains("TESTS"), tasks, one_order: defines.contains("ONE_ORDER"), wasm: self.in_wasm, own: format!("{own}."), shows };
         // @spec LLVM-020
         let glued = "#define GLUED\n";
-        let ready = Some(&purpose).filter(|_| own == Around::default().own).and_then(|purpose| self.ahead(&format!("{glued}{defines}"), purpose).ok());
+        let uses = USES.iter().find(|(part, _)| order.iter().any(|name| name == part)).map(|(_, uses)| *uses);
+        let library = if uses.is_none() || crate::compiler::output::llvm::inside::has_musl() { Library::Musl } else { Library::Usual };
+        let ready = Some(&purpose).filter(|_| own == Around::default().own).and_then(|purpose| self.ahead(&format!("{glued}{defines}"), purpose, library).ok());
         if let Some(ready) = ready {
             let there = self.there(&order, &ready.holds);
             let joined = self.joined(after, &order, purpose.clone(), Built::Before(&ready, &there));
             if joined.fits {
-                return with_print(Program { c: String::new(), llvm: joined.program, own: purpose.own, ready: Some(ready), lends });
+                return with_print(Program { c: String::new(), llvm: joined.program, own: purpose.own, ready: Some(ready), lends, uses });
             }
         }
         let defines = defines + if tasks { TASKS } else { "" } + if self.libraries.glued() { glued } else { "" };
         let joined = self.joined(after, &order, purpose.clone(), Built::Now);
         let c = self.runtime_in_c(&defines, after, own, &order, &joined);
-        with_print(Program { c, llvm: joined.program, own: purpose.own, ready: None, lends })
+        with_print(Program { c, llvm: joined.program, own: purpose.own, ready: None, lends, uses })
     }
 
     /// Which of these the runtime has already: those that are made of the same steps, and need
@@ -538,6 +541,11 @@ impl<'w> Emitter<'w> {
         code + &joined.after + "\n" + after
     }
 }
+
+/// The parts of the runtime that load a library which only the system has, and what a
+/// program uses that takes them.
+// @spec LINUX-010, LINUX-012
+const USES: [(&str, &str); 3] = [("find_network", "Network"), ("find_gtk", "a window"), ("gk_find", "a native window")];
 
 /// Fills in the program's own fingerprint.
 fn with_print(mut program: Program) -> Program {
