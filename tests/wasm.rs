@@ -252,13 +252,13 @@ fn a_program_can_say_that_it_must_be_buildable_so() {
     let ran = folder.lidra(&["check", "hello.lid"]);
     assert_eq!(ran.code, 1);
     has(&plain(&ran.err), "8: a web page shows a Screen, and this program has none");
-    // The lines have an order of their own.
-    assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), format!("project {name}\n  builds page\n  builds wasm\n"));
+    // The line has an order of its own.
+    assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), format!("project {name}\n  builds page, wasm\n"));
     // It is about that program, and not about another beside it.
     folder.write("project.lid", "project Other\n  builds page\n");
     assert_eq!(folder.lidra(&["check", "hello.lid"]).code, 0);
     folder.write("project.lid", format!("project {name}\n  builds phone\n"));
-    has(&plain(&folder.lidra(&["check", "hello.lid"]).err), "2: expected page, wasm, linux, mac or windows, with commas between them, but found phone");
+    has(&plain(&folder.lidra(&["check", "hello.lid"]).err), "2: expected native, linux, mac, windows, page, wasm or android, with commas between them, but found phone");
 }
 
 // @spec SYS-031
@@ -268,7 +268,7 @@ fn a_program_can_say_which_systems_it_must_run_on() {
     folder.write("project.lid", "project Hello\n  builds windows, linux\n  builds wasm\n");
     let ran = folder.lidra(&["check", "hello.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
-    assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Hello\n  builds wasm\n  builds linux, windows\n");
+    assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Hello\n  builds linux, windows, wasm\n");
     folder.write("project.lid", "project Hello\n  builds linux, linux\n");
     has(&plain(&folder.lidra(&["check", "hello.lid"]).err), "2: there is already a line for linux");
     folder.write("project.lid", "project Hello\n  builds linux,\n");

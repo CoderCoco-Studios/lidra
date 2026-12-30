@@ -1,5 +1,5 @@
-//! `project.lid`: the packages of a program in other languages, their lock, and
-//! the runtimes they need.
+//! `project.lid`: what a program is built as, its packages in other languages, their
+//! lock, and the runtimes they need.
 
 use crate::compiler::ast::problem::{show, Problem};
 use crate::languages::java;
@@ -39,7 +39,7 @@ pub struct Packages {
     /// The program that the file is for.
     pub program: String,
     pub needs: Vec<Need>,
-    /// What it must be possible to build it as, beside a native program: `page` or `wasm`.
+    /// What `lidra build` makes of it, such as `page`, or nothing for a program for this computer.
     pub builds: Vec<String>,
     /// The version that other languages see, and the languages that it must be possible to
     /// make a package for, each with the package's name there if it has one of its own.
@@ -52,6 +52,13 @@ pub struct Packages {
     pub publishes: Option<Publishes>,
     /// The oldest Lidra that can read it.
     pub lidra: Option<String>,
+}
+
+impl Packages {
+    /// What a program beside the file is built as. The file is about one of them only.
+    pub fn builds_of(&self, name: &str) -> &[String] {
+        if self.program == name { &self.builds } else { &[] }
+    }
 }
 
 /// An app as phones and their stores know it.
