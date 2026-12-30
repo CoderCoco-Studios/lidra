@@ -109,9 +109,9 @@ test doing [
   `look: [InTerminal([Hidden])]` leaves something out there. `lidra guide journal`
   shows a whole program.
 - **Where it opens:** with no `on`, the program picks a window of its own, or the browser
-  where there is no desktop or web view, on macOS for now, for JavaScript that draws and
-  for a library with `access Browser`. To
-  pick another place, write `lidra run shopping.lid --on page`, or `on page` in the app line.
+  where there is no web view, on macOS for now, for JavaScript that draws and for a library
+  with `access Browser`. With no desktop it only prints the page's address. To pick another
+  place, write `lidra run shopping.lid --on page`, or `on page` in the app line.
 - **With the system's own buttons on a computer:** `app Shopping for Shopping on native
   window, window` has GTK's on Linux and Microsoft's on Windows, with no web view. On Windows
   `lidra build shopping.lid` makes a folder, `shopping_window`, that is handed on whole.
