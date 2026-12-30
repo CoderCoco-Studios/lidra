@@ -1,0 +1,6 @@
+$ lidra check spare.lid
+spare.lid:3:6: no code uses goal Extra
+  goal Extra "Print labels."
+       ^
+  goal Spare: Show a goal that nothing uses.
+[exit 1]

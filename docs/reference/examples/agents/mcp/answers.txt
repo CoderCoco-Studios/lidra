@@ -1,0 +1,501 @@
+>>> {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "supportedVersions": [
+      "2026-07-28"
+    ],
+    "capabilities": {
+      "tools": {}
+    },
+    "instructions": "Lidra is a small typed language where the reason for the code is part of the code. Trust this page and the checker, not habit. Call the guide tool with no word before you write any Lidra, intent before you change a program, check after each change, and test at the end.",
+    "ttlMs": 3600000,
+    "cacheScope": "public",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "resultType": "complete",
+    "tools": [
+      {
+        "name": "guide",
+        "description": "Teaches the Lidra language. With no word: one page to read before writing any Lidra. With a word: that type, function, keyword, error or example, such as List, while or word_count, or a type of this folder's programs.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string",
+              "description": "What to look up; leave it out for the whole page"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "intent",
+        "description": "Shows why a program is as it is: its goals, rules and choices, and the code and tests behind each. Read it before changing a program.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "A Lidra file in this folder, such as late_fees.lid"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "check",
+        "description": "Checks a program and runs the tests that a change could affect. Gives OK, or each problem with its place and how to fix it. It also puts the file in Lidra's one layout, so read the file again before editing it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "A Lidra file in this folder, such as late_fees.lid"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": false
+        }
+      },
+      {
+        "name": "test",
+        "description": "Does what check does, and fails if a rule has no test. Finish every change with it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "A Lidra file in this folder, such as late_fees.lid"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": false
+        }
+      },
+      {
+        "name": "run",
+        "description": "Runs a program, which can do whatever its main asks for, such as writing files. Gives what it printed, its standard error and its exit code.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "A Lidra file in this folder, such as late_fees.lid"
+            },
+            "words": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The words after its name, as on a command line"
+            },
+            "input": {
+              "type": "string",
+              "description": "What it reads from standard input"
+            },
+            "limit": {
+              "type": "number",
+              "description": "After how many seconds to stop it, 30 if left out"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": false
+        }
+      }
+    ],
+    "ttlMs": 3600000,
+    "cacheScope": "public",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"guide","arguments":{"word":"Queue"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "export type Queue<T: Data>\n  .put(item: T)\n  .finish()\n  .waiting -> Int\nQueue(limit: 10) makes one: const found: Queue<Text> = Queue(limit: 10)\nfor item in found { ... } takes items out until .finish() was called and none are left"
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"guide","arguments":{"word":"Quee"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "Lidra has nothing called Quee.\n  try: lidra guide Queue\nPages: screens tests libraries typings\nTypes: Decimal Int Float Text Option List Map Set Bytes Terminal Files Reader Writer Editor ByteOrder Lines Settings System Typed About Random Dice Roll Programs Ran Running Network Request Answer Reach Connection Messages Any Recording Trouble Printed Clock Queue Locked Pool Ref Rank Duration Time Date TimeOfDay LocalTime Zone ZonedTime Period DateRange YearMonth MonthDay YearWeek CalendarPart Weekday Json Names Entry Pair Program Screen Action View Kind Tab Tone Measure Align Along Side Columns Paint Shading Weighing Curve How Again Stage Trait Theme PackedFile Source Size Point Leg Shape Tick Key Drop Played Captions Controls Wording Given Did Step Agents\nElements: Words Readout Prose Button Picker Shortcut Toggle Field Tabs Choice DayField Row Column Page Grid Stack Scroll Sheet Menu Popup Feed Progress Hint Tile Slider Picture Drawing Drag Landing Video Sound\nErrors: DivideByZero NotANumber TooBig NoSuchItem NotText NotBytes NotADate NotATime NoSuchZone BadJson WrongKind TooSlow NoSuchFile AlreadyThere FileError NetworkError ProgramError PythonError JavaError JSError RustError GoError CError\nFunctions: saved least rising falling most standard_theme\nExamples: hello calculator word_count numbered sums todo links calculator_screen todo_screen journal headlines pinboard rainfall catch stations invoices reading_list"
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"intent","arguments":{"file":"late_fees.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "goal LateFees: Tell a library what each reader owes for late books.\n  rule never_negative: A book brought back early costs nothing.\n    kept by fn fee\n    proved by the test on line 30\n  rule top_fee: One book never costs more than 5.\n    kept by fn fee\n    proved by the test on line 31\n  fn fee\n    choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\n      not proved yet"
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"check","arguments":{"file":"late_fees.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 6,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "OK: 1 goal, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\nnative: yes. page: no, it has no Screen. wasm: yes."
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"check","arguments":{"file":"bad.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "bad.lid:5:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  goal Bad: Show what a problem looks like.\nbad.lid:5:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  goal Bad: Show what a problem looks like."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"test","arguments":{"file":"late_fees.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 8,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "OK: 1 goal, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates."
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"run","arguments":{"file":"late_fees.lid","words":["loans.csv"]}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 9,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "Ann: 0.50\nBo: 1.25"
+      },
+      {
+        "type": "text",
+        "text": "Exit code 0"
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"run","arguments":{"file":"echo.lid","words":["x y","--z"],"input":"one\ntwo\n"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 10,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "heard one\nheard two\nword x y\nword --z"
+      },
+      {
+        "type": "text",
+        "text": "Standard error:\ndone"
+      },
+      {
+        "type": "text",
+        "text": "Exit code 0"
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"run","arguments":{"file":"late_fees.lid","words":["none.csv"]}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 11,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": ""
+      },
+      {
+        "type": "text",
+        "text": "Standard error:\nThere is no file called none.csv."
+      },
+      {
+        "type": "text",
+        "text": "Exit code 1"
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"run","arguments":{"file":"forever.lid","limit":0.5}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 12,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "started"
+      },
+      {
+        "type": "text",
+        "text": "It was still running after 0.5 seconds, so it was stopped."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"check","arguments":{"file":"../kit/own/invoices.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 13,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "../kit/own/invoices.lid is outside the folder that Lidra was started in, or in a folder that is not there."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"check","arguments":{}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 14,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "check needs file."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"check","arguments":{"file":"late_fees.lid","fiel":1}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 15,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "check has no input called fiel. It has file."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"cook","arguments":{}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 16,
+  "error": {
+    "code": -32602,
+    "message": "Unknown tool: cook"
+  }
+}
+>>> {"jsonrpc":"2.0","id":17,"method":"resources/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 17,
+  "error": {
+    "code": -32601,
+    "message": "There is no method resources/list"
+  }
+}
+>>> {"jsonrpc":"2.0","id":18,"method":"tools/list"}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 18,
+  "error": {
+    "code": -32602,
+    "message": "Each request says its version in _meta, as io.modelcontextprotocol/protocolVersion. This server has 2026-07-28, and older ones after initialize"
+  }
+}
+>>> {"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"run","arguments":{"file":"bad.lid"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 19,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "bad.lid:3:1: there is no main to run\n  module Bad for Bad\n  ^\n  try: fn main(terminal: Terminal) { ... }\n  goal Bad: Show what a problem looks like.\nbad.lid:5:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  goal Bad: Show what a problem looks like.\nbad.lid:5:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  goal Bad: Show what a problem looks like."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "lidra",
+        "version": "0.2.0"
+      }
+    }
+  }
+}

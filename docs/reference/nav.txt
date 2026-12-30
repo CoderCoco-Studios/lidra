@@ -1,0 +1,152 @@
+# slug (file = content/<slug>.md) | title | writer
+## Get started
+start/overview | What is Lidra | A
+start/install | Install Lidra | A
+start/hello | Your first program | A
+start/tour | A tour of Lidra | A
+start/coming-from | Coming from another language | A
+start/project-bill | Worked project: split a bill in the terminal | A
+start/project-todo | Worked project: a to-do app with a screen | A
+## Language guide
+guide/intent | Intent: goals, rules and choices | B
+guide/values | Names and values | B
+guide/functions | Functions and calls | B
+guide/types | Types | B
+guide/reusing-types | Reusing types | B
+guide/changing-data | Changing data | B
+guide/operators | Operators | B
+guide/choosing | Choosing: if and match | B
+guide/repeating | Repeating: for and while | B
+guide/errors | Errors | B
+guide/apps | Apps: state and actions | C
+guide/access | Access: what a program can reach | C
+guide/files-and-modules | Files, modules and imports | C
+guide/at-once | Doing things at once | C
+guide/pointers | Pools and references | C
+guide/memory | Memory | C
+guide/closing-things | Opening and closing with `with` | C
+guide/style | Layout and naming conventions | C
+## Language reference
+reference/introduction | About the language reference | D
+reference/notation | Notation | D
+reference/lexical-structure | Lexical structure | D
+reference/source-files | Source files | D
+reference/intent | Intent declarations | D
+reference/names-and-scopes | Names and scopes | D
+reference/types | Types | D
+reference/declarations | Declarations | D
+reference/apps-and-views | Apps, actions and views | E
+reference/expressions | Expressions | E
+reference/statements | Statements | E
+reference/patterns | Patterns | E
+reference/tests | Test declarations | E
+reference/evaluation | Evaluation, errors and bugs | E
+reference/concurrency | Tasks and shared values | E
+reference/grammar | Summary of the grammar | E
+reference/keywords | Keywords and operators | E
+reference/glossary | Glossary | E
+## Standard library
+library/index | Standard library overview | F
+library/text | Text | F
+library/numbers | Numbers | F
+library/bool-and-option | Bool, Option and comparison | F
+library/lists | List | F
+library/maps-and-sets | Map and Set | F
+library/sorting | Sorting | F
+library/time | Time and dates | G
+library/json | JSON | G
+library/files | Files | G
+library/bytes | Bytes | G
+library/network | Network | G
+library/terminal | Terminal | G
+library/system | Clock, random, environment and the rest | G
+library/tasks | Queue, Locked, Pool and Ref | G
+## Screens
+screens/overview | Screens overview | H
+screens/views | Views | H
+screens/view-state | A view's own state | H
+screens/slow-work | Slow work: jobs | H
+screens/elements | Elements | H
+screens/layout | Layout | H
+screens/looks | Looks | H
+screens/motion | Motion | I
+screens/drawing | Drawing, charts and games | I
+screens/media | Video and sound | I
+screens/input | Drag, files and keys | I
+screens/fields | Tabs, choices, dates and fields | I
+screens/terminal-views | Terminal views | I
+screens/javascript-views | Views drawn by JavaScript | I
+screens/package-views | Views from a package | I
+screens/testing | Testing a screen | I
+## Platforms
+platforms/overview | Where a program runs | J
+platforms/terminal | Terminal programs | J
+platforms/browser | The browser | J
+platforms/window | Its own window | J
+platforms/native-window | The system's own controls | J
+platforms/android | Android | J
+platforms/ios | iPhone | J
+platforms/webassembly | WebAssembly | J
+platforms/javascript-in-wasm | JavaScript libraries in pages and .wasm files | J
+platforms/systems | Linux, Windows and macOS | J
+platforms/distributing | Giving your program to someone | J
+platforms/compilation | How code becomes a program | J
+## Other languages
+interop/overview | Using libraries from other languages | K
+interop/typings | Typings files | K
+interop/access-and-safety | Access, crashes and unsafe | K
+interop/types | How types cross over | K
+interop/classes-and-callbacks | Classes and callbacks | K
+interop/javascript | JavaScript | K
+interop/python | Python | K
+interop/java | Java and Kotlin | L
+interop/rust | Rust | L
+interop/go | Go | L
+interop/c | C | L
+interop/glue | Functions given to Go, Rust and C libraries | L
+interop/where-libraries-run | Where a library runs | L
+interop/export | Calling Lidra from other languages | M
+interop/export-languages | Exported packages, language by language | M
+## Packages
+packages/overview | Packages | M
+packages/project-file | The project file | M
+packages/lidra-packages | Packages written in Lidra | M
+packages/publishing | Publishing a package | M
+packages/security | What a package can do | M
+## Testing
+testing/overview | Testing overview | N
+testing/short-tests | Tests beside the code | N
+testing/stand-ins | Stand-ins for files, clock and network | N
+testing/tests-files | Tests files and long tests | N
+testing/mocks | Mocks | N
+testing/recordings | Recordings and saved results | N
+testing/property-tests | Tests with made-up values | N
+testing/coverage | Coverage and broken lines | N
+testing/race-tests | Race tests | N
+testing/speed | Timing code | N
+## The lidra tool
+tool/overview | The lidra command | O
+tool/check | lidra check | O
+tool/test | lidra test | O
+tool/cover | lidra cover | O
+tool/run | lidra run | O
+tool/build | lidra build | O
+tool/debug | lidra debug | O
+tool/export | lidra export | O
+tool/draw | lidra draw | O
+tool/intent | lidra intent | O
+tool/speed-record | lidra speed and lidra record | O
+tool/packages | lidra add, remove, update and find | O
+tool/other-commands | Other commands | O
+tool/messages | Messages from the checker | O
+tool/environment | Environment variables and files | O
+## For AI agents
+agents/kit | The agent kit | P
+agents/mcp | The lidra MCP server | P
+agents/app-tools | Tools in your own app | P
+agents/writing-lidra | A one-page guide for agents | P
+## Project
+project/stability | What works today | P
+project/releases | Release notes | P
+project/license | License | P
+project/contributing | Contributing and the design tree | P

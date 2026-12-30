@@ -1,0 +1,13 @@
+$ lidra check named.lid
+named.lid:11:46: find needs an OrderId for order, but got a CustomerId
+  fn lost(customer: CustomerId) -> Text { find(customer) }
+                                               ^
+  OrderId: What was bought.
+  CustomerId: Who bought.
+  goal Named: Show two named types that do not mix.
+named.lid:13:27: find needs an OrderId for order, but got a Text
+  fn plain() -> Text { find("A-17") }
+                            ^
+  try: OrderId("A-17")
+  goal Named: Show two named types that do not mix.
+[exit 1]

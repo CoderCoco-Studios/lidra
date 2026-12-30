@@ -1,0 +1,11 @@
+$ lidra check promise.lid
+promise.lid:10:41: == needs to know that every T can be compared
+  fn same<T>(left: T, right: T) -> Bool { left == right }
+                                          ^
+  try: <T: Equal>
+  goal Promise: Show promises that are missing or broken.
+promise.lid:17:3: largest needs a type that < works on, and a Point is a record
+    largest(first: Point(x: 1, y: 2), second: Point(x: 3, y: 4))
+    ^
+  goal Promise: Show promises that are missing or broken.
+[exit 1]

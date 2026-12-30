@@ -1,0 +1,3 @@
+Tool(do: add, why: "Put a book on the list.")    do is an action, or a function given only data or the app
+Tool(do: fn(word: Text) { search(notes, word) }, name: "search", why: "Find notes with a word.")
+An agent is told each input's type, the rules it must keep, and the words of an error.

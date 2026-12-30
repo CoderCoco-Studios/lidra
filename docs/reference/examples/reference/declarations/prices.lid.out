@@ -1,0 +1,5 @@
+$ lidra run prices.lid
+2 lines
+2.5 7.5 0
+There is no tea called mint.
+[exit 0]

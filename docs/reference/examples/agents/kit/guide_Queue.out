@@ -1,0 +1,6 @@
+export type Queue<T: Data>
+  .put(item: T)
+  .finish()
+  .waiting -> Int
+Queue(limit: 10) makes one: const found: Queue<Text> = Queue(limit: 10)
+for item in found { ... } takes items out until .finish() was called and none are left

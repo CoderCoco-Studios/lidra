@@ -1,0 +1,16 @@
+$ lidra check unused.lid
+unused.lid:5:21: height is never used
+  fn area(width: Int, height: Int) -> Int {
+                      ^
+  try: _ in its place, or take it out
+  goal Unused: Show names that are never used.
+unused.lid:6:9: depth is never used
+    const depth = 2
+          ^
+  try: _ in its place, or take it out
+  goal Unused: Show names that are never used.
+unused.lid:7:7: count never changes, so it is a const
+    var count = 1
+        ^
+  goal Unused: Show names that are never used.
+[exit 1]

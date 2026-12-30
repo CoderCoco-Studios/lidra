@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:6:6: price takes 2 values, so each needs its name
+  test price(2.50, 2) == 5
+       ^
+  try: price(cost: 2.50, count: 2)
+  goal Shop: Sell tea.
+[exit 1]

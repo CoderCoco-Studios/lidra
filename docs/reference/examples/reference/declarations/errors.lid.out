@@ -1,0 +1,4 @@
+$ lidra run errors.lid
+45: 45 days is 15 too many.
+The desk is closed.
+[exit 0]

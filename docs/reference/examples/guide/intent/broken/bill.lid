@@ -1,0 +1,23 @@
+goal Bill "Split a bill so that nobody feels cheated."
+  rule adds_up "The shares add up to the whole bill."
+  choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
+
+module Bill for Bill
+
+fn shares(cents: Int, people: Int) -> List<Int> fails DivideByZero
+  keeps adds_up, first_pay_more
+{
+  const each = try cents.quotient(people)
+  const left = try cents.remainder(people)
+  var out: List<Int> = []
+  for _ in 0 until people {
+    out = out.add(if left > 0 { each + 1 } else { each })
+  }
+  out
+}
+test adds_up: shares(cents: 1000, people: 3).sum() == 1000
+test first_pay_more: shares(cents: 1000, people: 3) == [334, 333, 333]
+
+fn main(terminal: Terminal) fails DivideByZero {
+  for share in try shares(cents: 1000, people: 3) { terminal.print("{share}") }
+}

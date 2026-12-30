@@ -1,0 +1,6 @@
+$ lidra check unnamed.lid
+unnamed.lid:5:28: a function type with 2 values names each one, such as fn(count: Int, size: Int)
+  fn both(amount: Int, join: fn(Int, Int) -> Int) -> Int { join(amount, amount) }
+                             ^
+  goal Unnamed: Show a function type whose values have no names.
+[exit 1]

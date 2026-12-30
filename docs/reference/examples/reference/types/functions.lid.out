@@ -1,0 +1,5 @@
+$ lidra run functions.lid
+20 6 0
+8 pear
+2
+[exit 0]

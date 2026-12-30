@@ -1,0 +1,4 @@
+python "idna" 3.22 "sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed" "sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+go "github.com/google/uuid" 1.6.0 "h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=" "h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo="
+java "org.apache.commons:commons-lang3" 3.22.0 "sha256:2ea88052c8662bf51874f4159467ba24b040b22dfd54d2596e11936896c76192"
+rust "itoa" 1.0.19 "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"

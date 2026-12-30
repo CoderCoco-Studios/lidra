@@ -1,0 +1,6 @@
+$ lidra check blank.lid
+blank.lid:13:28: _ stands for a value that is not needed, so there is nothing to use
+  fn ignore(_: Int) -> Int { _ }
+                             ^
+  goal Blank: Show the name that stands for nothing.
+[exit 1]

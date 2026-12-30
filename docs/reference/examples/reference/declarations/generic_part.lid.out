@@ -1,0 +1,6 @@
+$ lidra check generic_part.lid
+generic_part.lid:9:13: only a function can ask for a type with a part
+  type Box<T: Dated> {
+              ^
+  goal GenericPart: Show a part asked of a type's parameter.
+[exit 1]

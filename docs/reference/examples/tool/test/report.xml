@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite name="bill.lid" tests="6" failures="0" errors="0" skipped="0">
+<testcase name="test adds_up: split(cents: 1000, people: 3).sum() == 1000" classname="Bill" file="bill.lid" line="21"/>
+<testcase name="test fair: split(cents: 1000, people: 3) == [334, 333, 333]" classname="Bill" file="bill.lid" line="22"/>
+<testcase name="test split(cents: 1000, people: 0) fails NobodyPays" classname="Bill" file="bill.lid" line="23"/>
+<testcase name="test adds_up: for any cents in 0 to 100000, people in 1 to 40" classname="Bill" file="bill.lid" line="24"/>
+<testcase name="test shown(334) == &quot;3.34&quot;" classname="Bill" file="bill.lid" line="33"/>
+<testcase name="test shown(1005) == &quot;10.05&quot;" classname="Bill" file="bill.lid" line="34"/>
+</testsuite>
+</testsuites>

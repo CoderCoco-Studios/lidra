@@ -1,0 +1,22 @@
+$ lidra check result.lid
+result.lid:5:4: nothing does nothing
+  fn nothing() -> Int {}
+     ^
+  goal Result: Show results that do not fit.
+result.lid:7:15: silent gives an Int, but does not say so
+  fn silent() { 1 + 1 }
+                ^
+  goal Result: Show results that do not fit.
+result.lid:9:21: wrong should give an Int, but its last line gives a Text
+  fn wrong() -> Int { "one" }
+                      ^
+  goal Result: Show results that do not fit.
+result.lid:11:32: return is for leaving early, and this is the result anyway
+  fn early(amount: Int) -> Int { return amount }
+                                 ^
+  goal Result: Show results that do not fit.
+result.lid:14:3: this gives an Int that nothing uses
+    amount + 1
+    ^
+  goal Result: Show results that do not fit.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:6:3: names.add("Ann") gives a new List<Text>, and nothing keeps it
+    names.add("Ann")
+    ^
+  goal Shop: Sell tea.
+[exit 1]

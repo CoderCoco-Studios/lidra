@@ -1,0 +1,10 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn double(n: Int) -> Int { n * 2 }
+
+fn main(terminal: Terminal) {
+  const n = 4.double()
+  terminal.print("{n}")
+}

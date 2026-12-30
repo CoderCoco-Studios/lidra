@@ -1,0 +1,6 @@
+idioms.lid:137:1: this test stopped before it finished
+  test for any n: Int { doubled(n).remainder(2) == 0 }
+  ^
+  with n = 4611686018427387904
+  idioms.lid:13:33: count * 2 is too big for an Int
+  goal Idioms: Show the forms that a newcomer gets wrong first.

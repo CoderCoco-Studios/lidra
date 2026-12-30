@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:5:35: + adds numbers, but got a Text. To join texts, put them in braces
+  fn greeting(name: Text) -> Text { "Hello, " + name }
+                                    ^
+  try: "Hello, {name}"
+  goal Shop: Sell tea.
+[exit 1]

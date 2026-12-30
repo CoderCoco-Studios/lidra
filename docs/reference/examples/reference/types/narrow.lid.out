@@ -1,0 +1,7 @@
+$ lidra check narrow.lid
+narrow.lid:5:43: sum should give an Int8, but its last line gives an Int
+  fn sum(left: Int8, right: Int8) -> Int8 { left + right }
+                                            ^
+  try: try Int8(left + right)
+  goal Narrow: Show a result stored in a smaller type.
+[exit 1]

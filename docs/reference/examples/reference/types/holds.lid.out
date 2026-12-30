@@ -1,0 +1,10 @@
+$ lidra check holds.lid
+holds.lid:5:17: List says what it holds, with one type in < >
+  fn count(items: List) -> Int { items.count }
+                  ^
+  goal Holds: Show types written with the wrong number of types in angle brackets.
+holds.lid:7:19: Int holds no other type, so it has no < >
+  fn double(amount: Int<Text>) -> Int { amount * 2 }
+                    ^
+  goal Holds: Show types written with the wrong number of types in angle brackets.
+[exit 1]

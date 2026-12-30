@@ -1,0 +1,5 @@
+$ lidra run generic.lid
+3 none
+9
+2 8
+[exit 0]

@@ -1,0 +1,16 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+type Light = Red | Amber | Green
+
+fn go(light: Light) -> Bool {
+  match light {
+    Red => false
+    Green => true
+  }
+}
+
+fn main(terminal: Terminal) {
+  if go(Green) { terminal.print("go") }
+}

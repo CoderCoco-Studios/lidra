@@ -1,0 +1,6 @@
+$ lidra check semicolon.lid
+semicolon.lid:5:20: Lidra does not use ;
+  fn one() -> Int { 1; }
+                     ^
+  goal Semicolon: Show a character Lidra does not use.
+[exit 1]

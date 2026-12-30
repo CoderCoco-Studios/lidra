@@ -1,0 +1,13 @@
+{
+  "name": "shapes",
+  "version": "0.1.0",
+  "description": "Show how each kind of value looks in another language.",
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    "types": "./index.d.ts",
+    "node": "./node.js",
+    "default": "./index.js"
+  },
+  "engines": { "node": ">=20" }
+}

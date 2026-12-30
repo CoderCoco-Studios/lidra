@@ -1,0 +1,6 @@
+$ lidra check brace_line.lid
+brace_line.lid:5:15: { goes at the end of this line
+  fn one() -> Int
+                ^
+  goal BraceLine: Show a brace on a line of its own.
+[exit 1]

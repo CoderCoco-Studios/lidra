@@ -1,0 +1,7 @@
+$ lidra check insert.lid
+insert.lid:5:46: only a Text or a number can go in braces, and items is a List<Int>
+  fn show(items: List<Int>) -> Text { "Items: {items}" }
+                                               ^
+  try: a const on a line before, with items.join(", ")
+  goal Insert: Show a value that cannot be inserted.
+[exit 1]

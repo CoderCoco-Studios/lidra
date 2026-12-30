@@ -1,0 +1,2 @@
+test asking [add("Tea"), drop("Tea")] shows ["1 open: Tea", "There is no tool called drop, only add."]
+Runs main as an agent does, with "mcp" as the program's words. An action answers with what show gives.

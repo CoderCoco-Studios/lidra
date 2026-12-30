@@ -1,0 +1,6 @@
+$ lidra check circle.lid
+circle.lid:5:7: width is worked out from itself, so it could never be known
+  const width = height + 1
+        ^
+  goal Circle: Show two consts worked out from each other.
+[exit 1]

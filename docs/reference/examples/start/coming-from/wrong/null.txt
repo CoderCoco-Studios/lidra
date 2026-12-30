@@ -1,0 +1,7 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn name() -> Text { null }
+
+fn main(terminal: Terminal) { terminal.print(name()) }

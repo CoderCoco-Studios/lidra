@@ -1,0 +1,6 @@
+$ lidra check exponent.lid
+exponent.lid:5:24: a name cannot start with a digit: 1E3
+  fn size() -> Decimal { 1E3 }
+                         ^
+  goal Exponent: Show a capital E.
+[exit 1]

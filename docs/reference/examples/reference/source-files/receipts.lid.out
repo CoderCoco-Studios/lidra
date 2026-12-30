@@ -1,0 +1,4 @@
+$ lidra run receipts.lid
+Bo paid by card 4242
+The stamp is 97 bytes.
+[exit 0]

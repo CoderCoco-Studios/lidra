@@ -1,0 +1,9 @@
+$ lidra run trips.lid
+A trip never ends before it starts.
+A trip is at most 30 days.
+4 days
+A trip is at most 30 days.
+50
+card ending 4242
+North, A1
+[exit 0]

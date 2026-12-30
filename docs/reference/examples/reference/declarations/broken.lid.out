@@ -1,0 +1,6 @@
+$ lidra check broken.lid
+broken.lid:10:36: Percent(amount) can fail with Percent.in_range, and share does not list it
+  fn share(amount: Int) -> Percent { Percent(amount) }
+                                     ^
+  goal Broken: Show a value that breaks a rule while building.
+[exit 1]

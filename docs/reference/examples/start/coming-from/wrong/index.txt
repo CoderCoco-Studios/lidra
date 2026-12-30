@@ -1,0 +1,8 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn main(terminal: Terminal) {
+  const names = ["Ann"]
+  terminal.print(names[0])
+}

@@ -1,0 +1,6 @@
+$ lidra check flat.lid
+flat.lid:5:42: expected fn, action, type, error, const or test, but found the end of the line
+  import slugify from js "slugify" for Flat
+                                           ^
+  goal Flat: Show a line under an import that is not indented.
+[exit 1]

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>What tests run of tickets.lid</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 75rem; }
+  pre { margin: 0; font: 13px/1.6 ui-monospace, monospace; }
+  .report { overflow-x: auto; }
+  table { border-collapse: collapse; display: block; overflow-x: auto; }
+  td { padding: 0 .75rem 0 0; vertical-align: top; white-space: nowrap; font-size: 13px; }
+  td:first-child { text-align: right; opacity: .6; }
+  tr.ran td:nth-child(2) { color: light-dark(#1a6b34, #7fd69a); }
+  tr.partly { background: light-dark(#fff3cd, #4a3c10); }
+  tr.never { background: light-dark(#fde2e1, #55201f); }
+</style>
+<h1>What tests run of tickets.lid</h1>
+<pre class="report">Rules     2 of 2 have a test that runs the code that keeps them
+Lines     35%    6 of 17
+Branches  33%    4 of 12
+
+Never run:
+  tickets.lid:25 fn total
+    choice groups: Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them.
+    line 29, never true: if buyers.count &gt;= 10 { sum - sum.quotient(10) } else { sum }
+  tickets.lid:33 fn sell
+    rule never_oversold: No more tickets are sold than there are seats.
+    line 36, never false: if sold + wanted &gt; seats { fail SoldOut(seats - sold) }
+    line 37: sold + wanted
+  tickets.lid:41 fn shown
+    Nothing here gives it a reason. Test it, or remove it.
+  tickets.lid:50 fn refund
+  tickets.lid:62 fn main
+
+Untested:
+  tickets.lid:56 fn beep: Only a person can hear the bell.</pre>
+<h2>tickets.lid</h2>
+<table>
+<tr class=""><td>1</td><td></td><td><pre>goal Tickets &quot;Sell seats for one evening, and never more than there are.&quot;</pre></td></tr>
+<tr class=""><td>2</td><td></td><td><pre>  rule never_oversold &quot;No more tickets are sold than there are seats.&quot;</pre></td></tr>
+<tr class=""><td>3</td><td></td><td><pre>  rule cheaper_young &quot;A child pays half, rounded down to a whole cent.&quot;</pre></td></tr>
+<tr class=""><td>4</td><td></td><td><pre>  choice groups &quot;Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them.&quot;</pre></td></tr>
+<tr class=""><td>5</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>6</td><td></td><td><pre>module Tickets for Tickets</pre></td></tr>
+<tr class=""><td>7</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>8</td><td></td><td><pre>type Buyer = Adult | Child</pre></td></tr>
+<tr class=""><td>9</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>10</td><td></td><td><pre>error SoldOut(left: Int) &quot;Only {left} seats are left.&quot;</pre></td></tr>
+<tr class=""><td>11</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>12</td><td></td><td><pre>const seats = 40</pre></td></tr>
+<tr class=""><td>13</td><td></td><td><pre>const full_price = 1250</pre></td></tr>
+<tr class=""><td>14</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>15</td><td></td><td><pre>fn price(buyer: Buyer) -&gt; Int</pre></td></tr>
+<tr class=""><td>16</td><td></td><td><pre>  keeps cheaper_young</pre></td></tr>
+<tr class=""><td>17</td><td></td><td><pre>{</pre></td></tr>
+<tr class="ran"><td>18</td><td>2 tests</td><td><pre>  match buyer {</pre></td></tr>
+<tr class="ran"><td>19</td><td>1 test</td><td><pre>    Adult =&gt; full_price</pre></td></tr>
+<tr class="ran"><td>20</td><td>2 tests</td><td><pre>    Child =&gt; full_price.quotient(2)</pre></td></tr>
+<tr class=""><td>21</td><td></td><td><pre>  }</pre></td></tr>
+<tr class=""><td>22</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>23</td><td></td><td><pre>test cheaper_young: price(Child) == 625</pre></td></tr>
+<tr class=""><td>24</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>25</td><td></td><td><pre>fn total(buyers: List&lt;Buyer&gt;) -&gt; Int</pre></td></tr>
+<tr class=""><td>26</td><td></td><td><pre>  keeps groups</pre></td></tr>
+<tr class=""><td>27</td><td></td><td><pre>{</pre></td></tr>
+<tr class="ran"><td>28</td><td>1 test</td><td><pre>  const sum = buyers.map(price).sum()</pre></td></tr>
+<tr class="partly"><td>29</td><td>never true</td><td><pre>  if buyers.count &gt;= 10 { sum - sum.quotient(10) } else { sum }</pre></td></tr>
+<tr class=""><td>30</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>31</td><td></td><td><pre>test groups: total([Adult, Child]) == 1875</pre></td></tr>
+<tr class=""><td>32</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>33</td><td></td><td><pre>fn sell(sold: Int, wanted: Int) -&gt; Int fails SoldOut</pre></td></tr>
+<tr class=""><td>34</td><td></td><td><pre>  keeps never_oversold</pre></td></tr>
+<tr class=""><td>35</td><td></td><td><pre>{</pre></td></tr>
+<tr class="partly"><td>36</td><td>never false</td><td><pre>  if sold + wanted &gt; seats { fail SoldOut(seats - sold) }</pre></td></tr>
+<tr class="never"><td>37</td><td>never run</td><td><pre>  sold + wanted</pre></td></tr>
+<tr class=""><td>38</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>39</td><td></td><td><pre>test never_oversold: sell(sold: 38, wanted: 5) fails SoldOut(2)</pre></td></tr>
+<tr class=""><td>40</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>41</td><td></td><td><pre>fn shown(cents: Int) -&gt; Text {</pre></td></tr>
+<tr class="never"><td>42</td><td>never run</td><td><pre>  const part = cents.remainder(100)</pre></td></tr>
+<tr class="never"><td>43</td><td>never run</td><td><pre>  if part &lt; 10 {</pre></td></tr>
+<tr class="never"><td>44</td><td>never run</td><td><pre>    &quot;{cents.quotient(100)}.0{part}&quot;</pre></td></tr>
+<tr class=""><td>45</td><td></td><td><pre>  } else {</pre></td></tr>
+<tr class="never"><td>46</td><td>never run</td><td><pre>    &quot;{cents.quotient(100)}.{part}&quot;</pre></td></tr>
+<tr class=""><td>47</td><td></td><td><pre>  }</pre></td></tr>
+<tr class=""><td>48</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>49</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>50</td><td></td><td><pre>fn refund(cents: Int, days_before: Int) -&gt; Int {</pre></td></tr>
+<tr class="never"><td>51</td><td>never run</td><td><pre>  if days_before &gt;= 7 { return cents }</pre></td></tr>
+<tr class="never"><td>52</td><td>never run</td><td><pre>  const kept = cents.quotient(4)</pre></td></tr>
+<tr class="never"><td>53</td><td>never run</td><td><pre>  cents - kept</pre></td></tr>
+<tr class=""><td>54</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>55</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>56</td><td></td><td><pre>fn beep(terminal: Terminal)</pre></td></tr>
+<tr class=""><td>57</td><td></td><td><pre>  untested &quot;Only a person can hear the bell.&quot;</pre></td></tr>
+<tr class=""><td>58</td><td></td><td><pre>{</pre></td></tr>
+<tr class=""><td>59</td><td>untested</td><td><pre>  terminal.print(&quot;\u{7}&quot;)</pre></td></tr>
+<tr class=""><td>60</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>61</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>62</td><td></td><td><pre>fn main(terminal: Terminal) fails SoldOut {</pre></td></tr>
+<tr class="never"><td>63</td><td>never run</td><td><pre>  const sold = try sell(sold: 0, wanted: 2)</pre></td></tr>
+<tr class="never"><td>64</td><td>never run</td><td><pre>  terminal.print(&quot;{sold} sold for {shown(total([Adult, Child]))}&quot;)</pre></td></tr>
+<tr class="never"><td>65</td><td>never run</td><td><pre>  beep(terminal)</pre></td></tr>
+<tr class=""><td>66</td><td></td><td><pre>}</pre></td></tr>
+</table>
+</html>

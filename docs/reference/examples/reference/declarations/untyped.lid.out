@@ -1,0 +1,6 @@
+$ lidra check untyped.lid
+untyped.lid:5:17: expected :, but found )
+  fn double(amount) -> Int { amount * 2 }
+                  ^
+  goal Untyped: Show a parameter without a type.
+[exit 1]

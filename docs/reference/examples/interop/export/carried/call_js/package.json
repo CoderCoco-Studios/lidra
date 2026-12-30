@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "dependencies": { "shop-names": "file:../shop_js" } }

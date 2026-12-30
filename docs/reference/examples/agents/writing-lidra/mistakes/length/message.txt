@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:5:43: a List<Text> has no length
+  fn size(names: List<Text>) -> Int { names.length }
+                                            ^
+  try: count
+  goal Shop: Sell tea.
+[exit 1]

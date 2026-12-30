@@ -1,0 +1,9 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn main(terminal: Terminal) {
+  const x: Float = 0.1
+  const y: Decimal = x
+  terminal.print("{y}")
+}

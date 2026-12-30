@@ -1,0 +1,6 @@
+$ lidra check open_text.lid
+open_text.lid:5:25: this text has no closing quote on its line
+  fn greeting() -> Text { "Hello
+                          ^
+  goal OpenText: Show a text that never closes.
+[exit 1]

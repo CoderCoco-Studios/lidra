@@ -1,0 +1,8 @@
+$ lidra check no_such_goal.lid
+no_such_goal.lid:1:6: no code uses goal NoSuchGoal
+  goal NoSuchGoal "Show a module line that names no goal of the file."
+       ^
+no_such_goal.lid:3:23: there is no goal called Labels
+  module NoSuchGoal for Labels
+                        ^
+[exit 1]

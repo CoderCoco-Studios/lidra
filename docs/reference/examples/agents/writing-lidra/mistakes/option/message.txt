@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:5:39: first should give a Text, but its last line gives an Option<Text>
+  fn first(names: List<Text>) -> Text { names[0] }
+                                        ^
+  try: names[0] else ...
+  goal Shop: Sell tea.
+[exit 1]

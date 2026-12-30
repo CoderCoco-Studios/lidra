@@ -1,0 +1,13 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn main(terminal: Terminal) {
+  const x: Float = 0.1
+  const y: Float = 0.2
+  if x + y == 0.3 {
+    terminal.print("same")
+  } else {
+    terminal.print("different")
+  }
+}

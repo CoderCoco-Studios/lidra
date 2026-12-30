@@ -1,0 +1,6 @@
+$ lidra check broken_const.lid
+broken_const.lid:8:14: this breaks rule in_range of Percent: From 0 to 100.
+  const full = Percent(150)
+               ^
+  goal BrokenConst: Show a value that breaks a rule while building.
+[exit 1]

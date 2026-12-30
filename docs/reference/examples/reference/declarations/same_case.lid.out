@@ -1,0 +1,6 @@
+$ lidra check same_case.lid
+same_case.lid:5:43: Payment already has a case called Cash
+  type Payment = Cash | Card(last4: Text) | Cash
+                                            ^
+  goal SameCase: Show two cases with one name.
+[exit 1]

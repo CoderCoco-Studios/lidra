@@ -1,0 +1,10 @@
+$ lidra check private.lid
+private.lid:5:8: Orders keeps rounded to itself. Put export before it there
+  import rounded from Orders
+         ^
+  goal Private: Show an import of a name that is not exported.
+private.lid:7:23: there is no function called rounded
+  fn one() -> Decimal { rounded(1.4) }
+                        ^
+  goal Private: Show an import of a name that is not exported.
+[exit 1]

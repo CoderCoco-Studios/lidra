@@ -1,0 +1,6 @@
+$ lidra check slow.lid
+slow.lid:11:7: big cannot be worked out: it takes more than ten million turns and calls
+  const big = count_to(20_000_000)
+        ^
+  goal Slow: Show a const that takes too long to work out.
+[exit 1]

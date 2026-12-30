@@ -1,0 +1,14 @@
+$ lidra check bad_consts2.lid
+bad_consts2.lid:5:21: limit holds a Text, but this gives an Int
+  const limit: Text = 30
+                      ^
+  goal BadConsts2: Show consts that are refused.
+bad_consts2.lid:9:7: a const outside a function holds only data, and a function is not data
+  const job = fn() { 1 }
+        ^
+  goal BadConsts2: Show consts that are refused.
+bad_consts2.lid:12:3: limit is a const, so it never changes
+    limit = "40"
+    ^
+  goal BadConsts2: Show consts that are refused.
+[exit 1]

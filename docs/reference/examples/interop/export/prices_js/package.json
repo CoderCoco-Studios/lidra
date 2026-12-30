@@ -1,0 +1,13 @@
+{
+  "name": "prices",
+  "version": "0.1.0",
+  "description": "Work out what an order costs.",
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    "types": "./index.d.ts",
+    "node": "./node.js",
+    "default": "./index.js"
+  },
+  "engines": { "node": ">=20" }
+}

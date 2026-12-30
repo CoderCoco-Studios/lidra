@@ -1,0 +1,5 @@
+DateRange.contains(date: Date) -> Bool
+Text.contains(part: Text) -> Bool
+List<T>.contains(item: T) -> Bool
+Map<K, V>.contains(key: K) -> Bool
+Set<T>.contains(item: T) -> Bool

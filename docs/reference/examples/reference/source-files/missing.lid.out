@@ -1,0 +1,6 @@
+$ lidra check missing.lid
+missing.lid:5:19: there is no file billing.lid beside this one
+  import total from Billing
+                    ^
+  goal Missing: Show an import from a file that is not there.
+[exit 1]

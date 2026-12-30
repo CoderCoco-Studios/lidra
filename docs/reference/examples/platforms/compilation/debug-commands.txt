@@ -1,0 +1,5 @@
+break shop.lid:15
+run
+backtrace
+continue
+quit

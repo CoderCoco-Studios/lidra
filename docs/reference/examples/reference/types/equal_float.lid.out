@@ -1,0 +1,7 @@
+$ lidra check equal_float.lid
+equal_float.lid:5:46: == cannot compare a Float, because two sums that should be equal rarely are. Use near
+  fn same(left: Float, right: Float) -> Bool { left == right }
+                                               ^
+  try: a.near(other: b, within: 0.001)
+  goal EqualFloat: Show that a Float is not compared with ==.
+[exit 1]

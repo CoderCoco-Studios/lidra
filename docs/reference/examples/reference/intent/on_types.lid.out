@@ -1,0 +1,12 @@
+$ lidra intent on_types.lid
+goal OnTypes: Show reasons on types.
+  choice apart: A pet is not a person. One shared type lost: their fields will drift.
+    kept by type Pet
+    not proved yet
+  type Trip: One journey of one traveller.
+    choice whole_days: Days are whole numbers. Hours lost: tickets carry only dates.
+      not proved yet
+  type Percent
+    choice whole: Whole percents only. Fractions lost: nobody reads them.
+      not proved yet
+[exit 0]
