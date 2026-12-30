@@ -276,8 +276,8 @@ What `lidra build` makes of the program, as a list with commas between its words
 - **`android` asks for the `app` line**, and for an app that lists the phone among its layers. Without the `app` line:
 
   ```text
-  An app that is handed out needs an identity of its own, so that a system can tell it from every other.
-    try: app "com.example.shop" 1.0.0
+  An app that is handed out needs an identity of its own, which never changes, and a version.
+    try: in project.lid beside the program, under project Shop, the line app "com.example.shop" 1.0.0
   ```
 
 ### What lidra check does
