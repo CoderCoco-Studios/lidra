@@ -184,10 +184,6 @@ It is already zero.
 
 An app that names no place opens in a window of its own where the computer has a desktop and a web view, and in the browser otherwise. [Where a program runs](../platforms/overview.md) gives the full rule and the `--on` option.
 
-:::planned
-In Lidra 0.2.0 an app with no `on` in its app line always opens in the browser. `lidra run` prints the address of the page.
-:::
-
 ### What a place cannot show
 
 Not every place can show everything. `lidra check` compares the elements and looks your views use with what each place has, and prints the result for every program whose `main` asks for a `Screen`:

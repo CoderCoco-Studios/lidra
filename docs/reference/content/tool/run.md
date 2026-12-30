@@ -37,10 +37,6 @@ A program whose `main` takes a `Screen` is an app with a screen, and a place mus
 
 The third rule never picks the terminal or `native window`. It picks the browser on macOS, and for an app that has a view drawn by JavaScript or a library that calls the browser. On a machine with no desktop, such as a server reached over SSH, it opens nothing and prints the address of the page.
 
-:::planned
-Rule 3 is not in Lidra 0.2.0. There, an app that names no place always opens as a page in the browser, and `--on` takes only `page` for it. To run such an app elsewhere in 0.2.0, list the places in its `on` line.
-:::
-
 [Where a program runs](../platforms/overview.md) describes each place and what it needs.
 
 ## Arguments

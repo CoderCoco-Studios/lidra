@@ -24,10 +24,6 @@ The first place in the list is where the app opens. `lidra run counter.lid --on 
 
 An app that lists no place opens in a window when the machine has a desktop and a web view, and its views can all be shown there. Otherwise it opens in the browser. The full rule is on [Where a program runs](overview.md#the-rule-that-picks-a-place).
 
-:::planned
-In Lidra 0.2.0, an app with no `on` line always opens in the browser. To get a window there, list `window` in the `on` line. Opening in a window by default is approved and is not in that version.
-:::
-
 ## What draws it on each system
 
 | System | Web view | Is it there |

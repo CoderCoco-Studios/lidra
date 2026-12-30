@@ -55,10 +55,6 @@ Step 3 has a few fixed cases:
 
 An app is never put in the terminal or in a `native window` unless it asks for one of them, by its `on` line, `--on` or `LIDRA_ON`.
 
-:::planned
-In Lidra 0.2.0, step 3 is shorter: an app with no `on` line always opens in the browser, and `--on` accepts only `page` and `web` for it. The window rule above is approved and is not in that version.
-:::
-
 :::why
 A person expects an app on a desktop to have a window, and a flag for every run is a burden. The place is picked as the program starts, not while it is built, because a program built on a desktop may run on a server. The terminal is never picked unasked, because most apps are started from a terminal while they are written, and few are drawn for one.
 :::

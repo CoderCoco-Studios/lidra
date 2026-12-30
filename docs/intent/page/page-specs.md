@@ -7,7 +7,7 @@ in the specs of [layers](../layers/layers-specs.md), [looks](../looks/looks-spec
 
 ## Showing a program
 
-- [x] **PAGE-001**: When a program with a `Screen` starts, it shall listen on a free port of this machine, print the page's address, and open it in the person's browser, going on without one when none can be opened.
+- [x] **PAGE-001**: When a program's screen opens on `page`, it shall listen on a free port of this machine, print the page's address, and open it in the person's browser, going on without one when none can be opened.
 - [x] **PAGE-002**: When the page is reloaded within 10 seconds, it shall show the screen as it was, and the program shall not have ended.
 - [x] **PAGE-003**: When no page has been connected for 10 seconds after one was, the program shall stop its jobs and end with exit code 0.
 - [x] **PAGE-004**: When the program ends, the page shall say so and take no more presses, and shall show the words of the bug if one ended it.

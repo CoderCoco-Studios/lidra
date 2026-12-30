@@ -116,17 +116,9 @@ Not built on any system:
 | A program's own tools (`Agents`, `Tool`, `test asking`) | Works for native programs. Not in a page, a `.wasm` file or on a phone |
 | An agent and a person in one running app, tools offered to other machines, and using other programs' MCP tools from Lidra | Not built |
 
-## Two approved changes on the way
+## An approved change on the way
 
-Two changes are approved by the owner and are not in 0.2.0. This documentation describes them as the behavior and marks the difference where it matters.
-
-### Where an app opens
-
-In 0.2.0, an app that names no place on its `app` line always opens in the browser.
-
-The approved rule: such an app opens in its own window, drawn by the system's web view, if the machine has a desktop and a web view, and otherwise in the browser. The browser is also used on macOS, and for apps with a view drawn by JavaScript or a library that calls the browser. With no desktop, the program prints the page's address and opens nothing. It never picks the terminal or the system's own controls by itself. `lidra run --on`, the environment variable `LIDRA_ON`, and the first place on the app's `on` line still come first.
-
-See [Where a program runs](../platforms/overview.md).
+One change is approved by the owner and is not in 0.2.0. This documentation describes it as the behavior and marks the difference where it matters.
 
 ### The project file is renamed
 

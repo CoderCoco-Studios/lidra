@@ -56,7 +56,7 @@ A program that `lidra build` wrote has no `lidra` beside it, and reads these by 
 
 | Variable | Effect |
 | --- | --- |
-| `LIDRA_ON` | The place where the app opens, in place of the first in its `on` line. A value that the app does not list ends the program with exit status 2 and a message that names the places it runs on. For an app with no `on` line, it takes `page` or `window`, and only `page` when the app has a view drawn by JavaScript or a library with `access Browser` (in Lidra 0.2.0, only `page`) |
+| `LIDRA_ON` | The place where the app opens, in place of the first in its `on` line. A value that the app does not list ends the program with exit status 2 and a message that names the places it runs on. For an app with no `on` line, it takes `page` or `window`, and only `page` when the app has a view drawn by JavaScript or a library with `access Browser` |
 | `LIDRA_BY_LINE` | When set to anything, `terminal.print` sends each line at once, also into a pipe. Without it, output into a pipe or a file is gathered and sent in blocks, which is faster |
 | `NO_COLOR` | When set and not empty, a terminal view uses no colors |
 | `TERM`, `COLORTERM` | How many colors a terminal view uses: none for `TERM=dumb`, all for `COLORTERM=truecolor` or `24bit`, 256 where `TERM` says so, and the basic colors otherwise |
