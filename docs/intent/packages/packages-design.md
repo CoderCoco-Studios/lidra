@@ -3,7 +3,7 @@ prefix: PKG
 ---
 # Packages
 
-Status: approved by the owner. That Lidra has a package manager of its own, with
+Status: approved by the owner, but for [what `lidra build` makes](#what-lidra-build-makes), which is proposed. That Lidra has a package manager of its own, with
 one file for every language, is the owner's decision.
 
 ## Context and Design Philosophy
@@ -38,13 +38,37 @@ packages for Shop
   rejects an import of a package that is not in the file, and a line in the file that nothing imports.
 - **Standard modules need no line**: `node:path`, Go's and Python's own.
 - **`features "png", "jpeg"`** under a Rust or Python line asks for optional parts of the package, which Python calls extras.
-- **`builds page`** or `builds wasm` under the first line says that the program must stay able to
-  run there. An import that breaks this is then an error of `lidra check`. `builds linux, mac, windows` says the same of [systems](../systems/systems-design.md).
+- **`builds`** lists what the program is built as, as [below](#what-lidra-build-makes) says.
 - `lidra check` keeps the order and layout, as in every Lidra file.
 
 C has no registry, so its line says where the source is: an address, a folder, or `system` for
 one that is already installed. A JavaScript package can come `from` a folder too, for one that
 is not published.
+
+## What `lidra build` makes
+
+Proposed. A `builds` line under the first one lists it:
+
+```
+packages for Todo
+  app "com.example.todo" 1.2.0
+  builds native, page, android
+```
+
+| Word | `lidra build` makes | `lidra check` refuses |
+|---|---|---|
+| `native` | A program for the computer it runs on | Nothing more |
+| `linux`, `mac`, `windows` | The same, on a computer with a system in the list | What is not there on a [system](../systems/systems-design.md) named |
+| `page`, `wasm` | [A folder, or one file](../wasm/wasm-design.md) | What cannot run there |
+| `android` | [An app for Android](../phones/phones-design.md) | What cannot run on a phone, and a file with no `app` line |
+
+- **With no `builds` line** it is as if the line were `builds native`.
+- **A flag replaces the line for one build**: `--native`, `--page`, `--wasm` or `--android`. It need not be in the line.
+- **All or nothing.** Everything in the line is made before the first file is put beside the program.
+- **Systems named that are not this one** are listed at the end, to be built there. With nothing left for this one, that is an error.
+- **`native` beside a system's name** is refused, since the name says more.
+- **`--sign` and `--debug`** make only the program for this computer.
+- **With only `page` in the line**, `lidra run` opens an app that lists no layer on `page`, unless `--on` or `LIDRA_ON` names another.
 
 ## Runtimes
 
@@ -133,6 +157,9 @@ When a tool is missing, the check says how to install it.
 | Working out versions | Each language's own installer, driven by Lidra | Lidra's own for all | Five sets of rules to copy and keep up with, and a mistake gives a different program |
 | Versions | Exact, with a lock for the rest | Ranges | A range says nothing that `lidra update` does not |
 | An older runtime | A warning, unless the line says `exactly` | Refuse | The owner's decision. Most libraries work with a version close by, and a program that refuses helps nobody |
+| What is built | A list in this file | A second file, in JSON | Two files to keep in step, and JSON holds no comments |
+| | | A build script, as Gradle has | It must run before anybody knows what is built |
+| No `builds` line | This computer's program | An error; everything that fits | As with Cargo and Go, a new program needs no file |
 | C sources | An address and a fingerprint | A registry of Lidra's own | It would need people to keep it up |
 | Install scripts | Off, unless allowed with a reason | On, as npm does | Safe unless asked, as with `unsafe` |
 
