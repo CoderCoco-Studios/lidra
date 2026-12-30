@@ -3,7 +3,7 @@ prefix: WINDOW
 ---
 # An app in its own window
 
-Status: approved by the owner, but for [the place an app opens when it names none](#when-an-app-names-no-place), which is proposed. Built on Linux and Windows. On macOS an app with `on window` opens in
+Status: approved by the owner. Built on Linux and Windows. On macOS an app with `on window` opens in
 the browser for now.
 
 ## Context and Design Philosophy
@@ -23,7 +23,7 @@ app Todo for Todo on window, page
 
 ## When an app names no place
 
-Proposed. Most apps list no layer. Such a program picks one each time it starts:
+Most apps list no layer. Such a program picks one each time it starts:
 
 ```mermaid
 flowchart LR
@@ -34,9 +34,11 @@ flowchart LR
   D -->|no| F["page"]
 ```
 
-- **The views are known while building.** An app with a view that JavaScript draws holds only the page.
+- **The views are known while building.** An app with a view that JavaScript draws, or a [library that runs on the page](../webjs/webjs-design.md),
+  holds only the page.
 - **The desktop is known when it starts.** On Linux there is one if `WAYLAND_DISPLAY` or `DISPLAY` names it and GTK can open it. On Windows there is one if the
-  program's window station can be seen, which that of a service or of SSH cannot.
+  program's window station can be seen, which that of a service or of SSH cannot. macOS
+  counts as having none until its window is built.
 - **With no desktop it says nothing of windows**, and prints the page's address. With a desktop but no web view, it names the package, as below.
 - **`lidra run --on` takes any layer for such an app.** The tool checks and builds it as if the app listed that one alone. A built program holds only `window` and
   `page`, so `LIDRA_ON` takes those two.

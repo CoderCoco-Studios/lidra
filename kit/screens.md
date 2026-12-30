@@ -2,7 +2,7 @@
 
 A `view` says what the screen shows for the state it is given. A press sends an
 `action`, the state changes, and the views are worked out again. `lidra run` opens
-the program as a page in the browser.
+the program in a window of its own, or in the browser where no window can open.
 
 File `shopping.lid`:
 
@@ -108,9 +108,9 @@ test doing [
   and `lidra run shopping.lid --on page` in the browser. The views are the same.
   `look: [InTerminal([Hidden])]` leaves something out there. `lidra guide journal`
   shows a whole program.
-- **In a window of its own:** `app Shopping for Shopping on window, page`. It needs the
-  system's web view, and opens in the browser where there is none. On macOS it always
-  does so for now.
+- **Where it opens:** with no `on`, the program picks a window of its own, or the browser
+  where there is no desktop or web view, on macOS for now, and for JavaScript that draws. To
+  pick another place, write `lidra run shopping.lid --on page`, or `on page` in the app line.
 - **With the system's own buttons on a computer:** `app Shopping for Shopping on native
   window, window` has GTK's on Linux and Microsoft's on Windows, with no web view. On Windows
   `lidra build shopping.lid` makes a folder, `shopping_window`, that is handed on whole.

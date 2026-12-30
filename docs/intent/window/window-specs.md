@@ -29,8 +29,8 @@ Design: [window-design.md](window-design.md). `[x]` implemented, `[ ]` to do, `[
 
 ## When an app names no place
 
-- [ ] **WINDOW-030**: Where an app lists no layer and neither `--on` nor `LIDRA_ON` names one, the program shall open on `window` if the system has a desktop and a web view and the app uses no substance that `window` lacks, and otherwise on `page`.
-- [ ] **WINDOW-031**: If an app that lists no layer opens on `page` because there is no desktop, then the program shall print the page's address and nothing about a window.
-- [ ] **WINDOW-032**: When `lidra run` is given `--on` with a layer for an app that lists none, the tool shall check, build and run the app as if it listed that layer alone.
-- [ ] **WINDOW-033**: Where a built program's app lists no layer, `LIDRA_ON` shall take `page`, and `window` unless the app uses substance that `window` lacks. For any other layer the program shall end as TERM-004 says.
-- [ ] **WINDOW-034**: `lidra build` of an app that lists no layer shall make one program, with no folder of Microsoft's files.
+- [x] **WINDOW-030**: Where an app lists no layer and neither `--on` nor `LIDRA_ON` names one, the program shall open on `window` if the system has a desktop and a web view, the app uses no substance that `window` lacks and no library runs on its page, and otherwise on `page`.
+- [x] **WINDOW-031**: If an app that lists no layer opens on `page` because there is no desktop, or on macOS until WINDOW-006 is built, then the program shall print the page's address and nothing about a window.
+- [x] **WINDOW-032**: When `lidra run` is given `--on` with a layer for an app that lists none, the tool shall check, build and run the app as if it listed that layer alone.
+- [x] **WINDOW-033**: Where a built program's app lists no layer, `LIDRA_ON` shall take `page`, and `window` unless the app needs the page as WINDOW-030 says. For any other layer the program shall end as TERM-004 says.
+- [x] **WINDOW-034**: `lidra build` of an app that lists no layer shall make one program, with no folder of Microsoft's files.

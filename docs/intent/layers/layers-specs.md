@@ -13,7 +13,7 @@ LAYER-024 are in phase 11, with the second. LAYER-040 is in phase 7.
 
 ## The page
 
-- [x] **LAYER-010**: `lidra run` of a program whose `main` asks for a `Screen` shall show it as a page in a browser on the same machine, fed by the native program.
+- [x] **LAYER-010**: Where a program whose `main` asks for a `Screen` runs on `page`, `lidra run` shall show it as a page in a browser on the same machine, fed by the native program.
 - [x] **LAYER-011**: While the program is busy, a layer shall go on taking typing, scrolling and dragging, running motion and playing film, and shall need no answer from the program to do so.
 - [x] **LAYER-012**: A layer shall give each element's kind, label and value to the system's assistive technology, and shall have a notice announced.
 - [x] **LAYER-013**: No element, trait, shape or value of the standard library shall name something only one layer has.
