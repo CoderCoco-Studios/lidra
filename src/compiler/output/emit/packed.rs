@@ -25,7 +25,10 @@ fn one_of(maker: &mut Maker, called: &str, gives: Of, number: Of, all: Vec<(usiz
 /// Makes the files a program packs part of it, and the function that finds one.
 // @spec LOOK-032
 pub fn pack(world: &World, maker: &mut Maker, libraries: &Libraries) {
-    let names = crate::compiler::check::screens::layers::chosen(world);
+    let mut names = crate::compiler::check::screens::layers::chosen(world);
+    let picks = crate::compiler::check::screens::layers::lists_none(world);
+    // A library that runs on the page has none in a window.
+    names.retain(|layer| !picks || *layer == "page" || libraries.place_of_page().is_none());
     let in_dots = ["terminal", "phone", "native window"].iter().any(|layer| names.contains(layer));
     let (mut files, mut colors) = (Vec::new(), Vec::new());
     for (at, path) in world.packed.iter().enumerate() {
@@ -44,20 +47,20 @@ pub fn pack(world: &World, maker: &mut Maker, libraries: &Libraries) {
     let of_libraries = libraries.on_page().iter().flat_map(|found| &found.0).map(|(_, code)| code.clone()).collect::<Vec<_>>();
     let parts = page.chain(of_libraries).enumerate().map(|(at, part)| (at, maker.bytes(&part))).collect();
     one_of(maker, "page_part", native("text"), Of::Small, parts, call!("text_room", 0));
-    layers(&names, maker);
+    layers(&names, picks, maker);
 }
 
 /// Makes what depends on the layers that the program's app lists, so that a program
-/// holds only what draws on those.
-// @spec TERM-001, TERM-003
-pub fn layers(names: &[&str], maker: &mut Maker) {
+/// holds only what draws on those. Where the app lists none, the program `picks` one.
+// @spec TERM-001, TERM-003, WINDOW-030
+pub fn layers(names: &[&str], picks: bool, maker: &mut Maker) {
     let has = |name: &str| names.contains(&name);
     let mut add = |name: &str, item: Item| maker.shapes.items.insert(name.into(), item);
     let function = |gives: Option<Of>, takes: Vec<(Of, String)>, body: Vec<Line>| Item::Function(Function::new(gives, takes, body));
     let is = |number: i32| name("layer").is(number);
     add("first_layer", Item::Flag(names[0] == "terminal"));
     let listed = Line::Table { name: "names".into(), rows: vec![names.iter().map(|name| name.to_string()).collect()] };
-    add("choose_layer", function(Some(Of::Bool), vec![], vec![listed, give(call!("pick_layer", name("names").item(0), names.len()))]));
+    add("choose_layer", function(Some(Of::Bool), vec![], vec![listed, give(call!("pick_layer", name("names").item(0), names.len(), picks))]));
     add("program_print", function(Some(native("text")), vec![], vec![give(call!("text_say", call!("text_room", 0), letters(PRINT)))]));
     // @spec PHONE-030, PHONE-031
     let none = Code::Empty(of("Option_Text"));

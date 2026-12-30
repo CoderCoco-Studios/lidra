@@ -120,6 +120,22 @@ fn with_no_web_view_the_app_opens_in_the_browser() {
     assert!(ran.err.starts_with("This program shows its window through WebKitGTK, which is not on this system, so it opens in the browser. Install the package libwebkitgtk-6.0-4"), "{}", ran.err);
 }
 
+// @spec WINDOW-030, WINDOW-031, WINDOW-033
+#[test]
+fn an_app_that_names_no_place_opens_in_a_window_where_there_is_a_desktop() {
+    let folder = built(&NOTES.replace(" on window", ""));
+    let browser = "for i in $(seq 100); do [ -s opened.txt ] && break; sleep 0.1; done; cut -c1-17 opened.txt; rm opened.txt; kill $app; wait $app 2>/dev/null";
+    let ran = seen(
+        &folder,
+        &format!("start; window Empty; ls opened.txt 2>/dev/null; shut; finish
+LIDRA_ON=page ./try > said.txt 2>> errors.txt & app=$!; {browser}
+env -u DISPLAY -u WAYLAND_DISPLAY ./try > said.txt 2>> errors.txt & app=$!; {browser}
+cut -c1-32 said.txt"),
+    );
+    assert!(!ran.err.contains("This program"), "nothing is missing here: {}", ran.err);
+    assert_eq!(ran.out, "over\ncode 0\nhttp://127.0.0.1:\nhttp://127.0.0.1:\nShowing Try at http://127.0.0.1:\n", "{}", ran.err);
+}
+
 // @spec WINDOW-001
 #[test]
 fn an_app_can_list_a_window_among_its_layers() {

@@ -34,9 +34,10 @@ async function until(ask, what, most = 5000) {
     first has five minutes for that, which a busy machine can need. */
 function start(env = {}) {
   const app = { out: '', err: '', code: undefined };
+  // The page is what is tried here, also on a machine with a desktop.
   // Windows needs more than a path to start anything.
   const system = process.platform === 'win32' ? { ...process.env, BROWSER: path.join(folder, 'opens.exe') } : { PATH: `${folder}:/nowhere` };
-  app.child = spawn(program, words, { cwd: folder, env: { ...system, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  app.child = spawn(program, words, { cwd: folder, env: { ...system, LIDRA_ON: 'page', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   app.child.stdout.on('data', (some) => (app.out += some));
   app.child.stderr.on('data', (some) => (app.err += some));
   app.ended = new Promise((go) => app.child.on('close', (code) => go((app.code = code))));

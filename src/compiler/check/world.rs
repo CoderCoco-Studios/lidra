@@ -76,6 +76,8 @@ pub struct World<'a> {
     pub shown: HashSet<String>,
     /// The files packed into the program, each once.
     pub packed: Vec<PathBuf>,
+    /// Whether only a browser shows all that the program draws.
+    pub needs_browser: bool,
 }
 
 #[derive(Clone, Copy)]
