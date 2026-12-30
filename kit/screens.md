@@ -122,6 +122,9 @@ test doing [
 - **As a web page:** `lidra run shopping.lid --on web` shows it running in the browser alone, and
   `lidra build shopping.lid --page` writes the folder for any web host. `lidra check` says
   what a program uses that a page does not have.
+- **More than one of these:** `builds page, android` under the first line of `project.lid`
+  has `lidra build shopping.lid` make all it lists. The words are `native`, `linux`, `mac`,
+  `windows`, `page`, `wasm` and `android`.
 - **Look at your work** with `lidra draw shopping.lid`, which prints the first screen in
   rows of characters. To use an app without seeing it, list `terminal` for it and set
   `LIDRA_ON=lines`: it prints what is on the screen as numbered lines, and you type a number.

@@ -48,8 +48,8 @@ One command, `lidra`, checks your code, runs its tests and builds the program. E
 | `lidra test app.lid` | The same, and fails if a rule has no test |
 | `lidra run app.lid` | Checks, then runs it. Words after the name go to the program |
 | `lidra debug app.lid` | Runs it in a debugger that shows Lidra’s lines and values |
-| `lidra build app.lid` | Makes a native program you can hand to someone |
-| `lidra build app.lid --android` | Makes an app that Android phones install |
+| `lidra build app.lid` | Makes what `project.lid` lists, or a native program you can hand to someone |
+| `lidra build app.lid --android` | Makes only an app that Android phones install |
 | `lidra export prices.lid js` | Makes a package for another language, on the Other languages tab |
 | `lidra intent app.lid` | Shows the goals, rules and choices, and the code and tests behind each. It also names the mocks, swaps and recordings that those tests use |
 | `lidra record app.lid bank` | Saves what a real service says, for tests to use |
@@ -496,6 +496,39 @@ Then connect it with the word `mcp` at the end: `claude mcp add chores -- /full/
 3. LLVM, which is inside the tool, turns that into a native program.
 4. It runs the tests. The program runs only if they pass.
 
+## What `lidra build` makes
+
+You say once, in a file beside your program, what the project builds. After that, `lidra build todo.lid` makes all of it, with no flags.
+
+### The file
+
+It is `project.lid`, which also lists the libraries your program uses:
+
+```
+project Todo
+  app "com.example.todo" 1.2.0
+    name "To do"
+    icon "art/icon.png"
+  builds native, page, android
+  needs node 22.13
+  js "slugify" 1.6.6
+```
+
+| After `builds` | You get |
+| --- | --- |
+| `native` | A program for the computer you build on |
+| `linux`, `mac`, `windows` | The same, and `lidra check` refuses what can’t work on the systems you name |
+| `page` | A folder that any web host can show |
+| `wasm` | One `.wasm` file, for a command-line program |
+| `android` | An app for Android phones. It needs the `app` line |
+
+### Good to know
+
+- **No file, or no `builds` line?** You get a program for your computer.
+- **A flag replaces the line for one build.** `--page` makes only the page, and `--native` only the program for your computer. `--wasm` and `--android` work the same way.
+- **All or nothing.** `lidra check` looks at everything in the line. If one can’t be built, it names the line of code in the way, and `lidra build` writes nothing.
+- **Windows programs are built on Windows, and Linux ones on Linux.** Lidra says which ones are left to build elsewhere.
+
 ## A program as WebAssembly
 
 The same Lidra code can become a native program, a web page that opens from a link, or one file that runs on every system. Nothing changes in the language.
@@ -554,7 +587,7 @@ OK: 3 goals, 12 functions, 9 tests
 native: yes. page: no, sharp needs Node (blog.lid:3). wasm: no, it has a Screen
 ```
 
-Must a program always work as a page? Say so in `project.lid`, and `lidra check` then refuses anything that breaks it:
+Must a program always work as a page? Say so in `project.lid`, and `lidra check` then refuses anything that breaks it. `lidra build` makes the page with no flag:
 
 ```
 project Blog

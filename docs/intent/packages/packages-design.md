@@ -3,7 +3,7 @@ prefix: PKG
 ---
 # Packages
 
-Status: approved by the owner, but for [what `lidra build` makes](#what-lidra-build-makes), which is proposed. That Lidra has a package manager of its own, with
+Status: approved by the owner. That Lidra has a package manager of its own, with
 one file for every language, is the owner's decision.
 
 ## Context and Design Philosophy
@@ -15,7 +15,7 @@ works out which versions fit together, since each registry has its own rules and
 
 ## The file
 
-`project.lid` stands beside the program:
+`project.lid` stands beside the program. Its first line names the program:
 
 ```
 project Shop
@@ -47,7 +47,7 @@ is not published.
 
 ## What `lidra build` makes
 
-Proposed. A `builds` line under the first one lists it:
+A `builds` line under the first one lists it:
 
 ```
 project Todo

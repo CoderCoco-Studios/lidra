@@ -14,6 +14,7 @@ Every word of the language, from A to Z.
 | `as` | Gives an import or an error another name | `import Order as OldOrder from Archive` |
 | `asking` | Tests the tools an app gives to AI agents | `test asking [add("Emma")] shows ["Emma"]` |
 | `break` | Leaves a loop | `break` |
+| `builds` | Lists what `lidra build` makes, in `project.lid` | `builds native, page` |
 | `bug` | Says something can’t happen | `else bug "Never empty."` |
 | `choice` | A decision, and what lost | `choice in_order "..."` |
 | `const` | A name that never changes | `const tea = 2.50` |
