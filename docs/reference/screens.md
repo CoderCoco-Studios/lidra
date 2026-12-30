@@ -429,7 +429,7 @@ Terminal views are tested on Linux only so far.
 
 ## Where an app opens
 
-From version 0.2.0, Lidra picks the place each time the app starts, so you don’t need `--on` or an `on` in the code:
+Lidra picks the place each time the app starts, so you don’t need `--on` or an `on` in the code:
 
 ```
 app Todo for Todo
