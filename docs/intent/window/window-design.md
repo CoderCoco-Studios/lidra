@@ -3,12 +3,12 @@ prefix: WINDOW
 ---
 # An app in its own window
 
-Status: approved by the owner. Built on Linux and Windows. On macOS an app with `on window` opens in
+Status: approved by the owner, but for [the place an app opens when it names none](#when-an-app-names-no-place), which is proposed. Built on Linux and Windows. On macOS an app with `on window` opens in
 the browser for now.
 
 ## Context and Design Philosophy
 
-Today an app with a screen opens in the browser, beside the person's other tabs. On a computer it should have a window, an icon and a name of its own, as
+In a browser an app stands beside the person's other tabs. On a computer it should have a window, an icon and a name of its own, as
 any app has. A browser packed into every program, as Electron does, is ruled out by the [page design](../page/page-design.md).
 
 Windows, macOS and most Linux desktops already hold a web view: the engine of a browser, for programs to use. The window layer puts the
@@ -20,6 +20,29 @@ app Todo for Todo on window, page
 
 `window` is one more [layer](../layers/layers-design.md) that an app lists after `on`. `lidra run todo.lid --on window` picks it, and so does
 `LIDRA_ON=window` for a built program.
+
+## When an app names no place
+
+Proposed. Most apps list no layer. Such a program picks one each time it starts:
+
+```mermaid
+flowchart LR
+  A["The app starts"] --> B{"--on or LIDRA_ON?"}
+  B -->|yes| C["That layer"]
+  B -->|no| D{"Can a window open, and show all its views?"}
+  D -->|yes| E["window"]
+  D -->|no| F["page"]
+```
+
+- **The views are known while building.** An app with a view that JavaScript draws holds only the page.
+- **The desktop is known when it starts.** On Linux there is one if `WAYLAND_DISPLAY` or `DISPLAY` names it and GTK can open it. On Windows there is one if the
+  program's window station can be seen, which that of a service or of SSH cannot.
+- **With no desktop it says nothing of windows**, and prints the page's address. With a desktop but no web view, it names the package, as below.
+- **`lidra run --on` takes any layer for such an app.** The tool checks and builds it as if the app listed that one alone. A built program holds only `window` and
+  `page`, so `LIDRA_ON` takes those two.
+- **`lidra build` makes one program for every case.** Another kind of machine is still named: `--page`, `--wasm`, `--android`.
+
+An app that lists layers opens on the first, whatever the system. `native window` is never picked unasked.
 
 ## What draws it
 
@@ -82,6 +105,10 @@ The author chooses, since it decides how the app looks. The two never swap by th
 | | | The system's controls only | Four sets of controls before the first window opens |
 | | | Elements drawn by a graphics library | Text entry, screen readers and keys would need building again |
 | Web view missing | The browser, and a word about the package | End with an error; install it | The person can still use the app, and nothing is installed unasked |
+| No layer listed | `window` where one can open, or else `page` | Always `page` | A person expects an app on a desktop to have a window, and a flag for each run is a burden |
+| | | `native window` where the views allow it | The look would change when a line is added, and every app built on Windows would be a folder of 56 MB |
+| | | `terminal` when started from one | Most apps are started from a terminal while they are written, and few are drawn for it |
+| When it is picked | As the program starts | While building | A program built on a desktop may run on a server |
 | Two layers | Named by the author | One, chosen by what the views use | An app would change its whole look when a line is added |
 | WebView2 | Its library, found and called directly | Microsoft's loader, packed in | One more file under its own license in every program, for some lines of code |
 | The size | Kept by the layer | Said in the code | A view never knows its size, and the person's choice counts |
