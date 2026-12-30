@@ -47,6 +47,11 @@ impl Workshop {
         }
         let clang = || {
             let mut clang = Command::new("clang");
+            if cfg!(all(target_os = "linux", target_arch = "aarch64")) && std::env::var_os(HOLD).is_some() {
+                // Clang would call small functions of its own library, to use what newer chips have.
+                // @spec LINUX-014
+                clang.arg("-mno-outline-atomics");
+            }
             clang.args(["-std=c11", if how == Speed::OfTheBuild { "-O0" } else { "-O1" }, "-ffp-contract=off", "-fno-math-errno", "-w"]);
             clang
         };
