@@ -279,16 +279,22 @@ static void wn_switched(wn_hearer *it, void *from, void *given) {
   WN(wn_of(el->made)->box, WN_SWITCH, 6, (void *, bool *), &on);
   if (on != (wn_of(el->made)->on == 1)) wn_of(el->made)->on = on, nt_pressed(it->id, 0);
 }
-static void wn_typed(wn_hearer *it, void *from, void *given) {
-  nt_made *made = wn_made(it->id);
-  if (!made) return;
-  bool secret = wn_of(made)->secret == wn_of(made)->box;
-  if (secret != it->part) return;
-  char *words = secret ? wn_reads(wn_of(made)->box, &WN_SECRET, 6) : wn_reads(wn_of(made)->box, &WN_FIELD, 6);
-  nt_typed(it->id, words);
+static void wn_takes(int id, nt_made *made) {
+  char *words = wn_reads(wn_of(made)->box, wn_of(made)->secret == wn_of(made)->box ? &WN_SECRET : &WN_FIELD, 6);
+  nt_typed(id, words);
   free(words);
 }
-static void wn_focused(wn_hearer *it, void *from, void *given) { nt_focused(it->id, it->part); }
+static void wn_typed(wn_hearer *it, void *from, void *given) {
+  nt_made *made = wn_made(it->id);
+  if (made && (wn_of(made)->secret == wn_of(made)->box) == it->part) wn_takes(it->id, made);
+}
+/* A field tells of its last letters later than of the key or the focus after them.
+   @spec NATIVE-051 */
+static void wn_focused(wn_hearer *it, void *from, void *given) {
+  nt_made *made = wn_made(it->id);
+  if (made && !it->part) wn_takes(it->id, made);
+  nt_focused(it->id, it->part);
+}
 static int wn_key_of(void *given) {
   int key = 0;
   WN(given, WN_KEY, 6, (void *, int *), &key);
@@ -296,7 +302,7 @@ static int wn_key_of(void *given) {
 }
 static void wn_entered(wn_hearer *it, void *from, void *given) {
   nt_made *made = wn_made(it->id);
-  if (made && wn_key_of(given) == VK_RETURN && !wn_of(made)->lines) nt_entered(it->id);
+  if (made && wn_key_of(given) == VK_RETURN && !wn_of(made)->lines) wn_takes(it->id, made), nt_entered(it->id);
 }
 static void wn_slid(wn_hearer *it, void *from, void *given) {
   nt_made *made = wn_made(it->id);
@@ -492,13 +498,10 @@ static void wn_offers(wn_view *it, const char *words) {
     if (it->rows) WV_CALL(it->rows, 15)(it->rows);
   } else {
     it->words = room_for(it->words, sizeof(char *), it->many + 1, 0), it->words[it->many++] = strdup(words);
-    void *one = wn_load(it->kind == TT_TABS ? "<SelectorBarItem/>" : "<ComboBoxItem/>", it->kind == TT_TABS ? &WN_TAB : &WN_OBJECT);
+    /* A list gets the words alone and makes its lines itself. With lines made here, WinUI
+       ended the app now and then when somebody chose quickly. @spec NATIVE-052 */
+    void *one = it->kind == TT_TABS ? wn_load("<SelectorBarItem/>", &WN_TAB) : wn_boxed(words);
     if (it->kind == TT_TABS) wn_writes(one, &WN_TAB, 7, words);
-    else {
-      void *boxed = wn_boxed(words);
-      WN(one, WN_CONTENT, 7, (void *, void *), boxed);
-      WN_LET(boxed);
-    }
     wn_adds(it->rows, one);
     WN_LET(one);
   }
@@ -1066,7 +1069,7 @@ static void wn_say(text *words) {
   free(plain);
 }
 static void wn_ended(const char *words) {
-  void *said = wn_load("<Grid Padding='24' Background='{ThemeResource ApplicationPageBackgroundThemeBrush}'><TextBlock x:Name='l' TextWrapping='Wrap' VerticalAlignment='Center' IsTextSelectionEnabled='True'/></Grid>", &WN_ELEMENT);
+  void *said = wn_load("<Grid Padding='24' Background='{ThemeResource SolidBackgroundFillColorBaseBrush}'><TextBlock x:Name='l' TextWrapping='Wrap' VerticalAlignment='Center' IsTextSelectionEnabled='True'/></Grid>", &WN_ELEMENT);
   void *label = wn_named(said, "l", &WN_FRAME);
   wn_writes(label, &WN_LETTERS, 27, words);
   WV_CALL(wn.window, 9, void *)(wn.window, said);
@@ -1155,15 +1158,18 @@ static void wn_closed(wn_hearer *it, void *from, void *given) {
 static bool wn_shown(void) {
   void *makes = wn_part("Microsoft.UI.Xaml.Window", &WN_WINDOWS), *inner = 0, *content, *handle;
   if (makes) WV_CALL(makes, 6, void *, void **, void **)(makes, 0, &inner, &wn.window), WN_LET(makes);
-  content = wn_load("<Grid><Canvas x:Name='w' Opacity='0' IsHitTestVisible='False' AutomationProperties.AccessibilityView='Raw'><TextBlock x:Name='m' AutomationProperties.AccessibilityView='Raw'/></Canvas><Canvas x:Name='u'/><Canvas x:Name='o'/>"
-    "<Border x:Name='s' Visibility='Collapsed' HorizontalAlignment='Center' VerticalAlignment='Bottom' Margin='16' Padding='16,12' CornerRadius='8' Background='#323232'><TextBlock x:Name='l' Foreground='White' TextWrapping='Wrap' AutomationProperties.LiveSetting='Polite'/></Border></Grid>", &WN_ELEMENT);
+  /* The outer one has the system's paper, which an app's own covers. @spec NATIVE-050 */
+  content = wn_load("<Grid Background='{ThemeResource SolidBackgroundFillColorBaseBrush}'><Grid x:Name='a'><Canvas x:Name='w' Opacity='0' IsHitTestVisible='False' AutomationProperties.AccessibilityView='Raw'><TextBlock x:Name='m' AutomationProperties.AccessibilityView='Raw'/></Canvas><Canvas x:Name='u'/><Canvas x:Name='o'/>"
+    "<Border x:Name='s' Visibility='Collapsed' HorizontalAlignment='Center' VerticalAlignment='Bottom' Margin='16' Padding='16,12' CornerRadius='8' Background='#323232'><TextBlock x:Name='l' Foreground='White' TextWrapping='Wrap' AutomationProperties.LiveSetting='Polite'/></Border></Grid></Grid>", &WN_ELEMENT);
   if (!wn.window || !content) return false;
-  wn.whole = wn_as(content, &WN_FRAME), wn.waits = wn_named(content, "w", &WN_FRAME), wn.under = wn_named(content, "u", &WN_FRAME), wn.over = wn_named(content, "o", &WN_FRAME), wn.scratch = wn_named(content, "m", &WN_FRAME), wn.said = wn_named(content, "s", &WN_FRAME), wn.said_words = wn_named(content, "l", &WN_FRAME);
+  wn.whole = wn_named(content, "a", &WN_FRAME), wn.waits = wn_named(content, "w", &WN_FRAME), wn.under = wn_named(content, "u", &WN_FRAME), wn.over = wn_named(content, "o", &WN_FRAME), wn.scratch = wn_named(content, "m", &WN_FRAME), wn.said = wn_named(content, "s", &WN_FRAME), wn.said_words = wn_named(content, "l", &WN_FRAME);
   wn.waits_in = wn_rows(wn.waits), wn.under_in = wn_rows(wn.under), wn.over_in = wn_rows(wn.over);
   WV_CALL(wn.window, 9, void *)(wn.window, content);
+  /* While nothing has the focus, keys reach only the outer one. */
+  wn_on(content, &WN_ELEMENT, 132, wn_keyed, 0, 0);
   WN_LET(content);
   wn_title(wn.kept.name);
-  wn_on(wn.whole, &WN_FRAME, 67, wn_sized, 0, 0), wn_on(wn.whole, &WN_ELEMENT, 132, wn_keyed, 0, 0), wn_on(wn.window, &WN_WINDOW, 20, wn_closed, 0, 0);
+  wn_on(wn.whole, &WN_FRAME, 67, wn_sized, 0, 0), wn_on(wn.window, &WN_WINDOW, 20, wn_closed, 0, 0);
   handle = wn_as(wn.window, &WN_HANDLE);
   if (handle) WV_CALL(handle, 3, HWND *)(handle, &wn.frame), WN_LET(handle);
   window_kept(&wn.kept);
