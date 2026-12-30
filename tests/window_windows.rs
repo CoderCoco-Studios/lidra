@@ -202,6 +202,19 @@ fn a_bug_that_ends_the_program_stays_in_the_window_until_it_is_closed() {
     assert!(ran.err.contains("zero is bad"), "{}", ran.err);
 }
 
+// @spec WINDOW-030, WINDOW-034
+#[test]
+fn an_app_that_names_no_place_opens_in_a_window() {
+    let _one = alone();
+    let folder = built(&NOTES.replace(" on window", ""));
+    assert!(!folder.0.join("try_window").exists(), "the program is one file");
+    let mut app = App::new(&folder);
+    app.titled("Empty");
+    let ran = app.closes();
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{}", ran.out);
+    assert!(!ran.out.contains("http://"), "{}", ran.out);
+}
+
 // @spec WINDOW-003, WINDOW-004
 #[test]
 fn with_no_web_view_the_app_opens_in_the_browser() {

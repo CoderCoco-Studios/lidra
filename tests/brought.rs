@@ -46,6 +46,15 @@ fn wrong(import: &str, js: &str) -> String {
     ran.err
 }
 
+// @spec WINDOW-030, WINDOW-033
+#[test]
+fn an_app_that_shows_one_and_names_no_place_is_for_the_browser() {
+    let folder = folder(EYE, JS, "");
+    assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
+    let ran = ran(std::process::Command::new(folder.0.join(PROGRAM)).env("LIDRA_ON", "window"));
+    assert_eq!((ran.code, ran.err.lines().next()), (2, Some("This program does not run on window. It runs on page.")));
+}
+
 // @spec BRING-001, BRING-030, BRING-031
 #[test]
 fn a_test_needs_no_javascript() {

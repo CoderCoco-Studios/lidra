@@ -5,10 +5,10 @@ A "window" is the part of the terminal the program may draw in.
 
 ## Choosing where it runs
 
-- [x] **TERM-001**: The checker shall accept `on` and one or more different layer names after the goal of an `app`, and take an app without it as `on page`.
+- [x] **TERM-001**: The checker shall accept `on` and one or more different layer names after the goal of an `app`, and take an app without it as one that lists no layer.
 - [x] **TERM-002**: If an app uses substance that a layer listed after `on` lacks, then the checker shall reject it and name the line and the layer.
-- [x] **TERM-003**: When a program with a `Screen` starts, it shall open on the layer that `--on` or `LIDRA_ON` names, or else on the first after `on`.
-- [x] **TERM-004**: If `--on` or `LIDRA_ON` names a layer the app does not list, then the program shall end with code 2, name those it lists and say how its author adds the other, if that one is on a computer, except that `lines` shall be allowed wherever `terminal` is listed.
+- [x] **TERM-003**: When a program with a `Screen` starts, it shall open on the layer that `--on` or `LIDRA_ON` names, or else on the first after `on`, or else as WINDOW-030 says.
+- [x] **TERM-004**: Where an app lists layers, if `--on` or `LIDRA_ON` names one that it does not list, then the program shall end with code 2, name those it lists and say how its author adds the other, if that one is on a computer, except that `lines` shall be allowed wherever `terminal` is listed.
 - [x] **TERM-005**: If the terminal layer is chosen and standard input or output is not a terminal, then the program shall say so and end with code 2 before `main` runs.
 
 ## Room

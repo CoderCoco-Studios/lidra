@@ -855,6 +855,17 @@ fn without_a_browser_such_a_call_gives_an_error() {
     has(&ran.out, "no: shout runs on the page, and no browser draws this program's Screen");
 }
 
+// @spec WINDOW-030, WINDOW-033
+#[test]
+fn an_app_with_such_an_import_that_names_no_place_is_for_the_browser() {
+    let folder = shout(SHOWN, SHOWN_TYPINGS);
+    folder.write("try.lid", whole("import mark from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n"));
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!(built.code, 0, "{}", built.err);
+    let ran = ran(std::process::Command::new(folder.0.join(PROGRAM)).env("LIDRA_ON", "window"));
+    assert_eq!((ran.code, ran.err.lines().next()), (2, Some("This program does not run on window. It runs on page.")));
+}
+
 /// What `lidra check` says of the app with these imports.
 fn refused(imports: &str, tried: &str) -> String {
     let folder = shout(SHOWN, &SHOWN_TYPINGS.replace("fn seen() -> Text\n", "fn seen(by: fn(Text) -> Int) -> Text\n"));
