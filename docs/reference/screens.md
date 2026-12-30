@@ -451,7 +451,7 @@ An app that shows a view drawn by JavaScript, such as the camera, opens in the b
 | You write | What it does |
 | --- | --- |
 | `lidra run todo.lid --on page` | Opens it in the browser this time. If the app lists no places, `--on` takes any place that can show it |
-| `LIDRA_ON=page` | The same for a built program, which takes `page` or `window` |
+| `LIDRA_ON=page` | The same for a built program, which takes `page` or `window`, or only `page` if the app needs the browser |
 | `app Todo for Todo on page` | Always the browser |
 | `app Todo for Todo on terminal, page` | The first place is where it opens |
 

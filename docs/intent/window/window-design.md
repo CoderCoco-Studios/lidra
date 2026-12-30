@@ -41,7 +41,7 @@ flowchart LR
   counts as having none until its window is built.
 - **With no desktop it says nothing of windows**, and prints the page's address. With a desktop but no web view, it names the package, as below.
 - **`lidra run --on` takes any layer for such an app.** The tool checks and builds it as if the app listed that one alone. A built program holds only `window` and
-  `page`, so `LIDRA_ON` takes those two.
+  `page`, so `LIDRA_ON` takes those two, or `page` alone where the app needs it.
 - **`lidra build` makes one program for every case.** Another kind of machine is still named: `--page`, `--wasm`, `--android`.
 
 An app that lists layers opens on the first, whatever the system. `native window` is never picked unasked.
