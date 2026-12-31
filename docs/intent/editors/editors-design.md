@@ -3,7 +3,7 @@ prefix: EDITOR
 ---
 # Debugging from an editor
 
-Status: draft, for the owner to approve.
+Status: approved by the owner on 2026-12-31.
 
 ## Context and Design Philosophy
 

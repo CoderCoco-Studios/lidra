@@ -6,15 +6,15 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 /// What GDB and LLDB read to show the values.
-const VIEWS: &str = include_str!("debug/views.py");
+pub const VIEWS: &str = include_str!("debug/views.py");
 
 /// Names the debugger to start, in place of the first that is installed.
-const NAMED: &str = "LIDRA_DEBUGGER";
+pub const NAMED: &str = "LIDRA_DEBUGGER";
 
 /// Which to look for first. Outside Linux few have a GDB that takes the views.
-const FIRST: [&str; 2] = if cfg!(target_os = "linux") { ["gdb", "lldb"] } else { ["lldb", "gdb"] };
+pub const FIRST: [&str; 2] = if cfg!(target_os = "linux") { ["gdb", "lldb"] } else { ["lldb", "gdb"] };
 
-const INSTALL: &str = if cfg!(target_os = "macos") {
+pub const INSTALL: &str = if cfg!(target_os = "macos") {
     "xcode-select --install"
 } else if cfg!(windows) {
     "winget install MartinStorsjo.LLVM-MinGW.UCRT, which has LLDB"
@@ -37,7 +37,7 @@ pub fn debug(workshop: &Workshop, program: &Path, words: &[String]) -> Result<u8
             Ok(_) => {}
         }
         let mut command = Command::new(debugger);
-        if Path::new(debugger).file_stem().is_some_and(|name| name.to_string_lossy().contains("lldb")) {
+        if is_lldb(debugger) {
             command.args(["-o", &format!("command script import \"{views}\"")]);
             if !std::io::stdin().is_terminal() {
                 // It would give the program every line that follows `run`.
@@ -60,8 +60,13 @@ pub fn debug(workshop: &Workshop, program: &Path, words: &[String]) -> Result<u8
     Err(format!("lidra debug starts {}, which is not installed.\n  try: {INSTALL}", named.as_deref().unwrap_or("GDB or LLDB")))
 }
 
+/// Whether this is LLDB rather than GDB.
+pub fn is_lldb(debugger: &str) -> bool {
+    Path::new(debugger).file_stem().is_some_and(|name| name.to_string_lossy().contains("lldb"))
+}
+
 #[cfg(unix)]
-fn ignore_ctrl_c() {
+pub fn ignore_ctrl_c() {
     extern "C" {
         fn signal(number: i32, does: usize) -> usize;
     }
@@ -72,7 +77,7 @@ fn ignore_ctrl_c() {
 }
 
 #[cfg(windows)]
-fn ignore_ctrl_c() {
+pub fn ignore_ctrl_c() {
     extern "system" {
         fn SetConsoleCtrlHandler(does: *const std::ffi::c_void, adds: i32) -> i32;
     }
