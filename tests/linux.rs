@@ -89,7 +89,7 @@ fn an_old_chip_and_large_pages_run_a_program() {
         return;
     }
     let code = format!(
-        "{TOP}fn main(terminal: Terminal) {{\n  const all = [1, 2, 3].map_together(fn(n) {{\n    var made: List<Text> = []\n    for at in 1 to 200000 {{ made = made.add(\"{{at}} {{n}}\") }}\n    made.count\n  }})\n  terminal.print(\"{{all}}\")\n}}\n"
+        "{TOP}fn main(terminal: Terminal) {{\n  const all = [1, 2, 3].map_together(fn(n) {{\n    var made: List<Text> = []\n    for at in 1 to 200000 {{ made = made.add(\"{{at}} {{n}}\") }}\n    made.count\n  }})\n  terminal.print(\"{{all.count}}\")\n}}\n"
     );
     let folder = Folder::with("try.lid", code);
     let built = folder.lidra(&["build", "try.lid"]);
