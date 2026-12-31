@@ -80,7 +80,7 @@ Tried it in Python with 25 values of its types.
 When the other language is not installed, the folder is written all the same and the last line reads `It was not tried, because Python is not installed here.`
 
 :::note
-Every package except the WebAssembly form of the JavaScript one holds machine code for one system. In Lidra 0.2.0 that system is Linux on x64, and the part of each folder named `linux-x64` says so. See [Systems](export.md#systems).
+Every package except the WebAssembly form of the JavaScript one holds machine code for one system. That system is the one `lidra export` ran on: Linux on x64 in the examples here, where the part of each folder named `linux-x64` says so. `lidra export` needs a Linux with glibc. See [Systems](export.md#systems).
 :::
 
 ## How each type appears

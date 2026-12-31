@@ -285,7 +285,7 @@ $ lidra upgrade
 
 `lidra upgrade` replaces the tool that is running with the newest release. It:
 
-1. Fetches the list of the newest release from Lidra's releases on GitHub, with `curl`.
+1. Fetches the list of the newest release from Lidra's releases on GitHub, with `curl`. Where a machine has `wget` and no `curl`, it uses `wget`, if that is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, and the command says to install `curl`.
 2. Stops if this version is the newest already, and says so.
 3. Fetches the download for this system, and compares its SHA-256 fingerprint with the one in the list.
 4. Unpacks it beside the running tool, and starts the new tool once to see that it runs on this machine and says the version that was expected.
@@ -293,7 +293,7 @@ $ lidra upgrade
 
 If any step fails, the version you have stays, and the command says why. On Windows the old program is kept beside the new one as `lidra.old.exe` until the next upgrade, because Windows does not let a running program be deleted.
 
-There are downloads for Linux on x64 and for Windows on x64. On another system the command says to build Lidra from its source. See [Install Lidra](../start/install.md).
+There are downloads for Linux on x64 and on ARM64, and for Windows on x64. Release 0.1.0 has none for ARM64 yet. On another system the command says to build Lidra from its source. See [Install Lidra](../start/install.md).
 
 Your programs are not touched. After an upgrade, every test runs once more, because the version of Lidra is part of what a remembered test is remembered under.
 
@@ -304,7 +304,7 @@ Your programs are not touched. After an upgrade, every test runs once more, beca
 | The `lidra` program itself | Yes | Replaced by the new version |
 | A folder `.lidra-upgrade-<number>` beside it | Yes | The download. Removed afterwards |
 
-It needs `curl` and `tar`, and it must be allowed to write in the folder that holds `lidra`.
+It needs `curl` or `wget`, and `tar`, and it must be allowed to write in the folder that holds `lidra`.
 
 ### Exit status
 

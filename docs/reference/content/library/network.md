@@ -46,7 +46,7 @@ Signatures are shown as the library declares them in `core.lid`. `fn Network.get
 | `.wasm` file for the command line (`lidra build --wasm`) | No. The tool refuses to build it |
 | Phone | Through the phone's own network calls. No `connect` and no `serve` |
 
-Where a Linux system has no libcurl, the program says so, names the package to install, and ends before `main` starts (`OUT-007`).
+Where a Linux system has no libcurl, the program says so, names the package to install, and ends before `main` starts (`OUT-007`). It needs libcurl 7.66 or newer, and says so where the system's is older, as on CentOS 7 and Debian 10. A program that uses `Network` takes the system's C library as well: see [Static programs, and programs of the system](../platforms/systems.md#static-programs-and-programs-of-the-system).
 
 `lidra check` says where a program can be built. For a program whose `main` takes a `Network`:
 

@@ -137,6 +137,18 @@ Give a name or more.
 
 That run ends with exit status 1, since `main` gave back an error.
 
+### A program of the system, on Linux
+
+On Linux a native program is static, with its C library inside, unless it uses `Network`, a window, a native window or a library of C, Rust or Go. For such a program the command prints a second line that says which use it is and where the program runs:
+
+```console
+$ lidra build weather.lid
+Built weather
+It uses Network, so it runs on Linux with glibc 2.17 or newer.
+```
+
+See [Static programs, and programs of the system](../platforms/systems.md#static-programs-and-programs-of-the-system).
+
 ### For a debugger
 
 ```console

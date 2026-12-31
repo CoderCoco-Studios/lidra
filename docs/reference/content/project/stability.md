@@ -25,10 +25,11 @@ There is no promise yet that a program written for one 0.x version checks unchan
 
 | System | State in 0.2.0 |
 |---|---|
-| Linux, x64 | Works. All tests run there on every change |
+| Linux, x64 | Works, on any distribution. All tests run there on every change |
+| Linux, ARM64 | Works, on any distribution. A quick set of tests runs there once a day when something changed, and all tests before a release. Its download comes with the next release |
 | Windows 11, x64 | Works. A quick set of tests runs there once a day when something changed, and all tests before a release |
 | macOS on Apple silicon | Not promised. There is no released tool for it: you build it from source. It runs no tests unless a person starts them, and the tool says once: `Lidra is not tested on macOS yet. It goes on, and may fail in ways of its own.` |
-| A Mac with an Intel chip, Linux or Windows on ARM | Not supported. A tool built there gives the same warning with the system's name |
+| A Mac with an Intel chip, Windows on ARM, Linux on 32-bit ARM or RISC-V | Not supported. A tool built there gives the same warning with the system's name |
 
 A released tool holds LLVM, its linker and the runtime that every program needs, so writing and building plain Lidra needs nothing else installed, on Linux and on Windows. More is needed only by programs that use other languages or open windows. See [Linux, Windows and macOS](../platforms/systems.md) and [Install Lidra](../start/install.md).
 

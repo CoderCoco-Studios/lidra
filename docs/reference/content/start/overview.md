@@ -131,7 +131,7 @@ Lidra compiles straight to machine code through LLVM, which the `lidra` tool hol
 
 | You run | You get |
 | --- | --- |
-| `lidra build file.lid` | A native program for the system you are on: Linux or Windows, x64 |
+| `lidra build file.lid` | A native program for the system you are on: Linux on x64 or ARM64, or Windows on x64 |
 | `lidra build file.lid --wasm` | One `.wasm` file for the command line of any system |
 | `lidra build file.lid --page` | A folder that any web host can show as a page |
 | `lidra build file.lid --android` | An app that Android phones install |

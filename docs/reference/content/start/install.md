@@ -7,10 +7,16 @@ Lidra is one command-line tool, `lidra`. It holds the checker, the test runner, 
 
 | System | State |
 | --- | --- |
-| Linux, x64, glibc 2.34 or newer | Supported and tested |
+| Linux on x64 or ARM64, any distribution | Supported and tested |
 | Windows 11, x64 | Supported and tested |
 | macOS | No download. It can be [built from source](#build-from-source) and is not tested |
-| Linux on ARM, Alpine Linux, Windows 10 | Not promised |
+| Linux on 32-bit ARM or RISC-V, Windows 10 | Not supported |
+
+The tool for Linux needs no particular C library, so it starts on a distribution with glibc, on one with musl such as Alpine, on an old one such as CentOS 7, and in an empty container. ARM64 means a 64-bit system on an ARM chip, such as a Raspberry Pi 3 or later, or an ARM server. What a built program needs is on [Linux, Windows and macOS](../platforms/systems.md#linux).
+
+:::note
+The newest release, 0.1.0, was made before this: it has a download for x64 only, and that one needs glibc 2.34 or newer. The download for ARM64 and the tool that starts on every distribution come with the next release. Until then, [build from source](#build-from-source) on such a system.
+:::
 
 ## Install on Linux
 
@@ -23,7 +29,7 @@ curl -fsSL https://github.com/CoderCoco-Studios/lidra/releases/latest/download/i
 The script does the following, in this order:
 
 1. It reads `newest.txt` from the newest release, which holds the version and a SHA-256 fingerprint of each download.
-2. It fetches `lidra-linux-x64.tar.gz` for that version and compares its fingerprint. If the two differ, it stops and installs nothing.
+2. It fetches the download for the machine's chip, `lidra-linux-x64.tar.gz` or `lidra-linux-arm64.tar.gz`, for that version and compares its fingerprint. If the two differ, it stops and installs nothing.
 3. It unpacks the tool and starts it once, to make sure it runs on this machine.
 4. It moves the tool to `~/.local/bin/lidra`.
 5. If your shell does not look in that folder yet, it adds one line to the file your shell reads, so that new terminals find `lidra`.
@@ -39,7 +45,15 @@ The file is left alone when your shell looks in the folder already, and it holds
 
 Open a new terminal afterward. The script also prints a line that makes the current terminal find the tool.
 
-The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing.
+The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. All but `curl` are part of BusyBox, so the line works on Alpine with no package added.
+
+Where a machine has `wget` and no `curl`, the script fetches with `wget`, if it is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, so the script does not use it and asks for `curl`. With `wget` the line is:
+
+```sh
+wget -qO- https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.sh | sh
+```
+
+On a chip that has no download, the script names the system and the chip and changes nothing. On a 32-bit system it says that Lidra needs one of 64 bits.
 
 ## Install on Windows
 
@@ -80,9 +94,9 @@ gh release download --repo CoderCoco-Studios/lidra
 
 | File | What it holds |
 | --- | --- |
-| `lidra-linux-x64.tar.gz` | `lidra`, the license, its exception for programs, and the notices of what the tool holds |
+| `lidra-linux-x64.tar.gz`, `lidra-linux-arm64.tar.gz` | `lidra` for that chip, the license, its exception for programs, and the notices of what the tool holds |
 | `lidra-windows-x64.zip` | `lidra.exe` and the same three files |
-| `newest.txt` | The version on its first line, then a SHA-256 fingerprint for each of the two files above |
+| `newest.txt` | The version on its first line, then a SHA-256 fingerprint for each of the files above |
 | `install.sh`, `install.ps1` | The scripts behind the install lines |
 
 Unpack the file for your system, compare its fingerprint with the one in `newest.txt`, and put `lidra` in a folder that your shell looks in.
@@ -132,7 +146,7 @@ The tool reads `newest.txt`, fetches the newer version, compares its fingerprint
 | `Lidra 0.2.0 is the newest version.` | Nothing changed |
 | `What came is not Lidra ...: its fingerprint differs. Lidra 0.2.0 stays.` | The download was damaged or changed on the way |
 
-`lidra upgrade` fetches with `curl` and honors `LIDRA_FROM`. A tool built from source on a system with no download says so and changes nothing.
+`lidra upgrade` fetches with `curl`, or with `wget` as the install script does, takes the download for the machine's chip, and honors `LIDRA_FROM`. A tool built from source on a system with no download says so and changes nothing.
 
 Until version 1.0 a new version can change the language in ways that break programs. The [release notes](../project/releases.md) say which programs and what to do.
 
