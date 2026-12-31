@@ -124,7 +124,7 @@ Each editor's configuration may add these beside `program`:
 | `program` | The `.lid` file with `main`, or one that imports it. Required |
 | `args` | A list of words for the program, which reads them as `settings.words` |
 | `cwd` | The folder that the program runs in |
-| `env` | Environment variables to add, by name |
+| `env` | Environment variables to add, by name. `LIDRA_ON` says [where an app opens](../platforms/overview.md) |
 | `stopOnEntry` | `true` stops at the first line of `main` |
 
 To always start the same program, name its file in `program` in place of the file that is open.

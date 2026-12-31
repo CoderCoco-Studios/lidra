@@ -75,6 +75,43 @@ fn main(terminal: Terminal) {
 }
 "#;
 
+/// Records whose parts have the names that the runtime's own values have, and a function that
+/// has no value yet.
+const NAMES: &str = r#"goal Names "Keep names."
+
+module Names for Names
+
+type Code { digits: Int }
+type Note { letters: Text, size: Int }
+type Whole { from: Int, end: Int, whole: Bool }
+type Suit { case: Int, of: Int }
+
+fn main(terminal: Terminal) {
+  const code = Code(digits: 7)
+  const note = Note(letters: "abc", size: 2)
+  const whole = Whole(from: 1, end: 2, whole: true)
+  const suit = Suit(case: 3, of: 4)
+  terminal.print("here")
+  const twice = fn(of: Int) { of * 2 }
+  terminal.print("{twice(code.digits)} {note.letters} {whole.end} {suit.case}")
+}
+"#;
+
+/// An app that opens in a window, unless somebody asks for the terminal.
+const TWO: &str = r#"goal Two "Open in either."
+
+app Two for Two on window, terminal
+  state many: Int = 0
+
+view Front(it: Two) {
+  Page(title: "Two") {
+    Words("Hello {it.many}")
+  }
+}
+
+fn main(screen: Screen) { screen.run(Front) }
+"#;
+
 /// An editor with a session of `lidra debug --editor`.
 struct Editor {
     lidra: Child,
@@ -305,10 +342,10 @@ fn line_of(code: &str, holds: &str) -> usize {
 /// A folder with programs, and one for what is temporary.
 fn shop() -> (Folder, PathBuf, PathBuf) {
     let folder = Folder::new();
-    let (code, temporary) = (folder.0.join("my code"), folder.0.join("temporary"));
+    let (code, temporary) = (folder.0.join("my code"), folder.0.join(r#"tempo"ra\ry"#));
     std::fs::create_dir(&code).unwrap();
     std::fs::create_dir(&temporary).unwrap();
-    for (name, holds) in [("shop.lid", SHOP), ("prices.lid", PRICES), ("ask.lid", ASK)] {
+    for (name, holds) in [("shop.lid", SHOP), ("prices.lid", PRICES), ("ask.lid", ASK), ("names.lid", NAMES), ("two.lid", TWO)] {
         std::fs::write(code.join(name), holds).unwrap();
     }
     (folder, code, temporary)
@@ -523,6 +560,49 @@ fn a_program_asks_in_the_editors_terminal() {
         editor.end();
         // The terminal is let go too.
         ends(&mut holding);
+        nothing_is_left(&temporary);
+    }
+}
+
+// @spec EDITOR-030
+#[test]
+fn an_app_opens_in_the_terminal_when_asked_to() {
+    for debugger in DEBUGGERS {
+        let (_folder, code, temporary) = shop();
+        let mut editor = Editor::start(&code, &temporary, debugger, &[]);
+        editor.hello(true);
+        let around = Data::fields([("LIDRA_ON", Data::words("terminal"))]);
+        editor.send("launch", launch(&code.join("two.lid"), [("env", around)]));
+        editor.wait("terminal", |message| text(message, "command") == "runInTerminal");
+        editor.end();
+        nothing_is_left(&temporary);
+    }
+}
+
+// @spec EDITOR-022, EDITOR-023
+#[test]
+fn a_record_opens_whatever_its_parts_are_called() {
+    for debugger in DEBUGGERS {
+        let (_folder, code, temporary) = shop();
+        let mut editor = Editor::start(&code, &temporary, debugger, &[]);
+        editor.hello(false);
+        editor.send("launch", launch(&code.join("names.lid"), []));
+        editor.event("initialized");
+        editor.stop_at(&code.join("names.lid"), &[line_of(NAMES, "here")]);
+        editor.ready();
+        let (_, places) = editor.stopped();
+        let values = editor.values(&places[0]);
+        let said: Vec<String> = values.iter().map(|value| editor.whole(value)).collect();
+        for wanted in [
+            "code = Code(7) {digits = 7}",
+            r#"note = Note(letters: "abc", size: 2) {letters = "abc"; size = 2}"#,
+            "whole = Whole(from: 1, end: 2, whole: true) {from = 1; end = 2; whole = true}",
+            "suit = Suit(case: 3, of: 4) {case = 3; of = 4}",
+            "twice = <no value here: not there yet, or used for the last time above>",
+        ] {
+            assert!(said.iter().any(|said| said == wanted), "{debugger}: wanted {wanted} in {said:#?}");
+        }
+        editor.end();
         nothing_is_left(&temporary);
     }
 }

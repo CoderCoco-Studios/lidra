@@ -41,8 +41,23 @@ def row(count, one):
     return ", ".join(said) + (", ... and {} more".format(count - MOST) if count > MOST else "")
 
 
-def fields(name, of, deep):
-    parts = [part for part in of.parts() if part[0] != "case"]
+def parts_of_case(of):
+    """The name of the case that a value is, and its parts after the one that says which."""
+    case = of.parts()[0][1].part("case").word()
+    return case, of.part(case).parts()[1:]
+
+
+def is_text(of):
+    # A record may have a part of this name too, but it never stands in it as a row.
+    return of.name() in ("Text", "Bytes") or of.has("letters") and of.part("letters").is_letters()
+
+
+def is_decimal(of):
+    # Only the runtime has numbers of 128 bits, so a record with these names is another thing.
+    return all(of.has(name) for name in ("digits", "power", "minus")) and of.part("digits").size_in_memory() == 16
+
+
+def fields(name, parts, deep):
     if not parts:
         return name
     said = [("{}: ".format(own) if len(parts) > 1 else "") + shown(value, deep + 1) for own, value in parts]
@@ -69,22 +84,20 @@ def shown(of, deep=0):
         size = of.size()
         return quoted(of.letters(min(size, MOST * 10))) + more_letters(size)
     if of.is_address():
-        name = of.name()
-        if name == "" or not is_lidra(of):
-            return "<something of the runtime's own>"
         if not of.address():
             return NO_VALUE
+        if of.name() == "" or not is_lidra(of):
+            return "<something of the runtime's own>"
         if deep > DEEPEST:
             return "..."
         of = of.there()
     name = of.name()
     kind = name.split("<")[0]
     if of.is_union():
-        case = of.parts()[0][1].part("case").word()
-        return fields(case, of.part(case), deep)
+        return fields(*parts_of_case(of), deep)
     if not of.is_whole():
         return of.word()
-    if name in ("Text", "Bytes") or of.has("letters"):
+    if is_text(of):
         size = of.part("size").number()
         return quoted(of.part("letters").letters(min(size, MOST * 10))) + more_letters(size)
     if kind == "List":
@@ -97,13 +110,13 @@ def shown(of, deep=0):
     if kind == "Option":
         has = of.part("has").number()
         return NO_VALUE if has > 1 else "Some({})".format(shown(of.part("value"), deep + 1)) if has else "None"
-    if of.has("digits"):
+    if is_decimal(of):
         return decimal(of)
-    if of.has("whole") and of.has("from"):
+    if name == "range":
         return "{} to {}".format(of.part("from").number(), of.part("end").number())
     if kind == "Error":
         return of.part("kind").there().part("name").letters_to_end()
-    return fields(name, of, deep)
+    return fields(name, of.parts(), deep)
 
 
 def opened(of):
@@ -115,11 +128,10 @@ def opened(of):
             return []
         of = of.there()
     if of.is_union():
-        case = of.parts()[0][1].part("case").word()
-        return [part for part in of.part(case).parts() if part[0] != "case"]
+        return parts_of_case(of)[1]
     name = of.name()
     kind = name.split("<")[0]
-    if not of.is_whole() or name in ("Text", "Bytes") or of.has("letters"):
+    if not of.is_whole() or is_text(of):
         return []
     if kind == "List":
         items = of.part("items")
@@ -128,9 +140,9 @@ def opened(of):
         return opened_entries(of, kind == "Map")
     if kind == "Option":
         return [("value", of.part("value"))] if of.part("has").number() == 1 else []
-    if of.has("digits") or of.has("whole") and of.has("from") or kind == "Error":
+    if is_decimal(of) or name == "range" or kind == "Error":
         return []
-    return [part for part in of.parts() if part[0] != "case"]
+    return of.parts()
 
 
 def opened_entries(of, both):
@@ -171,6 +183,9 @@ def in_gdb(gdb):
             return self.type.code == gdb.TYPE_CODE_ARRAY and self.type.target().name == "char"
 
         def size(self):
+            return self.type.sizeof
+
+        def size_in_memory(self):
             return self.type.sizeof
 
         def is_address(self):
@@ -275,6 +290,9 @@ def in_lldb(lldb, debugger):
         def size(self):
             # LLDB counts this row wrong. The runtime keeps the count before the letters.
             return int.from_bytes(self.read(self.value.GetLoadAddress() - BEFORE_LETTERS, 8), "little")
+
+        def size_in_memory(self):
+            return self.type.GetByteSize()
 
         def is_address(self):
             return self.type.IsPointerType()

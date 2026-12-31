@@ -327,7 +327,7 @@ impl Session {
     // @spec EDITOR-002, EDITOR-004, EDITOR-011
     fn launch(&mut self, message: Data) {
         let seq = digits(&message, "seq");
-        if self.launch.is_some() || self.launched {
+        if self.launch.is_some() || self.launched || self.built.is_some() {
             return self.refuse(&seq, "launch", "This session has a program already.");
         }
         if let Some(why) = self.missing.clone() {
@@ -398,7 +398,8 @@ impl Session {
             let why = why.unwrap_or("Lidra could not build the program.").to_string();
             return self.launch_fails(&why);
         };
-        let wants_terminal = built.get("terminal") == Some(&Data::Flag(true)) && self.has_terminals();
+        let asks = built.get("asks") == Some(&Data::Flag(true));
+        let wants_terminal = (asks || self.draws_in_terminal(&built)) && self.has_terminals();
         self.built = Some(built);
         if self.debugger.is_none() {
             return self.launch_fails("The debugger ended before the program was built.");
@@ -410,6 +411,18 @@ impl Session {
         } else {
             self.prepare_gdb(None);
         }
+    }
+
+    /// Whether the app opens in the terminal: where `LIDRA_ON` says, or else where the app does.
+    // @spec EDITOR-030
+    fn draws_in_terminal(&self, built: &Data) -> bool {
+        let opens_on = text(built, "opens_on");
+        if opens_on.is_empty() {
+            return false;
+        }
+        let given = self.variables().into_iter().rev().find(|(name, _)| name == "LIDRA_ON").map(|(_, on)| on);
+        let asked = given.or_else(|| std::env::var("LIDRA_ON").ok()).filter(|on| !on.is_empty());
+        matches!(asked.as_deref().unwrap_or(opens_on), "terminal" | "lines")
     }
 
     // @spec EDITOR-030
@@ -827,7 +840,7 @@ pub fn keep(workshop: &Workshop, program: &Path, checked: &Checked) -> Result<u8
     let world = &checked.world;
     let Some(main) = world.main() else { return Err("There is no main to run.".into()) };
     let takes = |name: &str| main.params.iter().any(|param| world.name(&param.of) == name);
-    let opens_in_terminal = matches!(layers::chosen(world).first(), Some(&("terminal" | "lines")));
+    let opens_on = if takes("Screen") { layers::chosen(world).first().copied().unwrap_or_default() } else { "" };
     let first = main.tree.body.lines.first().map_or(main.tree.name.span, |line| line.span);
     let file = &world.files.0[first.file as usize];
     let path = file.folder.join(Path::new(&file.name).file_name().unwrap_or_default());
@@ -837,7 +850,8 @@ pub fn keep(workshop: &Workshop, program: &Path, checked: &Checked) -> Result<u8
         ("workshop", Data::words(workshop.0.to_string_lossy())),
         ("program", Data::words(program.to_string_lossy())),
         ("views", Data::words(views.to_string_lossy())),
-        ("terminal", Data::Flag(takes("Terminal") || takes("Screen") && opens_in_terminal)),
+        ("asks", Data::Flag(takes("Terminal"))),
+        ("opens_on", Data::words(opens_on)),
         ("file", Data::words(path.to_string_lossy())),
         ("line", number(&file.place(first.start as usize).0.to_string())),
     ]);
@@ -1019,9 +1033,9 @@ fn first_line(of: &str) -> &str {
     of.lines().next().unwrap_or_default()
 }
 
-/// A path as both debuggers read it, in quotes, where \ has another meaning.
+/// A path as both debuggers read it, in quotes, where \ and " have another meaning.
 fn quoted(path: &str) -> String {
-    format!("\"{}\"", slashes(path))
+    format!("\"{}\"", slashes(path).replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 fn slashes(path: &str) -> String {
