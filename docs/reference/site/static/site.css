@@ -78,6 +78,7 @@ h4 { font: 600 1rem var(--body); margin: 1.6em 0 .3em; }
 h2 .mark, h3 .mark, h4 .mark { margin-left: 8px; color: var(--line); text-decoration: none; font-weight: 400; }
 h2:hover .mark, h3:hover .mark, h4:hover .mark, .mark:focus { color: var(--accent); }
 p, ul, ol { margin: 0 0 1em; }
+td ul, td ol { margin: 0; padding-left: 1.2em; }
 li { margin-bottom: .25em; }
 code { font: 0.875em var(--mono); background: var(--code-bg); padding: 1px 4px; border-radius: 3px; }
 h3 code { font-size: .95em; }
