@@ -45,7 +45,7 @@ The file is left alone when your shell looks in the folder already, and it holds
 
 Open a new terminal afterward. The script also prints a line that makes the current terminal find the tool.
 
-The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. All but `curl` are part of BusyBox.
+The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. `tar`, `gzip` and `sha256sum` are part of BusyBox. From the next release on, `wget` can take the place of `curl`.
 
 Where a machine has `wget` and no `curl`, as Alpine does before any package is added, the script fetches with `wget`, if it is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, so the script does not use it and asks for `curl`. The install line itself is then started with `wget` too:
 

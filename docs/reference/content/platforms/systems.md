@@ -37,6 +37,10 @@ A program can still ask which system it is on, through `settings.system`, descri
 
 Lidra runs on x64, and on ARM64 with a 64-bit system: a Raspberry Pi 3 or later, and ARM servers. The distribution does not matter, and the kernel must be Linux 3.2 or newer. The tool itself is static: it loads no library of the system, so it starts with glibc, with musl as on Alpine, on a distribution from 2014 such as CentOS 7, and in an empty container.
 
+:::note
+The newest release, 0.1.0, has a download for x64 only, and that one needs glibc 2.34 or newer. The static tool and the download for ARM64 come with the next release. Until then, [build from source](../start/install.md#build-from-source) on such a system.
+:::
+
 | | On Linux |
 | --- | --- |
 | A built program | One file. Whether it needs anything of the system is under [Static programs, and programs of the system](#static-programs-and-programs-of-the-system) |
