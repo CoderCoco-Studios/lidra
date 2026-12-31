@@ -149,7 +149,7 @@ fn lists_go_to_python_and_back_with_nothing_but_python_installed() {
     std::os::unix::fs::symlink("/usr/bin/python3", bin.join("python3")).unwrap();
     let ran = ran(folder.command().args(["run", "try.lid"]).env("PATH", &bin));
     assert_eq!(ran.code, 0, "{}", ran.err);
-    assert!(ran.out.starts_with("20000 40000"), "{}", ran.out);
+    assert!(ran.out.contains("\n20000 40000\n"), "{}", ran.out);
     assert!(ran.out.contains("lidra-lists"), "{}", ran.out);
 }
 
