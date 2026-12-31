@@ -27,7 +27,9 @@ fn newest_glibc(program: &Path) -> Option<u32> {
 }
 
 fn has_musl() -> bool {
-    loader(&fs::canonicalize("/bin/sh").unwrap()).is_some_and(|loader| loader.contains("musl"))
+    let in_lib = || fs::read_dir("/lib").unwrap().flatten().any(|entry| entry.file_name().to_string_lossy().starts_with("ld-musl-"));
+    // A static shell asks for none.
+    loader(&fs::canonicalize("/bin/sh").unwrap()).map_or_else(in_lib, |loader| loader.contains("musl"))
 }
 
 // @spec LINUX-010, LINUX-011

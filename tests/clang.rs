@@ -517,7 +517,8 @@ fn a_program_with_a_c_library_says_whose_c_library_it_needs() {
     let folder = with("int add(int a, int b) { return a + b; }\n", "add", UNSAFE, "fn add(a: Int32, b: Int32) -> Int32\n", main);
     let built = folder.lidra(&["build", "try.lid"]);
     assert_eq!(built.code, 0, "{}", built.err);
-    assert!(built.out.ends_with("It uses Network and a library of C, Rust or Go, so it runs on Linux with the glibc of this machine or a newer one.\n"), "{}", built.out);
+    let says = |library: &str| format!("It uses Network and a library of C, Rust or Go, so it runs on Linux with the {library} of this machine or a newer one.\n");
+    assert!(["glibc", "musl"].iter().any(|library| built.out.ends_with(&says(library))), "{}", built.out);
 }
 
 // @spec LIB-010, LIB-012, LIB-017

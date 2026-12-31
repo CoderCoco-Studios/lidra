@@ -40,7 +40,7 @@ install_lidra() {
       wget -S -O "$2" "$1" 2>"$beside/said" || stop "Lidra could not be fetched from $1."
       # It goes wherever an answer sends it, so its way is looked at before anything uses what came.
       if grep -q "validation not implemented" "$beside/said"; then stop "The wget of this machine does not check who answers. Install curl, and try again."; fi
-      if sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' "$beside/said" | grep -qvE "^(/|$safe)"; then stop "$1 sends on to an address that is not safe. Nothing was installed."; fi
+      if sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' "$beside/said" | grep -E '^([A-Za-z][A-Za-z0-9+.-]*:|//)' | grep -qvE "^($safe)"; then stop "$1 sends on to an address that is not safe. Nothing was installed."; fi
       return
     fi
     curl -fsSL --proto "$ways" --proto-redir "$ways" --retry 3 -o "$2" -- "$1" || stop "Lidra could not be fetched from $1."

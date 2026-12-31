@@ -234,14 +234,16 @@ fn the_install_line_needs_no_curl_where_there_is_wget() {
     assert_eq!(installed(&folder), "lidra 99.0.0\n");
 }
 
-/// A release whose list of downloads is at another address, on this machine but not by the
-/// name that may be asked without a certificate.
+/// A release whose list of downloads is somewhere else, by an address made from that of a
+/// server for it at `host`.
 #[cfg(target_os = "linux")]
-fn sent_on(host: &str) -> Folder {
+fn sent_on(host: &str, to: impl Fn(&str) -> String) -> Folder {
     let folder = release("99.0.0", "lidra 99.0.0");
     fs::create_dir_all(folder.0.join("other")).unwrap();
-    fs::rename(folder.0.join("site/latest/download/newest.txt"), folder.0.join("other/newest.txt")).unwrap();
-    folder.write("site/latest/download/newest.txt.to", format!("{}/newest.txt", served_at(host, &folder.0.join("other"))));
+    let list = folder.0.join("site/latest/download/newest.txt");
+    fs::copy(&list, folder.0.join("other/newest.txt")).unwrap();
+    fs::rename(&list, folder.0.join("site/latest/download/moved.txt")).unwrap();
+    folder.write("site/latest/download/newest.txt.to", to(&served_at(host, &folder.0.join("other"))));
     folder
 }
 
@@ -249,30 +251,35 @@ fn sent_on(host: &str) -> Folder {
 #[test]
 #[cfg(target_os = "linux")]
 fn wget_brings_nothing_from_where_it_must_not_be_sent() {
-    let folder = sent_on("127.0.0.2");
-    let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
-    let ran = install_with(&folder, "/bin/sh", &path);
-    assert_ne!(ran.code, 0);
-    assert!(ran.err.contains("sends on to an address that is not safe"), "{}", ran.err);
-    assert_eq!(fs::read_dir(folder.0.join("home")).unwrap().count(), 0);
-    let ran = upgrade_with(&folder, &path);
-    assert_ne!(ran.code, 0);
-    assert!(ran.err.contains("which is not safe"), "{}", ran.err);
-    stays(&folder);
+    // This machine too, but not by a name that may be asked without a certificate.
+    let with_its_scheme = |server: &str| format!("{server}/newest.txt");
+    let without = |server: &str| format!("{}/newest.txt", server.trim_start_matches("http:"));
+    for folder in [sent_on("127.0.0.2", with_its_scheme), sent_on("127.0.0.2", without)] {
+        let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
+        let ran = install_with(&folder, "/bin/sh", &path);
+        assert_ne!(ran.code, 0);
+        assert!(ran.err.contains("sends on to an address that is not safe"), "{}", ran.err);
+        assert_eq!(fs::read_dir(folder.0.join("home")).unwrap().count(), 0);
+        let ran = upgrade_with(&folder, &path);
+        assert_ne!(ran.code, 0);
+        assert!(ran.err.contains("which is not safe"), "{}", ran.err);
+        stays(&folder);
+    }
 }
 
 // @spec LINUX-033
 #[test]
 #[cfg(target_os = "linux")]
 fn wget_is_enough_where_it_is_sent_on_safely() {
-    let folder = sent_on("127.0.0.1");
-    let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
-    let ran = install_with(&folder, "/bin/sh", &path);
-    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
-    assert_eq!(installed(&folder), "lidra 99.0.0\n");
-    let ran = upgrade_with(&folder, &path);
-    assert_eq!(ran.code, 0, "{}", ran.err);
-    assert_eq!(version(&folder), "lidra 99.0.0\n");
+    for folder in [sent_on("127.0.0.1", |server| format!("{server}/newest.txt")), sent_on("127.0.0.1", |_| "moved.txt".into())] {
+        let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
+        let ran = install_with(&folder, "/bin/sh", &path);
+        assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+        assert_eq!(installed(&folder), "lidra 99.0.0\n");
+        let ran = upgrade_with(&folder, &path);
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        assert_eq!(version(&folder), "lidra 99.0.0\n");
+    }
 }
 
 // @spec LINUX-033

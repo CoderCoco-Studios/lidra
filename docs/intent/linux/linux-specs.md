@@ -13,7 +13,7 @@ Design: [linux-design.md](linux-design.md). `[x]` implemented, `[ ]` to do, `[D]
 ## Static programs
 
 - [x] **LINUX-010**: A native program built on Linux that uses no `Network`, no window, no native window and no library of C, Rust or Go shall be static, with its C library inside.
-- [x] **LINUX-011**: A static program shall run on every distribution of its chip, also in a container that holds nothing else.
+- [x] **LINUX-011**: A static program shall run on every distribution of its chip, also in a container that holds nothing but what its libraries of JavaScript, Python or Java run in.
 - [x] **LINUX-012**: `lidra run`, `lidra test` and `lidra build` shall decide by the same rule whether a program is static.
 - [x] **LINUX-013**: No program of the speed trial shall run more than 10% slower as a static program than with glibc 2.39.
 - [x] **LINUX-014**: On ARM64, a program shall use no instruction that ARMv8.0 lacks, and run with memory pages of 4, 16 and 64 KB.

@@ -129,7 +129,9 @@ fn by_wget(from: &str, to: &Path, here: bool) -> Result<(), String> {
         return Err(said.lines().map(str::trim).rfind(|line| !line.is_empty()).unwrap_or("wget failed").into());
     }
     let sent_to = said.lines().filter_map(|line| line.trim_start().split_once(':')).filter(|(name, _)| name.eq_ignore_ascii_case("location"));
-    match sent_to.map(|(_, address)| address.trim()).find(|address| !address.starts_with('/') && !safe(address)) {
+    // One that names no server stays with the one that answered.
+    let names_one = |address: &str| address.starts_with("//") || address.split(['/', '?', '#']).next().is_some_and(|start| start.contains(':'));
+    match sent_to.map(|(_, address)| address.trim()).find(|address| names_one(address) && !safe(address)) {
         Some(address) => Err(format!("it sends on to {address}, which is not safe")),
         None if said.contains("validation not implemented") => Err("the wget of this machine does not check who answers.\n  try: install curl".into()),
         None => Ok(()),

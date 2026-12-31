@@ -41,7 +41,7 @@ flowchart LR
 | Uses | Program |
 |---|---|
 | Nothing below: files, tasks, the terminal, a page, serving, other programs | Static |
-| Libraries of JavaScript, Python and Java, which run in a helper | Static |
+| Libraries of JavaScript, Python and Java, which run in a helper | Static, and needs Node, Python or Java there |
 | `Network`, which loads the system's libcurl | Of the system |
 | A window, or a native window, which load WebKitGTK and GTK | Of the system |
 | Libraries of C, Rust and Go | Of the system, and built with its Clang |
