@@ -354,7 +354,7 @@ impl<'w> Emitter<'w> {
         let consts = consts(&self.reached(&lines));
         lines.splice(0..0, consts.iter().map(|name| code::set(name, call!(format!("k_{name}")))));
         self.seen(vec![]);
-        self.whole(after("#define TESTS\n#define ONE_ORDER\n"), lines)
+        self.whole(after("#define TESTS\n"), lines)
     }
 
     // @spec ERR-007, TOOL-036
@@ -464,7 +464,7 @@ impl<'w> Emitter<'w> {
         // @spec PY-020
         let defines = defines + if order.iter().any(|name| name == "far_take_wide" || name == "far_wide") { "#define SHARES\n" } else { "" };
         let shows = self.shows.filter(|_| !self.in_wasm).map(|how| Shows { files: self.world.files.0.iter().map(|file| file.name.clone()).collect(), all: how == Speed::OfTheBuild });
-        let purpose = Purpose { tests: defines.contains("TESTS"), tasks, one_order: defines.contains("ONE_ORDER"), wasm: self.in_wasm, own: format!("{own}."), shows };
+        let purpose = Purpose { tests: defines.contains("TESTS"), tasks, wasm: self.in_wasm, own: format!("{own}."), shows };
         // @spec LLVM-020
         let glued = "#define GLUED\n";
         let uses = USES.iter().find(|(part, _)| order.iter().any(|name| name == part)).map(|(_, uses)| *uses);

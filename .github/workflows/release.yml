@@ -101,8 +101,10 @@ jobs:
     needs: prepare
     strategy:
       matrix:
-        # The older Ubuntu, so that the tool starts on systems with an older glibc.
-        os: [ubuntu-22.04, windows-2025]
+        include:
+          - { os: ubuntu-24.04, tool: linux-x64 }
+          - { os: ubuntu-24.04-arm, tool: linux-arm64 }
+          - { os: windows-2025, tool: windows-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -117,10 +119,14 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -qy zlib1g-dev libzstd-dev
       - uses: ./.github/actions/clang
       - uses: ./.github/actions/inside
-      - run: cargo build --release
+      - name: The tool, which on Linux brings its own C library
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then export RUSTFLAGS="-C target-feature=+crt-static"; fi
+          cargo build --release
       - uses: actions/upload-artifact@v4
         with:
-          name: tool-${{ runner.os }}
+          name: tool-${{ matrix.tool }}
           path: |
             target/release/lidra
             target/release/lidra.exe
@@ -138,7 +144,7 @@ jobs:
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          release/pack.sh tools/tool-Linux/lidra tools/tool-Windows/lidra.exe "$VERSION" site
+          release/pack.sh tools/tool-linux-x64/lidra tools/tool-linux-arm64/lidra tools/tool-windows-x64/lidra.exe "$VERSION" site
           ls -l site/latest/download
           cat site/latest/download/newest.txt
       - uses: actions/upload-artifact@v4
@@ -146,27 +152,41 @@ jobs:
           name: site
           path: site
 
+  # @spec LINUX-051
   linux:
     needs: pack
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
-        system: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "almalinux:9", "fedora:latest"]
+        machine: [ubuntu-24.04, ubuntu-24.04-arm]
+        system: ["alpine:latest", "ubuntu:20.04", "ubuntu:24.04", "debian:10", "debian:12", "centos:7", "almalinux:9", "fedora:latest"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: site
           path: site
+      - name: Programs built on another distribution
+        env:
+          OTHER: ${{ matrix.system == 'alpine:latest' && 'ubuntu:24.04' || 'alpine:latest' }}
+        run: |
+          mkdir tool elsewhere
+          tar xzf "site/latest/download/lidra-linux-$([ "$RUNNER_ARCH" = ARM64 ] && echo arm64 || echo x64).tar.gz" -C tool
+          docker run --rm --network none -v "$PWD/tool/lidra:/lidra:ro" -v "$PWD/examples:/examples:ro" -v "$PWD/elsewhere:/elsewhere" "$OTHER" sh -euc '
+            cp /examples/hello.lid /examples/sums.lid /elsewhere
+            cd /elsewhere
+            /lidra build hello.lid
+            /lidra build sums.lid'
       - name: The install line, on a machine with nothing on it
         env:
           SYSTEM: ${{ matrix.system }}
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 --directory site 2> served.txt &
           docker run --rm --network host -v "$PWD:/lidra:ro" "$SYSTEM" sh -euc '
-            if command -v apt-get; then apt-get update -q; apt-get install -qy curl; else dnf install -qy curl tar gzip --allowerasing; fi > /dev/null
-            sh /lidra/release/try.sh http://127.0.0.1:8000 /lidra/examples'
+            sh /lidra/release/ready.sh > /dev/null
+            sh /lidra/release/try.sh http://127.0.0.1:8000 /lidra/examples /lidra/elsewhere'
 
   windows:
     needs: pack

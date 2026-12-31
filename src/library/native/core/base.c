@@ -483,7 +483,7 @@ static void call_unlocks(void) {}
 
 /* Another task may go first here, in a test.
    @spec RACE-002 */
-#if defined TASKS && defined TESTS && !defined ONE_ORDER
+#if defined TASKS && defined TESTS
 static void chance(const site *at, const char *what);
 #define CHANCE(at, what) chance(at, what)
 #else

@@ -21,14 +21,14 @@ on:
       system:
         description: Where to run them. A Mac costs six times as much as Windows
         type: choice
-        options: [windows, linux-arm64, macos]
+        options: [windows, linux-arm64, alpine, macos]
         default: windows
 
 permissions:
   contents: read
 
 concurrency:
-  group: systems-${{ github.ref }}
+  group: systems-${{ github.ref }}-${{ inputs.system }}
   cancel-in-progress: true
 
 jobs:
@@ -93,7 +93,12 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32 tmux gdb lldb maven \
-            xvfb xdotool imagemagick libwebkitgtk-6.0-4 libgtk-4-1 gstreamer1.0-plugins-good at-spi2-core gir1.2-atspi-2.0
+            xvfb xdotool imagemagick libwebkitgtk-6.0-4 libgtk-4-1 gstreamer1.0-plugins-good at-spi2-core gir1.2-atspi-2.0 \
+            fonts-liberation
+          # Tests that measure what is shown need letters of a usual width.
+          mkdir -p ~/.config/fontconfig
+          printf '%s\n' '<?xml version="1.0"?>' '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' '<fontconfig><match target="pattern">' \
+            '<edit name="family" mode="prepend" binding="strong"><string>Liberation Sans</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf
           rustup target add wasm32-wasip1
           npm install --global playwright@1.63 && playwright install --with-deps chromium
       - uses: ./.github/actions/clang
@@ -105,7 +110,7 @@ jobs:
           PART: ${{ matrix.part }}
           TESTS: ${{ inputs.tests }}
           QUICK: >-
-            --test examples --test tool --test llvm --test running --test outside --test saving --test jobs --test together
+            --test examples --test tool --test llvm --test linux --test running --test outside --test saving --test jobs --test together
             --test terminal --test page --test network --test time --test values --test numbers --test same --test clang --test agents
         run: |
           export NODE_PATH="$(npm root --global)"
@@ -119,6 +124,38 @@ jobs:
           else
             cargo test --no-fail-fast ${TESTS:-$QUICK}
           fi
+
+  # The tool as it is released, in a container where nothing was installed.
+  # @spec LINUX-050
+  alpine:
+    needs: changed
+    if: needs.changed.outputs.any == 'true' && (!inputs.system || inputs.system == 'alpine')
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32
+      - uses: ./.github/actions/clang
+      - uses: ./.github/actions/inside
+      - name: The tests, built here and run there
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          TESTS: ${{ inputs.tests }}
+          QUICK: >-
+            --test examples --test tool --test linux --test running --test outside --test saving --test jobs --test together
+            --test time --test values --test numbers --test same --test json
+        run: |
+          docker build -q -t alpine-tests - <<'E'
+          FROM alpine:latest
+          RUN apk add --no-cache bash git libcurl tzdata
+          E
+          here=$(rustc -vV | sed -n 's/^host: //p' | tr a-z- A-Z_)
+          export "CARGO_TARGET_${here}_RUNNER=$PWD/release/in_container.sh alpine-tests"
+          cargo test --no-fail-fast ${TESTS:-$QUICK}
 
   windows:
     needs: changed

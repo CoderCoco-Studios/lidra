@@ -14,8 +14,6 @@ use std::rc::Rc;
 pub struct Purpose {
     pub tests: bool,
     pub tasks: bool,
-    /// Whether tests try only the usual order of their tasks.
-    pub one_order: bool,
     /// Whether it is built as WebAssembly, whose addresses are half as long.
     pub wasm: bool,
     /// What the names of the program and its runtime start with for the linker, so that no
@@ -1233,7 +1231,7 @@ impl Writer<'_, '_, '_> {
             }
             Line::Seen(marks, at) if self.press.purpose.tests => self.put(format!("store i8 1, ptr getelementptr inbounds (i8, ptr @{marks}, i64 {at})")),
             Line::Seen(..) => {}
-            Line::Chance { site, words } if self.press.purpose.tests && self.press.purpose.tasks && !self.press.purpose.one_order => {
+            Line::Chance { site, words } if self.press.purpose.tests && self.press.purpose.tasks => {
                 self.call("chance", &[site.clone(), Code::Letters(words.clone().into_bytes())]);
             }
             Line::Chance { .. } => {}
@@ -1288,7 +1286,7 @@ mod tests {
         let (checked, _) = checker::check(&files, &trees);
         let mut shapes = Shapes::new(&checked.world);
         let kinds = Kinds::new(&mut shapes, vec!["static int64_t twice(int64_t n) {\n".into()], 64);
-        let purpose = Purpose { tests: false, tasks: false, one_order: false, wasm: false, own: String::new(), shows: None };
+        let purpose = Purpose { tests: false, tasks: false, wasm: false, own: String::new(), shows: None };
         Press::new(kinds, purpose, &[]).function("tries", &Function::new(None, vec![], vec![Line::Do(given)]))
     }
 

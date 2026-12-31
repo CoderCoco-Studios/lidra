@@ -34,10 +34,16 @@ lidra build hello.lid
 ./hello
 lidra build hello.lid --wasm
 lidra build calculator_screen.lid --page
+lidra draw calculator_screen.lid
 # One that loads a library of the system. This machine may not have that library, and then the
 # program says so itself, which shows that it starts.
 lidra build links.lid
-./links http://127.0.0.1:1/ >said.txt 2>&1 || grep -q "reaches the network through libcurl" said.txt || { cat said.txt; exit 1; }
+echo "http://127.0.0.1:1/" >addresses.txt
+./links addresses.txt >said.txt 2>&1 || true
+grep -qE "reaches the network through libcurl|1 addresses did not answer" said.txt || {
+  cat said.txt
+  exit 1
+}
 # What was built on another Linux, where there is something.
 if [ -n "${3:-}" ]; then
   "$3/hello"
