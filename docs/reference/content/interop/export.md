@@ -541,7 +541,7 @@ The cost is the copying of values in and out. A function called a million times 
 
 ## Systems
 
-- **`lidra export` runs on Linux.** On Windows it stops and says so. On macOS it is untried.
+- **`lidra export` runs on Linux with glibc.** On a Linux with musl, such as Alpine, and on Windows it stops, says so and writes nothing. On macOS it is untried.
 - **A native package holds the systems it was made on.** Each system's library is in a folder such as `linux-x64`. Running `lidra export` on another system over the same folder adds that system's library and keeps the ones that are there. If one of them was made from another version of the library, the output names it and says to run the export there again.
 - **A JavaScript package of WebAssembly runs everywhere**: one file serves every system and browsers.
 - **On Linux a native package needs a C library at least as new** as that of the machine it was made on.

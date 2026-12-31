@@ -11,14 +11,14 @@ One rule decides the wording on this page: a system is promised only once Lidra'
 
 | System | State | Not covered |
 | --- | --- | --- |
-| Linux on x64, with glibc 2.34 or newer | Works. Every change is tested here | ARM, and Alpine, which has another C library |
+| Linux on x64 and on ARM64, any distribution | Works. Every change is tested on x64 Ubuntu. A quick set of tests runs daily on ARM64 Ubuntu and on Alpine on both chips, and more before a release | 32-bit ARM, RISC-V and other chips |
 | Windows 11 on x64 | Works. A quick set of tests runs daily, and all tests before a release | Windows 10, and programs built for ARM. Windows on ARM can run the x64 programs |
 | macOS 15 or newer, on Apple silicon | Not promised. See [macOS](#macos) | Macs with Intel |
 
-A program built with `lidra build` runs on the system it was built on. To have a program for Linux and for Windows, build it once on each.
+A program built with `lidra build` runs on the system and the chip it was built on. To have a program for Linux and for Windows, or for x64 and for ARM64, build it once on each.
 
 :::planned
-Building for another system than your own, as in `lidra build shop.lid --for windows`, is designed and not built. So are ARM Linux and ARM Windows.
+Building for another system than your own, as in `lidra build shop.lid --for windows`, or `--for` the other chip, is designed and not built. So is ARM Windows.
 :::
 
 ## The same answers everywhere
@@ -35,15 +35,55 @@ A program can still ask which system it is on, through `settings.system`, descri
 
 ## Linux
 
+Lidra runs on x64, and on ARM64 with a 64-bit system: a Raspberry Pi 3 or later, and ARM servers. The distribution does not matter, and the kernel must be Linux 3.2 or newer. The tool itself is static: it loads no library of the system, so it starts with glibc, with musl as on Alpine, on a distribution from 2014 such as CentOS 7, and in an empty container.
+
 | | On Linux |
 | --- | --- |
-| A built program | One file. It uses the system's C library, and nothing else has to be installed |
+| A built program | One file. Whether it needs anything of the system is under [Static programs, and programs of the system](#static-programs-and-programs-of-the-system) |
 | To build programs | The `lidra` tool alone, which holds LLVM, its linker and the runtime |
 | Clang | Only for programs that import C, Rust or Go libraries: `sudo apt install clang`, or your system's own installer |
 | A [window](window.md) | Needs the WebKitGTK 6.0 package, and falls back to the browser without it |
 | A [native window](native-window.md) | Needs GTK 4 |
-| `Network` | libcurl, looked for when the program starts |
+| `Network` | The system's libcurl, 7.66 or newer, looked for when the program starts |
 | An app's private files, `files.of_app("Todo")` | Under `~/.local/share` |
+
+### Static programs, and programs of the system
+
+Distributions differ in their C library, the part of the system through which a program opens files and starts tasks. Most have glibc, in versions from many years, and Alpine has musl. One rule decides what a built program does about that: it brings its C library along, unless it uses a library that only the system has.
+
+| The program uses | It is | It runs |
+| --- | --- | --- |
+| Nothing below: files, tasks, the terminal, a page, serving, other programs | Static | On every Linux of the same chip, also in an empty container |
+| Libraries of JavaScript, Python or Java | Static | The same, where Node, Python or Java is |
+| `Network` | Of the system | Where the same kind of C library is: glibc 2.17 or newer, or musl 1.2 or newer |
+| A [window](window.md) or a [native window](native-window.md) | Of the system | The same |
+| Libraries of C, Rust or Go | Of the system, and built with the system's Clang | With the C library of the machine that built it, or a newer one |
+
+A static program holds musl as its C library, and takes its memory from mimalloc, which keeps it as fast as a program of the system. It is about 120 KB larger. Both are under the MIT license, and `NOTICES.md` in the download says what to pass on with a program.
+
+A program of the system is built for the kind of C library that the machine has, glibc or musl. One built on Ubuntu does not start on Alpine, and one built on Alpine does not start on Ubuntu. `lidra build` says so when it makes one:
+
+```console
+$ lidra build weather.lid
+Built weather
+It uses Network, so it runs on Linux with glibc 2.17 or newer.
+```
+
+That is the line on a machine with glibc. On one with musl, such as Alpine, it names musl: `It uses Network, so it runs on Linux with musl 1.2 or newer.`
+
+For a program with a library of C, Rust or Go the second line is `It uses a library of C, Rust or Go, so it runs on Linux with the glibc of this machine or a newer one.`, with `musl` in place of `glibc` on a machine that has musl.
+
+`lidra run`, `lidra test` and `lidra build` go by the same rule, so what you test is what you hand on.
+
+A web app opens in a window by default, so it is of the system. With `on page` it is static.
+
+What to know on older and smaller systems:
+
+- A program that uses `Network` starts where libcurl is older than 7.66, as on CentOS 7 and Debian 10, and says there that it needs a newer one.
+- An app on a window needs WebKitGTK 6.0, which older distributions do not have. It opens in the browser there.
+- The Clang of an old distribution may be too old for libraries of C, Rust and Go.
+- `lidra export` works where glibc is. On Alpine it says `lidra export does not work on a Linux with musl yet, such as Alpine. It does on one with glibc.` and writes nothing.
+- On ARM64 a program uses nothing that only newer chips have, and runs with memory pages of 4, 16 and 64 KB. A Raspberry Pi 5 has pages of 16 KB.
 
 ## Windows
 

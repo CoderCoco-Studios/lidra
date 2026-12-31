@@ -137,7 +137,7 @@ fn upgrade_keeps_the_old_one_when_anything_fails() {
     fs::remove_file(gone.0.join(format!("site/download/v99.0.0/{FILE}"))).unwrap();
     let strange = release("99.0.0", "never started");
     strange.write("site/latest/download/newest.txt", "<html>Sign in</html>");
-    for (folder, why) in [(changed, "its fingerprint differs"), (other, "says that it is lidra 98.0.0"), (gone, "could not fetch"), (strange, "holds no release")] {
+    for (folder, why) in [(changed, "The download's fingerprint differs. Lidra"), (other, "says that it is lidra 98.0.0"), (gone, "could not fetch"), (strange, "holds no release")] {
         let ran = upgrade(&folder);
         assert_eq!(ran.code, 2, "{}", ran.out);
         assert!(ran.err.contains(why), "{}", ran.err);
