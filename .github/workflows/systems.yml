@@ -151,7 +151,7 @@ jobs:
         run: |
           docker build -q -t alpine-tests - <<'E'
           FROM alpine:latest
-          RUN apk add --no-cache bash git libcurl tzdata
+          RUN apk add --no-cache bash git libcurl tzdata qemu-aarch64 && ln -s qemu-aarch64 /usr/bin/qemu-aarch64-static
           E
           here=$(rustc -vV | sed -n 's/^host: //p' | tr a-z- A-Z_)
           export "CARGO_TARGET_${here}_RUNNER=$PWD/release/in_container.sh alpine-tests"

@@ -67,20 +67,6 @@ fn a_program_that_loads_a_library_of_the_system_takes_its_c_library_too() {
     assert!(newest_glibc(&program).is_none_or(|newest| newest <= 17));
 }
 
-// @spec LINUX-022
-#[test]
-fn a_program_with_a_c_library_says_whose_c_library_it_needs() {
-    let folder = Folder::new();
-    folder.write("own.c", "int add(int a, int b) { return a + b; }\n");
-    fs::create_dir(folder.0.join("typings")).unwrap();
-    folder.write("typings/own.c.c.types.lid", "typings for c \"own.c\"\n\nfn add(a: Int32, b: Int32) -> Int32\n");
-    folder.write("try.lid", format!("{TOP}import add from c \"own.c\" for Try\n  unsafe \"It is tried.\"\n\nfn main(terminal: Terminal, net: Network) fails NetworkError, CError {{\n  terminal.print(\"{{try add(a: 2, b: 3)}}\")\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}}\n"));
-    let built = folder.lidra(&["build", "try.lid"]);
-    let library = if has_musl() { "musl" } else { "glibc" };
-    assert_eq!(built.code, 0, "{}", built.err);
-    assert!(built.out.ends_with(&format!("It uses Network and a library of C, Rust or Go, so it runs on Linux with the {library} of this machine or a newer one.\n")), "{}", built.out);
-}
-
 // @spec LINUX-012
 #[test]
 fn running_and_building_decide_by_the_same_rule() {

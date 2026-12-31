@@ -509,6 +509,17 @@ fn with(c: &str, names: &str, says: &str, typings: &str, code: &str) -> Folder {
     folder
 }
 
+// @spec LINUX-022
+#[cfg(target_os = "linux")]
+#[test]
+fn a_program_with_a_c_library_says_whose_c_library_it_needs() {
+    let main = "fn main(terminal: Terminal, net: Network) fails NetworkError, CError {\n  terminal.print(\"{try add(a: 2, b: 3)}\")\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n";
+    let folder = with("int add(int a, int b) { return a + b; }\n", "add", UNSAFE, "fn add(a: Int32, b: Int32) -> Int32\n", main);
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!(built.code, 0, "{}", built.err);
+    assert!(built.out.ends_with("It uses Network and a library of C, Rust or Go, so it runs on Linux with the glibc of this machine or a newer one.\n"), "{}", built.out);
+}
+
 // @spec LIB-010, LIB-012, LIB-017
 #[test]
 fn a_library_with_source_is_sealed_into_the_program() {
