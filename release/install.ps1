@@ -29,7 +29,7 @@ function Install-Lidra {
     Write-Host "Fetching Lidra $version"
     $packed = Join-Path $beside $file
     Invoke-WebRequest -UseBasicParsing "$from/download/v$version/$file" -OutFile $packed
-    if ((Get-FileHash -Algorithm SHA256 $packed).Hash -ne $known) { throw "What came is not Lidra ${version}: its fingerprint differs. Nothing was installed." }
+    if ((Get-FileHash -Algorithm SHA256 $packed).Hash -ne $known) { throw "The download's fingerprint differs. Nothing was installed." }
     Expand-Archive $packed (Join-Path $beside 'new')
     $new = Join-Path $beside 'new\lidra.exe'
     & $new version | Out-Null

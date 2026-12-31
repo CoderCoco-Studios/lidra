@@ -59,7 +59,7 @@ install_lidra() {
   echo "Fetching Lidra $version"
   fetch "$from/download/v$version/$file" "$beside/$file"
   print=$(sha256sum <"$beside/$file")
-  [ "${print%% *}" = "$known" ] || stop "What came is not Lidra $version: its fingerprint differs. Nothing was installed."
+  [ "${print%% *}" = "$known" ] || stop "The download's fingerprint differs. Nothing was installed."
   tar -xzf "$beside/$file" -C "$beside" lidra
   "$beside/lidra" version >/dev/null || stop "Lidra $version does not start on this machine. Nothing was installed."
   mv -f "$beside/lidra" "$to/lidra"

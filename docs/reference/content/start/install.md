@@ -140,7 +140,7 @@ The tool reads `newest.txt`, fetches the newer version, compares its fingerprint
 | --- | --- |
 | `Upgraded Lidra from 0.2.0 to ...` | The newer version is in place |
 | `Lidra 0.2.0 is the newest version.` | Nothing changed |
-| `What came is not Lidra ...: its fingerprint differs. Lidra 0.2.0 stays.` | The download was damaged or changed on the way |
+| `The download's fingerprint differs. Lidra 0.2.0 stays.` | The download was damaged or changed on the way |
 
 `lidra upgrade` fetches with `curl`, or with `wget` as the install script does, takes the download for the machine's chip, and honors `LIDRA_FROM`. A tool built from source on a system with no download says so and changes nothing.
 

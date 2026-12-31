@@ -62,7 +62,7 @@ fn newer(from: &str, file: &str, beside: &Path, own: &Path) -> Result<String, St
     fetch(&format!("{from}/download/v{version}/{file}"), &packed)?;
     let bytes = fs::read(&packed).map_err(|why| format!("Lidra could not read what it fetched: {why}"))?;
     if sha256(&bytes) != known {
-        return Err(format!("What came is not Lidra {version}: its fingerprint differs. Lidra {this} stays."));
+        return Err(format!("The download's fingerprint differs. Lidra {this} stays."));
     }
     run(Command::new(tar()).arg("-xf").arg(&packed).arg("-C").arg(beside).arg(TOOL)).map_err(|why| format!("Lidra {version} could not be unpacked, so {this} stays: {why}"))?;
     let new = beside.join(TOOL);
