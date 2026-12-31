@@ -3,7 +3,7 @@ prefix: LINUX
 ---
 # Every Linux
 
-Status: proposed. That Lidra runs on ARM64 and on any Linux is the owner's decision.
+Status: approved by the owner on 2026-12-30.
 
 ## Context and Design Philosophy
 
@@ -24,8 +24,8 @@ There is one download for each chip. The C libraries inside need Linux 3.2 [R2].
 
 ## The tool
 
-The tool is static: it holds glibc's own static library, as it holds LLVM. LLVM's releases are made for glibc, so nothing has to be built anew. It is as large
-as before, 118 MB, and 40 MB as a download. It never loads a library of the system, and fetches through `curl`, as before.
+The tool is static: it holds glibc's own static library, as it holds LLVM. LLVM's releases are made for glibc, so nothing has to be built anew. It is
+136 MB, and 43 MB as a download. It never loads a library of the system, and fetches through `curl`, as before.
 
 ## The programs it builds
 
@@ -51,28 +51,29 @@ A web app has a window by default, so it is of the system. With `on page` it is 
 `lidra run`, `lidra test` and `lidra build` go by the same rule, so what is tested is what is handed on. For a program of the system, `lidra build` says where it runs:
 
 ```
-Built weather. It uses Network, so it runs on Linux with glibc 2.31 or newer.
+Built weather
+It uses Network, so it runs on Linux with glibc 2.17 or newer.
 ```
 
 **A program of the system** is linked with a list of the names in the C library, for the kind that the machine has. That kind is the one that `/bin/sh` asks for.
-With glibc it needs 2.31 or newer, since older distributions have a libcurl that is too old as well. With musl it needs 1.2.
+With glibc it needs 2.17 or newer, with musl 1.2. A program that uses `Network` starts there, and says so where libcurl is older than 7.66, as on CentOS 7 and Debian 10.
 
 **Memory in a static program** comes from mimalloc, not from musl, whose own way lets one task wait for another:
 
 | Trial | Of the system (glibc) | Static, musl alone | Static, with mimalloc |
 |---|---|---|---|
 | Texts and maps | 0.36 s | 1.02 s | 0.36 s |
-| The same in four tasks | 0.19 s | 2.4 s | 0.11 s |
-| A list of 30 million numbers | 0.15 s | 0.15 s | 0.28 s |
+| The same in four tasks | 0.19 s | 2.4 s | 0.18 s |
+| A list of 30 million numbers | 0.16 s | 0.16 s | 0.17 s |
 
-A large block grows by having the system move its pages, not by a copy, which takes back what the last row loses. A static program is about 120 KB larger.
+A block of 1 MB or more comes from the system itself, which moves its pages when it grows. mimalloc alone copies it, and takes 0.28 s for the last row. A static program is about 120 KB larger.
 
 ## What the tool holds for it
 
 For its own chip, beside [what it held before](../llvm/llvm-design.md): the runtime for programs and for tests, each built once for glibc and once for musl; musl's static library; and mimalloc.
 Both are under the MIT license, whose notice a program's author passes on. `NOTICES.md` says so.
 
-On ARM64 the runtime is built for ARMv8.0, with nothing that only newer chips have, and for pages of up to 64 KB. A Raspberry Pi 5 has pages of 16 KB.
+On ARM64 the runtime takes a `char` as signed, as on x64. It is built for ARMv8.0, with nothing that only newer chips have, and for pages of up to 64 KB. A Raspberry Pi 5 has pages of 16 KB.
 
 ## Getting it
 
@@ -85,7 +86,7 @@ On a chip without a download, 32-bit ARM included, it says so and stops.
 |---|---|---|
 | Each day that something changed, and before a release | ARM64 Ubuntu | The quick set each day, all tests before a release |
 | The same | Alpine, on both chips | The quick set |
-| Before a release | Alpine, Ubuntu 20.04, Debian 10 and CentOS 7, and newer ones, on each chip that they have | The install line, the samples, and a program built on Ubuntu |
+| Before a release | Alpine, Ubuntu 20.04, Debian 10 and CentOS 7, and newer ones, on each chip that they have | The install line, the samples, and a program built on another distribution |
 
 GitHub's ARM machines are free for a public repository [R1]. What samples print is compared with x64 [letter by letter](../systems/systems-design.md).
 
@@ -106,7 +107,7 @@ GitHub's ARM machines are free for a public repository [R1]. What samples print 
 | Memory | mimalloc | musl's own | Three times slower with texts, twelve times with four tasks |
 | | | One written for Lidra | mimalloc is small, and proven |
 | `Network` | The system's libcurl | A secure connection brought along | The system's updates fix it, which matters most for what faces the internet |
-| Oldest glibc for programs of the system | 2.31 | 2.17 | Such systems have no libcurl or WebKitGTK that Lidra can use |
+| Oldest glibc for programs of the system | 2.17 | 2.31 | A page opens in the browser on such systems, and what lacks libcurl says so in words, not with a loader's message about versions |
 
 ## Open Questions & Future Decisions
 

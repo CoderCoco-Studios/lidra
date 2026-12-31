@@ -21,7 +21,7 @@ Design: [linux-design.md](linux-design.md). `[x]` implemented, `[ ]` to do, `[D]
 ## Programs of the system
 
 - [ ] **LINUX-020**: Where a native program on Linux uses `Network`, a window or a native window, the tool shall build it for the kind of C library, glibc or musl, that the machine's `/bin/sh` asks for.
-- [ ] **LINUX-021**: Such a program shall run with glibc 2.31 or later where it was built for glibc, and with musl 1.2 or later where it was built for musl.
+- [ ] **LINUX-021**: Such a program shall start with glibc 2.17 or later where it was built for glibc, and with musl 1.2 or later where it was built for musl.
 - [ ] **LINUX-022**: When `lidra build` makes a program of the system on Linux, it shall say which use makes it one, and which C library the program needs.
 
 ## Getting it

@@ -7,7 +7,7 @@ One Linux machine, x64, four cores, Ubuntu 24.04, LLVM 23.1.8, 2026-12-30. For [
 `RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target x86_64-unknown-linux-gnu`, with LLVM and the runtimes inside. It ended at once with a
 crash, on every machine: LLD leaves names that nobody has as something to look up when the program starts, and a static program then calls its own first byte. With `-Wl,-z,nodynamic-undefined-weak` it works.
 
-It is 118 MB, 40 MB as gzip, as the other is. In containers without a network, with nothing installed:
+With the runtimes for static programs it is 136 MB, 43 MB as gzip. In containers without a network, with nothing installed:
 
 | Container | The tool starts | The programs it built, linked for glibc 2.34 |
 |---|---|---|
@@ -17,17 +17,24 @@ It is 118 MB, 40 MB as gzip, as the other is. In containers without a network, w
 
 ## Programs, static
 
-The runtime was built with musl 1.2.4 and Clang 23, and programs were linked with musl's `libc.a`. The runtime uses 211 names of the C library, of which musl lacks one, `pthread_cond_clockwait`. The program, 73 KB, ran on Ubuntu, Alpine and CentOS 7.
+The runtime was built with musl 1.2.5 and Clang 23, and programs were linked with musl's `libc.a`. Programs built on Ubuntu ran on Alpine, Ubuntu 20.04, Debian 10 and 12 and CentOS 7, and those built on Alpine on the others.
 
 Seconds, the middle of three runs. The first three rows are [bench.lid](../llvm/bench.lid), the last is [tasks.lid](tasks.lid):
 
-| | glibc 2.39 | musl | musl with mimalloc 2.2.4 |
-|---|---|---|---|
-| Numbers in one long list | 0.15 | 0.16 | 0.28 |
-| Texts in a map | 0.36 | 1.02 | 0.36 |
-| `Decimal` sums | 0.21 | 0.18 | 0.23 |
-| Texts in a map, in four tasks at once | 0.19 | 2.39 | 0.11 |
+| | glibc 2.39 | musl | musl with mimalloc 2.2.4 | The same, with large blocks from the system |
+|---|---|---|---|---|
+| Numbers in one long list | 0.16 | 0.16 | 0.28 | 0.17 |
+| Texts in a map | 0.36 | 1.02 | 0.36 | 0.38 |
+| `Decimal` sums | 0.21 | 0.18 | 0.23 | 0.20 |
+| Texts in a map, in four tasks at once | 0.19 | 2.39 | 0.11 | 0.18 |
 
 mimalloc makes a program 120 KB larger. It copies a long list each time it grows, where the other two have the system move the pages.
 
-Nothing was tried on ARM64.
+## Programs of the system
+
+In the same containers `links.lid`, which uses `Network`, was built by the static tool and started. Without libcurl, or with the one of CentOS 7, it said so.
+
+## Tests in Alpine
+
+The test programs, static too, ran in a container of Alpine with nothing installed but time zones: `examples`, `tool`, `linux`, `running`, `outside`, `saving`, `jobs`, `together`, `time`, `values`, `numbers`, `same` and `json`.
+All passed, once `lidra draw` no longer asked for Clang.
