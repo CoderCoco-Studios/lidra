@@ -203,8 +203,8 @@ To remove Lidra, delete what the installer wrote:
 
 | System | Delete |
 | --- | --- |
-| Linux | The file `~/.local/bin/lidra`, or `lidra` in the folder you named with `LIDRA_TO`<br>The line under `# Lidra: where the lidra tool is.` in your shell's file. With Fish, the file `~/.config/fish/conf.d/lidra.fish` |
-| Windows | The folder `%LOCALAPPDATA%\Programs\lidra`<br>That folder's entry in your own `Path` |
+| Linux | <ul><li>The file `~/.local/bin/lidra`, or `lidra` in the folder you named with `LIDRA_TO`</li><li>The line under `# Lidra: where the lidra tool is.` in your shell's file. With Fish, the file `~/.config/fish/conf.d/lidra.fish`</li></ul> |
+| Windows | <ul><li>The folder `%LOCALAPPDATA%\Programs\lidra`</li><li>That folder's entry in your own `Path`</li></ul> |
 
 On both, the tool keeps what it has built in a `.lidra` folder beside each program. Those folders are caches and can be deleted at any time.
 
