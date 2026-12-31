@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:6:23: name got its value from a pattern or a loop, so it never changes
+    for name in names { name = name.uppercase() }
+                        ^
+  goal Shop: Sell tea.
+[exit 1]

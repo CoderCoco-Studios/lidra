@@ -1,0 +1,6 @@
+$ lidra check rule_first.lid
+rule_first.lid:7:67: expected a rule or }, but found the end of the line
+    rule starts "A trip starts on day 1 or later." { from_day >= 1 }
+                                                                    ^
+  goal RuleFirst: Show a field after a rule.
+[exit 1]

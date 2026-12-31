@@ -1,0 +1,6 @@
+$ lidra check gone.lid
+gone.lid:10:3: nothing here is called label
+    label
+    ^
+  goal Gone: Show a name used after its block has ended.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:7:13: expected {, but found ..
+    for n in 0..10 { all += n }
+              ^
+  goal Shop: Sell tea.
+[exit 1]

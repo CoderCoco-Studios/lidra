@@ -1,0 +1,6 @@
+$ lidra check percent.lid
+percent.lid:5:28: Lidra writes a % b as a.remainder(b)
+  fn left(n: Int) -> Int { n % 2 }
+                             ^
+  goal Percent: Show a sign of another language.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check own.lid
+own.lid:10:6: Lidra already has a type called Option
+  type Option = Yes | No
+       ^
+  goal Own: Show a name of the standard library declared again.
+[exit 1]

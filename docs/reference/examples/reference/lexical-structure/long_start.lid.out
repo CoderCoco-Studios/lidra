@@ -1,0 +1,6 @@
+$ lidra check long_start.lid
+long_start.lid:6:3: a text between """ marks starts on the line after them
+    """ Dear reader,
+    ^
+  goal LongStart: Show a long text that starts on the line of its marks.
+[exit 1]

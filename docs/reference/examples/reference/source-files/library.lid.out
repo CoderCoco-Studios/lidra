@@ -1,0 +1,7 @@
+$ lidra check library.lid
+library.lid:5:1: slugify is not in packages.lid
+  import slugify from js "slugify" for Library
+  ^
+  try: lidra add js slugify
+  goal Library: Show an import of a package that was never added.
+[exit 1]

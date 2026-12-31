@@ -1,0 +1,5 @@
+$ lidra run numbers.lid
+3.5 17.5 0.5 255
+3.5 300
+3.75 0.3
+[exit 0]

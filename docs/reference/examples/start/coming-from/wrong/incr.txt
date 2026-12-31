@@ -1,0 +1,9 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn main(terminal: Terminal) {
+  var n = 1
+  n++
+  terminal.print("{n}")
+}

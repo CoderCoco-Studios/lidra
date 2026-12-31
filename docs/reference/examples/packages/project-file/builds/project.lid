@@ -1,0 +1,2 @@
+project Files
+  builds wasm

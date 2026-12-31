@@ -1,0 +1,11 @@
+$ lidra check shop.lid
+Put shop.lid in Lidra's layout: 3 lines changed.
+shop.lid:6:3: size should give a Text, but its last line gives nothing
+    if n > 5 { "big" }
+    ^
+  goal Shop: Sell tea.
+shop.lid:6:14: this gives a Text that nothing uses
+    if n > 5 { "big" }
+               ^
+  goal Shop: Sell tea.
+[exit 1]

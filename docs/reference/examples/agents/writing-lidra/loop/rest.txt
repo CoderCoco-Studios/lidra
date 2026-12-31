@@ -1,0 +1,36 @@
+$ lidra test stock.lid
+OK: 1 goal, 4 functions, 6 tests (unchanged)
+[exit 0]
+$ lidra intent stock.lid
+goal Stock: Tell a tea shop what to order again, so that no shelf stays empty.
+  rule never_negative: An order is never for fewer than 0 boxes.
+    kept by fn boxes
+    proved by the test on line 27
+  rule full_boxes: Tea is ordered in whole boxes of 12.
+    kept by fn boxes
+    proved by the test on line 28
+  fn boxes
+    choice round_up: A part of a box is ordered as a whole one. Rounding down lost: the shelf would run empty.
+      proved by the test on line 29
+[exit 0]
+$ lidra run stock.lid
+Assam: 3
+Mint: 1
+[exit 0]
+$ lidra run stock.lid none.csv
+There is no file called none.csv.
+[exit 1]
+$ lidra cover stock.lid
+Rules     2 of 2 have a test that runs the code that keeps them
+Lines     76%    10 of 13
+Branches  41%    5 of 12
+
+Never run:
+  stock.lid:31 fn read_tea
+    Nothing here gives it a reason. Test it, or remove it.
+    line 35: NotANumber => fail BadLine(line)
+  stock.lid:43 fn orders
+    line 46, never an error to pass on: const text = try files.read_text(name)
+    line 47, never an error to pass on: const teas = try text.lines().map(read_tea)
+  stock.lid:56 fn main
+[exit 0]

@@ -1,0 +1,22 @@
+$ lidra check case.lid
+case.lid:5:6: a type's name starts with a capital: order
+  type order {
+       ^
+  goal Case: Show names with the wrong first letter.
+case.lid:6:3: a field's name starts with a small letter: Buyer
+    Buyer: Text
+    ^
+  goal Case: Show names with the wrong first letter.
+case.lid:9:7: a const's name starts with a small letter: Limit
+  const Limit = 3
+        ^
+  goal Case: Show names with the wrong first letter.
+case.lid:11:4: a function's name starts with a small letter: Total
+  fn Total() -> Int { Limit }
+     ^
+  goal Case: Show names with the wrong first letter.
+case.lid:11:21: Limit is a const, so it needs its values in parentheses
+  fn Total() -> Int { Limit }
+                      ^
+  goal Case: Show names with the wrong first letter.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:5:30: Lidra does not use ;
+  fn one() -> Int { const a = 1; a }
+                               ^
+  goal Shop: Sell tea.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check named_goal.lid
+named_goal.lid:6:8: a goal on a function has only its reason, and no name
+    goal Fee "What a late book costs."
+         ^
+  goal NamedGoal: Show a goal with a name on a function.
+[exit 1]

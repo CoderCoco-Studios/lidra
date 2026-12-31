@@ -1,0 +1,6 @@
+$ lidra check unused.lid
+unused.lid:5:8: nothing in this file uses total
+  import total from Orders
+         ^
+  goal Unused: Show an import that nothing uses.
+[exit 1]

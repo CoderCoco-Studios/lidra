@@ -1,0 +1,5 @@
+$ lidra check functions.lid
+Put functions.lid in Lidra's layout: 8 lines changed.
+OK: 1 goal, 6 functions, 0 tests
+native: yes. page: no, it has no Screen. wasm: yes.
+[exit 0]

@@ -1,0 +1,180 @@
+>>> {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "tools": [
+      {
+        "name": "add",
+        "description": "Put a book on the reading list. A book is on the list once. A title is not empty.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "A title is not empty."
+            },
+            "length": {
+              "anyOf": [
+                {
+                  "const": "Unknown"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "Pages": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer",
+                          "minimum": -9223372036854775808,
+                          "maximum": 9223372036854775807
+                        }
+                      },
+                      "required": [
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "Pages"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "shorter",
+        "description": "Read the titles of books with fewer pages.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "than": {
+              "type": "integer",
+              "minimum": -9223372036854775808,
+              "maximum": 9223372036854775807
+            }
+          },
+          "required": [
+            "than"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "A title is not empty."
+          }
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ],
+    "ttlMs": 3600000,
+    "cacheScope": "public",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "ReadingList",
+        "version": "1"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"add","arguments":{"title":"Emma","length":{"Pages":{"count":474}}}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "Emma"
+      }
+    ],
+    "isError": false,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "ReadingList",
+        "version": "1"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"add","arguments":{"title":" "}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "title: A title is not empty."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "ReadingList",
+        "version": "1"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"add","arguments":{"title":"Emma"}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "Emma is on the list already."
+      }
+    ],
+    "isError": true,
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "ReadingList",
+        "version": "1"
+      }
+    }
+  }
+}
+>>> {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"shorter","arguments":{"than":500}}}
+<<< {
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "[\"Emma\"]"
+      }
+    ],
+    "isError": false,
+    "structuredContent": [
+      "Emma"
+    ],
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "ReadingList",
+        "version": "1"
+      }
+    }
+  }
+}

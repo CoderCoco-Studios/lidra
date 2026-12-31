@@ -1,0 +1,7 @@
+$ lidra check data.lid
+Put data.lid in Lidra's layout: 4 lines changed.
+data.lid:10:7: a const outside a function holds only data, and a Job's run is a function
+  const first = Job(
+        ^
+  goal Data: Show a const that is not data.
+[exit 1]

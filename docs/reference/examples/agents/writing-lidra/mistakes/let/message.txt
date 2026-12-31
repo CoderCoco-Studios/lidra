@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:6:7: expected a line break or }, but found a
+    let a = 1
+        ^
+  goal Shop: Sell tea.
+[exit 1]

@@ -1,0 +1,14 @@
+$ lidra check pong.lid
+pong.lid:5:1: files cannot import each other in a circle: Pong, Ping, Pong
+  import ping from Ping
+  ^
+  goal Pong: Show two files that import each other.
+pong.lid:7:11: pong calls itself through ping. Use a loop, or mark each of them recursive if their data is nested
+  export fn pong() -> Int { ping() }
+            ^
+  goal Pong: Show two files that import each other.
+ping.lid:5:1: files cannot import each other in a circle: Ping, Pong, Ping
+  import pong from Pong
+  ^
+  goal Ping: Show two files that import each other.
+[exit 1]

@@ -1,0 +1,7 @@
+$ lidra check on_types.lid
+OK: 1 goal, 3 functions, 1 test (unchanged)
+Not proved yet:
+  choice apart: A pet is not a person. One shared type lost: their fields will drift.
+  choice whole_days: Days are whole numbers. Hours lost: tickets carry only dates.
+  choice whole: Whole percents only. Fractions lost: nobody reads them.
+[exit 0]

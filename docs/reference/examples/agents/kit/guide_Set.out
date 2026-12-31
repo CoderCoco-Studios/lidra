@@ -1,0 +1,10 @@
+export type Set<T: Equal>
+  .count -> Int
+  .is_empty() -> Bool
+  .contains(item: T) -> Bool
+  .add(item: T) -> Set<T>
+  .remove(item: T) -> Set<T>
+  .both(other: Set<T>) -> Set<T>
+  .either(other: Set<T>) -> Set<T>
+  .without(other: Set<T>) -> Set<T>
+Set(["a", "b"]) makes one

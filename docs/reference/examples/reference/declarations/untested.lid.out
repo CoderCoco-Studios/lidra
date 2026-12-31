@@ -1,0 +1,7 @@
+$ lidra check untested.lid
+untested.lid:8:12: price keeps the rule never_negative, so a test has to run it
+    untested "It is too simple to test."
+             ^
+  rule never_negative: A price is never below zero.
+  goal Untested: Show untested where it is refused.
+[exit 1]

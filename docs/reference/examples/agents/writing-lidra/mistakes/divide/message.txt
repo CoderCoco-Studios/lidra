@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:5:30: half should give an Int, but its last line gives a Decimal
+  fn half(count: Int) -> Int { count / 2 }
+                               ^
+  try: try Int(count / 2)
+  goal Shop: Sell tea.
+[exit 1]

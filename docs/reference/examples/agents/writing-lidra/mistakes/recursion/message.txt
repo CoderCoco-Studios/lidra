@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:5:4: count_down calls itself. Use a loop, or mark it recursive if its data is nested
+  fn count_down(n: Int) -> Int {
+     ^
+  goal Shop: Sell tea.
+[exit 1]

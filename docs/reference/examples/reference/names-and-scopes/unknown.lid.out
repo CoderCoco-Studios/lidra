@@ -1,0 +1,6 @@
+$ lidra check unknown.lid
+unknown.lid:5:53: nothing here is called shiping
+  fn total(prices: List<Int>) -> Int { prices.sum() + shiping }
+                                                      ^
+  goal Unknown: Show a name that nothing declares.
+[exit 1]

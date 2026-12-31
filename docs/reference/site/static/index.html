@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lidra documentation</title>
+<meta name="claude:search" content="The documentation of the Lidra programming language, version 0.2.0: getting started, a language guide, the formal language reference with its grammar, the standard library, screens, platforms, other languages, packages, testing, the lidra command and pages for AI agents. A documentation site with a sidebar of 139 pages, full-text search and runnable examples with their real output.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" id="menu" class="menu" aria-label="Show the list of pages" aria-expanded="false">Pages</button>
+  <a class="brand" href="#home"><span class="brand-name">Lidra</span><span class="brand-sub">Documentation</span></a>
+  <span class="version">0.2.0</span>
+  <div class="search">
+    <label for="q" class="hidden">Search the documentation</label>
+    <input id="q" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false">
+    <div id="results" class="results" hidden></div>
+  </div>
+</header>
+<div class="frame">
+  <nav id="nav" class="side" aria-label="Pages"></nav>
+  <main id="main" class="main" tabindex="-1"><p class="loading">Loading the documentation.</p></main>
+  <aside id="toc" class="toc" aria-label="On this page"></aside>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

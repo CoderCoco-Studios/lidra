@@ -1,0 +1,11 @@
+$ lidra check shop.lid
+Put shop.lid in Lidra's layout: 1 line changed.
+shop.lid:12:29: sell(seat) can fail with Sold, and safe does not list it
+  fn safe(seat: Int) -> Int { sell(seat) else 0 }
+                              ^
+  goal Shop: Sell tea.
+shop.lid:12:29: else gives what to use for None, but sell(seat) is an Int, which is always there
+  fn safe(seat: Int) -> Int { sell(seat) else 0 }
+                              ^
+  goal Shop: Sell tea.
+[exit 1]

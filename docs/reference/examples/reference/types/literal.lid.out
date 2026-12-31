@@ -1,0 +1,11 @@
+$ lidra check literal.lid
+literal.lid:5:23: 300 is too big for a UInt8
+  fn level() -> UInt8 { 300 }
+                        ^
+  goal Literal: Show literals that their type cannot hold.
+literal.lid:7:21: count should give an Int, but its last line gives a Decimal
+  fn count() -> Int { 2.5 }
+                      ^
+  try: try Int(2.5)
+  goal Literal: Show literals that their type cannot hold.
+[exit 1]

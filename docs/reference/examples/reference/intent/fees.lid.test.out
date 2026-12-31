@@ -1,0 +1,5 @@
+$ lidra test fees.lid
+OK: 1 goal, 1 function, 2 tests (unchanged)
+Not proved yet:
+  choice whole_days: Counts whole days. Hours lost: the desk writes down only dates.
+[exit 0]

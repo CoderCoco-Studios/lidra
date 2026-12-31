@@ -1,0 +1,8 @@
+Lidra has nothing called Buton.
+  try: lidra guide Button
+Pages: screens tests libraries typings
+Types: Decimal Int Float Text Option List Map Set Bytes Terminal Files Reader Writer Editor ByteOrder Lines Settings System Typed About Random Dice Roll Programs Ran Running Network Request Answer Reach Connection Messages Any Recording Trouble Printed Clock Queue Locked Pool Ref Rank Duration Time Date TimeOfDay LocalTime Zone ZonedTime Period DateRange YearMonth MonthDay YearWeek CalendarPart Weekday Json Names Entry Pair Program Screen Action View Kind Tab Tone Measure Align Along Side Columns Paint Shading Weighing Curve How Again Stage Trait Theme PackedFile Source Size Point Leg Shape Tick Key Drop Played Captions Controls Wording Given Did Step Agents
+Elements: Words Readout Prose Button Picker Shortcut Toggle Field Tabs Choice DayField Row Column Page Grid Stack Scroll Sheet Menu Popup Feed Progress Hint Tile Slider Picture Drawing Drag Landing Video Sound
+Errors: DivideByZero NotANumber TooBig NoSuchItem NotText NotBytes NotADate NotATime NoSuchZone BadJson WrongKind TooSlow NoSuchFile AlreadyThere FileError NetworkError ProgramError PythonError JavaError JSError RustError GoError CError
+Functions: saved least rising falling most standard_theme
+Examples: hello calculator word_count numbered sums todo links calculator_screen todo_screen journal headlines pinboard rainfall catch stations invoices reading_list

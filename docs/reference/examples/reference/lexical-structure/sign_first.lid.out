@@ -1,0 +1,6 @@
+$ lidra check sign_first.lid
+sign_first.lid:7:3: a line does not start with +. Put it at the end of the line before, inside parentheses
+    + 2
+    ^
+  goal SignFirst: Show a line that starts with a sign.
+[exit 1]

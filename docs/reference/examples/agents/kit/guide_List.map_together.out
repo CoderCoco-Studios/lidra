@@ -1,0 +1,2 @@
+List<T>.map_together<R, E>(do: fn(T) -> R fails E, limit: Int = 9223372036854775807) -> List<R> fails E
+Results stand in the order of the list. In a test, a mock clock counts tasks side by side as one wait.

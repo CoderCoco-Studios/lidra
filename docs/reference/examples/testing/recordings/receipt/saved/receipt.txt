@@ -1,0 +1,4 @@
+RECEIPT
+Tea  4.50
+Scone  3.05
+TOTAL  7.55

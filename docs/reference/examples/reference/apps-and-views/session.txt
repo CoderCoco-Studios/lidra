@@ -1,0 +1,5 @@
+put 5
+take 9
+break
+hello
+put 1

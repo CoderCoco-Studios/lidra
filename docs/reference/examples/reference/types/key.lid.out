@@ -1,0 +1,6 @@
+$ lidra check key.lid
+key.lid:5:14: a Map's key needs ==, and a Float has none
+  fn none() -> Map<Float, Text> { [:] }
+               ^
+  goal Key: Show a key that cannot be compared.
+[exit 1]

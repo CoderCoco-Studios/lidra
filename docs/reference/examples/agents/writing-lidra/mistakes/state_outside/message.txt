@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:6:17: only an action can change sold
+  fn sell_one() { sold += 1 }
+                  ^
+  goal Shop: Sell tea.
+[exit 1]

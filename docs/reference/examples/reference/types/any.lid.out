@@ -1,0 +1,11 @@
+$ lidra check any.lid
+any.lid:5:9: of is never used
+  fn size(of: Any) -> Int { 1 }
+          ^
+  try: _ in its place, or take it out
+  goal Any: Show a type that stands only in typings.
+any.lid:5:13: Any stands only in typings files. Read the value with Any.read, and use the type that it has
+  fn size(of: Any) -> Int { 1 }
+              ^
+  goal Any: Show a type that stands only in typings.
+[exit 1]

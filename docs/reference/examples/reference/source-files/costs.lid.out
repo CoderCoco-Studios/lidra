@@ -1,0 +1,6 @@
+$ lidra check costs.lid
+costs.lid:3:8: this file holds Prices, so its name should be prices.lid
+  module Prices for Prices
+         ^
+  goal Prices: Know what things cost.
+[exit 1]

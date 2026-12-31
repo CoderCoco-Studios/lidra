@@ -1,0 +1,8 @@
+stock.lid:24:19: most takes 2 values, so each needs its name
+    const missing = most(wanted - tea.left, 0)
+                    ^
+  try: most(a: wanted - tea.left, b: 0)
+  choice round_up: A part of a box is ordered as a whole one. Rounding down lost: the shelf would run empty.
+  rule never_negative: An order is never for fewer than 0 boxes.
+  rule full_boxes: Tea is ordered in whole boxes of 12.
+  goal Stock: Tell a tea shop what to order again, so that no shelf stays empty.

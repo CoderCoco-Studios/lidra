@@ -1,0 +1,5 @@
+rust "aho-corasick" 1.1.5 "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba" needs "memchr"
+rust "memchr" 2.8.4 "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+rust "regex" 1.13.2 "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857" needs "aho-corasick" needs "memchr" needs "regex-automata" needs "regex-syntax"
+rust "regex-automata" 0.4.19 "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158" needs "aho-corasick" needs "memchr" needs "regex-syntax"
+rust "regex-syntax" 0.8.12 "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"

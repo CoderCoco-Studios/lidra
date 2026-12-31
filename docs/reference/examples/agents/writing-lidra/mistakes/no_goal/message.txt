@@ -1,0 +1,5 @@
+$ lidra check shop.lid
+shop.lid:1:1: a file starts with a goal
+  module Shop
+  ^
+[exit 1]

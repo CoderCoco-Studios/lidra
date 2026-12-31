@@ -1,0 +1,6 @@
+$ lidra check quote_insert.lid
+quote_insert.lid:5:24: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
+  fn show() -> Text { "a {"b"} c" }
+                         ^
+  goal QuoteInsert: Show a quote inside braces.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check escape.lid
+escape.lid:5:24: a text cannot hold \d. It can hold \", \\, \n, \t, \r, \{, \} and \u{...}
+  fn path() -> Text { "C:\dir" }
+                         ^
+  goal Escape: Show an unknown escape.
+[exit 1]

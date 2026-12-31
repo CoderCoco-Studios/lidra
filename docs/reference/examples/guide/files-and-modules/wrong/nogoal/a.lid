@@ -1,0 +1,5 @@
+goal B "B."
+
+module A for A
+
+export fn a() -> Int { 1 }

@@ -1,0 +1,6 @@
+$ lidra test shop.lid
+shop.lid:2:8: rule never_free has no test
+    rule never_free "Tea always costs something."
+         ^
+  goal Shop: Sell tea.
+[exit 1]

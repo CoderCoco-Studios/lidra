@@ -1,0 +1,7 @@
+$ lidra check same_case.lid
+same_case.lid:13:18: Red is a case of Light and of Wine
+    const chosen = Red
+                   ^
+  try: Light.Red or Wine.Red
+  goal SameCase: Show a case that two types have.
+[exit 1]

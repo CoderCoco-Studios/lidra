@@ -1,0 +1,6 @@
+$ lidra check again.lid
+again.lid:8:9: limit is already a const on line 5, and one name means one thing
+    const limit = 5
+          ^
+  goal Again: Show a name declared where it is already visible.
+[exit 1]

@@ -1,0 +1,3 @@
+$ lidra run consts.lid
+2 teas, deposit 3
+[exit 0]

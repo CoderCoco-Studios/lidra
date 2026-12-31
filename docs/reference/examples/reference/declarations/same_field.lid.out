@@ -1,0 +1,6 @@
+$ lidra check same_field.lid
+same_field.lid:7:3: Order already has a field called buyer
+    buyer: Int
+    ^
+  goal SameField: Show two fields with one name.
+[exit 1]

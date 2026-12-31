@@ -1,0 +1,7 @@
+$ lidra check twice.lid
+twice.lid:7:4: total is already imported on line 5
+  fn total() -> Int { 1 }
+     ^
+  try: import total as another_name from Orders
+  goal Twice: Show a name imported and declared.
+[exit 1]

@@ -1,0 +1,6 @@
+[package]
+name = "shapes"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Show how each kind of value looks in another language."

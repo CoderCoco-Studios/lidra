@@ -1,0 +1,18 @@
+$ lidra check bad_errors.lid
+bad_errors.lid:5:12: every error already has a message, which holds its words
+  error Lost(message: Text) "Something was lost."
+             ^
+  goal BadErrors: Show errors that are refused.
+bad_errors.lid:7:13: error Quiet does not say what went wrong
+  error Quiet ""
+              ^
+  goal BadErrors: Show errors that are refused.
+bad_errors.lid:9:7: an error holds only data, and a function is not data
+  error Stuck(retry: fn() -> Int) "It is stuck."
+        ^
+  goal BadErrors: Show errors that are refused.
+bad_errors.lid:11:49: nothing here is called limit
+  error Far(days: Int) "{days} days is more than {limit}."
+                                                  ^
+  goal BadErrors: Show errors that are refused.
+[exit 1]

@@ -1,0 +1,2 @@
+project Paint
+  lidra "ann/colors" 1.2.0 from "../../ann/colors"

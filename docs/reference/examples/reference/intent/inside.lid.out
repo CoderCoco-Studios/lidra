@@ -1,0 +1,6 @@
+$ lidra check inside.lid
+inside.lid:1:16: there is no goal called Outside in this folder
+  goal Inside in Outside "Show a goal under one that does not exist."
+                 ^
+  goal Inside: Show a goal under one that does not exist.
+[exit 1]

@@ -1,0 +1,12 @@
+$ lidra check int64.lid
+int64.lid:5:16: there is no type called Int64
+  fn next(count: Int64) -> Int64 { count + 1 }
+                 ^
+  try: UInt64
+  goal Int64: Show a type that Lidra does not have.
+int64.lid:5:26: there is no type called Int64
+  fn next(count: Int64) -> Int64 { count + 1 }
+                           ^
+  try: UInt64
+  goal Int64: Show a type that Lidra does not have.
+[exit 1]

@@ -1,0 +1,7 @@
+$ lidra run tokens.lid
+1000000 0.25 1500000000 0.002 255 10
+Hello, Ann. Braces: { and }. A quote: ". Tab:	end. 😀
+1000001 and ANN
+Dear Ann,
+  this text keeps its line breaks.
+[exit 0]

@@ -1,0 +1,6 @@
+$ lidra check fields.lid
+fields.lid:8:16: a field has no value of its own, so that every place that makes a record decides
+    count: Int = 1
+                 ^
+  goal Fields: Show fields that are refused.
+[exit 1]

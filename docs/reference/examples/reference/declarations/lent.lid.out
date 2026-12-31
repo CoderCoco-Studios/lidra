@@ -1,0 +1,11 @@
+$ lidra check lent.lid
+lent.lid:8:7: basket never changes, so it is a const
+    var basket = ["tea"]
+        ^
+  goal Lent: Show a call that does not say shared.
+lent.lid:9:12: add_line may change basket, so the call says shared too
+    add_line(basket, line: "milk")
+             ^
+  try: shared basket
+  goal Lent: Show a call that does not say shared.
+[exit 1]

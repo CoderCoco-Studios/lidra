@@ -1,0 +1,9 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn sign(n: Int) -> Text {
+  if n < 0 { "minus" } else if n == 0 { "zero" } else { "plus" }
+}
+
+fn main(terminal: Terminal) { terminal.print(sign(3)) }

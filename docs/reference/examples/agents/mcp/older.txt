@@ -1,0 +1,7 @@
+>>> {"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
+<<< {"jsonrpc":"2.0","id":0,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"lidra","version":"0.2.0"},"instructions":"Lidra is a small typed language where the reason for the code is part of the code. Trust this page and the checker, not habit. Call the guide tool with no word before you write any Lidra, intent before you change a program, check after each change, and test at the end."}}
+>>> {"jsonrpc":"2.0","method":"notifications/initialized"}
+>>> {"jsonrpc":"2.0","id":1,"method":"ping"}
+<<< {"jsonrpc":"2.0","id":1,"result":{}}
+>>> {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"guide","arguments":{"word":"keeps"}}}
+<<< {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"fn sell(seat: Int) -> Sale keeps never_twice { ... }    links code to the rules and choices at the top of the file"}],"isError":false}}

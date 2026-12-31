@@ -1,0 +1,6 @@
+$ lidra check cases.lid
+cases.lid:5:30: Card holds nothing, so it needs no parentheses
+  type Payment = Cash | Cash | Card()
+                               ^
+  goal Cases: Show cases that are refused.
+[exit 1]

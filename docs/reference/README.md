@@ -1,81 +1,59 @@
-# Lidra language reference
+# Lidra documentation
 
-This is the Markdown copy of a document with pictures that the owner reads and comments on. Changes go there first, then here.
+This folder is the source of Lidra's documentation: 139 pages in 13 sections, written
+against Lidra 0.2.0. It is the one reference that is kept up to date. A change to the
+language, the library or the tool changes the page here in the same pull request.
 
-Lidra is a small programming language made for AI to write and understand, because the reasons for the code are part of the code. **Everything here works today, unless it is marked “not built yet”.**
+Start reading at [What is Lidra](content/start/overview.md).
 
-## Where to look
+| Section | Folder | Holds |
+| --- | --- | --- |
+| Get started | [content/start](content/start) | Overview, install, first program, a tour, two worked projects |
+| Language guide | [content/guide](content/guide) | Teaching chapters, from intent to memory |
+| Language reference | [content/reference](content/reference) | The specification: grammar, static rules, run-time behavior |
+| Standard library | [content/library](content/library) | Every type and function, with its signature and an example |
+| Screens | [content/screens](content/screens) | Views, elements, layout, looks, motion, media, screen tests |
+| Platforms | [content/platforms](content/platforms) | Terminal, browser, window, Android, WebAssembly, systems |
+| Other languages | [content/interop](content/interop) | Using JavaScript, Python, Java, Rust, Go and C libraries, and being called from them |
+| Packages | [content/packages](content/packages) | The project file, Lidra packages, publishing, security |
+| Testing | [content/testing](content/testing) | Tests, stand-ins, mocks, recordings, coverage, race tests |
+| The lidra tool | [content/tool](content/tool) | One page per command, messages, environment |
+| For AI agents | [content/agents](content/agents) | The kit, the MCP server, tools in your own app |
+| Project | [content/project](content/project) | What works today, releases, license, contributing |
 
-| Page | Open it for |
+## What is here
+
+| Path | Is |
 | --- | --- |
-| [Find a word](find-a-word.md) | Every word of the language, A to Z, with a tiny example |
-| [Syntax](syntax.md) | The exact form of everything, with rules, pictures and examples |
-| [The language](the-language.md) | How to write things: types, `match`, loops, errors, apps |
-| [Standard library](standard-library.md) | Text, numbers, lists, dates, files, the internet |
-| [Screens](screens.md) | Buttons, looks, motion, charts, video, terminal views |
-| [Other languages](other-languages.md) | JavaScript, Python, Java, Rust, Go and C libraries |
-| [Tests and the tool](tests-and-the-tool.md) | Commands, tests, mocks, the guide for AI agents |
+| `nav.txt` | The sections and pages in order. A page that is not listed is not built |
+| `content/<section>/<page>.md` | One page: front matter with `title` and `summary`, then Markdown |
+| `examples/<section>/<page>/` | The programs behind that page's code blocks and output, as they were run |
+| `WRITING.md` | How pages are written: voice, page shapes, Markdown rules, grammar notation |
+| `site/build.py`, `site/static/` | Turns the pages into a website of static files |
 
-## What works, and what comes next
+## Changing a page
 
-**Works today:** the whole language; the standard library; browser, terminal, window; JS, Python, Java, Rust, Go, C; tests, mocks, coverage; the tool, its guide, MCP; programs as WebAssembly; sharing Lidra packages; Linux and Windows; others calling Lidra; Android phones; straight to LLVM; a debugger for Lidra.
+1. Edit the Markdown file. Follow [WRITING.md](WRITING.md).
+2. Run every example you add or change with the tool built from your branch, keep it under
+   `examples/`, and paste the tool's real output. `lidra check` rewrites a file into Lidra's
+   layout, so run it only on your own example files.
+3. A new page also needs a line in `nav.txt`.
+4. Build the site and look at the page.
 
-**Next:** iPhones; macOS.
-
-Others calling Lidra works on Linux only so far.
-
-## A whole program
+## Building the site
 
 ```
-goal Bill "Split a bill so that nobody feels cheated."
-  rule adds_up "The shares add up to the whole bill."
-  choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
-
-module Bill for Bill
-
-error NobodyPays "A bill needs at least one person."
-
-fn split(cents: Int, people: Int) -> List<Int>
-  fails NobodyPays
-  keeps adds_up, first_pay_more
-{
-  if people < 1 { fail NobodyPays }
-  const each = cents.quotient(people)
-  const extra = cents.remainder(people)
-  var shares: List<Int> = []
-  for person in 1 to people {
-    shares = shares.add(if person <= extra { each + 1 } else { each })
-  }
-  shares
-}
-test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
-test first_pay_more: split(cents: 5, people: 2) == [3, 2]
-
-fn main(terminal: Terminal) fails NobodyPays {
-  for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
-}
+pip install markdown-it-py mdit-py-plugins
+python3 docs/reference/site/build.py
 ```
 
-| Part | Says |
-| --- | --- |
-| `goal` | Why this file exists |
-| `rule` | What must never break |
-| `choice` | What was decided, and what lost, so nobody “fixes” it later |
-| `fails` | Every error this function can give back |
-| `keeps` | Which rules and choices this code upholds |
-| `test adds_up:` | The proof of that rule |
+The site is written to `docs/reference/site/out` (not kept in Git): `index.html`, one HTML
+fragment per page under `pages/`, `nav.json` and `search.json`. Any web host can serve the
+folder. Links between pages are written as relative `.md` links in the sources, so they
+also work when the files are read on GitHub.
 
-Break the code and the message names the rule, not only the line.
+## Marks
 
-## The big ideas
-
-| Idea | In short |
-| --- | --- |
-| Reasons are code | Goals, rules and choices are checked like the rest. There are no comments |
-| Functions, no classes | What a program remembers lives in one `app`, and only its `action`s change it |
-| Errors are given back | Never thrown. Every function lists its own, and a caller can’t ignore one |
-| Access is handed over | A function reaches files or the internet only if it was given them |
-| Values are named | `split(cents: 1000, people: 3)` reads without looking anything up |
-| Numbers are exact | 0.1 + 0.2 is 0.3 |
-| Data never changes | A change makes a new value, so tasks can’t trip over each other |
-| One layout | `lidra check` puts every file in the same form |
+A `:::planned` box marks what is designed and approved but not in the released version, and
+says what the released version does instead. Remove the box in the pull request that
+builds the feature.

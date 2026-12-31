@@ -1,0 +1,5 @@
+$ lidra check numbers.lid
+Put numbers.lid in Lidra's layout: 6 lines changed.
+OK: 1 goal, 5 functions, 0 tests
+native: yes. page: no, it has no Screen. wasm: yes.
+[exit 0]

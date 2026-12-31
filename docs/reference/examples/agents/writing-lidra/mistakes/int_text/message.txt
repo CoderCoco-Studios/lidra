@@ -1,0 +1,7 @@
+$ lidra check shop.lid
+shop.lid:5:28: + adds numbers, but got a Text. To join texts, put them in braces
+  fn label(n: Int) -> Text { "n" + n.to_text() }
+                             ^
+  try: "n{n.to_text()}"
+  goal Shop: Sell tea.
+[exit 1]

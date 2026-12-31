@@ -1,0 +1,6 @@
+$ lidra check mixed.lid
+mixed.lid:5:49: * cannot mix an Int and a Float. Convert one, such as Float(factor)
+  fn scaled(count: Int, factor: Float) -> Float { count * factor }
+                                                  ^
+  goal Mixed: Show two number types that do not mix.
+[exit 1]

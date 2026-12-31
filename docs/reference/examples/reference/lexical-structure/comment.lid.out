@@ -1,0 +1,6 @@
+$ lidra check comment.lid
+comment.lid:5:1: Lidra has no comments. Put the reason in a goal, where it is checked
+  // The price of one tea.
+  ^
+  goal Comment: Show that a comment is refused.
+[exit 1]

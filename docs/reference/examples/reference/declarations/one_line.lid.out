@@ -1,0 +1,3 @@
+$ lidra run one_line.lid
+3 9 same
+[exit 0]

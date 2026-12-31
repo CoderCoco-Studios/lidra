@@ -1,0 +1,3 @@
+$ lidra check tea.tests.lid
+tea.tests.lid holds the tests of tea.lid, which are run with it: lidra check tea.lid
+[exit 2]

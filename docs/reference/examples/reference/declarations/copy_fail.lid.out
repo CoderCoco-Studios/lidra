@@ -1,0 +1,6 @@
+$ lidra check copy_fail.lid
+copy_fail.lid:13:48: item.copy(changed: Some(today)) can fail with T, and touch does not list it
+  fn touch<T: Dated>(item: T, today: Int) -> T { item.copy(changed: Some(today)) }
+                                                 ^
+  goal CopyFail: Show a copy of a part without its errors.
+[exit 1]

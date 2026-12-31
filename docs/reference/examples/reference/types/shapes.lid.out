@@ -1,0 +1,11 @@
+$ lidra run shapes.lid
+card 4242
+North A1
+A trip never ends before it starts.
+7 days
+From 0 to 100.
+15%
+2 on page 1
+node
+40 days is too long. By 10.
+[exit 0]

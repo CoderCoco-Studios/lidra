@@ -1,0 +1,2 @@
+project Status
+  builds wasm

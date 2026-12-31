@@ -1,0 +1,6 @@
+$ lidra check digit_name.lid
+digit_name.lid:5:20: a name cannot start with a digit: 12abc
+  fn size() -> Int { 12abc }
+                     ^
+  goal DigitName: Show a number that runs into letters.
+[exit 1]

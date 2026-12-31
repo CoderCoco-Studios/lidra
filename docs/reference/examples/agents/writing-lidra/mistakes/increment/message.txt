@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:7:4: Lidra writes n++ as n += 1
+    m++
+     ^
+  goal Shop: Sell tea.
+[exit 1]

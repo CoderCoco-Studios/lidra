@@ -1,0 +1,8 @@
+$ lidra check alike.lid
+alike.lid:11:6: warning: Person and Pet both have name, born and city. Put them in a type and include it
+  type Pet {
+       ^
+  or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name
+  goal Alike: Show two records that write the same fields.
+OK: 1 goal, 1 function, 1 test (unchanged)
+[exit 0]

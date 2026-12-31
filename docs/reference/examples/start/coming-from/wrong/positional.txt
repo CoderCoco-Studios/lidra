@@ -1,0 +1,7 @@
+goal Habit "Show a habit from another language."
+
+module Habit for Habit
+
+fn price(cups: Int, each: Decimal) -> Decimal { cups * each }
+
+fn main(terminal: Terminal) { terminal.print("{price(3, 2.50)}") }

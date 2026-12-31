@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:11:47: expected a line break or }, but found Sold
+  fn again(seat: Int) -> Int fails Sold { throw Sold }
+                                                ^
+  goal Shop: Sell tea.
+[exit 1]

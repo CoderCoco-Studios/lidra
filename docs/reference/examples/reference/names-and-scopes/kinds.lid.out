@@ -1,0 +1,6 @@
+$ lidra check kinds.lid
+kinds.lid:9:7: there is already a type called Fee
+  error Fee "No such fee."
+        ^
+  goal Kinds: Show two declarations with one name.
+[exit 1]

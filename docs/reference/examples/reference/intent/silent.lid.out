@@ -1,0 +1,6 @@
+$ lidra check silent.lid
+silent.lid:2:21: choice whole_days does not say why
+    choice whole_days ""
+                      ^
+  goal Silent: Show a reason that says nothing.
+[exit 1]

@@ -1,0 +1,6 @@
+$ lidra check shop.lid
+shop.lid:5:32: nothing here is called null
+  fn nothing() -> Option<Text> { null }
+                                 ^
+  goal Shop: Sell tea.
+[exit 1]

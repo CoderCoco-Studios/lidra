@@ -1,0 +1,6 @@
+$ lidra check on_const.lid
+on_const.lid:6:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used
+    rule top "Never more than five."
+    ^
+  goal OnConst: Show a rule on a const.
+[exit 1]

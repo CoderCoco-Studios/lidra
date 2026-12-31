@@ -1,0 +1,5 @@
+$ lidra run sums.lid
+Sums
+3
+10 is even and 7 is odd
+[exit 0]
