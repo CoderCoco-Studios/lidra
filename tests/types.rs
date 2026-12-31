@@ -35,7 +35,7 @@ export function loadAPI(): void;
 
 fn program(names: &str, code: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"kit\" 1.0.0 from \"kit\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"kit\" 1.0.0 from \"kit\"\n");
     fs::create_dir(folder.0.join("kit")).unwrap();
     folder.write("kit/package.json", r#"{"name":"kit","version":"1.0.0","type":"module","exports":{"types":"./index.d.ts","default":"./index.js"}}"#);
     folder.write("kit/index.js", CODE);

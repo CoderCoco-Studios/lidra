@@ -434,7 +434,7 @@ fn a_program_is_not_signed_without_a_certificate() {
 fn a_package_file_holds_no_certificate_or_password() {
     let folder = Folder::with("hello.lid", HELLO);
     for line in ["certificate \"mine.pfx\"", "password \"secret\""] {
-        folder.write("packages.lid", format!("packages for Hello\n  {line}\n"));
+        folder.write("project.lid", format!("project Hello\n  {line}\n"));
         assert_eq!(folder.lidra(&["check", "hello.lid"]).code, 1, "{line}");
     }
 }

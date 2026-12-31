@@ -255,7 +255,7 @@ def plain(name, times=2, end='.'):
 /// A program that imports these from a file beside it.
 fn program(names: &str, says: &str, code: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", TOOLS);
     let says = if says.is_empty() { String::new() } else { format!("\n  {says}") };
     folder.write("try.lid", format!("{START}\nimport {names} from python \"tools.py\" for Try{says}\n\n{code}"));
@@ -388,7 +388,7 @@ const FORMS: &str = "from typing import overload\n\n\n@overload\ndef size(it: st
 #[test]
 fn a_second_form_of_a_function_gets_a_name_of_its_own() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", FORMS);
     let code = |names: &str, second: &str| folder.write("try.lid", &format!("goal Try \"Try something.\"\nmodule Try for Try\n\nimport {names} from python \"tools.py\" for Try\n\n{}", main_of(&format!("  terminal.print(\"{{try size(it: 3, times: 2)}}\")\n{second}"))));
     code("size", "");
@@ -440,7 +440,7 @@ fn an_array_is_held_and_copied_where_the_typings_say_so() {
     // One that says what numpy's says of itself, as far as the helper looks.
     let numpy = "class generic:\n  def __init__(self, it: float) -> None:\n    self.it = it\n  def item(self) -> float:\n    return self.it\n\nclass ndarray:\n  def __init__(self, all: list[float]) -> None:\n    self.all = all\n  def tolist(self) -> list[float]:\n    return self.all\n  def twice(self) -> 'ndarray':\n    return ndarray([one * 2 for one in self.all])\n  def total(self) -> float:\n    return generic(sum(self.all))\n\ndef array(all: list[float]) -> ndarray:\n  return ndarray(all)\n";
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", numpy);
     folder.write("try.lid", format!("{START}\nimport array from python \"numpy.py\" for Try\n\n{}", main_of("  const both = try array([1.5, 2.0]).twice()\n  terminal.print(\"{try both.total()}\")\n  terminal.print(\"{(try both.tolist()).count}\")\n")));
     let ran = folder.lidra(&["run", "try.lid"]);
@@ -561,7 +561,7 @@ def table(count: int) -> dict[str, list[float]]:
 /// A program that imports these.
 fn big(names: &str, code: &str) -> Ran {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", NUMPY);
     folder.write("sums.py", SUMS);
     folder.write("try.lid", format!("{START}\nimport {names} from python \"sums.py\" for Try\n\nfn numbers(count: Int) -> List<Float> {{\n  var made: List<Float> = []\n  for at in 1 to count {{ made = made.add(Float(at) + 0.5) }}\n  made\n}}\n\n{}", main_of(code).replace("fails PythonError", if code.contains(".whole()") { "fails PythonError, TooBig" } else { "fails PythonError" })));
@@ -648,7 +648,7 @@ fn a_big_list_outlives_the_python_that_made_it() {
 #[test]
 fn a_big_list_comes_out_of_an_any_without_a_message() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", NUMPY);
     folder.write("sums.py", SUMS);
     fs::create_dir(folder.0.join("typings")).unwrap();
@@ -665,7 +665,7 @@ fn a_big_list_comes_out_of_an_any_without_a_message() {
 fn only_a_program_with_python_keeps_lists_where_others_can_see_them() {
     let maps = |import: &str, call: &str| {
         let folder = Folder::new();
-        folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+        folder.write("project.lid", "project Try\n  needs python 3.10\n");
         folder.write("sums.py", "def one(all: list[float]) -> int:\n    return len(all)\n");
         folder.write("try.lid", format!("{START}{import}\nfn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError{} {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n{call}  terminal.print(\"{{all.count}}\")\n  terminal.print(seen)\n}}\n", if call.is_empty() { "" } else { ", PythonError" }));
         let ran = folder.lidra(&["run", "try.lid"]);
@@ -847,7 +847,7 @@ fn what_the_machine_has_installed_is_not_found() {
 #[test]
 fn python_cannot_be_unsafe() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", TOOLS);
     folder.write("try.lid", format!("{START}\nimport loud from python \"tools.py\" for Try\n  unsafe \"It is quick.\"\n\n{}", main_of("  terminal.print(try loud(\"a\"))\n")));
     let ran = folder.lidra(&["check", "try.lid"]);
@@ -893,8 +893,8 @@ fn text_of(folder: &Folder, name: &str) -> String {
 #[test]
 fn a_package_is_added_locked_and_its_module_found() {
     let folder = with_package("", &[("greet/__init__.py", ""), ("greet/words.py", HELLO_PY), ("greet/other.py", "from greet.words import hello\n")]);
-    let listed = text_of(&folder, "packages.lid");
-    assert!(listed.starts_with("packages for Try\n  needs python 3.") && listed.ends_with("\n  python \"big-greet\" 1.2 from \"big_greet-1.2-py3-none-any.whl\"\n"), "{listed}");
+    let listed = text_of(&folder, "project.lid");
+    assert!(listed.starts_with("project Try\n  needs python 3.") && listed.ends_with("\n  python \"big-greet\" 1.2 from \"big_greet-1.2-py3-none-any.whl\"\n"), "{listed}");
     let lock = text_of(&folder, "packages.lock");
     assert!(lock.starts_with("python \"big-greet\" 1.2 \"lidra-") && lock.lines().count() == 1, "{lock}");
     let ran = folder.lidra(&["check", "try.lid"]);
@@ -944,7 +944,7 @@ fn a_package_that_is_only_source_needs_a_reason() {
     fs::create_dir(folder.0.join("greet")).unwrap();
     folder.write("greet/pyproject.toml", "[project]\nname = \"greet\"\nversion = \"1.0\"\n");
     let ran = folder.lidra(&["add", "python", "greet", "from", "greet"]);
-    assert!(ran.code != 0 && format!("{}{}", ran.out, ran.err).contains("greet comes as source, so its own code has to run to build it.\n  try: in packages.lid:\n    python \"greet\" 1.0 from \"greet\"\n      scripts \"why it may run\""), "{}{}", ran.out, ran.err);
+    assert!(ran.code != 0 && format!("{}{}", ran.out, ran.err).contains("greet comes as source, so its own code has to run to build it.\n  try: in project.lid:\n    python \"greet\" 1.0 from \"greet\"\n      scripts \"why it may run\""), "{}{}", ran.out, ran.err);
 }
 
 // @spec PY-010

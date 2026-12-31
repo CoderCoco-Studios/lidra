@@ -11,7 +11,7 @@ Design: [go-design.md](go-design.md). `[x]` implemented, `[ ]` to do, `[D]` defe
 - [x] **GO-005**: The tool shall leave a `context.Context` out of the shape and give one itself, and shall stop the call as a whole when its time is up.
 - [x] **GO-006**: Where a function gives a value and a `bool` that has no name or is named `ok`, the shape shall say `Option`.
 - [x] **GO-007**: An import's `error` line shall go by the name of an error value of the package, or by the error's type.
-- [x] **GO-008**: Go's standard library shall need no line in `packages.lid`.
+- [x] **GO-008**: Go's standard library shall need no line in `project.lid`.
 
 ## Running
 

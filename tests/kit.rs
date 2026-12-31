@@ -39,7 +39,7 @@ fn the_programs_in_the_guide_work() {
         for code in page.split("```\n").skip(1).step_by(2) {
             let folder = Folder::with("try.lid", code);
             if code.contains(" from js ") {
-                folder.write("packages.lid", "packages for Names\n  needs node 22.0\n");
+                folder.write("project.lid", "project Names\n  needs node 22.0\n");
             }
             let name = code.lines().find_map(|line| line.strip_prefix("module ").or(line.strip_prefix("app "))).unwrap();
             let name = name.split(' ').next().unwrap();

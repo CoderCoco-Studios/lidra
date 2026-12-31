@@ -58,10 +58,10 @@ test address("Hello, World!") == "hello-world"
 
 ## The two files
 
-**`packages.lid`** lists every package, from every language, in one place.
+**`project.lid`** lists every package, from every language, in one place.
 
 ```
-packages for Address
+project Address
   needs node 22.24
   js "slugify" 1.6.9
 ```
@@ -196,7 +196,7 @@ fn name_of(text: Text) -> Text fails JSError {
 test name_of("1.2.3") == "Release 1.2.3"
 ```
 
-- **It can use** the packages in `packages.lid`, and other files in your program’s folder.
+- **It can use** the packages in `project.lid`, and other files in your program’s folder.
 - **Its types** come from the `/** ... */` lines, or from a file `steps.d.ts` beside it. Lidra guesses the rest.
 - **It goes where packages go**, so into a web page or a `.wasm` file too.
 
@@ -421,7 +421,7 @@ fn Jsoup..parse(html: Text) -> Document
 fn Document.title() -> Text
 ```
 
-Java’s own packages, such as `java.time`, need no `lidra add`, only the line `needs java 17` in `packages.lid`.
+Java’s own packages, such as `java.time`, need no `lidra add`, only the line `needs java 17` in `project.lid`.
 
 | In Java | In Lidra |
 | --- | --- |
@@ -440,9 +440,9 @@ Java’s own packages, such as `java.time`, need no `lidra add`, only the line `
 - **Where it runs:** all Java libraries share one Java, in a helper beside your program. `unsafe` is refused.
 - **What it may reach:** anything. Java took away the ability to hold a library back, so its `access` lines only tell the reader.
 - **To build:** you need Java’s developer kit and Maven.
-- **To run:** you need Java 17 or newer, or the version that `packages.lid` names. The packages go in a folder beside the program that ends in `.java`, so copy both.
+- **To run:** you need Java 17 or newer, or the version that `project.lid` names. The packages go in a folder beside the program that ends in `.java`, so copy both.
 - **Closing:** what must be closed, such as a database, is closed when your program is done with it. What came from it is closed first.
-- **Database drivers:** one that Java finds by itself, such as `sqlite-jdbc`, needs a line in `packages.lid` but no import.
+- **Database drivers:** one that Java finds by itself, such as `sqlite-jdbc`, needs a line in `project.lid` but no import.
 - **Kotlin libraries** work too. Some keep their Java classes in a package that ends in `-jvm`, and `lidra add` then names it.
 - **Not built yet:** Kotlin’s functions that suspend, and writing a class that a library extends.
 
@@ -646,7 +646,7 @@ import headings from rust "headings.rs" for Outline
 | --- | --- |
 | Several forms of one function | The values you give pick the form. To use a second one, give it a name of its own in the typings, such as `fn size_of_list "size"(it: List<Int>) -> Int`. `lidra check` shows the line to add |
 | Streams | What a library reads from or writes to becomes `Bytes`, all in memory at once |
-| `features "png"` | Asks for an optional part of a Rust or Python package, in `packages.lid` |
+| `features "png"` | Asks for an optional part of a Rust or Python package, in `project.lid` |
 | `together` | Lets a library in a helper, or an `unsafe` one, run several calls at once. Otherwise they take turns |
 
 **Left for later:** Kotlin’s functions that suspend, and sharing big lists with JavaScript and Java.
@@ -722,10 +722,10 @@ After writing a package, Lidra sends awkward values through it and back, to see 
 
 **The reasons go along.** The goal, rules and errors are in the package’s documentation, so an agent working in the other language sees them.
 
-**You choose the name and version** in `packages.lid`. Then `lidra check` also tells you what each language gets:
+**You choose the name and version** in `project.lid`. Then `lidra check` also tells you what each language gets:
 
 ```
-packages for Shop
+project Shop
   version 1.2.0
   exports js "shop-names"
 ```
@@ -796,10 +796,10 @@ A µs is a millionth of a second. These were measured on one Linux machine.
 
 You put your code in a GitHub repository, and others add it by name. There is no Lidra website, account or upload.
 
-**Ann shares.** She puts these lines in her `packages.lid`:
+**Ann shares.** She puts these lines in her `project.lid`:
 
 ```
-packages for Colors
+project Colors
   publishes "ann/colors" 1.2.0
     license "MIT"
   needs lidra 0.1

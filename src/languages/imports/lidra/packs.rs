@@ -51,7 +51,7 @@ pub fn file_of(module: &str) -> String {
 /// The program, and then every package that it uses, directly or through others.
 pub struct Packs {
     pub all: Vec<Pack>,
-    /// Whether the program's own package file cannot be read.
+    /// Whether the program's own project file cannot be read.
     pub unread: bool,
 }
 
@@ -307,7 +307,7 @@ fn opened(name: &str, ask: &Asked, locked: &[(String, Version, String)]) -> Resu
     Ok(Pack { label: name.into(), name: name.into(), version: ask.version, folder, packages, print, uses: BTreeMap::new() })
 }
 
-/// What the package file of a folder says, if this Lidra can read it.
+/// What the project's file of a folder says, if this Lidra can read it.
 // @spec PUB-005
 pub fn described(folder: &Path, place: &str, who: &str) -> Result<Packages, String> {
     let path = folder.join(FILE);

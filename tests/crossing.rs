@@ -17,7 +17,7 @@ fn shown(language: &str, file: &str, code: &str, typings: &str, imports: &str, c
         "java" => ("  needs java 17\n", file),
         _ => ("", file),
     };
-    folder.write("packages.lid", format!("packages for Try\n{needs}"));
+    folder.write("project.lid", format!("project Try\n{needs}"));
     if language == "js" {
         fs::create_dir(folder.0.join("tried")).unwrap();
         folder.write("tried/package.json", r#"{"name":"tried","version":"1.0.0","type":"module","exports":"./index.js"}"#);
@@ -172,7 +172,7 @@ fn broken_text_from_go_fails_the_call() {
 #[test]
 fn a_number_that_would_lose_digits_is_converted_by_the_program() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tried.py", "def kind(n: float) -> str:\n    return str(n)\n");
     folder.write("try.lid", format!("{START}\nimport kind from python \"tried.py\" for Try\n\nfn price() -> Decimal {{ 0.1 }}\n\nfn main(terminal: Terminal) fails PythonError {{\n  terminal.print(try kind(price()))\n}}\n"));
     let checked = folder.lidra(&["check", "try.lid"]);

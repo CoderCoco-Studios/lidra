@@ -33,7 +33,7 @@ Git, so a private repository works for whoever can read it.
 ## Making one
 
 ```
-packages for Colors
+project Colors
   publishes "ann/colors" 1.2.0
     license "MIT"
     module Palettes
@@ -122,7 +122,7 @@ ann/colors 1.2.0 -> 1.3.0 is ready.
   new: fn blend(a: Shade, b: Shade) -> Shade
   2 files, 3 KB, from https://github.com/ann/colors at 8c1f0de:
     colors.lid
-    packages.lid
+    project.lid
 Others may keep copies of it, as its license (MIT) allows, so it cannot be taken back.
 Nothing is sent yet. Publish it: lidra publish --now
 ```
@@ -190,7 +190,7 @@ copied, and each had to leave it when it grew [R6].
 
 | Decided now | So that later |
 |---|---|
-| `packages.lid` and the lock hold a name, never GitHub's address | A copy can come from elsewhere |
+| `project.lid` and the lock hold a name, never GitHub's address | A copy can come from elsewhere |
 | The fingerprint covers names and contents as Git holds them, and begins with the number of its method | A copy gives the same one. Tried: it does, also where a Windows checkout differs |
 | `ann/Colors` and `ann/colors` are one name, written small | The index has one entry, as GitHub has |
 | A package must have a license, and `lidra publish` says that others may keep copies | The index may keep them |

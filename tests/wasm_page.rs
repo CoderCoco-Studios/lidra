@@ -445,7 +445,7 @@ fn libraries_are_sealed_inside_a_page_too() {
     std::fs::create_dir_all(folder.0.join("thing/src")).unwrap();
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
     folder.write("thing/src/lib.rs", "pub fn picked(all: Vec<String>, keep: impl Fn(&str) -> bool) -> Vec<String> { all.into_iter().filter(|one| keep(one)).collect() }\n");
-    folder.write("packages.lid", "packages for Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
+    folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
     let does = "fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {
   match job {
     \"One\" => {

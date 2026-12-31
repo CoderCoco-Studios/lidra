@@ -133,7 +133,7 @@ fn lidra(folder: &Folder, words: &[&str]) -> Ran {
 /// A program that imports these from a file beside it.
 fn program(names: &str, says: &str, code: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs java 17\n");
+    folder.write("project.lid", "project Try\n  needs java 17\n");
     folder.write("Tools.java", TOOLS);
     let says = if says.is_empty() { String::new() } else { format!("\n  {says}") };
     folder.write("try.lid", format!("{START}\nimport {names} from java \"Tools.java\" for Try{says}\n\n{code}"));
@@ -468,8 +468,8 @@ fn with_package(says: &str, files: &[(&str, &str)]) -> Folder {
 #[test]
 fn a_package_is_added_locked_and_called() {
     let folder = with_package("", &[("org/greet/Greeter.java", HELLO)]);
-    let listed = text_of(&folder, "packages.lid");
-    assert!(listed.starts_with("packages for Try\n  needs java ") && listed.ends_with("\n  java \"org.greet:big-greet\" 1.2 from \"big-greet-1.2.jar\"\n"), "{listed}");
+    let listed = text_of(&folder, "project.lid");
+    assert!(listed.starts_with("project Try\n  needs java ") && listed.ends_with("\n  java \"org.greet:big-greet\" 1.2 from \"big-greet-1.2.jar\"\n"), "{listed}");
     let lock = text_of(&folder, "packages.lock");
     assert!(lock.starts_with("java \"org.greet:big-greet\" 1.2 \"sha256:") && lock.lines().count() == 1, "{lock}");
     assert_eq!(lidra(&folder, &["check", "try.lid"]).code, 0);
@@ -559,7 +559,7 @@ fn lidra_guide_shows_classes_and_what_they_have() {
 #[test]
 fn what_is_missing_says_how_to_get_it() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs java 17\n");
+    folder.write("project.lid", "project Try\n  needs java 17\n");
     folder.write("Tools.java", TOOLS);
     folder.write("try.lid", format!("{START}\nimport Tools from java \"Tools.java\" for Try\n\n{}", main_of("  try Tools.say(\"a\")\n")));
     let ran = quiet(folder.command().args(["check", "try.lid"]).env("PATH", folder.0.join("nowhere")));

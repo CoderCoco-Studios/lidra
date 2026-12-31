@@ -1,4 +1,4 @@
-packages for Animation
+project Animation
   publishes "codercoco-studios/animation" 1.0.0
     license "MIT"
   needs lidra 0.1

@@ -1,4 +1,4 @@
-packages for Try
+project Try
   needs java 17
   java "com.fasterxml.jackson.core:jackson-databind" 2.23.1
   java "com.github.ben-manes.caffeine:caffeine" 3.3.1

@@ -16,10 +16,10 @@ Design: [phones-design.md](phones-design.md). `[x]` implemented, `[ ]` to do, `[
 
 ## Name, icon and reasons
 
-- [x] **PHONE-010**: `packages.lid` shall take one `app` line with an identity and a version, and under it `name` and `icon`.
+- [x] **PHONE-010**: `project.lid` shall take one `app` line with an identity and a version, and under it `name` and `icon`.
 - [x] **PHONE-046**: If the picture for `icon` cannot be read, is no PNG, is not square or is under 1024 points wide, then building or running the app for a phone shall stop and say so with its size.
-- [x] **PHONE-011**: If `packages.lid` has no `app` line, then `lidra build --android` shall refuse and show the line to add, and `lidra run` shall use the identity `lidra.trial.` with the program's name.
-- [D] **PHONE-012**: `packages.lid` shall take a reason under `app` for each device that a phone asks the person about. If a package asks for a device and its reason is missing, or a reason stands for a device that nothing asks for, then the checker shall reject it.
+- [x] **PHONE-011**: If `project.lid` has no `app` line, then `lidra build --android` shall refuse and show the line to add, and `lidra run` shall use the identity `lidra.trial.` with the program's name.
+- [D] **PHONE-012**: `project.lid` shall take a reason under `app` for each device that a phone asks the person about. If a package asks for a device and its reason is missing, or a reason stands for a device that nothing asks for, then the checker shall reject it.
 - [x] **PHONE-013**: The app shall ask the system for no permission but those that what it uses calls for.
 
 ## What it can use

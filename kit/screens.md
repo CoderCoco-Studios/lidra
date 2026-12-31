@@ -117,12 +117,15 @@ test doing [
   `lidra build shopping.lid` makes a folder, `shopping_window`, that is handed on whole.
 - **On an Android phone:** `app Shopping for Shopping on phone, window`, and
   `lidra run shopping.lid --on phone` puts it on the phone that is plugged in, with the
-  phone's own buttons. With `app "com.example.shopping" 1.0.0` in `packages.lid`,
+  phone's own buttons. With `app "com.example.shopping" 1.0.0` in `project.lid`,
   `lidra build shopping.lid --android` writes the files to hand out. A phone may end an
   app that is out of sight. Lidra brings it back as it was, and the step `SetAside` tests it.
 - **As a web page:** `lidra run shopping.lid --on web` shows it running in the browser alone, and
   `lidra build shopping.lid --page` writes the folder for any web host. `lidra check` says
   what a program uses that a page does not have.
+- **More than one of these:** `builds page, android` under the first line of `project.lid`
+  has `lidra build shopping.lid` make all it lists. The words are `native`, `linux`, `mac`,
+  `windows`, `page`, `wasm` and `android`.
 - **Look at your work** with `lidra draw shopping.lid`, which prints the first screen in
   rows of characters. To use an app without seeing it, list `terminal` for it and set
   `LIDRA_ON=lines`: it prints what is on the screen as numbered lines, and you type a number.

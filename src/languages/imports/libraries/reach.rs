@@ -3,7 +3,7 @@
 use super::*;
 
 impl Libraries {
-    /// What the program's package file says.
+    /// What the project's file says.
     pub fn packages(&self) -> &Packages {
         &self.own
     }
@@ -99,7 +99,7 @@ impl Libraries {
         let Some(library) = without else { return vec![] };
         let runtime = packages::runtime_of(&library.language).unwrap_or_default();
         let span = imports(checked.world.trees).iter().find(|import| import.library == *library).map_or(Span::default(), |import| import.span);
-        vec![Problem::new(span, format!("{} needs {}, and packages.lid has no line for it", library.name, packages::runtime_name(runtime))).note(format!("try: {}", packages::needs_line(runtime)))]
+        vec![Problem::new(span, format!("{} needs {}, and project.lid has no line for it", library.name, packages::runtime_name(runtime))).note(format!("try: {}", packages::needs_line(runtime)))]
     }
 
     /// The libraries that the program needs another language's engine for, each with where
@@ -174,7 +174,7 @@ impl Libraries {
         self.reached(checked).into_iter().filter(|library| packages::runtime_of(&library.language).is_none()).map(|library| (place(library), library.name.clone())).collect()
     }
 
-    /// Who the app is, as the program's packages file says.
+    /// Who the app is, as the project's file says.
     pub fn app(&self) -> Option<&packages::App> {
         self.packages.app.as_ref()
     }

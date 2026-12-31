@@ -9,7 +9,7 @@ Design: [wasm-design.md](wasm-design.md). `[x]` implemented, `[ ]` to do, `[D]` 
 - [x] **WASM-003**: When `lidra run` is given `--on web`, the tool shall build that folder and show it from this machine.
 - [x] **WASM-004**: `lidra check` shall say whether the program can be built as each, and name the line that rules one out.
 - [x] **WASM-005**: If a program that cannot be built so is built or run so, then the tool shall refuse and name the line and what it needs.
-- [x] **WASM-006**: Where `packages.lid` says `builds page` or `builds wasm`, `lidra check` shall refuse a program that cannot be.
+- [x] **WASM-006**: Where `project.lid` says `builds page` or `builds wasm`, `lidra check` shall refuse a program that cannot be.
 - [x] **WASM-007**: If what the build needs is missing, then the tool shall give the command that installs it.
 
 ## The same results

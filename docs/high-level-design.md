@@ -124,7 +124,7 @@ flowchart LR
 
 One command-line tool, `lidra`, holds it all: `check`, `run`, `why <name>` (the
 path from code up to its goal), `intent` (the goal tree without code), and
-`build` (native, `--wasm`, or `--page` for a web page).
+`build` (what `project.lid` lists: native, a web page, WebAssembly or an Android app).
 
 **One compiler.** Lidra compiles straight to LLVM, which turns a program into native
 machine code or a WebAssembly file. Clang only compiles C libraries and the C that Lidra's
@@ -157,8 +157,8 @@ interface: load a library, call a function, hold and release a
 handle, report a failure. Lidra code and the checker see only that interface, so
 a bridge can be replaced, or a new language added, without changing a program.
 
-**One file of packages.** `packages.lid` lists what a program uses from every language, and
-`lidra add` fetches it. Underneath, each language's own installer picks the versions.
+**One file for a project.** `project.lid` lists what a program is built as and what it uses from
+every language, which `lidra add` fetches. Underneath, each language's own installer picks the versions.
 
 **A crash stays outside.** A C, Rust or Go library is compiled to WebAssembly and that is built
 into the program: sealed, with its own memory, so a crash in it only gives back an error. What cannot

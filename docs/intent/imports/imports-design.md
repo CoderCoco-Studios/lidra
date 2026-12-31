@@ -151,7 +151,7 @@ import headings from rust "headings.rs" for Outline
 ```
 
 It is an import like any other: read, sealed and called the same way, with typings of its own. It can use every package of its language that
-`packages.lid` lists, and counts as their import. This works for C, Rust, Go, Python, Java and JavaScript.
+`project.lid` lists, and counts as their import. This works for C, Rust, Go, Python, Java and JavaScript.
 
 A JavaScript file is written `from js "./mine.js"`, as JavaScript itself does, because a package can be called `decimal.js`. It may
 import other files of the program's folder, and types in a `mine.d.ts` are read. Those in its `/** @param */` lines are too, as guesses.
@@ -184,11 +184,11 @@ time is up, the helper is replaced. A sealed library is stopped and gets fresh m
 
 ## Installing
 
-A package has a line in `packages.lid`, the one file for all languages
+A package has a line in `project.lid`, the one file for all languages
 ([packages](../packages/packages-design.md)). `lidra check` gives the command when it has none:
 
 ```
-blog.lid:3:1: slugify is not in packages.lid
+blog.lid:3:1: slugify is not in project.lid
   try: lidra add js slugify
 ```
 

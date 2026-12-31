@@ -55,10 +55,10 @@ everywhere. Any other library becomes an add-on, for Node only. `lidra check` sa
 
 **A native package holds the systems it was made on.** `lidra export` on another system adds that one to the same folder.
 
-`packages.lid` can hold the version, and a name for each language, for which `lidra check` then refuses what it cannot be given:
+`project.lid` can hold the version, and a name for each language, for which `lidra check` then refuses what it cannot be given:
 
 ```
-packages for Prices
+project Prices
   version 1.2.0
   exports js "shop-prices"
   exports java "com.example:shop-prices"

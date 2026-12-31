@@ -118,7 +118,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     fs::create_dir_all(folder.0.join("thing/src")).unwrap();
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
     folder.write("thing/src/lib.rs", THING);
-    folder.write("packages.lid", "packages for Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
+    folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
     folder.write("try.lid", format!("{TOP}\nimport {names} from rust \"thing\" for Try\n{says}\n{code}"));
     folder
 }
@@ -313,19 +313,19 @@ fn a_crate_is_added_with_the_optional_parts_that_it_is_to_have() {
     let folder = folder("extra", "", &main_of("terminal.print(try extra())"));
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[features]\nmore = []\n");
     folder.write("thing/src/lib.rs", "/// Only there when it is asked for.\n#[cfg(feature = \"more\")]\npub fn extra() -> String { \"extra\".into() }\npub fn plain() {}\n");
-    folder.write("packages.lid", "packages for Try\n");
+    folder.write("project.lid", "project Try\n");
     let added = folder.lidra(&["add", "rust", "thing", "from", "thing"]);
     assert_eq!((added.code, added.out.as_str()), (0, "Added thing 0.1.0.\n"), "{}", added.err);
     has(&folder.lidra(&["check", "try.lid"]).err, "try.lid:5:8: thing has nothing called extra");
-    let list = fs::read_to_string(folder.0.join("packages.lid")).unwrap();
-    assert_eq!(list, "packages for Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
-    folder.write("packages.lid", list + "    features \"more\"\n");
+    let list = fs::read_to_string(folder.0.join("project.lid")).unwrap();
+    assert_eq!(list, "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
+    folder.write("project.lid", list + "    features \"more\"\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert_eq!(folder.lidra(&["run", "try.lid"]).out, "extra\n");
     has(&folder.lidra(&["guide", "rust", "thing"]).out, "fn extra() -> Text");
-    folder.write("packages.lid", "packages for Try\n  rust \"thing\" 0.1.0 from \"thing\"\n    features more\n");
-    has(&folder.lidra(&["check", "try.lid"]).err, "packages.lid:3:14: expected the name of a feature in quotes, with commas between them, but found more");
+    folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n    features more\n");
+    has(&folder.lidra(&["check", "try.lid"]).err, "project.lid:3:14: expected the name of a feature in quotes, with commas between them, but found more");
 }
 
 // @spec RUST-011, CLIB-024

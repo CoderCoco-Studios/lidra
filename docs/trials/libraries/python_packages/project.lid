@@ -1,4 +1,4 @@
-packages for Try
+project Try
   needs python 3.13
   python "Jinja2" 3.1.6
   python "Markdown" 3.11.5

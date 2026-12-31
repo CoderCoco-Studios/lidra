@@ -21,11 +21,11 @@ wrong, where, how to fix it, and what the code is for.
 | `lidra test file.lid` | Does what `check` does, and fails if a rule has no test. Its [options](../testlib/testlib-design.md) choose tests, watch, try more values and write reports |
 | `lidra run file.lid words` | Checks, then runs the program, which is given every word after the file's name |
 | `lidra run file.lid --on terminal` | The same, on that [layer](../terminal/terminal-design.md): `terminal`, `page`, `window`, `lines` or [`phone`](../phones/phones-design.md). An app that lists none [picks for itself](../window/window-design.md#when-an-app-names-no-place) |
-| `lidra build file.lid --android` | Write `file.apk`, and `file.aab` for Google Play |
 | `lidra draw file.lid` | Prints the first screen of an app as a terminal shows it. `--columns 80` and `--rows 24` say how large |
-| `lidra build file.lid` | Checks, then writes a native program beside the file |
+| `lidra build file.lid` | Checks, then writes beside the file what [the project's file](../packages/packages-design.md) lists, or a native program |
+| `lidra build file.lid --page` | Writes only that. The same goes for `--native`, `--wasm` and `--android` |
 | `lidra debug file.lid` | Runs the program in a [debugger](../llvm/llvm-design.md) that shows Lidra's lines and values |
-| `lidra build file.lid --debug` | The same, for a debugger |
+| `lidra build file.lid --debug` | Writes a native program for a debugger |
 | `lidra cover file.lid` | Runs the tests, then lists what they never ran, or with `--break` what they would not notice, as the [coverage design](../coverage/coverage-design.md) says |
 | `lidra intent file.lid` | Checks, then prints the goals, rules and choices |
 | `lidra record file.lid name` | Runs the tests that use a [recording](../testing/testing-design.md) with its real service, and keeps what it says |

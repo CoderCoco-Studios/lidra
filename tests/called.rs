@@ -184,7 +184,7 @@ fn a_javascript_program_hands_over_access() {
 #[test]
 fn a_package_holds_what_its_library_needs() {
     let folder = Folder::with("orders.lid", ORDERS);
-    folder.write("packages.lid", "packages for Orders\n  exports js \"orders\"\n");
+    folder.write("project.lid", "project Orders\n  exports js \"orders\"\n");
     let ran = folder.lidra(&["check", "orders.lid"]);
     assert!(ran.out.ends_with("exports js: yes, for Node only, because save is given Files (orders.lid:7).\n"), "{}{}", ran.out, ran.err);
     exported(&folder, "orders.lid", "js");
@@ -328,7 +328,7 @@ fn mypy_reads_the_hints() {
 #[test]
 fn a_wheel_has_its_name_its_version_and_its_system() {
     let folder = Folder::with("prices.lid", PRICES);
-    folder.write("packages.lid", "packages for Prices\n  version 1.2.0-beta.1\n  exports python \"shop-prices\"\n");
+    folder.write("project.lid", "project Prices\n  version 1.2.0-beta.1\n  exports python \"shop-prices\"\n");
     let home = folder.0.join("prices_python");
     exported(&folder, "prices.lid", "python");
     let wheel = names(&home)[1].clone();
@@ -341,7 +341,7 @@ fn a_wheel_has_its_name_its_version_and_its_system() {
     // One for another system stays, and this system has one.
     std::fs::write(home.join("shop_prices-1.2.0b1-py3-none-win_arm64.whl"), &first).unwrap();
     folder.write("prices.lid", PRICES.replace("n * times", "times * n"));
-    folder.write("packages.lid", "packages for Prices\n  version 1.2.0\n  exports python \"shop-prices\"\n");
+    folder.write("project.lid", "project Prices\n  version 1.2.0\n  exports python \"shop-prices\"\n");
     let again = folder.lidra(&["export", "prices.lid", "python"]);
     assert!(again.out.contains("\nIts file shop_prices-1.2.0b1-py3-none-win_arm64.whl holds another version of the library. Run lidra export on that system again.\n"), "{}{}", again.out, again.err);
     assert_eq!(names(&home).len(), 3);
@@ -349,7 +349,7 @@ fn a_wheel_has_its_name_its_version_and_its_system() {
     folder.write("prices.lid", PRICES.replace("export fn twice", "export fn many(_: Map<List<Int>, Text>) -> Int { 1 }\n\nexport fn twice"));
     let ran = folder.lidra(&["export", "prices.lid", "python"]);
     assert!(ran.code == 1 && plain(&ran.err).contains("44: many cannot go to Python, because a key of a Map<List<Int>, Text> cannot be a list, a map or a set there\n  instead: a list of records, each with the key and its value"), "{}", plain(&ran.err));
-    folder.write("packages.lid", "packages for Prices\n  version 1.2.0-new\n  exports python\n");
+    folder.write("project.lid", "project Prices\n  version 1.2.0-new\n  exports python\n");
     let ran = folder.lidra(&["check", "prices.lid"]);
     assert!(ran.code == 1 && plain(&ran.err).contains("a package for Python cannot have the version 1.2.0-new\n  instead: a version such as 1.2.0 or 1.2.0-beta.1"), "{}", plain(&ran.err));
 }
@@ -404,7 +404,7 @@ fn every_kind_of_value_reaches_java_and_comes_back() {
 #[test]
 fn a_jar_has_its_name_its_reasons_and_its_systems() {
     let folder = Folder::with("prices.lid", PRICES);
-    folder.write("packages.lid", "packages for Prices\n  version 1.2.0\n  exports java \"com.example:shop-prices\"\n");
+    folder.write("project.lid", "project Prices\n  version 1.2.0\n  exports java \"com.example:shop-prices\"\n");
     exported(&folder, "prices.lid", "java");
     let home = folder.0.join("prices_java");
     assert_eq!(names(&home), ["README.md", system(), "shop-prices-1.2.0-sources.jar", "shop-prices-1.2.0.jar"]);
@@ -480,7 +480,7 @@ fn every_kind_of_value_reaches_rust_and_comes_back() {
 #[test]
 fn a_crate_has_its_name_and_its_reasons() {
     let folder = Folder::with("prices.lid", PRICES);
-    folder.write("packages.lid", "packages for Prices\n  version 1.2.0\n  exports rust \"shop-prices\"\n");
+    folder.write("project.lid", "project Prices\n  version 1.2.0\n  exports rust \"shop-prices\"\n");
     exported(&folder, "prices.lid", "rust");
     let home = folder.0.join("prices_rust");
     let library = names(&home.join(system()));
@@ -549,7 +549,7 @@ fn ran_in(folder: &Folder, tool: &str, words: &[&str]) -> Ran {
 #[test]
 fn a_module_has_its_name_and_its_reasons() {
     let folder = Folder::with("prices.lid", PRICES);
-    let named = |version: &str, name: &str| folder.write("packages.lid", format!("packages for Prices\n  version {version}\n  exports go \"{name}\"\n"));
+    let named = |version: &str, name: &str| folder.write("project.lid", format!("project Prices\n  version {version}\n  exports go \"{name}\"\n"));
     named("2.1.0", "example.com/shop-prices");
     let checked = folder.lidra(&["check", "prices.lid"]);
     assert!(checked.err.contains("a package for Go of the version 2.1.0 has a name that ends in /v2"), "{}", checked.err);
@@ -676,7 +676,7 @@ fn a_javascript_package_brings_c_libraries_along() {
     let folder = packs();
     let says = "it is 3 171\n9 0\nLidraBug packs.lid:14:17: It is too big. 0\nCError box.h reached outside its memory while it ran crash 0\nCError box.h called itself without end while it ran deep 0\nTypeError mine 0\n";
     let of = "export fn size_of(name: Text) -> Int fails CError { try file_size(name) }\n";
-    folder.write("packages.lid", "packages for Packs\n  exports js \"packs\"\n");
+    folder.write("project.lid", "project Packs\n  exports js \"packs\"\n");
     let ran = folder.lidra(&["check", "packs.lid"]);
     assert!(ran.out.ends_with("exports js: yes, for Node only, because size_of uses file.h, which may reach Files (packs.lid:25).\n"), "{}{}", ran.out, ran.err);
     exported(&folder, "packs.lid", "js");
@@ -700,7 +700,7 @@ fn brings(language: &str, name: &str, error: &str, files: &[(&str, &str)]) {
     for (name, what) in files {
         folder.write(&format!("list/{name}"), what);
     }
-    folder.write("packages.lid", format!("packages for Words\n  {language} \"{name}\" 0.1.0 from \"list\"\n"));
+    folder.write("project.lid", format!("project Words\n  {language} \"{name}\" 0.1.0 from \"list\"\n"));
     folder.write("words.lid", format!("goal Words \"Pick words.\"\n\nmodule Words for Words\n\nimport picked, renamed from {language} \"{name}\" for Words\n\nexport error Unnamed(word: Text) \"There is no name for {{word}}.\"\n\nexport fn chosen(all: List<Text>, keep: fn(Text) -> Bool) -> List<Text> fails {error} {{\n  try picked(all: all, keep: keep)\n}}\n\nexport fn named(all: List<Text>, by: fn(Text) -> Text fails Unnamed) -> List<Text> fails {error}, Unnamed {{\n  try renamed(all: all, by: by)\n}}\n"));
     let checked = folder.lidra(&["check", "words.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
@@ -798,7 +798,7 @@ fn what_cannot_cross_is_named() {
 fn a_library_that_a_package_cannot_bring_is_named() {
     let folder = packs();
     folder.write("box.h", format!("#pragma once\n{}", include_str!("called/box.h")));
-    folder.write("packages.lid", "packages for Packs\n  c \"zlib\" from system\n");
+    folder.write("project.lid", "project Packs\n  c \"zlib\" from system\n");
     folder.write("packs.lid", "goal Packs \"Look up a name.\"\n\nmodule Packs for Packs\n\nimport zlibVersion from c \"zlib\" for Packs\n  unsafe \"It is tried.\"\n\nexport fn version() -> Option<Text> fails CError { try zlibVersion() }\n");
     let ran = folder.lidra(&["export", "packs.lid", "c"]);
     assert_eq!((ran.code, plain(&ran.err).as_str()), (1, "5: a package cannot bring zlib for C along, since its import says unsafe and it is the system's own and there is no source to seal\n  instead: a function that the caller gives, which does that work\n  goal Packs: Look up a name.\n"));
@@ -814,7 +814,7 @@ fn helped(language: &str, name: &str, error: &str, files: &[(&str, &str)], needs
         std::fs::create_dir_all(folder.0.join(name).parent().unwrap()).unwrap();
         folder.write(name, what);
     }
-    folder.write("packages.lid", format!("packages for Up\n{needs}"));
+    folder.write("project.lid", format!("project Up\n{needs}"));
     let checked = folder.lidra(&["check", "up.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     exported(&folder, "up.lid", "python");
@@ -868,7 +868,7 @@ fn a_package_gives_back_the_big_lists_of_a_call() {
     let folder = Folder::with("big.lid", "goal Big \"Add many up.\"\n\nmodule Big for Big\n\nimport first, forget, halves, keep, total from python \"sums.py\" for Big\n\nfn numbers(count: Int) -> List<Float> {\n  var made: List<Float> = []\n  for at in 1 to count { made = made.add(Float(at) + 0.5) }\n  made\n}\n\nexport fn sum(count: Int) -> Float fails PythonError { try total(numbers(count)) }\n\nexport fn half(count: Int) -> List<Float> fails PythonError { try halves(count) }\n\nexport fn kept(count: Int) -> Float fails PythonError {\n  const all = numbers(count)\n  try keep(all)\n  try first()\n}\n\nexport fn still() -> Float fails PythonError { try first() }\n\nexport fn gone() fails PythonError { try forget() }\n\nexport fn spoiled(count: Int) -> Int fails PythonError {\n  const all = numbers(count)\n  const more = try halves(count)\n  if (try total(all)) > 1.0 and more.count > 1 { bug \"It is too big.\" }\n  all.count\n}\n\nexport fn around(count: Int, by: fn() -> Int) -> Float fails PythonError {\n  const all = numbers(count)\n  const _ = by()\n  try total(all)\n}\n");
     folder.write("numpy.py", "class ndarray:\n    def __init__(self, view) -> None:\n        self.view = view\n\n\ndef frombuffer(buffer, dtype='f8', count=-1, offset=0) -> ndarray:\n    return ndarray(memoryview(buffer)[offset:offset + count * 8].cast('B').cast('d'))\n");
     folder.write("sums.py", "from typing import Union\n\nimport numpy\n\nNumbers = Union[numpy.ndarray, list[float]]\nkept: list = []\n\n\ndef total(all: Numbers) -> float:\n    return sum(all.view)\n\n\ndef halves(count: int) -> list[float]:\n    return [number / 2 for number in range(count)]\n\n\ndef keep(all: Numbers) -> None:\n    kept.append(all)\n\n\ndef first() -> float:\n    return kept[0].view[0] + kept[0].view[15000]\n\n\ndef forget() -> None:\n    kept.clear()\n");
-    folder.write("packages.lid", "packages for Big\n  needs python 3.9\n");
+    folder.write("project.lid", "project Big\n  needs python 3.9\n");
     let checked = folder.lidra(&["check", "big.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     exported(&folder, "big.lid", "python");
@@ -908,11 +908,11 @@ fn a_language_it_cannot_write_for_is_named() {
 #[test]
 fn the_packages_file_names_what_is_exported() {
     let folder = Folder::with("prices.lid", PRICES);
-    folder.write("packages.lid", "packages for Prices\n  exports js \"@shop/prices\"\n  version 1.2.0\n  exports c \"shop_prices\"\n");
+    folder.write("project.lid", "project Prices\n  exports js \"@shop/prices\"\n  version 1.2.0\n  exports c \"shop_prices\"\n");
     let ran = folder.lidra(&["check", "prices.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert!(ran.out.ends_with("exports c: yes.\nexports js: yes, for Node and browsers.\n"), "{}", ran.out);
-    assert_eq!(std::fs::read_to_string(folder.0.join("packages.lid")).unwrap(), "packages for Prices\n  version 1.2.0\n  exports c \"shop_prices\"\n  exports js \"@shop/prices\"\n");
+    assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Prices\n  version 1.2.0\n  exports c \"shop_prices\"\n  exports js \"@shop/prices\"\n");
     exported(&folder, "prices.lid", "js");
     let about = std::fs::read_to_string(folder.0.join("prices_js/package.json")).unwrap();
     assert!(about.starts_with("{\n  \"name\": \"@shop/prices\",\n  \"version\": \"1.2.0\",\n"), "{about}");
@@ -934,7 +934,7 @@ fn the_packages_file_names_what_is_exported() {
         ("exports cobol", "expected c, js, python, java, rust or go, but found cobol"),
         ("version 2", "expected a version, such as 1.2.0, but found 2"),
     ] {
-        folder.write("packages.lid", format!("packages for Prices\n  {line}\n"));
+        folder.write("project.lid", format!("project Prices\n  {line}\n"));
         let ran = folder.lidra(&["check", "prices.lid"]);
         assert!(ran.code != 0 && ran.err.contains(says), "{}", ran.err);
     }
