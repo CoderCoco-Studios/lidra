@@ -35,7 +35,7 @@ A program can still ask which system it is on, through `settings.system`, descri
 
 ## Linux
 
-Lidra runs on x64, and on ARM64 with a 64-bit system: a Raspberry Pi 3 or later, and ARM servers. The distribution does not matter. The tool itself is static: it loads no library of the system, so it starts with glibc, with musl as on Alpine, on a distribution from 2014 such as CentOS 7, and in an empty container.
+Lidra runs on x64, and on ARM64 with a 64-bit system: a Raspberry Pi 3 or later, and ARM servers. The distribution does not matter, and the kernel must be Linux 3.2 or newer. The tool itself is static: it loads no library of the system, so it starts with glibc, with musl as on Alpine, on a distribution from 2014 such as CentOS 7, and in an empty container.
 
 | | On Linux |
 | --- | --- |
@@ -69,7 +69,9 @@ Built weather
 It uses Network, so it runs on Linux with glibc 2.17 or newer.
 ```
 
-For a program with a library of C, Rust or Go the second line is `It uses a library of C, Rust or Go, so it runs on Linux with the glibc of this machine or a newer one.`
+That is the line on a machine with glibc. On one with musl, such as Alpine, it names musl: `It uses Network, so it runs on Linux with musl 1.2 or newer.`
+
+For a program with a library of C, Rust or Go the second line is `It uses a library of C, Rust or Go, so it runs on Linux with the glibc of this machine or a newer one.`, with `musl` in place of `glibc` on a machine that has musl.
 
 `lidra run`, `lidra test` and `lidra build` go by the same rule, so what you test is what you hand on.
 

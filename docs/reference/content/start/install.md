@@ -45,15 +45,17 @@ The file is left alone when your shell looks in the folder already, and it holds
 
 Open a new terminal afterward. The script also prints a line that makes the current terminal find the tool.
 
-The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. All but `curl` are part of BusyBox, so the line works on Alpine with no package added.
+The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. All but `curl` are part of BusyBox.
 
-Where a machine has `wget` and no `curl`, the script fetches with `wget`, if it is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, so the script does not use it and asks for `curl`. With `wget` the line is:
+Where a machine has `wget` and no `curl`, as Alpine does before any package is added, the script fetches with `wget`, if it is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, so the script does not use it and asks for `curl`. The install line itself is then started with `wget` too:
 
 ```sh
 wget -qO- https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.sh | sh
 ```
 
-On a chip that has no download, the script names the system and the chip and changes nothing. On a 32-bit system it says that Lidra needs one of 64 bits.
+The script of release 0.1.0 fetches with `curl` only. The line with `wget` works from the next release on.
+
+On a chip that has no download, 32-bit x86 and 32-bit ARM included, the script names the system and the chip and changes nothing. On a 32-bit system that runs on an x64 or ARM64 chip it says that Lidra needs a system of 64 bits.
 
 ## Install on Windows
 
