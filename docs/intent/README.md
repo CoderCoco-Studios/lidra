@@ -35,6 +35,7 @@ One folder per component design, below the [high-level design](../high-level-des
 | [packages](packages/packages-design.md) | PKG | The one file, lock and command for packages of every language |
 | [publishing](publishing/publishing-design.md) | PUB | Packages written in Lidra: sharing one, using one, version numbers, what it may do |
 | [systems](systems/systems-design.md) | SYS | Linux, macOS and Windows: what differs, getting Lidra, signing, how each is tested |
+| [linux](linux/linux-design.md) | LINUX | Every Linux: ARM64, Alpine and old distributions, static programs, and which C library a program gets |
 | [libraries](libraries/libraries-design.md) | LIB | Where other languages' libraries run, and what happens when one crashes |
 | [apps](apps/apps-design.md) | APP | Programs that remember: state, actions, rules and choices, and the terminal |
 | [screens](screens/screens-design.md) | VIEW | Views, what a view remembers, what a press does, slow work, and tests with nothing drawn |

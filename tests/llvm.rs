@@ -117,7 +117,7 @@ fn with_nothing(folder: &Folder, words: &[&str]) -> Ran {
     ran(folder.command().args(words).env("PATH", folder.0.join("no-tools")))
 }
 
-// @spec LLVM-001, LLVM-004
+// @spec LLVM-001
 #[test]
 #[cfg(target_os = "linux")]
 fn nothing_has_to_be_installed() {
@@ -131,10 +131,26 @@ fn nothing_has_to_be_installed() {
     }
     assert_eq!(with_nothing(&folder, &["run", "try.lid"]).out, "42 1.5\n");
     assert_eq!(ran(&mut std::process::Command::new(folder.0.join("try"))).out, "42 1.5\n");
-    // The versions of glibc that the program asks for.
-    let program = fs::read(folder.0.join("try")).unwrap();
-    let asks: Vec<u32> = String::from_utf8_lossy(&program).split("GLIBC_2.").skip(1).map(|rest| rest.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap()).collect();
-    assert!(!asks.is_empty() && asks.iter().all(|version| *version <= 34), "{asks:?}");
+}
+
+// @spec LLVM-001, PY-016, PY-019
+#[test]
+#[cfg(target_os = "linux")]
+fn lists_go_to_python_and_back_with_nothing_but_python_installed() {
+    if !HOLDS {
+        return;
+    }
+    let folder = Folder::new();
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
+    folder.write("tools.py", "def twice(all: list[float]) -> list[float]:\n    return [one * 2 for one in all]\n");
+    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\" for Try\n\nfn main(terminal: Terminal, files: Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n"));
+    let bin = folder.0.join("only-python");
+    fs::create_dir_all(&bin).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/python3", bin.join("python3")).unwrap();
+    let ran = ran(folder.command().args(["run", "try.lid"]).env("PATH", &bin));
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert!(ran.out.contains("\n20000 40000\n"), "{}", ran.out);
+    assert!(ran.out.contains("lidra-lists"), "{}", ran.out);
 }
 
 // @spec LLVM-003
@@ -241,10 +257,19 @@ fn stopped(folder: &Folder, words: &[&str]) -> String {
     let settings = ["debuginfod enabled off", "breakpoint pending on", "detach-on-fork off", "schedule-multiple on"];
     let settings: String = settings.iter().map(|one| format!("set {one}\n")).collect();
     folder.write("looks.gdb", format!("{settings}break try.lid:{line}\nrun\n{LOOKS}"));
-    let mut gdb = std::process::Command::new("gdb");
-    gdb.args(["-q", "-nx", "-batch", "-x", "looks.gdb", "--args"]).args(words);
-    let ran = ran(gdb.current_dir(&folder.0).env("LIDRA_CACHE", env!("CARGO_TARGET_TMPDIR")));
-    ran.out + &ran.err
+    // Where one program starts just as another ends, GDB 15 now and then loses the news of the
+    // start, and waits for good. Then it begins anew.
+    for _ in 0..3 {
+        // Tests that passed before it was stuck would not run again.
+        let _ = fs::remove_dir_all(folder.0.join(".lidra"));
+        let mut gdb = std::process::Command::new("timeout");
+        gdb.args(["-k", "5", "60", "gdb", "-q", "-nx", "-batch", "-x", "looks.gdb", "--args"]).args(words);
+        let ran = ran(gdb.current_dir(&folder.0).env("LIDRA_CACHE", env!("CARGO_TARGET_TMPDIR")));
+        if ran.code != 124 {
+            return ran.out + &ran.err;
+        }
+    }
+    panic!("GDB was stuck three times");
 }
 
 #[cfg(target_os = "linux")]

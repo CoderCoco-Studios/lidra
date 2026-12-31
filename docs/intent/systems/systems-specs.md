@@ -7,7 +7,7 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 
 ## Which systems
 
-- [x] **SYS-001**: The tool and the programs it builds shall run on Linux x64 with glibc 2.34 or later, and Windows 11 x64, and be built for macOS 15 or later on Apple silicon.
+- [x] **SYS-001**: The tool and the programs it builds shall run on Linux on x64 and ARM64, and Windows 11 x64, and be built for macOS 15 or later on Apple silicon.
 - [x] **SYS-002**: While the tests do not run on a system, the tool shall say there that Lidra is not tested on it yet, and go on.
 - [x] **SYS-003**: A program built on Windows shall run on a Windows 11 on which nothing else is installed, unless it needs a runtime of another language.
 
@@ -46,7 +46,7 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 - [x] **SYS-046**: If this version is the newest, or there is no download for this system, then `lidra upgrade` shall say so and change nothing.
 - [x] **SYS-047**: Where `LIDRA_FROM` names an address, the install line and `lidra upgrade` shall fetch from there. They shall take `http` only from this machine.
 - [x] **SYS-048**: When the owner starts a release, GitHub shall build the files of the release, install them on machines without Clang, run a sample there, and leave the release as a draft.
-- [x] **SYS-049**: If the release's version is not the tool's own, or the Linux tool needs a newer glibc than 2.34, then no release shall be made.
+- [x] **SYS-049**: If the release's version is not the tool's own, then no release shall be made.
 - [x] **SYS-053**: Every download shall hold Lidra's license, its exception for programs, and the notices of the work of others inside.
 - [x] **SYS-056**: The version of a release shall follow from the commits since the last one, or from the number the owner picks to raise. The first release shall have the tool's own version. If no commit since the last release counts, then no release shall be made.
 - [x] **SYS-057**: When the trials of a release pass, its version shall be in `main`, where the tool reads its own.

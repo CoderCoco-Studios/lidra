@@ -402,11 +402,37 @@ fn a_mock_stands_in_for_a_package() {
 #[test]
 fn a_missing_go_is_said() {
     let folder = folder("slugify", "", &main_of("terminal.print(try slugify(\"A B\"))"));
-    let path = std::env::join_paths(std::env::split_paths(&std::env::var_os("PATH").unwrap()).filter(|path| !path.join(format!("go{}", std::env::consts::EXE_SUFFIX)).exists())).unwrap();
+    let path = without_go(&folder);
     let said = ran(folder.command().args(["check", "try.lid"]).env("PATH", path).env("LIDRA_CACHE", folder.0.join("cache")));
     assert_eq!(said.code, 2);
     has(&said.err, "Lidra needs Go for Go packages, and it is not installed.");
     has(&said.err, "  try: install it from go.dev/dl");
+}
+
+/// The PATH with no Go on it. A folder that holds Go may hold Clang as well, so all else in it stays.
+fn without_go(folder: &Folder) -> std::ffi::OsString {
+    let go = format!("go{}", std::env::consts::EXE_SUFFIX);
+    let paths = std::env::var_os("PATH").unwrap();
+    let paths = std::env::split_paths(&paths).enumerate().filter_map(|(at, path)| {
+        if !path.join(&go).exists() {
+            return Some(path);
+        }
+        #[cfg(unix)]
+        {
+            let others = folder.0.join(format!("path{at}"));
+            fs::create_dir(&others).unwrap();
+            for entry in fs::read_dir(&path).unwrap().map(|entry| entry.unwrap()).filter(|entry| entry.file_name() != go.as_str()) {
+                std::os::unix::fs::symlink(entry.path(), others.join(entry.file_name())).unwrap();
+            }
+            Some(others)
+        }
+        #[cfg(windows)]
+        {
+            let _ = (at, folder);
+            None
+        }
+    });
+    std::env::join_paths(paths).unwrap()
 }
 
 // @spec LIB-025

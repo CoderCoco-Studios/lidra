@@ -57,7 +57,8 @@ struct Used {
 
 /// Builds the folder's program, and has it run with its allocations counted.
 fn counted(folder: &Folder) -> Command {
-    let built = folder.lidra(&["build", "try.lid"]);
+    // Nothing can stand before the allocator of a static program.
+    let built = ran(folder.command().args(["build", "try.lid"]).env("LIDRA_OF_SYSTEM", "1"));
     assert_eq!((built.code, built.err.as_str()), (0, ""));
     folder.write("count.c", COUNTING);
     let made = ran(Command::new("clang").current_dir(&folder.0).args(["-O1", "-shared", "-fPIC", "count.c", "-o", "count.so"]));

@@ -481,6 +481,9 @@ fn stopped(says: &str, name: &str) {
     let folder = slow();
     let code = "fn main(terminal: Terminal, clock: Clock) fails CError {\n  const work = fn() { try NAME() }\n  match clock.within(limit: 100.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n  }\n  terminal.print(\"{try overlap()}\")\n}\n".replace("NAME", name);
     folder.write("try.lid", format!("{TOP}\nimport {name}, overlap from c \"slow.c\" for Try\n{says}\n{code}"));
+    // How long the library takes to build says nothing.
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!(built.code, 0, "{}", built.err);
     let from = std::time::Instant::now();
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "too slow\n1\n", ""));
@@ -504,6 +507,18 @@ fn with(c: &str, names: &str, says: &str, typings: &str, code: &str) -> Folder {
     folder.write("typings/own.c.c.types.lid", format!("typings for c \"own.c\"\n\n{typings}"));
     folder.write("try.lid", format!("{TOP}\nimport {names} from c \"own.c\" for Try\n{says}\n{code}"));
     folder
+}
+
+// @spec LINUX-022
+#[cfg(target_os = "linux")]
+#[test]
+fn a_program_with_a_c_library_says_whose_c_library_it_needs() {
+    let main = "fn main(terminal: Terminal, net: Network) fails NetworkError, CError {\n  terminal.print(\"{try add(a: 2, b: 3)}\")\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n";
+    let folder = with("int add(int a, int b) { return a + b; }\n", "add", UNSAFE, "fn add(a: Int32, b: Int32) -> Int32\n", main);
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!(built.code, 0, "{}", built.err);
+    let says = |library: &str| format!("It uses Network and a library of C, Rust or Go, so it runs on Linux with the {library} of this machine or a newer one.\n");
+    assert!(["glibc", "musl"].iter().any(|library| built.out.ends_with(&says(library))), "{}", built.out);
 }
 
 // @spec LIB-010, LIB-012, LIB-017

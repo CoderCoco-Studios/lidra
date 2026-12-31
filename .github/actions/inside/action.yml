@@ -10,15 +10,20 @@ runs:
       id: llvm
       with:
         path: ${{ runner.temp }}/llvm
-        key: ${{ runner.os == 'Windows' && 'llvm-23.1.7-windows' || 'llvm-23.1.8-linux' }}
+        key: ${{ runner.os == 'Windows' && 'llvm-23.1.7-windows' || format('llvm-23.1.8-linux-{0}', runner.arch) }}
 
     - name: LLVM's libraries
       if: runner.os == 'Linux' && steps.llvm.outputs.cache-hit != 'true'
       shell: bash
       run: |
-        name=LLVM-23.1.8-Linux-X64 to=$RUNNER_TEMP/llvm
+        if [ "$RUNNER_ARCH" = ARM64 ]; then
+          name=LLVM-23.1.8-Linux-ARM64 print=958455419baa6365f0cf410432cc909787a39a23ad36a94b1feef65fef7f5b2b
+        else
+          name=LLVM-23.1.8-Linux-X64 print=086f7f95f2273575072ad9adaabb5336eaa81ea3a9636543c08ef956de4e3d9e
+        fi
+        to=$RUNNER_TEMP/llvm
         curl -sSfLo "$RUNNER_TEMP/llvm.tar.xz" "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/$name.tar.xz"
-        echo "086f7f95f2273575072ad9adaabb5336eaa81ea3a9636543c08ef956de4e3d9e  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c
+        echo "$print  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c
         mkdir -p "$to"
         tar xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$to" --strip-components=1 --wildcards \
           "$name/include/*" "$name/lib/clang/*" "$name/lib/libLLVM*.a" "$name/lib/libPolly*.a" "$name/lib/liblld*.a" "$name/bin/clang*" "$name/bin/lld" "$name/bin/ld.lld" "$name/bin/wasm-ld" "$name/bin/llvm-config"
@@ -49,6 +54,12 @@ runs:
         export LIDRA_LLVM=$temp/llvm
         # On Linux LLVM's own Clang reads the C. On Windows it is the one that brings MinGW.
         if [ "$RUNNER_OS" = Linux ]; then export PATH=$LIDRA_LLVM/bin:$PATH; fi
+        if [ "$RUNNER_OS" = Linux ]; then
+          # What static programs are linked with: docs/intent/linux.
+          release/musl.sh "$temp/musl"
+          export LIDRA_MUSL=$temp/musl
+          echo "LIDRA_MUSL=$LIDRA_MUSL" >> "$GITHUB_ENV"
+        fi
         cargo build
         target/debug/lidra llvm-inside hold "$temp/holds"
         printf '%s\n' "LIDRA_LLVM=$LIDRA_LLVM" "LIDRA_HOLDS=$temp/holds" >> "$GITHUB_ENV"

@@ -501,6 +501,8 @@ fn understand(args: &[String]) -> Result<(Command, &str, &[String]), Stop> {
         ["build", file] if options == ["--page"] => Ok((Command::Build(Some(Target::Page)), file, &[])),
         ["build", file] if options == ["--android"] => Ok((Command::Build(Some(Target::Phone)), file, &[])),
         // @spec CALLED-014
+        // @spec LINUX-040
+        ["export", ..] if crate::compiler::output::llvm::inside::has_musl() => Err("lidra export does not work on a Linux with musl yet, such as Alpine. It does on one with glibc.".to_string().into()),
         ["export", ..] if cfg!(windows) => Err("lidra export does not work on Windows yet. It does on Linux.".to_string().into()),
         ["export", file, language] if options.is_empty() => Ok((Command::Export(called::language(language)?), file, &[])),
         ["intent", file] if options.is_empty() => Ok((Command::Intent, file, &[])),

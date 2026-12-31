@@ -17,7 +17,7 @@ One rule: **a system is promised only once its tests run there.** Elsewhere the 
 
 | System | From | Not promised |
 |---|---|---|
-| Linux | x64, glibc 2.34 | ARM, Alpine |
+| Linux | x64 and ARM64, [every distribution](../linux/linux-design.md) | Other chips |
 | macOS, built but not promised until tests run there again | 15, on Apple silicon | Macs with Intel, which macOS 27 dropped too [R1] |
 | Windows | 11, x64. Windows on ARM can run such programs | Windows 10, ARM's own programs |
 
@@ -101,7 +101,7 @@ A release is a set of files on GitHub, where the install scripts are too, so no 
 
 | File | What it holds |
 |---|---|
-| `lidra-linux-x64.tar.gz`, `lidra-windows-x64.zip` | The tool, its license with the exception, and the notices of what it holds |
+| `lidra-linux-x64.tar.gz`, `lidra-linux-arm64.tar.gz`, `lidra-windows-x64.zip` | The tool, its license with the exception, and the notices of what it holds |
 | `newest.txt` | The version, and a fingerprint (SHA-256) for each file above |
 | `install.sh`, `install.ps1` | The install line's scripts |
 
@@ -174,6 +174,7 @@ flowchart LR
 - **The quick set** builds and runs every sample, and runs each test of files, programs, tasks, the terminal and the page. It takes about twenty minutes on Windows.
 - **The same answers.** What each sample and each `lidra test` prints on Linux is kept, and compared letter by letter with the others.
 - **Screens** are tested in Chrome. Terminal tests use `tmux`, and on Windows its own pseudo console.
+- **ARM64 and Alpine** are tested as [every Linux](../linux/linux-design.md) says.
 - **macOS** has the same sets, which run only when a person starts them.
 - **Race tests of C libraries** stay on Linux.
 - **The person's list** has what no rented machine shows: the install line, the system's warnings, Safari, Windows Terminal, and a screen that sleeps.
@@ -207,7 +208,7 @@ month [R6]. A quick set on Windows is about 0.20 USD, so a month in which `main`
 
 ### Deferred
 1. Building for another system than one's own: `lidra build shop.lid --for windows`. Until then, a program is built once on each.
-2. ARM Linux and ARM Windows.
+2. ARM Windows.
 3. When the repository becomes public. The owner's, before the first public version.
 4. `winget install` on Windows. Microsoft's list takes only downloads that everybody can reach, so it follows the first public version.
 

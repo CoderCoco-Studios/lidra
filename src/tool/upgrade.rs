@@ -12,11 +12,12 @@ const HOME: &str = "https://github.com/CoderCoco-Studios/lidra/releases";
 const FROM: &str = "LIDRA_FROM";
 const NEWEST: &str = "newest.txt";
 /// The file of a release for this system, if there is one.
-const FILE: Option<&str> = if !cfg!(target_arch = "x86_64") {
-    None
-} else if cfg!(all(target_os = "linux", target_env = "gnu")) {
+// @spec LINUX-030
+const FILE: Option<&str> = if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
     Some("lidra-linux-x64.tar.gz")
-} else if cfg!(windows) {
+} else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
+    Some("lidra-linux-arm64.tar.gz")
+} else if cfg!(all(windows, target_arch = "x86_64")) {
     Some("lidra-windows-x64.zip")
 } else {
     None
@@ -98,9 +99,47 @@ fn tar() -> PathBuf {
 fn fetch(from: &str, to: &Path) -> Result<(), String> {
     let here = ["http://127.0.0.1:", "http://localhost:"].iter().any(|start| from.starts_with(start));
     let ways = if here { "=http,https" } else { "=https" };
-    let mut curl = Command::new("curl");
-    curl.args(["-fsSL", "--proto", ways, "--proto-redir", ways, "--max-time", "1800", "--retry", "3", "-o"]).arg(to).arg("--").arg(from);
-    run(&mut curl).map(|_| ()).map_err(|why| format!("Lidra could not fetch {from}: {why}"))
+    // A small system may have only this one.
+    let done = if !on_path("curl") && on_path("wget") {
+        by_wget(from, to, here)
+    } else {
+        let mut curl = Command::new("curl");
+        curl.args(["-fsSL", "--proto", ways, "--proto-redir", ways, "--max-time", "1800", "--retry", "3", "-o"]).arg(to).arg("--").arg(from);
+        run(&mut curl).map(|_| ())
+    };
+    done.map_err(|why| format!("Lidra could not fetch {from}: {why}"))
+}
+
+/// Fetches with `wget`, which goes wherever an address or an answer sends it, so what it
+/// tells of its way is looked at before anything uses what came.
+// @spec SYS-047, LINUX-033
+fn by_wget(from: &str, to: &Path, here: bool) -> Result<(), String> {
+    let safe = |address: &str| address.starts_with("https://") || (here && ["http://127.0.0.1:", "http://localhost:"].iter().any(|start| address.starts_with(start)));
+    if !safe(from) {
+        return Err("it is no https address".into());
+    }
+    // BusyBox's own asks for no certificate. Alpine has it done by another program, which does.
+    let version = Command::new("wget").arg("--version").output().map_err(|why| why.to_string())?;
+    if !String::from_utf8_lossy(&version.stdout).contains("GNU Wget") && !Path::new("/etc/alpine-release").exists() {
+        return Err("the wget of this machine may not check who answers.\n  try: install curl".into());
+    }
+    let done = Command::new("wget").arg("-S").arg("-O").arg(to).arg(from).output().map_err(|why| why.to_string())?;
+    let said = String::from_utf8_lossy(&done.stderr);
+    if !done.status.success() {
+        return Err(said.lines().map(str::trim).rfind(|line| !line.is_empty()).unwrap_or("wget failed").into());
+    }
+    let sent_to = said.lines().filter_map(|line| line.trim_start().split_once(':')).filter(|(name, _)| name.eq_ignore_ascii_case("location"));
+    // One that names no server stays with the one that answered.
+    let names_one = |address: &str| address.starts_with("//") || address.split(['/', '?', '#']).next().is_some_and(|start| start.contains(':'));
+    match sent_to.map(|(_, address)| address.trim()).find(|address| names_one(address) && !safe(address)) {
+        Some(address) => Err(format!("it sends on to {address}, which is not safe")),
+        None if said.contains("validation not implemented") => Err("the wget of this machine does not check who answers.\n  try: install curl".into()),
+        None => Ok(()),
+    }
+}
+
+fn on_path(tool: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|folders| std::env::split_paths(&folders).any(|folder| folder.join(tool).exists()))
 }
 
 /// Runs a program, and gives what it printed.

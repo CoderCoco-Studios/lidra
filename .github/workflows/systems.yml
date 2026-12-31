@@ -15,20 +15,20 @@ on:
         description: Only these tests, such as "--test page --test time"
         default: ""
       inside:
-        description: Build LLVM into the tool on Windows, as for a release
+        description: Build LLVM into the tool, as for a release. Linux always does
         type: boolean
         default: false
       system:
         description: Where to run them. A Mac costs six times as much as Windows
         type: choice
-        options: [windows, macos]
+        options: [windows, linux-arm64, alpine, macos]
         default: windows
 
 permissions:
   contents: read
 
 concurrency:
-  group: systems-${{ github.ref }}
+  group: systems-${{ github.ref }}-${{ inputs.system }}
   cancel-in-progress: true
 
 jobs:
@@ -77,9 +77,89 @@ jobs:
             --test terminal --test live --test page --test network --test time --test values --test same
         run: if [ "$EVERY" = true ]; then cargo test --no-fail-fast; else cargo test --no-fail-fast ${TESTS:-$QUICK}; fi
 
+  # @spec LINUX-050
+  linux-arm64:
+    needs: changed
+    if: needs.changed.outputs.any == 'true' && (!inputs.system || inputs.system == 'linux-arm64')
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.every && '[0, 1, 2, 3]' || '[0]') }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: ${{ (inputs.every || inputs.tests) && 90 || 45 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: What the tests need
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32 tmux gdb lldb valgrind qemu-user-static maven \
+            xvfb xdotool imagemagick libwebkitgtk-6.0-4 libgtk-4-1 gstreamer1.0-plugins-good at-spi2-core gir1.2-atspi-2.0 \
+            fonts-liberation
+          # Tests that measure what is shown need letters of a usual width.
+          mkdir -p ~/.config/fontconfig
+          printf '%s\n' '<?xml version="1.0"?>' '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' '<fontconfig><match target="pattern">' \
+            '<edit name="family" mode="prepend" binding="strong"><string>Liberation Sans</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          rustup target add wasm32-wasip1
+          npm install --global playwright@1.63 && playwright install --with-deps chromium
+      - uses: ./.github/actions/clang
+      - uses: ./.github/actions/inside
+      - run: cargo build --tests
+      - name: The tests
+        env:
+          EVERY: ${{ inputs.every }}
+          PART: ${{ matrix.part }}
+          TESTS: ${{ inputs.tests }}
+          QUICK: >-
+            --test examples --test tool --test llvm --test linux --test running --test outside --test saving --test jobs --test together
+            --test terminal --test page --test network --test time --test values --test numbers --test same --test clang --test agents
+        run: |
+          export NODE_PATH="$(npm root --global)"
+          # Sealed libraries take the system's own library for WebAssembly.
+          unset WASI_SDK_PATH
+          if [ "$EVERY" = true ]; then
+            mine=$(ls tests/*.rs | awk -v part="$PART" 'NR % 4 == part { sub(".*/", ""); sub("\\.rs$", ""); printf "--test %s ", $0 }')
+            if [ "$PART" = 0 ]; then mine="--bins $mine"; fi
+            echo "$mine"
+            cargo test --no-fail-fast $mine
+          else
+            cargo test --no-fail-fast ${TESTS:-$QUICK}
+          fi
+
+  # The tool as it is released, in a container where nothing was installed.
+  # @spec LINUX-050
+  alpine:
+    needs: changed
+    if: needs.changed.outputs.any == 'true' && (!inputs.system || inputs.system == 'alpine')
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32
+      - uses: ./.github/actions/clang
+      - uses: ./.github/actions/inside
+      - name: The tests, built here and run there
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          TESTS: ${{ inputs.tests }}
+          QUICK: >-
+            --test examples --test tool --test linux --test running --test outside --test saving --test jobs --test together
+            --test time --test values --test numbers --test same --test json
+        run: |
+          docker build -q -t alpine-tests - <<'E'
+          FROM alpine:latest
+          RUN apk add --no-cache bash git libcurl tzdata
+          E
+          here=$(rustc -vV | sed -n 's/^host: //p' | tr a-z- A-Z_)
+          export "CARGO_TARGET_${here}_RUNNER=$PWD/release/in_container.sh alpine-tests"
+          cargo test --no-fail-fast ${TESTS:-$QUICK}
+
   windows:
     needs: changed
-    if: needs.changed.outputs.any == 'true' && inputs.system != 'macos'
+    if: needs.changed.outputs.any == 'true' && (!inputs.system || inputs.system == 'windows')
     # Every test takes longer than one machine may, so four share them.
     strategy:
       fail-fast: false

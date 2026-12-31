@@ -85,6 +85,9 @@ fn with_llvm(llvm: &Path, out: &Path) {
         link.extend(linkers.map(|name| format!("-l{name}")));
         link.extend(libraries.split_whitespace().map(String::from));
         if cfg!(target_os = "linux") {
+            // A static tool has nobody to look up a name that is missing on purpose when it starts.
+            // @spec LINUX-001
+            link.push("-Wl,-z,nodynamic-undefined-weak".into());
             // The tool runs where these are not installed.
             link.extend([format!("-B{}", llvm.join("bin").display()), "-fuse-ld=lld".into()]);
             link.extend(["-l:libz.a", "-l:libzstd.a", "-l:libstdc++.a", "-lm", "-Wl,--gc-sections", "-Wl,--strip-all"].map(String::from));

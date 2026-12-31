@@ -5,7 +5,7 @@
 
 #ifdef __linux__
 /* Newer systems read numbers with functions that older ones lack. Lidra has no use for them.
-   @spec LLVM-004 */
+   @spec LINUX-021 */
 #include <features.h>
 #undef __GLIBC_USE_C2X_STRTOL
 #define __GLIBC_USE_C2X_STRTOL 0
@@ -483,7 +483,7 @@ static void call_unlocks(void) {}
 
 /* Another task may go first here, in a test.
    @spec RACE-002 */
-#if defined TASKS && defined TESTS && !defined ONE_ORDER
+#if defined TASKS && defined TESTS
 static void chance(const site *at, const char *what);
 #define CHANCE(at, what) chance(at, what)
 #else
@@ -697,7 +697,15 @@ enum { WIDE = 65536, WIDE_HEAD = 32 };
 #define WIDE_THEIRS (WIDE_FILE / 2)
 #define WIDE_EACH (INT64_C(1) << 45)
 
-#if defined SHARES && defined __linux__
+#if defined SHARES && defined __linux__ && !defined __ANDROID__
+#define WIDE_LISTS
+/* Whether this program uses Python, which a runtime that is built ahead cannot know. */
+#ifdef LIDRA_CALLED
+enum { lists_are_shared = true };
+#else
+static bool lists_are_shared;
+static void share_lists(void) { lists_are_shared = true; }
+#endif
 #include <sys/mman.h>
 #include <sys/resource.h>
 
@@ -730,13 +738,24 @@ static void wide_open(void) {
   struct rlimit most;
   /* Making a file longer than is allowed would end the program. */
   if (getrlimit(RLIMIT_FSIZE, &most) || most.rlim_cur != RLIM_INFINITY) return;
-  int file = memfd_create("lidra-lists", MFD_CLOEXEC);
+  /* Older systems have no function for it.
+     @spec LINUX-021 */
+  extern long syscall(long, ...);
+#ifdef __x86_64__
+  enum { MEMFD_CREATE = 319, CLOSES = 1 };
+#else
+  enum { MEMFD_CREATE = 279, CLOSES = 1 };
+#endif
+  int file = (int)syscall(MEMFD_CREATE, "lidra-lists", CLOSES);
   if (file >= 0 && ftruncate(file, WIDE_FILE)) close(file), file = -1;
   wides.file = file;
 }
 
 /* The file, or -1 where there is none, so that lists are as anywhere else. */
-static int wide_file(void) { return pthread_once(&wides.once, wide_open), wides.file; }
+static int wide_file(void) {
+  if (!lists_are_shared) return -1;
+  return pthread_once(&wides.once, wide_open), wides.file;
+}
 
 static int64_t wide_pages(int64_t size) { return (size + 4095) & ~INT64_C(4095); }
 
@@ -862,6 +881,8 @@ static int64_t wide_place(void *at) {
   return it ? it->place : -1;
 }
 #else
+enum { lists_are_shared = false };
+static inline void share_lists(void) {}
 static inline int wide_file(void) { return -1; }
 static inline int64_t wide_place(void *at) { return (void)at, -1; }
 static inline void *wide_new(int64_t size) { return (void)size, (void *)0; }
@@ -871,9 +892,9 @@ static inline void wide_free(void *at) { free(at); }
 
 /* Room for a list, which holds this many now. */
 static inline void *list_space(void *old, int64_t used, int64_t each, int64_t count, bool numbers) {
-#if defined SHARES && defined __linux__
+#ifdef WIDE_LISTS
   int64_t size;
-  if (numbers && !__builtin_mul_overflow(each, count, &size) && size >= WIDE - WIDE_HEAD && size < WIDE_THEIRS) {
+  if (numbers && lists_are_shared && !__builtin_mul_overflow(each, count, &size) && size >= WIDE - WIDE_HEAD && size < WIDE_THEIRS) {
     void *made = wide_room(old, WIDE_HEAD + each * used, size + WIDE_HEAD);
     if (!made) bug(running, "this program ran out of memory", "");
     return made;
@@ -882,7 +903,7 @@ static inline void *list_space(void *old, int64_t used, int64_t each, int64_t co
   (void)used, (void)numbers;
   return room_for(old, each, count, WIDE_HEAD);
 }
-static inline void list_let_go(void *list, bool numbers) { numbers ? wide_free(list) : free(list); }
+static inline void list_let_go(void *list, bool numbers) { numbers && lists_are_shared ? wide_free(list) : free(list); }
 
 typedef struct { head head; int64_t count, room; _Alignas(16) char items[]; } any_list;
 #define ITEM(list, of, at) ((void *)((list)->items + (at) * (of)->size))

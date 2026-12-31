@@ -4,10 +4,9 @@ Design: [llvm-design.md](llvm-design.md). `[x]` implemented, `[ ]` to do, `[D]` 
 
 ## Nothing to install
 
-- [x] **LLVM-001**: The tool shall check, test, run and build a program without C, Rust or Go libraries on a machine that has no Clang, C compiler, linker or SDK.
+- [x] **LLVM-001**: The tool shall check, test, run, draw and build a program without C, Rust or Go libraries on a machine that has no Clang, C compiler, linker or SDK.
 - [x] **LLVM-002**: Where a program imports a C, Rust or Go library and Clang is missing, `lidra check` shall name the import and give the command that installs Clang.
 - [x] **LLVM-003**: If LLVM ends without an answer, then the tool shall say that this is a fault in Lidra, and end with an error of its own.
-- [x] **LLVM-004**: A program built on Linux shall run on every Linux of the same processor whose glibc is 2.34 or later.
 - [x] **LLVM-005**: A tool with LLVM inside, and what it builds without `--debug`, shall not name a folder of the machine that built the tool.
 
 ## Programs through LLVM

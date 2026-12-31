@@ -204,6 +204,7 @@ fn made_for_this_machine<'a>(command: &'a Command, checked: &'a checker::Checked
     if *command == Command::Signed {
         sign::sign(&built, &workshop.0)?;
     }
+    let needs = code.needs().map(|needs| format!("\n{needs}")).unwrap_or_default();
     Ok(Box::new(move || {
         let mut wanted = Path::new(path).with_extension(std::env::consts::EXE_EXTENSION);
         if let Some(controls) = &controls {
@@ -219,7 +220,7 @@ fn made_for_this_machine<'a>(command: &'a Command, checked: &'a checker::Checked
         }
         save(&built, &wanted)?;
         let whole = if controls.is_some() { ", which needs the folder it is in" } else { "" };
-        Ok(format!("Built {}{more}{whole}", wanted.display()))
+        Ok(format!("Built {}{more}{whole}{needs}", wanted.display()))
     }))
 }
 

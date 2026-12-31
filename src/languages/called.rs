@@ -107,7 +107,7 @@ fn done(mut command: Command) -> Result<(), String> {
 }
 
 /// How everything native in a package is compiled.
-const NATIVE: [&str; 7] = ["-std=c11", "-O2", "-w", "-ffp-contract=off", "-fno-math-errno", "-fPIC", "-fvisibility=hidden"];
+const NATIVE: [&str; 8] = ["-std=c11", crate::compiler::output::build::SIGNED, "-O2", "-w", "-ffp-contract=off", "-fno-math-errno", "-fPIC", "-fvisibility=hidden"];
 
 /// What a native library is made of beside its own C.
 struct Inside<'p> {

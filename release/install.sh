@@ -1,7 +1,7 @@
 #!/bin/sh
 # Puts Lidra in ~/.local/bin, or in the folder that LIDRA_TO names. It needs no administrator.
 # docs/intent/systems/systems-design.md
-# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055
+# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055, LINUX-030, LINUX-031, LINUX-033
 set -eu
 
 stop() {
@@ -16,16 +16,33 @@ install_lidra() {
   to=${LIDRA_TO:-$HOME/.local/bin}
   case "$(uname -s) $(uname -m)" in
     "Linux x86_64") file=lidra-linux-x64.tar.gz ;;
-    *) stop "There is no download of Lidra for $(uname -s) on $(uname -m) yet. It runs on Linux and Windows, on x64." ;;
+    "Linux aarch64" | "Linux arm64") file=lidra-linux-arm64.tar.gz ;;
+    *) stop "There is no download of Lidra for $(uname -s) on $(uname -m) yet. It runs on Linux on x64 and ARM64, and on Windows on x64." ;;
   esac
-  for tool in curl tar gzip sha256sum; do
+  # A 32-bit system on such a chip cannot start it.
+  [ "$(getconf LONG_BIT 2>/dev/null || echo 64)" = 64 ] || stop "This is a 32-bit system, and Lidra needs one of 64 bits."
+  # A small system may have only wget. BusyBox's own asks for no certificate, but Alpine has
+  # that done by another program, which does.
+  with=curl
+  if ! command -v curl >/dev/null && command -v wget >/dev/null; then
+    if [ -f /etc/alpine-release ] || wget --version 2>/dev/null | grep -q "GNU Wget"; then with=wget; fi
+  fi
+  for tool in $with tar gzip sha256sum; do
     command -v "$tool" >/dev/null || stop "Installing Lidra needs $tool. Install it, and try again."
   done
   case $from in
-    http://127.0.0.1:* | http://localhost:*) ways='=http,https' ;;
-    *) ways='=https' ;;
+    http://127.0.0.1:* | http://localhost:*) ways='=http,https' safe='https://|http://127\.0\.0\.1:|http://localhost:' ;;
+    *) ways='=https' safe='https://' ;;
   esac
   fetch() {
+    if [ $with = wget ]; then
+      printf '%s\n' "$1" | grep -qE "^($safe)" || stop "Lidra could not be fetched from $1, which is no https address."
+      wget -S -O "$2" "$1" 2>"$beside/said" || stop "Lidra could not be fetched from $1."
+      # It goes wherever an answer sends it, so its way is looked at before anything uses what came.
+      if grep -q "validation not implemented" "$beside/said"; then stop "The wget of this machine does not check who answers. Install curl, and try again."; fi
+      if sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' "$beside/said" | grep -E '^([A-Za-z][A-Za-z0-9+.-]*:|//)' | grep -qvE "^($safe)"; then stop "$1 sends on to an address that is not safe. Nothing was installed."; fi
+      return
+    fi
     curl -fsSL --proto "$ways" --proto-redir "$ways" --retry 3 -o "$2" -- "$1" || stop "Lidra could not be fetched from $1."
   }
 
@@ -44,7 +61,7 @@ install_lidra() {
   print=$(sha256sum <"$beside/$file")
   [ "${print%% *}" = "$known" ] || stop "What came is not Lidra $version: its fingerprint differs. Nothing was installed."
   tar -xzf "$beside/$file" -C "$beside" lidra
-  "$beside/lidra" version >/dev/null || stop "Lidra $version does not start on this machine. It needs glibc 2.34 or newer. Nothing was installed."
+  "$beside/lidra" version >/dev/null || stop "Lidra $version does not start on this machine. Nothing was installed."
   mv -f "$beside/lidra" "$to/lidra"
 
   echo "Lidra $version is in $to."

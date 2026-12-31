@@ -29,10 +29,10 @@ flowchart LR
 
 - **LLVM and its linker**, for x86, ARM and WebAssembly, about 60 MB.
 - **The runtime**: the 16,000 lines of C behind texts, files, tasks and screens. Clang builds it once for each system.
-- **What programs are linked with.** On Linux that is a list of the names in the system's own library, such as `write`, since linking needs only the names.
+- **What programs are linked with.** On Linux that is [a C library, or the names in the system's own](../linux/linux-design.md).
   For Windows and WebAssembly it is the small libraries of MinGW and WASI. No SDK has to be installed.
 
-On Linux the whole tool is 115 MB, or 39 MB as a download.
+On Linux the whole tool is 136 MB, or 43 MB as a download.
 
 LLVM runs in a process of its own, so the tool lives if LLVM ends badly. For tests it turns pieces of a big program into machine code side by side.
 
@@ -129,7 +129,7 @@ For `steps`:
 | Types in the runtime | One list, told about its type | One made for each type | As quick, and one place to look for a mistake |
 | C as an output | None | Beside LLVM | Every change would be made twice |
 | Calls in a circle | Return, and let the caller go on | LLVM's own tail calls | For WebAssembly LLVM 18 takes them only between functions that take the same |
-| The C library on Linux | Its names and their versions, in a list | The library itself, inside the tool | glibc must be the one of the machine that runs the program. Zig ships such lists too [R2] |
+| glibc, for programs that use it | Its names and their versions, in a list | The library itself, inside the tool | It must be the one of the machine that runs the program. Zig ships such lists too [R2] |
 | Clang for C libraries | Installed by those who import them | Inside too | It would make the tool larger |
 | Lists in a debugger | Views for GDB and LLDB | Counts and places written into the program's debug notes | LLDB 18 showed nonsense for those, and GDB 15 ended |
 | Consts worked out while building | A program run beside the tool, as now | Run inside the tool | A mistake in one must not end the tool |
@@ -138,7 +138,6 @@ For `steps`:
 
 ### Not tried yet
 1. Linking on macOS, where the list of names would be a `.tbd` file. Until then the tool asks for Clang there.
-2. ARM Linux. Its start code is written and has not run.
 
 ### Deferred
 1. Building for another system than one's own. The tool would hold all that it takes.

@@ -211,7 +211,20 @@ static void sleep_on(void) {
     pthread_cond_timedwait_relative_np(&me->wake, &turns, &more);
 #else
     struct timespec end = {me->until / 1000000000, me->until % 1000000000};
+#ifdef __wasm__
     pthread_cond_clockwait(&me->wake, &turns, CLOCK_MONOTONIC, &end);
+#else
+    /* Older systems tell only a new one which clock it goes by. Nobody else waits for this
+       one, and whoever wakes it holds the lock.
+       @spec LINUX-021 */
+    pthread_condattr_t steady;
+    pthread_condattr_init(&steady);
+    pthread_condattr_setclock(&steady, CLOCK_MONOTONIC);
+    pthread_cond_destroy(&me->wake);
+    pthread_cond_init(&me->wake, &steady);
+    pthread_condattr_destroy(&steady);
+    pthread_cond_timedwait(&me->wake, &turns, &end);
+#endif
 #endif
   }
 }

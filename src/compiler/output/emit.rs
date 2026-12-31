@@ -13,6 +13,7 @@ use crate::compiler::check::tests::places::Counted;
 use crate::shared::fingerprint::fingerprint;
 use crate::compiler::check::typed::*;
 use crate::compiler::check::world::*;
+use crate::compiler::output::llvm::ready::Library;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
@@ -29,6 +30,9 @@ const NUMBERS: &str = include_str!("../../library/native/core/decimal.c");
 
 /// What C is told that is for a program whose tasks run.
 const TASKS: &str = "#define TASKS\n";
+
+/// Has the runtime able to keep big lists where Python sees them.
+const SHARES: &str = "#define SHARES\n";
 
 /// One test, and what tells whether it has to run again.
 pub struct TestCode {
@@ -353,7 +357,7 @@ impl<'w> Emitter<'w> {
         let consts = consts(&self.reached(&lines));
         lines.splice(0..0, consts.iter().map(|name| code::set(name, call!(format!("k_{name}")))));
         self.seen(vec![]);
-        self.whole(after("#define TESTS\n#define ONE_ORDER\n"), lines)
+        self.whole(after("#define TESTS\n"), lines)
     }
 
     // @spec ERR-007, TOOL-036
@@ -444,40 +448,49 @@ impl<'w> Emitter<'w> {
     }
 
     /// The whole program, which starts with these lines.
-    fn whole(&mut self, around: Around, start: Vec<Line>) -> Program {
+    fn whole(&mut self, around: Around, mut start: Vec<Line>) -> Program {
         let Around { before: defines, after, own } = around;
         if !defines.contains("TESTS") {
             // Only tests mark where they come.
             self.seen(vec![]);
         }
-        self.put("whole_program", code::Item::Function(Function::new(Some(code::Of::Small), vec![], start)));
+        self.put("whole_program", code::Item::Function(Function::new(Some(code::Of::Small), vec![], start.clone())));
         let starts: Vec<&str> = ["whole_program"].into_iter().chain(words(after)).collect();
         let mut order = self.reach(starts.iter().copied());
         if !self.asked.is_empty() && order.iter().any(|name| name == "cc_libraries") {
             let asked = self.asked.clone();
-            order = self.reach(starts.into_iter().chain(asked.iter().map(String::as_str)));
+            order = self.reach(starts.iter().copied().chain(asked.iter().map(String::as_str)));
+        }
+        // @spec PY-020
+        let shares = order.iter().any(|name| name == "far_take_wide" || name == "far_wide");
+        if shares && own == Around::default().own {
+            start.insert(0, Line::Do(call!("share_lists")));
+            self.put("whole_program", code::Item::Function(Function::new(Some(code::Of::Small), vec![], start)));
         }
         let lends = order.iter().any(|name| name == "lidra_lent");
         // Only a program whose tasks run pays for what they need.
         let tasks = has_tasks(&order);
-        // @spec PY-020
-        let defines = defines + if order.iter().any(|name| name == "far_take_wide" || name == "far_wide") { "#define SHARES\n" } else { "" };
         let shows = self.shows.filter(|_| !self.in_wasm).map(|how| Shows { files: self.world.files.0.iter().map(|file| file.name.clone()).collect(), all: how == Speed::OfTheBuild });
-        let purpose = Purpose { tests: defines.contains("TESTS"), tasks, one_order: defines.contains("ONE_ORDER"), wasm: self.in_wasm, own: format!("{own}."), shows };
+        let purpose = Purpose { tests: defines.contains("TESTS"), tasks, wasm: self.in_wasm, own: format!("{own}."), shows };
         // @spec LLVM-020
         let glued = "#define GLUED\n";
-        let ready = Some(&purpose).filter(|_| own == Around::default().own).and_then(|purpose| self.ahead(&format!("{glued}{defines}"), purpose).ok());
+        let uses = USES.iter().find(|(part, _)| order.iter().any(|name| name == part)).map(|(_, uses)| *uses);
+        // The tests of memory stand before the system's allocator, which a static program has not.
+        let by_clang = !self.libraries.linked().is_empty();
+        let of_system = uses.is_some() || std::env::var_os("LIDRA_OF_SYSTEM").is_some();
+        let library = if !of_system || crate::compiler::output::llvm::inside::has_musl() { Library::Musl } else { Library::Usual };
+        let ready = Some(&purpose).filter(|_| own == Around::default().own).and_then(|purpose| self.ahead(&format!("{glued}{defines}"), purpose, library).ok());
         if let Some(ready) = ready {
             let there = self.there(&order, &ready.holds);
             let joined = self.joined(after, &order, purpose.clone(), Built::Before(&ready, &there));
             if joined.fits {
-                return with_print(Program { c: String::new(), llvm: joined.program, own: purpose.own, ready: Some(ready), lends });
+                return with_print(Program { c: String::new(), llvm: joined.program, own: purpose.own, ready: Some(ready), lends, uses, by_clang });
             }
         }
-        let defines = defines + if tasks { TASKS } else { "" } + if self.libraries.glued() { glued } else { "" };
+        let defines = defines + if tasks { TASKS } else { "" } + if shares { SHARES } else { "" } + if self.libraries.glued() { glued } else { "" };
         let joined = self.joined(after, &order, purpose.clone(), Built::Now);
         let c = self.runtime_in_c(&defines, after, own, &order, &joined);
-        with_print(Program { c, llvm: joined.program, own: purpose.own, ready: None, lends })
+        with_print(Program { c, llvm: joined.program, own: purpose.own, ready: None, lends, uses, by_clang })
     }
 
     /// Which of these the runtime has already: those that are made of the same steps, and need
@@ -538,6 +551,11 @@ impl<'w> Emitter<'w> {
         code + &joined.after + "\n" + after
     }
 }
+
+/// The parts of the runtime that load a library which only the system has, and what a
+/// program uses that takes them.
+// @spec LINUX-010, LINUX-012
+const USES: [(&str, &str); 3] = [("find_network", "Network"), ("find_gtk", "a window"), ("gk_find", "a native window")];
 
 /// Fills in the program's own fingerprint.
 fn with_print(mut program: Program) -> Program {

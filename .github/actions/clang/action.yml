@@ -21,6 +21,8 @@ runs:
       run: |
         if [ "$RUNNER_OS" = Windows ]; then
           to=$(cygpath "$RUNNER_TEMP") name=wasi-sdk-29.0-x86_64-windows print=6c19b820577486f00332ad8d04ac506da67b0892316b8d485371a58cbf216dee
+        elif [ "$RUNNER_ARCH" = ARM64 ]; then
+          to=$RUNNER_TEMP name=wasi-sdk-29.0-arm64-linux print=052ad773397dc9e5aa99fb4cfef694175e6b1e81bb2ad1d3c8e7b3fc81441b7c
         else
           to=$RUNNER_TEMP name=wasi-sdk-29.0-x86_64-linux print=87d1d1a2879d139cdc624b968efad3d4a97b8078cdff95e63ac88ecafd1a0171
         fi
