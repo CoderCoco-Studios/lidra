@@ -63,6 +63,7 @@ old counts as not installed. With neither, the launch fails with the line that i
 | LLDB leaves out a place's column, which the protocol asks for | 0 |
 | GDB 14 and 15 answer `launch` only once the program runs, and GDB 16 and LLDB wait for the breakpoints | Each gets the requests in the order it needs, with all breakpoints set before the program starts |
 | They offer to stop at C++ and Ada exceptions, and to run one thread alone | Neither: Lidra has no such exceptions, and a program whose other threads stand still may never end |
+| GDB and LLDB 20 write lines of their own among what the program prints | Only what the program prints |
 | GDB may say that the program ended before its last lines are read | The end comes after the last lines |
 | A restart runs the old program | Lidra does not offer one, so the editor ends the session and starts another, which builds again |
 

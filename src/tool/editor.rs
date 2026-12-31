@@ -576,7 +576,7 @@ impl Session {
                     self.let_editor_go_on();
                 }
                 // Until the program runs, a debugger only tells of how it gets ready.
-                "output" if !(self.ready && self.launched) || self.is_of_gdb(&message) => {}
+                "output" if !(self.ready && self.launched) || self.is_the_debuggers_own(&message) => {}
                 "terminated" if self.terminated => {}
                 name => {
                     self.terminated |= name == "terminated";
@@ -590,12 +590,19 @@ impl Session {
         }
     }
 
-    /// GDB writes `Breakpoint 2 at 0x2c84: file a.lid, line 7.` where a program prints, for each
-    /// breakpoint that an editor sets.
-    fn is_of_gdb(&self, message: &Data) -> bool {
-        let line = message.get("body").map_or("", |body| text(body, "output"));
+    /// Some debuggers write lines of their own among what a program prints: GDB `Breakpoint 2 at
+    /// 0x2c84: file a.lid, line 7.` for each breakpoint that an editor sets, and LLDB 20 `Process
+    /// 71 exited with status = 0 (0x00000000)`.
+    fn is_the_debuggers_own(&self, message: &Data) -> bool {
+        let Some(body) = message.get("body") else { return false };
+        let line = text(body, "output");
+        let is_number = |word: &str| word.parse::<u32>().is_ok();
+        if self.is(Kind::Lldb) {
+            let end = line.strip_prefix("Process ").and_then(|rest| rest.split_once(" exited with status = "));
+            return text(body, "category") == "console" && end.is_some_and(|(process, _)| is_number(process));
+        }
         let rest = line.strip_prefix("Breakpoint ").and_then(|rest| rest.split_once(" at 0x"));
-        !self.is(Kind::Lldb) && rest.is_some_and(|(at, rest)| at.parse::<u32>().is_ok() && rest.contains(": file ") && rest.contains(", line "))
+        rest.is_some_and(|(at, rest)| is_number(at) && rest.contains(": file ") && rest.contains(", line "))
     }
 
     /// GDB tells of the end by one way and of what the program printed by another, so that the
