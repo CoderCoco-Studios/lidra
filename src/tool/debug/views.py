@@ -55,7 +55,10 @@ def is_text(of):
 
 def is_decimal(of):
     # Only the runtime has numbers of 128 bits, so a record with these names is another thing.
-    return all(of.has(name) for name in ("digits", "power", "minus")) and of.part("digits").size_in_memory() == 16
+    if not all(of.has(name) for name in ("digits", "power", "minus")):
+        return False
+    digits = of.part("digits")
+    return digits.size_in_memory() == 16 and not digits.is_whole() and not digits.is_union()
 
 
 def fields(name, parts, deep):

@@ -86,6 +86,7 @@ type Note { letters: Text, size: Int }
 type Whole { from: Int, end: Int, whole: Bool }
 type Suit { case: Int, of: Int }
 type Mark = Plain | Marked(case: Int, of: Int)
+type Scan { digits: Option<Int>, power: Int, minus: Bool }
 
 fn main(terminal: Terminal) {
   const code = Code(digits: 7)
@@ -93,9 +94,10 @@ fn main(terminal: Terminal) {
   const whole = Whole(from: 1, end: 2, whole: true)
   const suit = Suit(case: 3, of: 4)
   const mark: Mark = Marked(case: 5, of: 6)
+  const scan = Scan(digits: Some(8), power: 9, minus: true)
   terminal.print("here")
   const twice = fn(of: Int) { of * 2 }
-  terminal.print("{twice(code.digits)} {note.letters} {whole.end} {suit.case}")
+  terminal.print("{twice(code.digits)} {note.letters} {whole.end} {suit.case} {scan.power}")
   if mark is Plain { terminal.print("plain") }
 }
 "#;
@@ -606,6 +608,7 @@ fn a_record_opens_whatever_its_parts_are_called() {
             "whole = Whole(from: 1, end: 2, whole: true) {from = 1; end = 2; whole = true}",
             "suit = Suit(case: 3, of: 4) {case = 3; of = 4}",
             "mark = Marked(case: 5, of: 6) {case = 5; of = 6}",
+            "scan = Scan(digits: Some(8), power: 9, minus: true) {digits = Some(8) {value = 8}; power = 9; minus = true}",
             "twice = <no value here: not there yet, or used for the last time above>",
         ] {
             assert!(said.iter().any(|said| said == wanted), "{debugger}: wanted {wanted} in {said:#?}");
