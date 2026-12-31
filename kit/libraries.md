@@ -19,7 +19,7 @@ fn main(terminal: Terminal) fails JSError {
 test short: name_of("photos/cat.png") == "cat.png"
 ```
 
-1. `lidra add js slugify` writes the package into `packages.lid`. `lidra add python Pillow`
+1. `lidra add js slugify` writes the package into `project.lid`. `lidra add python Pillow`
    does so for Python, and `lidra add java org.jsoup:jsoup` for Java, by its name on Maven. For Rust: `lidra add rust semver`, and its optional parts after the word `features`. For Go, the path of
    the module: `lidra add go github.com/gosimple/slug`. For C:
    `lidra add c sqlite3 from system`, or `lidra add c miniz 3.0 from "https://..."`. A `.h`,
@@ -57,7 +57,7 @@ test short: name_of("photos/cat.png") == "cat.png"
 - **A Rust type** keeps its functions: `const version = try Version.parse("1.2.3")`, then
   `try version.major()`. A function with `async` is called like any other. One that
   takes any type at all cannot be called. Write a small `.rs` file beside the program that does it. It can use the crates in
-  `packages.lid`: `import size_of from rust "web.rs" for Shop`.
+  `project.lid`: `import size_of from rust "web.rs" for Shop`.
 - **A Go type** keeps its functions too. A struct is made with its fields, and `set_name`
   changes one. All Go packages of a program share their values, and run together: where one
   has `access Network`, none is sealed. A generic function, or one that takes an interface, cannot be

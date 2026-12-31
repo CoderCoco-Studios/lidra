@@ -43,10 +43,10 @@ words, appear in the terminal that started it. A plain `lidra run` on a Linux co
 
 ## Name, icon and reasons
 
-`packages.lid` says who the app is. A window uses the same lines.
+`project.lid` says who the app is. A window uses the same lines.
 
 ```
-packages for Todo
+project Todo
   app "com.example.todo" 1.2.0
     name "To do"
     icon "art/icon.png"

@@ -26,6 +26,7 @@ c dup 2.2.5
 c dup2 2.2.5
 c environ 2.2.5 data
 c exit 2.2.5
+c fallocate 2.10
 c fchmod 2.2.5
 c fclose 2.2.5
 c fcntl 2.2.5
@@ -49,6 +50,7 @@ c getc 2.2.5
 c getcwd 2.2.5
 c getenv 2.2.5
 c getpid 2.2.5
+c getrlimit 2.2.5
 c getsockname 2.2.5
 c gmtime_r 2.2.5
 c ioctl 2.2.5
@@ -68,6 +70,9 @@ c memrchr 2.2.5
 c memset 2.2.5
 c mkdir 2.2.5
 c mkstemp 2.2.5
+c mmap 2.2.5
+c mremap 2.2.5
+c munmap 2.2.5
 c open 2.2.5
 c opendir 2.2.5
 c pipe 2.2.5
@@ -164,6 +169,7 @@ pthread pthread_create 2.2.5
 pthread pthread_detach 2.2.5
 pthread pthread_join 2.2.5
 pthread pthread_mutex_trylock 2.2.5
+pthread pthread_once 2.2.5
 pthread pthread_rwlock_destroy 2.2.5
 pthread pthread_rwlock_init 2.2.5
 pthread pthread_rwlock_rdlock 2.2.5

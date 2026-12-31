@@ -254,7 +254,7 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
     fs::copy(from, to).map(|_| ()).map_err(|why| format!("Lidra could not write {}: {why}", to.display()))
 }
 
-/// What `packages.lid` says about a package.
+/// What `project.lid` says about a package.
 pub struct About<'p> {
     pub version: &'p str,
     pub name: Option<&'p str>,

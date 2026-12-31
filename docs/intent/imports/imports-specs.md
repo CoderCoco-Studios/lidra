@@ -44,7 +44,7 @@ prefix: IMP
 ## Running
 
 - [x] **IMP-040**: Tasks shall be able to call one library at the same time, and each shall get the result of its own call.
-- [x] **IMP-041**: If a package that an import names has no line in `packages.lid`, then the checker shall reject the import and show the `lidra add` command for it.
+- [x] **IMP-041**: If a package that an import names has no line in `project.lid`, then the checker shall reject the import and show the `lidra add` command for it.
 - [x] **IMP-042**: `lidra build` shall list what another machine needs in order to run the program.
 
 ## Forms, streams and files beside the program
@@ -52,6 +52,6 @@ prefix: IMP
 - [x] **IMP-043**: Where a library's function has several forms, the tool shall write the shape of the first that fits the input names and types that the call gives.
 - [x] **IMP-044**: If a program needs a second form of a function, then the check shall say so and show a line that gives it a name of its own.
 - [x] **IMP-045**: The tool shall write an input that a library reads from as `Bytes`, and one that it writes to as `out`, whose content shall be the call's result.
-- [x] **IMP-046**: The tool shall import a file in the library's language that stands beside the program, for C, Rust, Go, Python, Java and JavaScript, and it shall use the packages of its language that `packages.lid` lists.
+- [x] **IMP-046**: The tool shall import a file in the library's language that stands beside the program, for C, Rust, Go, Python, Java and JavaScript, and it shall use the packages of its language that `project.lid` lists.
 - [x] **IMP-047**: A package that such a file uses shall count as imported.
 - [x] **IMP-048**: Where a held value of Python or Java came from another that has `freed by`, the helper shall call what frees the other only once the program has let go of both.

@@ -162,7 +162,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     fs::create_dir_all(folder.0.join("thing")).unwrap();
     folder.write("thing/go.mod", "module example.com/thing\n\ngo 1.24\n");
     folder.write("thing/thing.go", THING);
-    folder.write("packages.lid", "packages for Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
+    folder.write("project.lid", "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
     folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/thing\" for Try\n{says}\n{code}"));
     folder
 }
@@ -358,7 +358,7 @@ fn packages_share_one_bridge_and_go_brings_its_own_library() {
     has(&checked.out, "strings runs in a helper, since its import says access Network, and a sealed library has no way to the network. Nothing holds it to its access lines");
     has(&checked.out, "net/url runs in a helper, since the import of strings says access Network, and all Go packages run together");
     assert_eq!(folder.lidra(&["run", "try.lid"]).out, "lidra.dev abab\n");
-    assert!(!folder.0.join("packages.lid").exists());
+    assert!(!folder.0.join("project.lid").exists());
 }
 
 // @spec IMP-046, IMP-047
@@ -378,12 +378,12 @@ fn a_file_beside_the_program_can_use_a_package() {
 #[test]
 fn a_module_is_added_and_read() {
     let folder = folder("slugify", NETWORK, &main_of("terminal.print(try slugify(\"A B\"))"));
-    folder.write("packages.lid", "packages for Try\n");
+    folder.write("project.lid", "project Try\n");
     let said = folder.lidra(&["check", "try.lid"]).err;
-    has(&said, "try.lid:5:1: example.com/thing is not in packages.lid");
+    has(&said, "try.lid:5:1: example.com/thing is not in project.lid");
     let added = folder.lidra(&["add", "go", "example.com/thing", "from", "thing"]);
     assert_eq!((added.code, added.out.as_str()), (0, "Added example.com/thing 0.0.0.\n"), "{}", added.err);
-    assert_eq!(fs::read_to_string(folder.0.join("packages.lid")).unwrap(), "packages for Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
+    assert_eq!(fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
     assert_eq!(folder.lidra(&["run", "try.lid"]).out.lines().last(), Some("a-b"));
     has(&folder.lidra(&["guide", "go", "example.com/thing"]).out, "fn slugify(text: Text) -> Text");
 }
@@ -465,7 +465,7 @@ fn a_big_library_is_made_fast_only_for_lidra_build() {
 // @spec GO-015
 #[test]
 fn packages_give_each_other_their_values() {
-    let folder = Folder::with("packages.lid", "packages for Try\n");
+    let folder = Folder::with("project.lid", "project Try\n");
     folder.write("try.lid", format!("{TOP}
 import rect, new_rgba from go \"image\" for Try
 {NETWORK}

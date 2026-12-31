@@ -15,7 +15,13 @@ const THIS: &str = env!("CARGO_PKG_VERSION");
 
 /// Serves a folder on this machine for as long as the tests run, and gives its address.
 fn served(folder: &Path) -> String {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    served_at("127.0.0.1", folder)
+}
+
+/// The same at this address. A file whose name ends in `.to` says where the one without that
+/// is sent on to.
+fn served_at(host: &str, folder: &Path) -> String {
+    let listener = TcpListener::bind((host, 0)).unwrap();
     let address = format!("http://{}", listener.local_addr().unwrap());
     let folder = folder.to_path_buf();
     std::thread::spawn(move || {
@@ -24,6 +30,10 @@ fn served(folder: &Path) -> String {
             let asked = lines.next().unwrap().unwrap();
             while lines.next().is_some_and(|line| line.is_ok_and(|line| !line.is_empty())) {}
             let path = asked.split(' ').nth(1).unwrap().trim_start_matches('/').to_string();
+            if let Ok(to) = fs::read_to_string(folder.join(format!("{path}.to"))) {
+                let _ = write!(stream, "HTTP/1.1 302 Found\r\nLocation: {to}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                continue;
+            }
             let (status, body) = fs::read(folder.join(path)).map_or(("404 Not Found", vec![]), |body| ("200 OK", body));
             let _ = write!(stream, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
             let _ = stream.write_all(&body);
@@ -222,6 +232,75 @@ fn the_install_line_needs_no_curl_where_there_is_wget() {
     let ran = install_with(&folder, "/bin/sh", &path);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert_eq!(installed(&folder), "lidra 99.0.0\n");
+}
+
+/// A release whose list of downloads is at another address, on this machine but not by the
+/// name that may be asked without a certificate.
+#[cfg(target_os = "linux")]
+fn sent_on(host: &str) -> Folder {
+    let folder = release("99.0.0", "lidra 99.0.0");
+    fs::create_dir_all(folder.0.join("other")).unwrap();
+    fs::rename(folder.0.join("site/latest/download/newest.txt"), folder.0.join("other/newest.txt")).unwrap();
+    folder.write("site/latest/download/newest.txt.to", format!("{}/newest.txt", served_at(host, &folder.0.join("other"))));
+    folder
+}
+
+// @spec LINUX-033, SYS-047
+#[test]
+#[cfg(target_os = "linux")]
+fn wget_brings_nothing_from_where_it_must_not_be_sent() {
+    let folder = sent_on("127.0.0.2");
+    let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
+    let ran = install_with(&folder, "/bin/sh", &path);
+    assert_ne!(ran.code, 0);
+    assert!(ran.err.contains("sends on to an address that is not safe"), "{}", ran.err);
+    assert_eq!(fs::read_dir(folder.0.join("home")).unwrap().count(), 0);
+    let ran = upgrade_with(&folder, &path);
+    assert_ne!(ran.code, 0);
+    assert!(ran.err.contains("which is not safe"), "{}", ran.err);
+    stays(&folder);
+}
+
+// @spec LINUX-033
+#[test]
+#[cfg(target_os = "linux")]
+fn wget_is_enough_where_it_is_sent_on_safely() {
+    let folder = sent_on("127.0.0.1");
+    let path = small_system(&folder, std::env::consts::ARCH, &["wget"]);
+    let ran = install_with(&folder, "/bin/sh", &path);
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+    assert_eq!(installed(&folder), "lidra 99.0.0\n");
+    let ran = upgrade_with(&folder, &path);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(version(&folder), "lidra 99.0.0\n");
+}
+
+// @spec LINUX-033
+#[test]
+#[cfg(target_os = "linux")]
+fn a_wget_that_may_not_check_certificates_is_not_used() {
+    use std::os::unix::fs::PermissionsExt;
+    if Path::new("/etc/alpine-release").exists() {
+        return;
+    }
+    let folder = release("99.0.0", "lidra 99.0.0");
+    let path = small_system(&folder, std::env::consts::ARCH, &[]);
+    folder.write("small/wget", "#!/bin/sh\necho \"wget: unrecognized option\" >&2\nexit 1\n");
+    fs::set_permissions(folder.0.join("small/wget"), fs::Permissions::from_mode(0o755)).unwrap();
+    let ran = install_with(&folder, "/bin/sh", &path);
+    assert_ne!(ran.code, 0);
+    assert_eq!(ran.err, "Installing Lidra needs curl. Install it, and try again.\n");
+    let ran = upgrade_with(&folder, &path);
+    assert_ne!(ran.code, 0);
+    assert!(ran.err.contains("try: install curl"), "{}", ran.err);
+    stays(&folder);
+}
+
+/// Upgrades on a machine that has only the programs in `path`.
+#[cfg(target_os = "linux")]
+fn upgrade_with(folder: &Folder, path: &str) -> Ran {
+    let from = served(&folder.0.join("site"));
+    ran(Command::new(folder.0.join("bin").join(TOOL)).arg("upgrade").env("LIDRA_FROM", from).env("PATH", path))
 }
 
 #[cfg(target_os = "linux")]

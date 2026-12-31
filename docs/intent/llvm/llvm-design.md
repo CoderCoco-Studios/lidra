@@ -32,7 +32,7 @@ flowchart LR
 - **What programs are linked with.** On Linux that is [a C library, or the names in the system's own](../linux/linux-design.md).
   For Windows and WebAssembly it is the small libraries of MinGW and WASI. No SDK has to be installed.
 
-On Linux the whole tool is 115 MB, or 39 MB as a download.
+On Linux the whole tool is 136 MB, or 43 MB as a download.
 
 LLVM runs in a process of its own, so the tool lives if LLVM ends badly. For tests it turns pieces of a big program into machine code side by side.
 

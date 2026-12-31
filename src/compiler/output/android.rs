@@ -547,7 +547,7 @@ pub fn run(workshop: Workshop, code: &Program, whole: &Whole, wanted: Option<&st
     Ok(code)
 }
 
-/// The app that a program is, as `packages.lid` says, or as it is tried without that.
+/// The app that a program is, as `project.lid` says, or as it is tried without that.
 // @spec PHONE-010
 pub fn app_of(app: Option<&App>, name: &str) -> App {
     let mut made = app.cloned().unwrap_or_else(|| App { identity: format!("lidra.trial.{}", name.to_lowercase()), version: "0.0.1".into(), ..App::default() });

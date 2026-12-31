@@ -24,6 +24,7 @@ else
   [ "$(sh -lc 'lidra version')" = "$newest" ]
 fi
 PATH="$HOME/.local/bin:$PATH"
+elsewhere=${3:+$(cd "$3" && pwd)}
 cp -r "$2" /tmp/samples
 cd /tmp/samples
 lidra version
@@ -45,8 +46,8 @@ grep -qE "reaches the network through libcurl|1 addresses did not answer" said.t
   exit 1
 }
 # What was built on another Linux, where there is something.
-if [ -n "${3:-}" ]; then
-  "$3/hello"
-  [ "$("$3/sums" '2 + 3 * (4 - 1)' | tail -1)" = 11 ]
+if [ -n "$elsewhere" ]; then
+  "$elsewhere/hello"
+  [ "$("$elsewhere/sums" '2 + 3 * (4 - 1)' | tail -1)" = 11 ]
 fi
 lidra upgrade

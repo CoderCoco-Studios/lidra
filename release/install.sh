@@ -1,7 +1,7 @@
 #!/bin/sh
 # Puts Lidra in ~/.local/bin, or in the folder that LIDRA_TO names. It needs no administrator.
 # docs/intent/systems/systems-design.md
-# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055, LINUX-030, LINUX-031
+# @spec SYS-040, SYS-046, SYS-047, SYS-054, SYS-055, LINUX-030, LINUX-031, LINUX-033
 set -eu
 
 stop() {
@@ -21,21 +21,27 @@ install_lidra() {
   esac
   # A 32-bit system on such a chip cannot start it.
   [ "$(getconf LONG_BIT 2>/dev/null || echo 64)" = 64 ] || stop "This is a 32-bit system, and Lidra needs one of 64 bits."
-  # A small system may have only wget, which takes whatever the address says.
-  if command -v curl >/dev/null || ! command -v wget >/dev/null; then with=curl; else with=wget; fi
+  # A small system may have only wget. BusyBox's own asks for no certificate, but Alpine has
+  # that done by another program, which does.
+  with=curl
+  if ! command -v curl >/dev/null && command -v wget >/dev/null; then
+    if [ -f /etc/alpine-release ] || wget --version 2>/dev/null | grep -q "GNU Wget"; then with=wget; fi
+  fi
   for tool in $with tar gzip sha256sum; do
     command -v "$tool" >/dev/null || stop "Installing Lidra needs $tool. Install it, and try again."
   done
   case $from in
-    http://127.0.0.1:* | http://localhost:*) ways='=http,https' ;;
-    *) ways='=https' ;;
+    http://127.0.0.1:* | http://localhost:*) ways='=http,https' safe='https://|http://127\.0\.0\.1:|http://localhost:' ;;
+    *) ways='=https' safe='https://' ;;
   esac
   fetch() {
     if [ $with = wget ]; then
-      case $1 in
-        https://* | http://127.0.0.1:* | http://localhost:*) wget -q -O "$2" "$1" && return ;;
-      esac
-      stop "Lidra could not be fetched from $1."
+      printf '%s\n' "$1" | grep -qE "^($safe)" || stop "Lidra could not be fetched from $1, which is no https address."
+      wget -S -O "$2" "$1" 2>"$beside/said" || stop "Lidra could not be fetched from $1."
+      # It goes wherever an answer sends it, so its way is looked at before anything uses what came.
+      if grep -q "validation not implemented" "$beside/said"; then stop "The wget of this machine does not check who answers. Install curl, and try again."; fi
+      if sed -n 's/^ *[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' "$beside/said" | grep -qvE "^(/|$safe)"; then stop "$1 sends on to an address that is not safe. Nothing was installed."; fi
+      return
     fi
     curl -fsSL --proto "$ways" --proto-redir "$ways" --retry 3 -o "$2" -- "$1" || stop "Lidra could not be fetched from $1."
   }

@@ -51,7 +51,10 @@ static void system_random(void *to, int64_t size) {
     long got = file < 0 ? syscall(GETRANDOM, (char *)to + at, (size_t)(size - at), 0) : read(file, (char *)to + at, size - at);
     if (got > 0) at += got;
     else if (got < 0 && errno == EINTR) continue;
-    else if (file >= 0 || (file = open("/dev/urandom", O_RDONLY | O_CLOEXEC)) < 0) bug(running, "the system gives no random numbers", "");
+    else if (file >= 0 || (file = open("/dev/urandom", O_RDONLY | O_CLOEXEC)) < 0) {
+      if (file >= 0) close(file);
+      bug(running, "the system gives no random numbers", "");
+    }
   }
   if (file >= 0) close(file);
 #else

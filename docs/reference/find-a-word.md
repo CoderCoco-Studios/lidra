@@ -14,6 +14,7 @@ Every word of the language, from A to Z.
 | `as` | Gives an import or an error another name | `import Order as OldOrder from Archive` |
 | `asking` | Tests the tools an app gives to AI agents | `test asking [add("Emma")] shows ["Emma"]` |
 | `break` | Leaves a loop | `break` |
+| `builds` | Lists what `lidra build` makes, in `project.lid` | `builds native, page` |
 | `bug` | Says something can’t happen | `else bug "Never empty."` |
 | `choice` | A decision, and what lost | `choice in_order "..."` |
 | `const` | A name that never changes | `const tea = 2.50` |
@@ -51,7 +52,7 @@ Every word of the language, from A to Z.
 | `None`, `Some` | Missing, and there | `Some("note")` |
 | `on` | Where an app runs | `app Helper for Helper on terminal` |
 | `own` | Your correction to a library’s types | `own "It gives back a list."` |
-| `packages for` | Starts the package file | `packages for Shop` |
+| `project` | Starts the project's file | `project Shop` |
 | `Pool`, `Ref` | Let things point at each other | `Pool<Station>`, `Ref<Station>` |
 | `Queue` | Hands things from one job to another | `Queue(limit: 10)` |
 | `Recording` | The saved answers of a real service, for a test | `Recording(name: "bank", at: "https://...")` |

@@ -10,8 +10,8 @@ Design: [called-design.md](called-design.md). `[x]` implemented, `[ ]` to do, `[
 - [x] **CALLED-004**: If an exported function of the library is given access or uses a library that may reach outside, then the JavaScript package shall hold a native add-on for Node.
 - [x] **CALLED-005**: `lidra check` shall say which of the two a library with an `exports js` line gets, and name the line that decides it.
 - [x] **CALLED-006**: When `lidra export` runs on another system over the same folder, the tool shall add that system's native library, keep those that are there, and name each that is from another version of the library.
-- [x] **CALLED-007**: Where `packages.lid` has `version` and `exports` lines, the package shall have that version and that name, and otherwise 0.1.0 and the module's name.
-- [x] **CALLED-008**: Where `packages.lid` has an `exports` line for a language, `lidra check` shall refuse what cannot be exported to it.
+- [x] **CALLED-007**: Where `project.lid` has `version` and `exports` lines, the package shall have that version and that name, and otherwise 0.1.0 and the module's name.
+- [x] **CALLED-008**: Where `project.lid` has an `exports` line for a language, `lidra check` shall refuse what cannot be exported to it.
 - [x] **CALLED-009**: If an exported function cannot cross, then `lidra export` shall name the function, what is in the way and what to write instead.
 - [x] **CALLED-010**: After writing a package, where its language is installed, the tool shall send awkward values of each exported type through the package and back, and fail if one differs.
 - [x] **CALLED-011**: Where the package's language is not installed, the tool shall say that the package was not tried.

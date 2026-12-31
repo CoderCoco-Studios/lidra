@@ -44,6 +44,7 @@ exit
 exp
 exp2
 expf
+fallocate
 fchmod
 fclose
 fcntl
@@ -75,6 +76,7 @@ getcwd
 getentropy
 getenv
 getpid
+getrlimit
 getsockname
 gmtime_r
 htonl
@@ -102,6 +104,9 @@ memrchr
 memset
 mkdir
 mkstemp
+mmap
+mremap
+munmap
 nearbyint
 ntohs
 open
@@ -143,6 +148,7 @@ pthread_mutex_init
 pthread_mutex_lock
 pthread_mutex_trylock
 pthread_mutex_unlock
+pthread_once
 pthread_rwlock_destroy
 pthread_rwlock_init
 pthread_rwlock_rdlock

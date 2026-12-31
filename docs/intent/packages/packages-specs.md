@@ -3,8 +3,8 @@ prefix: PKG
 ---
 # Packages Specs
 
-- [x] **PKG-001**: The tool shall read a program's packages from `packages.lid` beside it: for each its language, name, exact version, and for C its source.
-- [x] **PKG-002**: If an import names a package that `packages.lid` lacks, or `packages.lid` has a package that no import names, then the checker shall reject it.
+- [x] **PKG-001**: The tool shall read a program's packages from `project.lid` beside it: for each its language, name, exact version, and for C its source.
+- [x] **PKG-002**: If an import names a package that `project.lid` lacks, or `project.lid` has a package that no import names, then the checker shall reject it.
 - [x] **PKG-003**: The checker shall accept imports of a language's own standard modules without a line.
 - [x] **PKG-004**: `lidra add` with a language and a name shall write the package's line with its newest version, or the one given, and fetch it.
 - [x] **PKG-005**: `lidra remove` shall take a package's line and whatever only it needed out of both files.
@@ -17,7 +17,7 @@ prefix: PKG
 - [x] **PKG-012**: If a language's installer or compiler is missing, then the tool shall name it and say how to install it.
 - [x] **PKG-013**: `lidra intent` shall list each package with the goals that its imports serve, and mark those with `scripts`.
 - [x] **PKG-014**: The tool shall keep fetched packages once for the machine, outside the program's folder.
-- [x] **PKG-020**: The tool shall read `needs` lines from `packages.lid`, each with a runtime, its lowest version and, where given, `exactly`.
+- [x] **PKG-020**: The tool shall read `needs` lines from `project.lid`, each with a runtime, its lowest version and, where given, `exactly`.
 - [x] **PKG-021**: When `lidra add` adds the first package of a language that needs a runtime, it shall write a `needs` line with the version on the machine.
 - [x] **PKG-022**: While building, the tool shall work out from the calls reachable from `main` which runtimes the program needs, and the built program shall look for and start only those.
 - [x] **PKG-023**: If a needed runtime is not on the machine, then the program shall end with exit code 1 before `main` begins, naming the runtime, the version needed and how to install it.
@@ -33,3 +33,12 @@ prefix: PKG
 - [x] **PKG-033**: If something fetched has a link that leads out of its own folder, then the tool shall refuse it and name the link.
 - [x] **PKG-034**: Where a Rust or Python package's line has `features`, the tool shall fetch and build the package with those optional parts.
 - [x] **PKG-035**: The tool shall fetch Rust packages with Cargo, Go packages with go, Python packages with uv or pip, and Java packages with Maven, and `packages.lock` shall hold each package that they need in turn.
+- [x] **PKG-040**: When `lidra build` is given a program and no flag that names a kind of build, the tool shall make everything that the program's `builds` line lists, or a program for this computer where there is no such line.
+- [x] **PKG-041**: When `lidra build` is given `--native`, `--page`, `--wasm` or `--android`, the tool shall make only that, whatever the `builds` line lists.
+- [x] **PKG-042**: If anything in the `builds` line that this computer can build cannot be made, then `lidra build` shall say why and write nothing beside the program.
+- [x] **PKG-043**: Where the `builds` line names `linux`, `mac` or `windows`, `lidra build` shall make a native program if this computer's system is among them, and list the other systems as still to be built there.
+- [x] **PKG-044**: If nothing in the `builds` line can be built on this computer's system, then `lidra build` shall say so and exit with 1.
+- [x] **PKG-045**: If a `builds` line has `native` beside `linux`, `mac` or `windows`, then the checker shall reject it.
+- [x] **PKG-046**: Where the `builds` line lists `android`, `lidra check` shall refuse a program that cannot run on a phone or whose file has no `app` line.
+- [x] **PKG-047**: Where the `builds` line lists only `page`, `lidra run` shall open an app that lists no layer on `page`, unless `--on` or `LIDRA_ON` names another.
+- [x] **PKG-048**: When `lidra build` is given `--sign` or `--debug`, the tool shall make only the program for this computer.

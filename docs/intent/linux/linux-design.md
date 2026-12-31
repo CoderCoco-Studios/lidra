@@ -55,6 +55,8 @@ Built weather
 It uses Network, so it runs on Linux with glibc 2.17 or newer.
 ```
 
+One that the system's Clang links, with a library of C, Rust or Go, needs the C library of the machine that built it, or a newer one.
+
 **A program of the system** is linked with a list of the names in the C library, for the kind that the machine has. That kind is the one that `/bin/sh` asks for.
 With glibc it needs 2.17 or newer, with musl 1.2. A program that uses `Network` starts there, and says so where libcurl is older than 7.66, as on CentOS 7 and Debian 10.
 
@@ -70,7 +72,7 @@ A block of 1 MB or more comes from the system itself, which moves its pages when
 
 ## What the tool holds for it
 
-For its own chip, beside [what it held before](../llvm/llvm-design.md): the runtime for programs and for tests, each built once for glibc and once for musl; musl's static library; and mimalloc.
+For its own chip, beside [what it held before](../llvm/llvm-design.md): the runtime for programs and for tests, each built once for glibc and once for musl, with what shares big lists with Python, which a program switches on; musl's static library; and mimalloc.
 Both are under the MIT license, whose notice a program's author passes on. `NOTICES.md` says so.
 
 On ARM64 the runtime takes a `char` as signed, as on x64. It is built for ARMv8.0, with nothing that only newer chips have, and for pages of up to 64 KB. A Raspberry Pi 5 has pages of 16 KB.
@@ -78,6 +80,7 @@ On ARM64 the runtime takes a `char` as signed, as on x64. It is built for ARMv8.
 ## Getting it
 
 `install.sh` and `lidra upgrade` take `lidra-linux-x64.tar.gz` or `lidra-linux-arm64.tar.gz`, by the machine's chip. The install script needs only what BusyBox has, and `curl` or `wget`.
+`wget` serves where it is GNU's or Alpine's, since the one that BusyBox itself brings checks no certificate. It cannot be told to refuse an answer that sends it on to plain `http`, so its record of the way is read before anything uses what came.
 On a chip without a download, 32-bit ARM included, it says so and stops.
 
 ## How it is tested

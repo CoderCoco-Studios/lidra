@@ -535,10 +535,10 @@ Lidra’s apps were tried on a simulated phone, not on a real one yet.
 
 ### Its name and icon
 
-To hand your app out, add these lines to `packages.lid`. To try it, you don’t need them.
+To hand your app out, add these lines to `project.lid`. To try it, you don’t need them.
 
 ```
-packages for Todo
+project Todo
   app "com.example.todo" 1.2.0
     name "To do"
     icon "art/icon.png"
@@ -778,10 +778,10 @@ export import view CameraView(
 
 **Limits:**
 
-- The two packages aren’t on GitHub yet. Until then, copy their folders from Lidra’s own `packages` folder, and name the folder in your `packages.lid`:
+- The two packages aren’t on GitHub yet. Until then, copy their folders from Lidra’s own `packages` folder, and name the folder in your `project.lid`:
 
 ```
-packages for Photos
+project Photos
   lidra "codercoco-studios/camera" 1.0.0 from "packages/camera"
 ```
 

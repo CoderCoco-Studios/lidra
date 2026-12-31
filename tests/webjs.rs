@@ -116,7 +116,7 @@ fn main(screen: Screen, clock: Clock) {
 /// A folder with the library `shout`, made of this code, and its typings.
 fn shout(library: &str, typings: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"shout\" 1.0.0 from \"shout\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"shout\" 1.0.0 from \"shout\"\n");
     fs::create_dir(folder.0.join("shout")).unwrap();
     folder.write("shout/package.json", r#"{"name":"shout","version":"1.0.0","type":"module","exports":"./index.js"}"#);
     folder.write("shout/index.js", library);
@@ -591,7 +591,7 @@ fn packages_share_what_they_both_need_and_keep_their_names() {
         folder.write(&format!("{name}/package.json"), format!(r#"{{"name":"{name}","version":"1.0.0","type":"{kind}","exports":"./index.js"}}"#));
         folder.write(&format!("{name}/index.js"), code.replace("const { Kind } = require('kind-of-other');\n", ""));
     }
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"kind\" 1.0.0 from \"kind\"\n  js \"other\" 1.0.0 from \"other\"\n  js \"shout\" 1.0.0 from \"shout\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"kind\" 1.0.0 from \"kind\"\n  js \"other\" 1.0.0 from \"other\"\n  js \"shout\" 1.0.0 from \"shout\"\n");
     folder.write("typings/other.js.types.lid", "typings for js \"other\"\n\nfn grumble() -> Text\n");
     folder.write("typings/kind.js.types.lid", "typings for js \"kind\"\n\ntype Kind\n\nfn Kind(of: Text) -> Kind\n");
     let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
@@ -653,7 +653,7 @@ type Card freed by drop_it
 fn shown(imports: &str, tried: &str) -> Folder {
     let folder = shout(SHOWN, SHOWN_TYPINGS);
     if !imports.contains("\"shout\"") {
-        fs::remove_file(folder.0.join("packages.lid")).unwrap();
+        fs::remove_file(folder.0.join("project.lid")).unwrap();
     }
     folder.write("try.lid", whole(imports, tried));
     let checked = folder.lidra(&["check", "try.lid"]);
@@ -870,7 +870,7 @@ fn an_app_with_such_an_import_that_names_no_place_is_for_the_browser() {
 fn refused(imports: &str, tried: &str) -> String {
     let folder = shout(SHOWN, &SHOWN_TYPINGS.replace("fn seen() -> Text\n", "fn seen(by: fn(Text) -> Int) -> Text\n"));
     if !imports.contains("\"shout\"") {
-        fs::remove_file(folder.0.join("packages.lid")).unwrap();
+        fs::remove_file(folder.0.join("project.lid")).unwrap();
     }
     folder.write("try.lid", whole(imports, tried));
     let ran = folder.lidra(&["check", "try.lid"]);
@@ -906,7 +906,7 @@ fn a_library_for_the_page_needs_no_node() {
     assert_eq!(ran.code, 1, "{}", ran.out);
     has(&ran.err, "try.lid:7:1: shout needs Node's fs, which a web page does not have");
     folder.write("shout/index.js", SHOWN);
-    folder.write("packages.lid", "packages for Try\n  js \"shout\" 1.0.0 from \"shout\"\n");
+    folder.write("project.lid", "project Try\n  js \"shout\" 1.0.0 from \"shout\"\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     has(&ran.out, "native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");

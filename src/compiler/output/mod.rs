@@ -37,6 +37,8 @@ pub struct Program {
     pub lends: bool,
     /// What it uses that loads a library which only the system has.
     pub uses: Option<&'static str>,
+    /// Whether it is linked with libraries of C, Rust or Go, which the system's Clang does.
+    pub by_clang: bool,
 }
 
 impl Program {
@@ -77,7 +79,15 @@ impl Program {
     /// and the tool knows that well.
     // @spec LINUX-022
     pub fn needs(&self) -> Option<String> {
-        let held = self.ready.as_ref().and_then(|ready| ready.held).filter(|_| cfg!(target_os = "linux"))?;
+        if !cfg!(target_os = "linux") {
+            return None;
+        }
+        if self.by_clang {
+            let library = if llvm::inside::has_musl() { "musl" } else { "glibc" };
+            let uses = self.uses.map(|uses| format!("{uses} and ")).unwrap_or_default();
+            return Some(format!("It uses {uses}a library of C, Rust or Go, so it runs on Linux with the {library} of this machine or a newer one."));
+        }
+        let held = self.ready.as_ref()?.held?;
         let library = if held.is_musl() { "musl 1.2" } else { "glibc 2.17" };
         self.uses.map(|uses| format!("It uses {uses}, so it runs on Linux with {library} or newer."))
     }

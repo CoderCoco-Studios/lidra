@@ -17,8 +17,8 @@ impl Emitter<'_> {
     /// The runtime for programs such as this one.
     // @spec LLVM-020
     pub(super) fn ahead(&self, defines: &str, purpose: &Purpose, library: Library) -> Result<Ready, String> {
-        // It can have tasks, and a program that has none links nothing of theirs.
-        let defines = &format!("{defines}{TASKS}");
+        // It can have tasks and share lists, and a program without them links nothing of theirs.
+        let defines = &format!("{defines}{TASKS}{SHARES}");
         let purpose = Purpose { tasks: true, shows: None, ..purpose.clone() };
         let sections: String = self.written.runtime().collect::<BTreeSet<_>>().into_iter().collect();
         Ready::of(&[defines, if purpose.wasm { "wasm" } else { "" }, BASE, START, &sections], !self.libraries.linked().is_empty(), library, || {

@@ -934,7 +934,7 @@ static T_Option_Text far_outcome(far_waiting *call, int how, text *answer) {
 //// far_unlent
 /* Lets go of what no library has any more. */
 static void far_unlent(far_lent *it) {
-#if defined LIDRA_CALLED && defined SHARES && defined __linux__
+#if defined LIDRA_CALLED && defined WIDE_LISTS
   if (!it->of) wide_keep(it->run, -1);
   else drop(it->run);
 #else
@@ -979,7 +979,7 @@ static void far_forget_all(void) {
         *it = one->next;
         continue;
       }
-#if defined SHARES && defined __linux__
+#ifdef WIDE_LISTS
       if (one->of == this_call) one->of = 0, wide_keep(one->run, 1);
 #endif
       it = &one->next;

@@ -29,6 +29,7 @@ Design: [linux-design.md](linux-design.md). `[x]` implemented, `[ ]` to do, `[D]
 - [x] **LINUX-030**: The install line and `lidra upgrade` shall take the download for the machine's chip. If there is none, then they shall name the chip and change nothing.
 - [x] **LINUX-031**: The install line shall work on Alpine with no package added.
 - [x] **LINUX-032**: If the tool that was built for a release asks for any library of the system, then no release shall be made.
+- [x] **LINUX-033**: Where a machine has `wget` and no `curl`, the install line and `lidra upgrade` shall use it only if it checks certificates, and shall use nothing that came by way of an address that SYS-047 forbids.
 
 ## Limits
 

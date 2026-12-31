@@ -7,8 +7,8 @@ Design: [publishing-design.md](publishing-design.md). `[x]` implemented, `[ ]` t
 
 ## Making a package
 
-- [x] **PUB-001**: The tool shall read from `packages.lid` a `publishes` line with a package's name and version, and under it a `license` and any number of `module` lines.
-- [x] **PUB-002**: A package shall offer what is exported by the module that `packages for` names and by those of its `module` lines, and nothing else.
+- [x] **PUB-001**: The tool shall read from `project.lid` a `publishes` line with a package's name and version, and under it a `license` and any number of `module` lines.
+- [x] **PUB-002**: A package shall offer what is exported by the module that the `project` line names and by those of its `module` lines, and nothing else.
 - [x] **PUB-003**: If something that a package offers needs a type or an error that the package does not offer, then the checker shall reject it, naming it.
 - [x] **PUB-004**: If a folder with a `publishes` line holds an `app`, then the checker shall reject it.
 - [x] **PUB-005**: If a package needs a newer Lidra than the tool is, then the tool shall refuse the package and say which version it needs.

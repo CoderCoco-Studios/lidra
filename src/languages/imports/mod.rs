@@ -5,7 +5,7 @@
 pub mod libraries;
 /// Packages written in Lidra, pulled from the Git repositories that they live in.
 pub mod lidra;
-/// `packages.lid`: the packages of a program in other languages, their lock, and the runtimes they need.
+/// `project.lid`: the packages of a program in other languages, their lock, and the runtimes they need.
 pub mod packages;
 /// Writes the typings of libraries from their own types: asks what a library offers, and picks what the program's calls use of it.
 pub mod typer;

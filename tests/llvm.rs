@@ -133,6 +133,26 @@ fn nothing_has_to_be_installed() {
     assert_eq!(ran(&mut std::process::Command::new(folder.0.join("try"))).out, "42 1.5\n");
 }
 
+// @spec LLVM-001, PY-016, PY-019
+#[test]
+#[cfg(target_os = "linux")]
+fn lists_go_to_python_and_back_with_nothing_but_python_installed() {
+    if !HOLDS {
+        return;
+    }
+    let folder = Folder::new();
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
+    folder.write("tools.py", "def twice(all: list[float]) -> list[float]:\n    return [one * 2 for one in all]\n");
+    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\" for Try\n\nfn main(terminal: Terminal, files: Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n"));
+    let bin = folder.0.join("only-python");
+    fs::create_dir_all(&bin).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/python3", bin.join("python3")).unwrap();
+    let ran = ran(folder.command().args(["run", "try.lid"]).env("PATH", &bin));
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert!(ran.out.starts_with("20000 40000"), "{}", ran.out);
+    assert!(ran.out.contains("lidra-lists"), "{}", ran.out);
+}
+
 // @spec LLVM-003
 #[test]
 #[cfg(target_os = "linux")]

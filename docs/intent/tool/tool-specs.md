@@ -6,7 +6,7 @@ Design: [tool-design.md](tool-design.md).
 
 - [x] **TOOL-001**: When `lidra check` is given a file with no problems whose tests all pass, the tool shall print the number of goals, functions, actions if it is an app, and tests, say how many tests ran and how many were unchanged, and exit with 0.
 - [x] **TOOL-002**: When `lidra run` is given such a file with a `main`, the tool shall run it natively, pass its output through unchanged, and exit with the program's own exit code.
-- [x] **TOOL-003**: When `lidra build` is given such a file with a `main`, the tool shall write a native program beside the file, named without `.lid` (with `.exe` on Windows), that runs without `lidra` or Clang.
+- [x] **TOOL-003**: When `lidra build` makes a native program of such a file with a `main`, the tool shall write it beside the file, named without `.lid` (with `.exe` on Windows), that runs without `lidra` or Clang.
 - [x] **TOOL-004**: If a file has any problem or failing test, then `lidra run` and `lidra build` shall report it, run or write no program, and exit with 1.
 - [x] **TOOL-005**: If `lidra run` or `lidra build` is given a file with no `main`, then the tool shall say so and exit with 1.
 - [x] **TOOL-006**: The tool shall leave behind no files other than a built program and the `.lidra` folder, whether or not it succeeds.

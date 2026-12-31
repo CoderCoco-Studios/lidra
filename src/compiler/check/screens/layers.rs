@@ -100,8 +100,9 @@ pub fn lists_none(world: &crate::compiler::check::world::World) -> bool {
     world.trees[1].module.as_ref().is_none_or(|module| module.layers.is_empty())
 }
 
-/// Has an app that lists no layer list the one that `--on` asks for.
-// @spec WINDOW-032
+/// Has an app that lists no layer list the one that `--on` asks for, or the page where its
+/// project builds nothing else.
+// @spec WINDOW-032, PKG-047
 pub fn ask_for(trees: &mut [tree::File], given: &[String]) {
     let asked = match given {
         [on, native, window, ..] if on == "--on" && native == "native" && window == "window" => "native window",
