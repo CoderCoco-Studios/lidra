@@ -38,7 +38,8 @@ for part in linux asm asm-generic; do
   [ -d "$from" ] || from=/usr/include/$chip-linux-gnu/$part
   cp -rL "$from" "$to/include/"
 done
+# mimalloc asks the system for 4 MB at a time and not for 32, so that a program also runs where little is allowed.
 # shellcheck disable=SC2086
-clang $own -nostdlibinc -isystem "$to/include" -O3 -DNDEBUG -DMI_LIBC_MUSL=1 -DMI_SKIP_COLLECT_ON_EXIT=1 -fPIC -ftls-model=local-dynamic -ffunction-sections -fdata-sections \
+clang $own -nostdlibinc -isystem "$to/include" -O3 -DNDEBUG -DMI_LIBC_MUSL=1 -DMI_SKIP_COLLECT_ON_EXIT=1 -DMI_SEGMENT_SHIFT=22 -fPIC -ftls-model=local-dynamic -ffunction-sections -fdata-sections \
   -I"$work/mimalloc/include" -I"$work/mimalloc" -c "$here/musl/memory.c" -o "$to/lib/memory.o"
 cp "$builtins" "$to/lib/builtins.a"

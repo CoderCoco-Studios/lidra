@@ -468,7 +468,9 @@ impl<'w> Emitter<'w> {
         // @spec LLVM-020
         let glued = "#define GLUED\n";
         let uses = USES.iter().find(|(part, _)| order.iter().any(|name| name == part)).map(|(_, uses)| *uses);
-        let library = if uses.is_none() || crate::compiler::output::llvm::inside::has_musl() { Library::Musl } else { Library::Usual };
+        // The tests of memory stand before the system's allocator, which a static program has not.
+        let of_system = uses.is_some() || (cfg!(debug_assertions) && std::env::var_os("LIDRA_OF_SYSTEM").is_some());
+        let library = if !of_system || crate::compiler::output::llvm::inside::has_musl() { Library::Musl } else { Library::Usual };
         let ready = Some(&purpose).filter(|_| own == Around::default().own).and_then(|purpose| self.ahead(&format!("{glued}{defines}"), purpose, library).ok());
         if let Some(ready) = ready {
             let there = self.there(&order, &ready.holds);

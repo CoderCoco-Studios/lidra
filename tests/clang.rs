@@ -481,6 +481,9 @@ fn stopped(says: &str, name: &str) {
     let folder = slow();
     let code = "fn main(terminal: Terminal, clock: Clock) fails CError {\n  const work = fn() { try NAME() }\n  match clock.within(limit: 100.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n  }\n  terminal.print(\"{try overlap()}\")\n}\n".replace("NAME", name);
     folder.write("try.lid", format!("{TOP}\nimport {name}, overlap from c \"slow.c\" for Try\n{says}\n{code}"));
+    // How long the library takes to build says nothing.
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!(built.code, 0, "{}", built.err);
     let from = std::time::Instant::now();
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "too slow\n1\n", ""));

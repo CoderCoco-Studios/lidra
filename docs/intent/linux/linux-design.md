@@ -66,7 +66,7 @@ With glibc it needs 2.17 or newer, with musl 1.2. A program that uses `Network` 
 | The same in four tasks | 0.19 s | 2.4 s | 0.18 s |
 | A list of 30 million numbers | 0.16 s | 0.16 s | 0.17 s |
 
-A block of 1 MB or more comes from the system itself, which moves its pages when it grows. mimalloc alone copies it, and takes 0.28 s for the last row. A static program is about 120 KB larger.
+A block of 1 MB or more comes from the system itself, which moves its pages when it grows. mimalloc alone copies it, and takes 0.28 s for the last row. mimalloc asks for 4 MB at a time, not the 32 MB that it would, so that a program also runs where it may use little. A static program is about 120 KB larger.
 
 ## What the tool holds for it
 

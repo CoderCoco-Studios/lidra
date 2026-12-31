@@ -92,7 +92,7 @@ jobs:
       - name: What the tests need
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32 tmux gdb lldb maven \
+          sudo apt-get install -qy zlib1g-dev libzstd-dev clang lld wabt wasi-libc libclang-rt-dev-wasm32 tmux gdb lldb valgrind qemu-user-static maven \
             xvfb xdotool imagemagick libwebkitgtk-6.0-4 libgtk-4-1 gstreamer1.0-plugins-good at-spi2-core gir1.2-atspi-2.0 \
             fonts-liberation
           # Tests that measure what is shown need letters of a usual width.

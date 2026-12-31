@@ -79,3 +79,25 @@ fn running_and_building_decide_by_the_same_rule() {
     assert_eq!((run.code, run.err.as_str()), (0, ""));
     assert_eq!(loader(&folder.0.join("own")), None);
 }
+
+/// QEMU stands for a chip with no more than ARMv8.0, and for a system with other pages.
+// @spec LINUX-014
+#[cfg(target_arch = "aarch64")]
+#[test]
+fn an_old_chip_and_large_pages_run_a_program() {
+    if !HOLDS_MUSL {
+        return;
+    }
+    let code = format!(
+        "{TOP}fn main(terminal: Terminal) {{\n  const all = [1, 2, 3].map_together(fn(n) {{\n    var made: List<Text> = []\n    for at in 1 to 200000 {{ made = made.add(\"{{at}} {{n}}\") }}\n    made.count\n  }})\n  terminal.print(\"{{all}}\")\n}}\n"
+    );
+    let folder = Folder::with("try.lid", code);
+    let built = folder.lidra(&["build", "try.lid"]);
+    assert_eq!((built.code, built.err.as_str()), (0, ""));
+    let program = folder.0.join("try");
+    let usual = ran(&mut Command::new(&program));
+    for pages in ["4096", "16384", "65536"] {
+        let ran = ran(Command::new("qemu-aarch64-static").args(["-cpu", "cortex-a53", "-p", pages]).arg(&program));
+        assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, usual.out.as_str(), ""), "pages of {pages}");
+    }
+}
