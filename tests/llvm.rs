@@ -257,10 +257,19 @@ fn stopped(folder: &Folder, words: &[&str]) -> String {
     let settings = ["debuginfod enabled off", "breakpoint pending on", "detach-on-fork off", "schedule-multiple on"];
     let settings: String = settings.iter().map(|one| format!("set {one}\n")).collect();
     folder.write("looks.gdb", format!("{settings}break try.lid:{line}\nrun\n{LOOKS}"));
-    let mut gdb = std::process::Command::new("gdb");
-    gdb.args(["-q", "-nx", "-batch", "-x", "looks.gdb", "--args"]).args(words);
-    let ran = ran(gdb.current_dir(&folder.0).env("LIDRA_CACHE", env!("CARGO_TARGET_TMPDIR")));
-    ran.out + &ran.err
+    // Where one program starts just as another ends, GDB 15 now and then loses the news of the
+    // start, and waits for good. Then it begins anew.
+    for _ in 0..3 {
+        // Tests that passed before it was stuck would not run again.
+        let _ = fs::remove_dir_all(folder.0.join(".lidra"));
+        let mut gdb = std::process::Command::new("timeout");
+        gdb.args(["-k", "5", "60", "gdb", "-q", "-nx", "-batch", "-x", "looks.gdb", "--args"]).args(words);
+        let ran = ran(gdb.current_dir(&folder.0).env("LIDRA_CACHE", env!("CARGO_TARGET_TMPDIR")));
+        if ran.code != 124 {
+            return ran.out + &ran.err;
+        }
+    }
+    panic!("GDB was stuck three times");
 }
 
 #[cfg(target_os = "linux")]
