@@ -97,23 +97,16 @@ dap.configurations.lidra = {
 
 ## JetBrains IDEs
 
-:::warning
-These steps follow the plugin's documentation. Nobody has tried them with Lidra yet.
-:::
+From version 2025.3, install the plugin **LSP4IJ**, by Red Hat. The free features of the IDE are enough. Then add a run configuration:
 
-From version 2025.3, install the plugin **LSP4IJ**, by Red Hat. Then add a run configuration of the kind Debug Adapter Protocol:
+1. Choose **Run > Edit Configurations**, press **+** and choose **Debug Adapter Protocol**.
+2. Beside **Debug adapter**, press **New**. Under **Server**, give the name `Lidra` and the command `lidra debug --editor`.
+3. Under **Mappings**, add `*.lid` to the file name patterns, and press **OK**.
+4. Give the run configuration a name, such as `Debug this Lidra file`, and press **OK**.
 
-1. Under Server, give the command `lidra debug --editor`.
-2. Under Mappings, add the file name pattern `*.lid`.
-3. Under Configuration, choose the `.lid` file, and give this as the launch parameters:
+Open a `.lid` file, click beside a line's number to set a breakpoint, and press the **Debug** button. The launch parameters that the plugin fills in fit Lidra, and start the file that is open.
 
-```json
-{
-  "type": "lidra",
-  "request": "launch",
-  "program": "${file}"
-}
-```
+A program that asks a question does so in the **Terminal** tool window, which does not open by itself. The call stack marks the functions below `main` as `<invalid frame>`: they belong to Lidra's runtime and have no `.lid` file.
 
 ## What a launch may hold
 

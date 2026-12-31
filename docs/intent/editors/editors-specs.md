@@ -22,7 +22,7 @@ Design: [editors-design.md](editors-design.md). `[x]` implemented, `[ ]` to do, 
 ## Stopping and looking
 
 - [x] **EDITOR-020**: When a line of a `.lid` file has a breakpoint that the editor set by the file's whole path, the program shall stop there, from the first line that runs, whichever folder the tool was started in and also in an imported file.
-- [x] **EDITOR-021**: The editor shall get each value as Lidra writes it, with no address, from GDB and from LLDB.
+- [x] **EDITOR-021**: The editor shall get each value and the name of its type as Lidra writes them, with no address, from GDB and from LLDB.
 - [x] **EDITOR-022**: When a value is opened in the editor, a list or set shall show its first 1,000 items, a map its first 1,000 entries, a record, case or `Some` its parts, and any other value nothing.
 - [x] **EDITOR-023**: A value that is not there yet or was used for the last time shall say so in the editor, and open to nothing, except a number, `Decimal` or `Bool`, which may show what its place holds.
 - [x] **EDITOR-024**: The editor shall be told that functions of Lidra's runtime in the call stack matter less than those of the program.
@@ -36,6 +36,6 @@ Design: [editors-design.md](editors-design.md). `[x]` implemented, `[ ]` to do, 
 ## Editors
 
 - [x] **EDITOR-040**: The documentation shall give, for VS Code, JetBrains IDEs, Zed and Neovim, what to install and settings to copy, and say where nobody has tried them.
-- [ ] **EDITOR-043**: The settings for JetBrains IDEs shall have been tried in one.
+- [x] **EDITOR-043**: The settings for JetBrains IDEs shall have been tried in one.
 - [D] **EDITOR-041**: An extension for VS Code shall debug a `.lid` file with no settings, and color it.
 - [D] **EDITOR-042**: An editor shall be able to debug one test.

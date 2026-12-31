@@ -28,11 +28,12 @@ With `lidra debug --editor` as built, the settings of the [documentation](../../
 | VSCodium 1.143 (VS Code's open build), LLDB DAP 0.4.1 | GDB and LLDB | Yes | Yes, with LLDB | Yes |
 | Zed 1.33.0 | GDB | Yes | Yes | Yes |
 | Neovim 0.13.0, nvim-dap 0.8.0 | GDB and LLDB | Yes | Not tried | Yes |
+| IntelliJ IDEA 2025.3.4 without a subscription, LSP4IJ 0.31.2 | GDB | Yes | Yes | Yes |
 
 What they showed that a script had not:
 
 - VS Code brings its debug console to the front, over the terminal where the program asks. `internalConsoleOptions` stops that.
 - Zed goes on with `singleThread`, and the program's other threads then stood still for good.
+- IntelliJ shows each value's type, which GDB writes as `struct Item *`.
+- IntelliJ marks functions without a file as `<invalid frame>`, and leaves its terminal closed while the program asks there.
 - One `Text` without a value made GDB fail the whole list of variables.
-
-LSP4IJ was read, not run: it starts any command, for files by pattern. No JetBrains IDE could be had on the machine.

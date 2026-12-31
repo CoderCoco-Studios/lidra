@@ -57,6 +57,7 @@ old counts as not installed. With neither, the launch fails with the line that i
 |---|---|
 | A list opens to nothing in GDB, and to `count` and raw memory in LLDB | It opens to its items, a map to its entries, a record to its fields, and a number or `Decimal` to nothing |
 | LLDB writes an address before a value | The value alone |
+| The type of an `Item` is `struct Item *` in GDB and `Item *` in LLDB | `Item` |
 | A value that is gone opens to errors | It opens to nothing |
 | A long list has as many parts as it has items | The first 1,000 |
 | The call stack ends in functions of the runtime | They are marked as less important, which editors show in grey or fold |
@@ -130,8 +131,7 @@ The documentation has a page with the settings of all four, to copy.
 ## Open Questions & Future Decisions
 
 ### Not tried yet
-1. A JetBrains IDE. What LSP4IJ sends was read in its code and documentation.
-2. macOS and Windows, and a terminal on Windows.
+1. macOS and Windows, and a terminal on Windows.
 
 ### Deferred
 1. Debugging one test.

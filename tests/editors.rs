@@ -404,6 +404,10 @@ fn an_editor_stops_at_a_line_and_opens_values() {
         ] {
             assert!(said.iter().any(|said| said == wanted), "{debugger}: wanted {wanted} in {said:#?}");
         }
+        for (name, of) in [("items", "List<Item>"), ("stock", "Map<Text, Int>"), ("note", "Option<Text>"), ("sum", "Decimal")] {
+            let value = values.iter().find(|value| text(value, "name") == name).unwrap();
+            assert_eq!(text(value, "type"), of, "{debugger}: {name}");
+        }
         // The list was used for the last time above.
         assert!(said.iter().any(|said| said == "items = <no value here: not there yet, or used for the last time above>"), "{debugger}: {said:#?}");
         let values = editor.values(&places[1]);

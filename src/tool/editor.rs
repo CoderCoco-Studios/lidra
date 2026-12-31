@@ -727,9 +727,9 @@ fn as_lidra(command: &str, body: Data) -> Data {
             Data::Fields(fields)
         }
         "stackTrace" => each(body, "stackFrames", frame),
-        "variables" => each(body, "variables", |value| without_address(without_letters(value), "value")),
-        "evaluate" => without_address(without_letters(body), "result"),
-        "setVariable" | "setExpression" => without_address(body, "value"),
+        "variables" => each(body, "variables", |value| without_address(with_lidras_type(without_letters(value)), "value")),
+        "evaluate" => without_address(with_lidras_type(without_letters(body)), "result"),
+        "setVariable" | "setExpression" => without_address(with_lidras_type(body), "value"),
         _ => body,
     }
 }
@@ -751,6 +751,15 @@ fn frame(mut frame: Data) -> Data {
 // @spec EDITOR-022
 fn without_letters(value: Data) -> Data {
     if text(&value, "type") == "Text" { with(value, "variablesReference", number("0")) } else { value }
+}
+
+/// GDB calls an `Item` a `struct Item *` and LLDB an `Item *`, since it stands somewhere else.
+// @spec EDITOR-021
+fn with_lidras_type(value: Data) -> Data {
+    let written = text(&value, "type");
+    let name = ["struct ", "union ", "enum "].iter().find_map(|kind| written.strip_prefix(kind)).unwrap_or(written);
+    let name = name.trim_end_matches('*').trim_end();
+    if name.is_empty() || name == written { value.clone() } else { with(value.clone(), "type", Data::words(name)) }
 }
 
 /// LLDB writes `0x00005555 "Tea"` where Lidra writes `"Tea"`.
