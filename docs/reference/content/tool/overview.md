@@ -29,6 +29,7 @@ Most commands take one Lidra file: the file that holds the program's `main`, or 
 | `lidra run file.lid` | Checks the file, then runs the program | [lidra run](run.md) |
 | `lidra build file.lid` | Checks the file, then writes a program beside it | [lidra build](build.md) |
 | `lidra debug file.lid` | Runs the program in GDB or LLDB | [lidra debug](debug.md) |
+| `lidra debug --editor` | The same, for an editor that starts it | [Debugging in an editor](debug-editor.md) |
 | `lidra export file.lid js` | Writes a package for another language to call | [lidra export](export.md) |
 | `lidra draw file.lid` | Prints the app's first screen in rows of characters | [lidra draw](draw.md) |
 | `lidra intent file.lid` | Shows the goals, rules and choices, and the code and tests behind them | [lidra intent](intent.md) |

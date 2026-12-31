@@ -46,7 +46,7 @@ impl Debug {
     }
 
     fn file(&mut self, at: usize) -> usize {
-        let whole = std::path::absolute(&self.shows.files[at]).unwrap_or_else(|_| self.shows.files[at].clone().into());
+        let whole = std::path::absolute(&self.shows.files[at]).unwrap_or_else(|_| self.shows.files[at].clone());
         let part = |part: Option<&std::ffi::OsStr>| quoted(part.unwrap_or_default().to_string_lossy().as_bytes());
         let (name, folder) = (part(whole.file_name()), part(whole.parent().map(|folder| folder.as_os_str())));
         self.shared(format!("!DIFile(filename: \"{name}\", directory: \"{folder}\")"))

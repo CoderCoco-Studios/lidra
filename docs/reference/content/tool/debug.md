@@ -7,6 +7,7 @@ summary: Reference for lidra debug, which runs a program in GDB or LLDB so that 
 
 ```console
 $ lidra debug <file>.lid [<words>...]
+$ lidra debug --editor
 ```
 
 ## Description
@@ -46,7 +47,7 @@ With LLDB, the tool reads the whole input first and gives it to the debugger as 
 
 ### In an editor
 
-An editor's own debugger works on a program built with `lidra build file.lid --debug`. It shows places and the parts of a record. The views that write whole values as Lidra does are loaded only by `lidra debug`.
+`lidra debug --editor` is what an editor starts in place of a debugger. It speaks the Debug Adapter Protocol over standard input and output, builds the program that the editor names, and runs it in GDB or LLDB with Lidra's views. [Debugging in an editor](debug-editor.md) has the settings for VS Code, Zed, Neovim and JetBrains IDEs.
 
 ## Arguments
 
@@ -57,7 +58,11 @@ An editor's own debugger works on a program built with `lidra build file.lid --d
 
 ## Options
 
-`lidra debug` has no options of its own. Every word after the file's name goes to the program.
+| Option | Effect |
+| --- | --- |
+| `--editor` | Waits for an editor in place of a file's name. Words after it are passed over, since some editors add their own |
+
+Every word after a file's name goes to the program.
 
 ## Files it reads and writes
 
@@ -165,6 +170,7 @@ The `try:` line names the installer of the system: `xcode-select --install` on m
 
 ## See also
 
+- [Debugging in an editor](debug-editor.md)
 - [lidra run](run.md)
 - [lidra build](build.md)
 - [Evaluation, errors and bugs](../reference/evaluation.md)

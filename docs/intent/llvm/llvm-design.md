@@ -81,8 +81,8 @@ more than a tenth slower than through C.
 #1  main () at shop.lid:9
 ```
 
-A small file inside the tool, `views.py`, tells either debugger how Lidra writes them. An
-editor's debugger works too, after `lidra build --debug`, and shows a record's parts.
+A small file inside the tool, `views.py`, tells either debugger how Lidra writes them.
+[An editor](../editors/editors-design.md) shows the same through `lidra debug --editor`.
 
 `lidra run` and `lidra test` keep lines and names as well. `lidra build` leaves them out, to keep the file small. A text or list is let go after its
 last use, and the debugger then says so. LLVM moves the values of a program made fast, so `lidra debug` builds as for tests.

@@ -32,6 +32,7 @@ One folder per component design, below the [high-level design](../high-level-des
 | [called](called/called-design.md) | CALLED | Lidra libraries called from other languages: the packages that `lidra export` writes |
 | [carried](carried/carried-design.md) | CARRIED | Libraries in other languages that such a package brings along |
 | [llvm](llvm/llvm-design.md) | LLVM | Machine code without Clang: LLVM inside the tool, a runtime built once, debugging, and the code structure that this needs (approved, not built) |
+| [editors](editors/editors-design.md) | EDITOR | Debugging a Lidra program from VS Code, JetBrains IDEs, Zed and Neovim |
 | [packages](packages/packages-design.md) | PKG | The one file, lock and command for packages of every language |
 | [publishing](publishing/publishing-design.md) | PUB | Packages written in Lidra: sharing one, using one, version numbers, what it may do |
 | [systems](systems/systems-design.md) | SYS | Linux, macOS and Windows: what differs, getting Lidra, signing, how each is tested |

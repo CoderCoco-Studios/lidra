@@ -23,6 +23,7 @@ use crate::tool::add;
 use crate::tool::breaks;
 use crate::tool::changed;
 use crate::tool::cover;
+use crate::tool::editor;
 use crate::tool::mcp;
 use crate::tool::options;
 use crate::tool::prove;
@@ -77,6 +78,8 @@ lidra run file.lid     checks the file, then runs the program, which is given an
                          after that name, and --phone name after phone says which)
 lidra debug file.lid   runs the program in GDB or LLDB, which then stops at its lines
                          and shows its values; words after the name are for it
+lidra debug --editor   does the same for VS Code, Zed, Neovim and other editors, which
+                         start it themselves
 lidra build file.lid   checks the file, then writes beside it what the builds line in
                          project.lid lists, or a program for this computer
     --native             writes only a program for this computer
@@ -149,6 +152,8 @@ pub enum Command {
     Debugged,
     /// The same, run in a debugger.
     Debug,
+    /// The same, kept for a debugger that an editor asks for.
+    DebugInEditor,
     Intent,
     Draw { columns: u32, rows: u32 },
     Record,
@@ -303,7 +308,7 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
             say(&(intent::intent(&checked, &tested.every, &places::missed(&checked, emitter.counted(), &tested.seen)) + &libraries.intent(&checked, &files)));
             return Ok(0);
         }
-        Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Export(_) | Command::Draw { .. } | Command::Record | Command::Speed => {}
+        Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::DebugInEditor | Command::Export(_) | Command::Draw { .. } | Command::Record | Command::Speed => {}
     }
     let warnings = without.iter().map(|(span, what)| Problem::new(*span, format!("warning: {what}"))).collect();
     eprint!("{}", show(&files, warnings, &purposes));
@@ -333,7 +338,7 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
         return builds::shown(&checked, &libraries, workshop, &code, path);
     }
     // @spec LLVM-032
-    let quick = command == Command::Debug || build::debugged();
+    let quick = matches!(command, Command::Debug | Command::DebugInEditor) || build::debugged();
     emitter.shows = Some(if quick { build::Speed::OfTheBuild } else { build::Speed::OfTheProgram });
     let code = builds::program(&mut emitter, &workshop)?;
     builds::run(&command, given, &checked, workshop, &code, drawn)
@@ -431,6 +436,15 @@ fn without_a_program(args: &[String]) -> Result<Option<u8>, Stop> {
             return Ok(Some(0));
         }
     }
+    // @spec EDITOR-001
+    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["debug", "--editor", ..] => return editor::serve().map(Some),
+        ["debug", editor::TERMINAL, folder] => {
+            editor::hold_terminal(Path::new(folder))?;
+            return Ok(Some(0));
+        }
+        _ => {}
+    }
     // @spec TYPING-031
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["typings"] => {
@@ -464,6 +478,7 @@ fn without_a_program(args: &[String]) -> Result<Option<u8>, Stop> {
 fn understand(args: &[String]) -> Result<(Command, &str, &[String]), Stop> {
     // @spec TOOL-007
     match args {
+        [debug, build, file] if debug == "debug" && build == editor::BUILD => return Ok((Command::DebugInEditor, file, &[])),
         [debug, file, given @ ..] if debug == "debug" && !file.starts_with("--") => return Ok((Command::Debug, file, given)),
         [run, file, given @ ..] if run == "run" && !file.starts_with("--") => return Ok((Command::Run, file, given)),
         [draw, file, sizes @ ..] if draw == "draw" && !file.starts_with("--") => {
@@ -512,7 +527,7 @@ fn understand(args: &[String]) -> Result<(Command, &str, &[String]), Stop> {
 
 // @spec TOOL-005
 fn missing_main(command: &Command, world: &world::World) -> Option<Problem> {
-    let needs_main = matches!(command, Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Draw { .. });
+    let needs_main = matches!(command, Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::DebugInEditor | Command::Draw { .. });
     if !needs_main || world.functions.iter().any(|function| function.name == "main" && function.file > 0) {
         return None;
     }

@@ -13,6 +13,7 @@ use crate::languages::imports::libraries;
 use crate::languages::imports::packages;
 use crate::languages::js::compiled;
 use crate::tool::debug;
+use crate::tool::editor;
 use crate::tool::serve;
 use crate::Stop;
 use super::command::Command;
@@ -174,7 +175,7 @@ fn for_this_machine(command: &Command, given: &[String], checked: &checker::Chec
     let controls = if cfg!(windows) && drawn && (asked || layers::chosen(&checked.world).contains(&"native window")) { Some(controls::controls()?) } else { None };
     workshop.1.extend(controls.iter().map(|controls| controls.linked.to_string_lossy().into_owned()));
     // LLVM would let go of values that a debugger may be asked for.
-    let how = if matches!(command, Command::Debugged | Command::Debug) || (*command == Command::Run && build::debugged()) { build::Speed::OfTheBuild } else { build::Speed::OfTheProgram };
+    let how = if matches!(command, Command::Debugged | Command::Debug | Command::DebugInEditor) || (*command == Command::Run && build::debugged()) { build::Speed::OfTheBuild } else { build::Speed::OfTheProgram };
     let built = workshop.compile("program", code, how)?;
     Ok(Here { workshop, built, controls })
 }
@@ -187,6 +188,9 @@ pub fn run(command: &Command, given: &[String], checked: &checker::Checked, work
     }
     if *command == Command::Debug {
         return Ok(debug::debug(&workshop, &built, given)?);
+    }
+    if *command == Command::DebugInEditor {
+        return Ok(editor::keep(&workshop, &built, checked)?);
     }
     // @spec TOOL-007, TERM-003
     let (layer, given) = match given {

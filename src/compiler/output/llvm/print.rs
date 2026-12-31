@@ -1,6 +1,7 @@
 //! Writes one function of the steps in LLVM's form.
 
 use super::debug::Debug;
+use std::path::PathBuf;
 use super::heads::{Ty, OF_C};
 use super::kinds::{Kinds, Parts};
 use crate::compiler::steps::lower::Site;
@@ -33,8 +34,8 @@ impl Purpose {
 /// What a debugger is told of a program.
 #[derive(Clone)]
 pub struct Shows {
-    /// The names of the program's files.
-    pub files: Vec<String>,
+    /// Where the program's files are.
+    pub files: Vec<PathBuf>,
     /// Whether LLVM leaves the program as it is written, so that no value is ever missing.
     pub all: bool,
 }
@@ -1125,9 +1126,14 @@ impl Writer<'_, '_, '_> {
                     self.fill(&place, value);
                 }
                 if self.show(&name, &place) && value.is_none() {
-                    // Before it has a value, a debugger shows it as empty.
-                    let empty = self.empty(place.of.clone());
-                    self.store(&place, empty);
+                    // Before it has a value, a debugger shows that, or else that it is empty.
+                    match self.nothing(&place.of, NOT_YET) {
+                        Some(nothing) => self.put(format!("store {nothing}, ptr {}", place.at)),
+                        None => {
+                            let empty = self.empty(place.of.clone());
+                            self.store(&place, empty);
+                        }
+                    }
                 }
                 self.scopes.last_mut().expect("a function has lines").insert(name, place);
             }

@@ -470,7 +470,7 @@ impl<'w> Emitter<'w> {
         let lends = order.iter().any(|name| name == "lidra_lent");
         // Only a program whose tasks run pays for what they need.
         let tasks = has_tasks(&order);
-        let shows = self.shows.filter(|_| !self.in_wasm).map(|how| Shows { files: self.world.files.0.iter().map(|file| file.name.clone()).collect(), all: how == Speed::OfTheBuild });
+        let shows = self.shows.filter(|_| !self.in_wasm).map(|how| Shows { files: self.world.files.0.iter().map(|file| file.folder.join(std::path::Path::new(&file.name).file_name().unwrap_or_default())).collect(), all: how == Speed::OfTheBuild });
         let purpose = Purpose { tests: defines.contains("TESTS"), tasks, wasm: self.in_wasm, own: format!("{own}."), shows };
         // @spec LLVM-020
         let glued = "#define GLUED\n";

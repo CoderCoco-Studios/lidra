@@ -16,6 +16,8 @@ pub mod cover;
 pub mod debug;
 /// Compares two versions of a package written in Lidra: what those who use it would notice, and the lowest version number that says so.
 pub mod differ;
+/// `lidra debug --editor`: stands between an editor and GDB or LLDB, builds the program and shows its values as Lidra writes them.
+pub mod editor;
 /// `lidra guide`: the pages of the agent kit, the library's own words, and examples.
 pub mod guide;
 /// Gets a program ready to check: reads its file and every file it imports, with Lidra's own library.
