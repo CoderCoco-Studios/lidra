@@ -77,7 +77,7 @@ A release is a set of files on GitHub. The install scripts are among them, so no
 | `newest.txt` | The version, and a fingerprint (SHA-256) for each of the files above |
 | `install.sh`, `install.ps1` | The scripts behind the install lines |
 
-The tool for Linux is static, so that it starts on every distribution of its chip, whatever C library is there: a release is refused if the tool asks for any library of the system. Release 0.1.0 came before this. It has the x64 download only, and that tool needs glibc 2.34 or newer.
+The tool for Linux is static, so that it starts on every distribution of its chip, whatever C library is there: a release is refused if the tool asks for any library of the system.
 
 The text of a release starts with a summary of what is new for people who write Lidra. Under it, folded away, is every change: the changelog, made from the commits by `git-cliff` with the repository's `cliff.toml`. The changes stand in groups, in this order: Features, Bug Fixes, Refactoring, Performance, Documentation, Tests, Build System, Continuous Integration, Style, Chores, Other. Each line has the change's title and the first seven characters of its commit, and a change that breaks programs is marked `[**breaking**]`. If a change breaks programs, the summary says first which and what to do.
 

@@ -293,7 +293,7 @@ $ lidra upgrade
 
 If any step fails, the version you have stays, and the command says why. On Windows the old program is kept beside the new one as `lidra.old.exe` until the next upgrade, because Windows does not let a running program be deleted.
 
-There are downloads for Linux on x64 and on ARM64, and for Windows on x64. Release 0.1.0 has none for ARM64 yet. On another system the command says to build Lidra from its source. See [Install Lidra](../start/install.md).
+There are downloads for Linux on x64 and on ARM64, and for Windows on x64. On another system the command says to build Lidra from its source. See [Install Lidra](../start/install.md).
 
 Your programs are not touched. After an upgrade, every test runs once more, because the version of Lidra is part of what a remembered test is remembered under.
 

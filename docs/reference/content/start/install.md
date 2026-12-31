@@ -14,10 +14,6 @@ Lidra is one command-line tool, `lidra`. It holds the checker, the test runner, 
 
 The tool for Linux needs no particular C library, so it starts on a distribution with glibc, on one with musl such as Alpine, on an old one such as CentOS 7, and in an empty container. ARM64 means a 64-bit system on an ARM chip, such as a Raspberry Pi 3 or later, or an ARM server. What a built program needs is on [Linux, Windows and macOS](../platforms/systems.md#linux).
 
-:::note
-The newest release, 0.1.0, was made before this: it has a download for x64 only, and that one needs glibc 2.34 or newer. The download for ARM64 and the tool that starts on every distribution come with the next release. Until then, [build from source](#build-from-source) on such a system.
-:::
-
 ## Install on Linux
 
 Run the install line in a terminal:
@@ -45,15 +41,13 @@ The file is left alone when your shell looks in the folder already, and it holds
 
 Open a new terminal afterward. The script also prints a line that makes the current terminal find the tool.
 
-The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. `tar`, `gzip` and `sha256sum` are part of BusyBox. From the next release on, `wget` can take the place of `curl`.
+The script needs `curl`, `tar`, `gzip` and `sha256sum`, and says which one is missing. `tar`, `gzip` and `sha256sum` are part of BusyBox. `wget` can take the place of `curl`.
 
 Where a machine has `wget` and no `curl`, as Alpine does before any package is added, the script fetches with `wget`, if it is GNU's or Alpine's. The `wget` that BusyBox itself brings checks no certificate, so the script does not use it and asks for `curl`. The install line itself is then started with `wget` too:
 
 ```sh
 wget -qO- https://github.com/CoderCoco-Studios/lidra/releases/latest/download/install.sh | sh
 ```
-
-The script of release 0.1.0 fetches with `curl` only. The line with `wget` works from the next release on.
 
 On a chip that has no download, 32-bit x86 and 32-bit ARM included, the script names the system and the chip and changes nothing. On a 32-bit system that runs on an x64 or ARM64 chip it says that Lidra needs a system of 64 bits.
 
