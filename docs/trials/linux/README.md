@@ -36,5 +36,12 @@ In the same containers `links.lid`, which uses `Network`, was built by the stati
 
 ## Tests in Alpine
 
-The test programs, static too, ran in a container of Alpine with nothing installed but time zones: `examples`, `tool`, `linux`, `running`, `outside`, `saving`, `jobs`, `together`, `time`, `values`, `numbers`, `same` and `json`.
+The test programs, static too, ran in a container of Alpine that had time zones, Bash, Git and libcurl: `examples`, `tool`, `linux`, `running`, `outside`, `saving`, `jobs`, `together`, `time`, `values`, `numbers`, `same` and `json`.
 All passed, once `lidra draw` no longer asked for Clang.
+
+## ARM64
+
+GitHub's machine `ubuntu-24.04-arm`. Every group of tests passed, and the set for Alpine too. One fault came to light that x64 cannot show: a C `char` has no sign there, and letters such as ÷ took two columns in the terminal.
+A program with three tasks and 600,000 texts ran in QEMU as a Cortex-A53, which has ARMv8.0 alone, with pages of 4, 16 and 64 KB. No real Raspberry Pi was tried.
+
+The install line, the samples and programs built on another distribution worked on Alpine, Ubuntu 20.04 and 24.04, Debian 10 and 12, CentOS 7, AlmaLinux 9 and Fedora, on both chips.
