@@ -85,7 +85,9 @@ fn running_and_building_decide_by_the_same_rule() {
 #[cfg(target_arch = "aarch64")]
 #[test]
 fn an_old_chip_and_large_pages_run_a_program() {
-    if !HOLDS_MUSL {
+    // A static program is the same wherever it is built, and newer QEMUs, as on Alpine, stand
+    // for no other pages.
+    if !HOLDS_MUSL || has_musl() {
         return;
     }
     let code = format!(
