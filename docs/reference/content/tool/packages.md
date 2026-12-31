@@ -7,10 +7,6 @@ Four commands manage the packages that a program uses. `lidra add` and `lidra re
 
 These commands take no Lidra file. They work on the folder they are started in, and on [the project file](../packages/project-file.md) of that folder, `project.lid`.
 
-:::planned
-Lidra 0.2.0 reads and writes the project file under the name `packages.lid`. The output of the 0.2.0 tool on this page therefore says `packages.lid` where it names the file.
-:::
-
 ## Synopsis
 
 ```console
@@ -36,7 +32,7 @@ Adding a package does not make the program use it. An `import` does that, and `l
 
 ```console
 $ lidra check blog.lid
-packages.lid:3:3: nothing imports slugify
+project.lid:3:3: nothing imports slugify
     js "slugify" 1.6.9
     ^
   try: lidra remove js slugify
@@ -218,7 +214,7 @@ slugify is at its newest version, 1.6.9.
 $ lidra update js left-pad
 Fetching left-pad 1.3.0, slugify 1.6.9
 Updated left-pad from 1.2.0 to 1.3.0.
-packages.lid:3:3: nothing imports left-pad
+project.lid:3:3: nothing imports left-pad
     js "left-pad" 1.3.0
     ^
   try: lidra remove js left-pad
@@ -318,10 +314,10 @@ A search that finds packages lists each as `owner/repository version`, with the 
 
 ```console
 $ lidra add js slugify
-packages.lid has slugify 1.6.9 already.
+project.lid has slugify 1.6.9 already.
   try: lidra update js slugify
 $ lidra remove js left-pad
-packages.lid has no line for left-pad.
+project.lid has no line for left-pad.
 $ lidra add ruby rails
 ruby is no language that Lidra calls. It calls js, python, java, rust, go, c
 $ lidra add js no-such-package-lidra-docs
@@ -334,8 +330,8 @@ In a folder with no program:
 
 ```console
 $ lidra add js left-pad
-This folder has no packages.lid, and no one program to start it for.
-  try: write packages.lid with the line: packages for Shop
+This folder has no project.lid, and no one program to start it for.
+  try: write project.lid with the line: project Shop
 ```
 
 ## See also

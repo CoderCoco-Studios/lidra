@@ -97,7 +97,7 @@ fn rust(says: &str) -> Folder {
     fs::create_dir_all(folder.0.join("thing/src")).unwrap();
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
     folder.write("thing/src/lib.rs", RUST);
-    folder.write("packages.lid", "packages for Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
+    folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
     let code = "fn long(all: List<Text>, but: Text) -> List<Text> fails RustError {
   try picked(all: all, keep: fn(one) { one != but })
 }
@@ -170,7 +170,7 @@ func Picked(all []string, keep func(string) bool) string {
 	return strings.Join(made, \"-\")
 }
 ");
-    folder.write("packages.lid", "packages for Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
+    folder.write("project.lid", "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
     folder.write("try.lid", format!("{TOP}\nimport half, picked from go \"example.com/thing\" for Try\n\n{}", "fn main(t: Terminal) fails GoError {
   t.print(try picked(all: [\"a\", \"abc\", \"ab\"], keep: fn(one) { one != \"a\" }))
   match half(3) {
@@ -203,7 +203,7 @@ fn a_library_that_cannot_be_sealed_keeps_a_program_native() {
 /// A program with a library of Python, which one of its tests uses.
 fn python() -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs python 3.10\n");
+    folder.write("project.lid", "project Try\n  needs python 3.10\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/string.python.types.lid", "typings for python \"string\"\n\nfn capwords(s: Text) -> Text\n");
     folder.write("try.lid", format!("{TOP}\nimport capwords from python \"string\" for Try\n\nfn main(t: Terminal) fails PythonError {{ t.print(try capwords(\"a b\")) }}\n\ntest capwords(\"a b\") == \"A B\"\n\ntest \"a\".uppercase() == \"A\"\n"));

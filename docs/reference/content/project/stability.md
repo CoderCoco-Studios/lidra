@@ -1,6 +1,6 @@
 ---
 title: What works today
-summary: What Lidra 0.2.0 does on Linux and Windows, what it does not do yet, the two approved changes on the way, and what to expect before 1.0.
+summary: What Lidra 0.2.0 does on Linux and Windows, what it does not do yet, and what to expect before 1.0.
 ---
 
 Lidra 0.2.0 runs on Linux and on Windows 11, on ordinary 64-bit PCs (x64). The same program gives the same answers on both. This page lists, area by area, what works in that version, what does not, and what the tool does when you ask for something that is not there.
@@ -115,20 +115,6 @@ Not built on any system:
 | `lidra mcp` | Works on Linux and Windows |
 | A program's own tools (`Agents`, `Tool`, `test asking`) | Works for native programs. Not in a page, a `.wasm` file or on a phone |
 | An agent and a person in one running app, tools offered to other machines, and using other programs' MCP tools from Lidra | Not built |
-
-## An approved change on the way
-
-One change is approved by the owner and is not in 0.2.0. This documentation describes it as the behavior and marks the difference where it matters.
-
-### The project file is renamed
-
-In 0.2.0, the file that lists a program's packages and settings is `packages.lid`, and its first line is `packages for Name`.
-
-In 0.2.0 its `builds` line takes `page`, `wasm`, `linux`, `mac` and `windows`, and only makes `lidra check` refuse what cannot run there.
-
-The approved change: the file is `project.lid`, and its first line is `project Name`. Its `builds` line also takes `native` and `android`, and says what `lidra build` makes, such as `builds native, page, android`. The old name is not read any more and is not renamed for you. The lock stays `packages.lock`.
-
-See [The project file](../packages/project-file.md).
 
 ## Not part of Lidra
 

@@ -22,10 +22,10 @@ fn library(folder: &std::path::Path, twice: &str) {
     fs::write(folder.join("examples/broken.c"), "this is no C\n").unwrap();
 }
 
-/// A program that uses the library, whose line in the package file ends so.
+/// A program that uses the library, whose line in the project's file ends so.
 fn program(line: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", format!("packages for Try\n  c \"tiny\" {line}\n"));
+    folder.write("project.lid", format!("project Try\n  c \"tiny\" {line}\n"));
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/tiny.c.types.lid", "typings for c \"tiny\"\n\nfn doubled(a: Int32) -> Int32\n\nfn halved(a: Int32) -> Int32\n");
     folder.write("try.lid", format!("{TOP}\nimport doubled, halved from c \"tiny\" for Try\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try doubled(4)}} {{try halved(4)}}\")\n}}\n"));
@@ -144,7 +144,7 @@ fn the_tool_adds_and_removes_a_library() {
     assert!(ran.err.contains("try: lidra add c tiny 1.0 from \"tiny\""), "{}", ran.err);
     let ran = folder.lidra(&["add", "c", "tiny", "1.2", "from", "tiny"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "Added tiny 1.2.\n", ""));
-    assert_eq!(fs::read_to_string(folder.0.join("packages.lid")).unwrap(), "packages for Try\n  c \"tiny\" 1.2 from \"tiny\"\n");
+    assert_eq!(fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Try\n  c \"tiny\" 1.2 from \"tiny\"\n");
     assert!(fs::read_to_string(folder.0.join("packages.lock")).unwrap().starts_with("c \"tiny\" 1.2 "));
     let ran = folder.lidra(&["guide", "c", "tiny"]);
     assert!(ran.out.contains("fn doubled(a: Int32) -> Int32\n"), "{}{}", ran.out, ran.err);

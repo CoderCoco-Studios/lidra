@@ -87,7 +87,7 @@ view Front(now: Try) { Words(\"{now.total}\") }
 fn told(code: &str, packages: &str, args: &[&str]) -> Ran {
     let folder = Folder::with("try.lid", code);
     if !packages.is_empty() {
-        folder.write("packages.lid", packages);
+        folder.write("project.lid", packages);
     }
     ran(folder.command().args(args).env_remove("ANDROID_HOME").env_remove("ANDROID_SDK_ROOT").env("HOME", &folder.0).env("LIDRA_ANDROID_KEY", folder.0.join("key.jks")))
 }
@@ -110,7 +110,7 @@ fn a_javascript_library_keeps_an_app_off_a_phone() {
     let folder = Folder::with("loud.js", "export const loud = (text) => text.toUpperCase();\n");
     std::fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/loud.js.js.types.lid", "typings for js \"./loud.js\"\n\nfn loud(text: Text) -> Text\n");
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n");
     let of = |access: &str, main: &str| {
         let import = format!("Int = 0\n\nimport loud from js \"./loud.js\" for Try\n{access}");
         folder.write("try.lid", format!("{}{main}", PLAIN.replace("Int = 0\n", &import)));
@@ -129,7 +129,7 @@ fn a_javascript_library_keeps_an_app_off_a_phone() {
 #[test]
 fn an_icon_that_does_not_fit_is_refused() {
     let folder = Folder::with("try.lid", format!("{PLAIN}{RUNS}"));
-    folder.write("packages.lid", "packages for Try\n\napp \"com.example.try\" 1.0.0\n  icon \"it.png\"\n");
+    folder.write("project.lid", "project Try\n\napp \"com.example.try\" 1.0.0\n  icon \"it.png\"\n");
     let built = || ran(folder.command().args(["build", "try.lid", "--android"]).env_remove("ANDROID_HOME").env_remove("ANDROID_SDK_ROOT").env("HOME", &folder.0)).err;
     let picture = |wide: u32, high: u32| [&b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR"[..], &wide.to_be_bytes(), &high.to_be_bytes()].concat();
     holds_words(&built(), "Lidra could not read the app's icon");
@@ -159,7 +159,7 @@ const RUNS: &str = "fn main(screen: Screen) { screen.run(Front) }\n";
 #[test]
 fn what_a_build_lacks_is_said() {
     let code = format!("{PLAIN}{RUNS}");
-    let packages = "packages for Try\n\napp \"com.example.mine\" 1.0.0\n";
+    let packages = "project Try\n\napp \"com.example.mine\" 1.0.0\n";
     let found = told(&code, "", &["build", "try.lid", "--android"]);
     assert_eq!(found.code, 2, "{}", found.out);
     holds_words(&found.err, "An app that is handed out needs an identity of its own");
@@ -176,14 +176,14 @@ fn what_a_build_lacks_is_said() {
 // @spec PHONE-010
 #[test]
 fn the_line_of_the_app_is_checked() {
-    let of = |lines: &str| told(&format!("{PLAIN}{RUNS}"), &format!("packages for Try\n\n{lines}"), &["check", "try.lid"]);
+    let of = |lines: &str| told(&format!("{PLAIN}{RUNS}"), &format!("project Try\n\n{lines}"), &["check", "try.lid"]);
     let fine = of("app \"com.example.try\" 1.0.0\n  name \"Try it\"\n");
     assert_eq!(fine.code, 0, "{}", fine.err);
-    holds_words(&of("app \"try\" 1.0.0\n").err, "packages.lid:3:5: an app's identity is two or more words of small letters and digits with a dot between them");
-    holds_words(&of("app \"com.example.try\" 1.0\n").err, "packages.lid:3:23: ");
-    holds_words(&of("app \"com.example.try\" 1.0.0\n  icon \"it.jpg\"\n").err, "packages.lid:4:8: an app's icon is a PNG picture");
-    holds_words(&of("app \"com.example.try\" 1.0.0\napp \"com.example.two\" 1.0.0\n").err, "packages.lid:4:1: there is already a line for the app");
-    holds_words(&of("name \"Try it\"\n").err, "packages.lid:3:1: name stands under the line of the app");
+    holds_words(&of("app \"try\" 1.0.0\n").err, "project.lid:3:5: an app's identity is two or more words of small letters and digits with a dot between them");
+    holds_words(&of("app \"com.example.try\" 1.0\n").err, "project.lid:3:23: ");
+    holds_words(&of("app \"com.example.try\" 1.0.0\n  icon \"it.jpg\"\n").err, "project.lid:4:8: an app's icon is a PNG picture");
+    holds_words(&of("app \"com.example.try\" 1.0.0\napp \"com.example.two\" 1.0.0\n").err, "project.lid:4:1: there is already a line for the app");
+    holds_words(&of("name \"Try it\"\n").err, "project.lid:3:1: name stands under the line of the app");
 }
 
 /// A phone that is plugged in or an emulator, driven as its owner would.

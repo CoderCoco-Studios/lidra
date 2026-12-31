@@ -136,6 +136,28 @@ cut -c1-32 said.txt"),
     assert_eq!(ran.out, "over\ncode 0\nhttp://127.0.0.1:\nhttp://127.0.0.1:\nShowing Try at http://127.0.0.1:\n", "{}", ran.err);
 }
 
+/// The project's file may say that the app is only for the web.
+// @spec PKG-047
+#[test]
+fn an_app_of_a_project_that_builds_only_a_page_is_run_in_the_browser() {
+    let folder = built(&NOTES.replace(" on window", ""));
+    // The browser is told of a page, or the window comes.
+    let script = format!(
+        "run() {{ \"{}\" run try.lid $1 $2 > said.txt 2>> errors.txt & app=$!; }}
+page() {{ for i in $(seq 300); do [ -s opened.txt ] && break; sleep 0.1; done; cut -c1-17 opened.txt; rm opened.txt; pkill -P $app; wait $app 2>/dev/null; }}
+export LIDRA_CACHE=\"{}\"
+run; page
+run --on window; window Empty; shut; finish
+export LIDRA_ON=window; run; window Empty; shut; finish; unset LIDRA_ON
+printf 'project Try\\n  builds native, page\\n' > project.lid; run; window Empty; shut; finish",
+        env!("CARGO_BIN_EXE_lidra"),
+        env!("CARGO_TARGET_TMPDIR")
+    );
+    folder.write("project.lid", "project Try\n  builds page\n");
+    let ran = seen(&folder, &script);
+    assert_eq!(ran.out, "http://127.0.0.1:\ncode 0\ncode 0\ncode 0\n", "{}", ran.err);
+}
+
 // @spec WINDOW-001
 #[test]
 fn an_app_can_list_a_window_among_its_layers() {

@@ -45,7 +45,7 @@ export class Box { constructor(label) { this.label = label; this.items = []; } p
 /// A program that imports these from the library `shout`, whose typings hold these lines.
 fn program(names: &str, typings: &str, code: &str) -> Folder {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n  js \"shout\" 1.0.0 from \"shout\"\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"shout\" 1.0.0 from \"shout\"\n");
     fs::create_dir(folder.0.join("shout")).unwrap();
     folder.write("shout/package.json", r#"{"name":"shout","version":"1.0.0","type":"module","exports":"./index.js"}"#);
     folder.write("shout/index.js", SHOUT);
@@ -80,7 +80,7 @@ fn nodes_own_modules_need_no_package() {
     let folder = Folder::new();
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
-    folder.write("packages.lid", "packages for Try\n  needs node 22.0\n");
+    folder.write("project.lid", "project Try\n  needs node 22.0\n");
     folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\" for Try\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a/b.txt\"))\n}}\n"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "b.txt\n", ""));
@@ -418,7 +418,7 @@ fn with_node(says: &str, needs: &str) -> Ran {
 /// Runs a program where the path has these versions of Node, in this order.
 fn with_nodes(versions: &[&str], needs: &str, library: &str) -> Ran {
     let folder = program("loud", "fn loud(text: Text) -> Text\n", CALLS);
-    folder.write("packages.lid", format!("packages for Try\n  needs node {needs}\n  js \"shout\" 1.0.0 from \"shout\"\n"));
+    folder.write("project.lid", format!("project Try\n  needs node {needs}\n  js \"shout\" 1.0.0 from \"shout\"\n"));
     if !library.is_empty() {
         folder.write("shout/index.js", library);
     }
@@ -516,7 +516,7 @@ fn a_library_reaches_only_what_its_import_allows() {
         let folder = Folder::new();
         fs::create_dir(folder.0.join("typings")).unwrap();
         folder.write("typings/node-fs.js.types.lid", "typings for js \"node:fs\"\n\nfn read_file_sync(path: Text, encoding: Text) -> Text\n");
-        folder.write("packages.lid", "packages for Try\n  needs node 22.0\n");
+        folder.write("project.lid", "project Try\n  needs node 22.0\n");
         folder.write("some.txt", "inside");
         folder.write("try.lid", format!("{TOP}\nimport read_file_sync from js \"node:fs\" for Try\n{access}\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try read_file_sync(path: \"some.txt\", encoding: \"utf8\"))\n}}\n"));
         folder.lidra(&["run", "try.lid"])
@@ -557,7 +557,7 @@ fn beside(names: &str, mine: &str, code: &str) -> Folder {
 #[test]
 fn a_file_beside_the_program_is_a_library() {
     let folder = beside("twice", "export function twice(it) { return it * 2 }\n", "  terminal.print(\"{try twice(4)}\")\n");
-    folder.write("packages.lid", "packages for Try\n  needs node 22.13\n");
+    folder.write("project.lid", "project Try\n  needs node 22.13\n");
     folder.write("mine.d.ts", "export function twice(it: number): number;\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str()), (0, "Wrote typings/mine.js.js.types.lid\n8\n"), "{}", ran.err);

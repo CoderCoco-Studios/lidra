@@ -117,10 +117,6 @@ Everything a program is made of lives in its folder. Nothing about it is kept an
 | `saved/<name>.txt` | A saved result that tests compare with | `lidra test --save` | Yes |
 | `.lidra/` | What the tool remembers. See below | Most commands | No |
 
-:::planned
-Lidra 0.2.0 reads the project file under the name `packages.lid`.
-:::
-
 ### The .lidra folder
 
 | File | Holds | Written by |

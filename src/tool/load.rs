@@ -129,6 +129,9 @@ pub fn load(path: &str, files: &mut Files, lay_out: bool, race: bool, how: clang
     }
     let mut libraries = Libraries::default();
     if problems.is_empty() {
+        let name = trees.get(1).and_then(|tree: &tree::File| tree.module.as_ref()).map_or("", |module| module.name.text.as_str());
+        let listed = how.listed && packs.all[0].packages.builds_of(name).iter().any(|what| ["page", "wasm"].contains(&what.as_str()));
+        let how = clang::For { wasm: how.wasm || listed, ..how };
         libraries = libraries::load(path, &packs, files, &mut trees, lay_out, race, how, &mut problems)?;
     }
     if problems.is_empty() {

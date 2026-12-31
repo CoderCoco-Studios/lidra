@@ -53,7 +53,7 @@ export function view(place) {
   changes, `show` is called again.
 - **It loads anew** when the element moves to another place on the page, as browsers do with frames. What it must keep
   belongs in the program's state.
-- **The file may import npm packages** that `packages.lid` lists. The build puts all into one file, as
+- **The file may import npm packages** that `project.lid` lists. The build puts all into one file, as
   for [JavaScript libraries in a page](../webjs/webjs-design.md), with esbuild, fetched once for the machine.
 
 ## What it can reach

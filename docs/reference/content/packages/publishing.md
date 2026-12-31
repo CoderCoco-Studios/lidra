@@ -43,13 +43,13 @@ ann/colors 1.2.0 is ready, its first version.
     .gitignore
     colors.lid
     numbers.lid
-    packages.lid
+    project.lid
     palettes.lid
 Others may keep copies of it, as its license (MIT) allows, so it cannot be taken back.
 Nothing is sent yet. Publish it: lidra publish --now
 ```
 
-It names the version, the commit, and every file that a program would fetch. Read the list: it is exactly what everyone will be able to read. The project file in it is `packages.lid` because that is its name in Lidra 0.2.0, as [The project file](project-file.md) says.
+It names the version, the commit, and every file that a program would fetch. Read the list: it is exactly what everyone will be able to read.
 
 ## What is checked
 
@@ -61,14 +61,14 @@ ann/colors 1.2.0 cannot be published:
   not committed: colors.lid
     try: git add and git commit
   1.2.0 is published already, and a version never changes
-    try: a higher version in packages.lid
+    try: a higher version in project.lid
 ```
 
 ### The repository
 
 | Check | Message |
 |---|---|
-| The folder has a `publishes` line | `This folder holds no package: its packages.lid has no line with publishes.` |
+| The folder has a `publishes` line | `This folder holds no package: its project.lid has no line with publishes.` |
 | The folder is in a Git repository | `This folder is in no Git repository, and a package is published from one.` |
 | Something is committed | `Nothing is committed here yet.` |
 | The repository has a remote at GitHub that fits the name | `This repository is not known to be github.com/ann/colors, where ann/colors would be fetched from.` |
@@ -83,7 +83,7 @@ The version is a tag on a commit that is already online, so what is published is
 | Check | Message |
 |---|---|
 | A license is named | `no license says what others may do with it` |
-| The Lidra it needs is named | `packages.lid does not say which Lidra it needs`, with the line to add |
+| The Lidra it needs is named | `project.lid does not say which Lidra it needs`, with the line to add |
 | No package line names a folder | `ann/draft comes from the folder ../draft, which others do not have` |
 | The version is new | `1.2.0 is published already, and a version never changes` |
 | The version is high enough | see [The version is worked out](#the-version-is-worked-out) |
@@ -191,7 +191,7 @@ ann/colors 1.2.0 -> 1.3.0 is ready.
     .gitignore
     colors.lid
     numbers.lid
-    packages.lid
+    project.lid
     palettes.lid
 Others may keep copies of it, as its license (MIT) allows, so it cannot be taken back.
 Nothing is sent yet. Publish it: lidra publish --now
@@ -248,7 +248,7 @@ A version with a serious fault cannot be unpublished, but it can be marked. `--w
 
 ```console
 $ lidra publish --withdraw 1.2.0 "It calls dark shades light."
-Wrote in packages.lid that 1.2.0 is withdrawn. Others learn of it from the next version:
+Wrote in project.lid that 1.2.0 is withdrawn. Others learn of it from the next version:
   give it a higher version, commit, push, and lidra publish
 ```
 

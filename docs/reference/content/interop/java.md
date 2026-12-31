@@ -95,7 +95,7 @@ Three things need no package line:
 When a program imports Java and the project file has no `needs java` line, the check says which line to add:
 
 ```text
-kitchen.lid:5:1: Tea.java needs Java, and packages.lid has no line for it
+kitchen.lid:5:1: Tea.java needs Java, and project.lid has no line for it
   import Tea, Leaf, Strength, Pot from java "Tea.java" for Kitchen
   ^
   try: needs java 21

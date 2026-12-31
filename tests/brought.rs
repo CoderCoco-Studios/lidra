@@ -126,7 +126,7 @@ fn its_file_may_import_packages() {
     here.write("tiny/package.json", "{ \"name\": \"tiny-ink\", \"version\": \"1.0.0\", \"main\": \"index.js\" }");
     here.write("tiny/index.js", "exports.ink = 'blue as the sea';\n");
     assert_has(&here.lidra(&["check", "try.lid"]).err, "Could not resolve \"tiny-ink\" (eye.js:1)");
-    here.write("packages.lid", "packages for Try\n  js \"tiny-ink\" 1.0.0 from \"tiny\"\n");
+    here.write("project.lid", "project Try\n  js \"tiny-ink\" 1.0.0 from \"tiny\"\n");
     let ran = here.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(here.written().contains("blue as the sea"));

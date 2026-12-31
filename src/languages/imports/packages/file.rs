@@ -1,4 +1,4 @@
-//! Reads the package file, and writes it as Lidra lays it out.
+//! Reads the project's file, and writes it as Lidra lays it out.
 
 use super::*;
 
@@ -31,7 +31,7 @@ pub(super) fn is_numbers(word: &str) -> bool {
     word.split('.').count() <= 3 && word.split('.').all(|part| part.parse::<u32>().is_ok())
 }
 
-/// Reads the package file. Stops at the first line it cannot read.
+/// Reads the project's file. Stops at the first line it cannot read.
 // @spec PKG-001, PKG-011, PKG-020
 pub fn read(text: &str, file: usize) -> (Packages, Option<Problem>) {
     let mut packages = Packages::default();
@@ -57,18 +57,18 @@ pub fn read(text: &str, file: usize) -> (Packages, Option<Problem>) {
         }
         first = false;
     }
-    let missing = first.then(|| Problem::new(Span::new(file, 0, 0), "this file starts with packages for and the name of a program"));
+    let missing = first.then(|| Problem::new(Span::new(file, 0, 0), "this file starts with project and the name of the program"));
     (packages, missing)
 }
 
 pub(super) fn one_line(words: &[&str], first: bool, span: Span, packages: &mut Packages, problem: &dyn Fn(usize, String) -> Problem, expected: &dyn Fn(usize, &str) -> Problem) -> Result<(), Problem> {
     let line = Line { words, span, problem, expected };
     if first {
-        if words[0] != "packages" || words.get(1) != Some(&"for") {
-            return Err(problem(0, "this file starts with packages for and the name of a program".into()));
+        if words[0] != "project" {
+            return Err(problem(0, "this file starts with project and the name of the program".into()));
         }
-        packages.program = words.get(2).ok_or_else(|| expected(2, "the name of a program"))?.to_string();
-        return line.ends(3);
+        packages.program = words.get(1).ok_or_else(|| expected(1, "the name of the program"))?.to_string();
+        return line.ends(2);
     }
     if ["license", "module", "withdrawn"].contains(&words[0]) {
         return line.under_publishes(packages);
@@ -80,7 +80,7 @@ pub(super) fn one_line(words: &[&str], first: bool, span: Span, packages: &mut P
         LIDRA => line.lidra(packages),
         // @spec PUB-005
         "needs" if words.get(1) == Some(&LIDRA) => line.needs_lidra(packages),
-        // @spec WASM-006, SYS-031
+        // @spec PKG-040, WASM-006, SYS-031
         "builds" => line.builds(packages),
         // @spec CALLED-007
         "version" => line.version(packages),
@@ -98,7 +98,7 @@ pub(super) fn one_line(words: &[&str], first: bool, span: Span, packages: &mut P
     }
 }
 
-/// One line of the package file, as its words.
+/// One line of the project's file, as its words.
 struct Line<'l> {
     words: &'l [&'l str],
     span: Span,
@@ -193,18 +193,23 @@ impl Line<'_> {
         self.ends(3)
     }
 
-    /// What the program must be possible to build for.
+    /// What the program is built as.
+    // @spec PKG-045
     fn builds(&self, packages: &mut Packages) -> Result<(), Problem> {
         let words = self.words;
+        let is_system = |what: &str| SYSTEMS.iter().any(|(name, _)| *name == what);
         for at in 1..words.len().max(2) {
             let last = at + 1 >= words.len();
             let what = words.get(at).filter(|word| last != word.ends_with(',')).map(|word| word.trim_end_matches(','));
-            let what = what.filter(|word| ["page", "wasm"].contains(word) || SYSTEMS.iter().any(|(name, _)| name == word));
-            let what = what.ok_or_else(|| self.expected(at, "page, wasm, linux, mac or windows, with commas between them"))?;
+            let what = what.filter(|word| KINDS.contains(word));
+            let what = what.ok_or_else(|| self.expected(at, "native, linux, mac, windows, page, wasm or android, with commas between them"))?;
             if packages.builds.iter().any(|known| known == what) {
                 return Err(self.problem(at, format!("there is already a line for {what}")));
             }
             packages.builds.push(what.to_string());
+            if let (true, Some(system)) = (packages.builds.iter().any(|known| known == "native"), packages.builds.iter().find(|known| is_system(known))) {
+                return Err(self.problem(at, format!("{system} says more than native, so the line has only one of them")));
+            }
         }
         Ok(())
     }
@@ -337,9 +342,12 @@ impl Line<'_> {
     }
 }
 
+/// All that a program can be built as, in the order that the line has them.
+const KINDS: [&str; 7] = ["native", "linux", "mac", "windows", "page", "wasm", "android"];
+
 /// The file as Lidra lays it out: the runtimes, then each language's packages by name.
 pub fn written(packages: &Packages) -> String {
-    let mut text = format!("packages for {}\n", packages.program);
+    let mut text = format!("project {}\n", packages.program);
     if let Some(app) = &packages.app {
         text += &format!("  app \"{}\" {}\n", app.identity, app.version);
         if !app.name.is_empty() {
@@ -366,12 +374,9 @@ pub fn written(packages: &Packages) -> String {
     for need in needs {
         text += &format!("  needs {} {}{}\n", need.runtime, need.version, if need.exactly { " exactly" } else { "" });
     }
-    let (systems, mut builds): (Vec<String>, _) = packages.builds.iter().cloned().partition(|what| SYSTEMS.iter().any(|(name, _)| name == what));
-    let systems: Vec<&str> = SYSTEMS.iter().map(|(name, _)| *name).filter(|name| systems.iter().any(|what| what == name)).collect();
-    builds.sort();
-    builds.extend((!systems.is_empty()).then(|| systems.join(", ")));
-    for what in builds {
-        text += &format!("  builds {what}\n");
+    let builds: Vec<&str> = KINDS.into_iter().filter(|kind| packages.builds.iter().any(|what| what == kind)).collect();
+    if !builds.is_empty() {
+        text += &format!("  builds {}\n", builds.join(", "));
     }
     let mut exports = packages.exports.clone();
     exports.sort();

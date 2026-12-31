@@ -127,10 +127,6 @@ project Todo
 
 With a `builds` line, `lidra build` makes everything in it, or nothing if one part fails, and `lidra check` refuses whatever cannot run where the line says. With no line, `lidra build` makes a program for the computer it runs on.
 
-:::planned
-In Lidra 0.2.0, `lidra build` makes one output for each run: the native program, or the one named by `--page`, `--wasm` or `--android`. The project file is named `packages.lid` there, and its `builds` line takes `page`, `wasm`, `linux`, `mac` and `windows`, which `lidra check` enforces. There is no `--native` flag.
-:::
-
 ## What each place can show
 
 Every element and trait works on a page. The other places leave some out. A missing *finish* is dropped and the app works the same: no shadow, a jump in place of a movement. A missing *substance* cannot be shown at all.

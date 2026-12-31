@@ -4,11 +4,11 @@ use super::*;
 use crate::compiler::steps::kinds;
 
 impl Libraries {
-    /// Whether this program says that it must be possible to build it so: as `page` or
-    /// `wasm`, or for a system.
-    // @spec WASM-006, SYS-031
-    pub fn must_build(&self, name: &str, what: &str) -> bool {
-        self.packages.program == name && self.packages.builds.iter().any(|known| known == what)
+    /// What this program's project file says that it is built as: `page`, `wasm`, `android`,
+    /// `native` or systems.
+    // @spec PKG-040, WASM-006, SYS-031
+    pub fn builds(&self, name: &str) -> &[String] {
+        self.packages.builds_of(name)
     }
 
     /// The version of this program, and the languages it must have a package for.

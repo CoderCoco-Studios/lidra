@@ -325,7 +325,7 @@ fn quiet(said: &str) -> String {
 
 /// The program of receipts, whose mock and tests are these.
 fn receipts(mock: &str, body: &str) -> Folder {
-    let folder = Folder::with("packages.lid", "packages for Receipts\n  needs node 22.0\n  js \"post\" 1.0.0 from \"post\"\n");
+    let folder = Folder::with("project.lid", "project Receipts\n  needs node 22.0\n  js \"post\" 1.0.0 from \"post\"\n");
     for made in ["post", "typings"] {
         std::fs::create_dir(folder.0.join(made)).unwrap();
     }

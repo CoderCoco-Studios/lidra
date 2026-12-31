@@ -117,7 +117,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     fs::create_dir_all(folder.0.join("kit")).unwrap();
     folder.write("kit/go.mod", "module example.com/kit\n\ngo 1.24\n");
     folder.write("kit/kit.go", KIT);
-    folder.write("packages.lid", "packages for Try\n  go \"example.com/kit\" 0.0.0 from \"kit\"\n");
+    folder.write("project.lid", "project Try\n  go \"example.com/kit\" 0.0.0 from \"kit\"\n");
     folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/kit\" for Try\n{says}\n{code}"));
     folder
 }
@@ -277,8 +277,8 @@ fn a_list_that_go_changes_in_place_comes_back() {
 #[test]
 fn slices_and_maps_of_go_itself() {
     let folder = Folder::new();
-    folder.write("packages.lid", "packages for Try\n");
-    let _ = fs::remove_file(folder.0.join("packages.lid"));
+    folder.write("project.lid", "project Try\n");
+    let _ = fs::remove_file(folder.0.join("project.lid"));
     folder.write("try.lid", format!("{TOP}\nimport sort, max_func, contains, chunk, collect, reverse from go \"slices\" for Try\nimport keys from go \"maps\" for Try\nimport ints from go \"sort\" for Try\n\n{GUEST}{}", main_of("\
 const names = try sort([\"b\", \"c\", \"a\"])
 terminal.print(names.join(\" \"))

@@ -7,10 +7,6 @@ summary: Every line that project.lid can hold, the lock file packages.lock besid
 
 You seldom write it from nothing. `lidra add`, `lidra remove`, `lidra update` and `lidra publish --withdraw` change it for you, and `lidra check` puts it into Lidra's layout. You do write the lines that are decisions: `builds`, `exports`, `version`, `app`, `publishes` and `scripts`.
 
-:::planned
-Lidra 0.2.0 reads the same lines from a file named `packages.lid`, whose first line is `packages for Name`. It does not read `project.lid`. Its `builds` line takes only `page`, `wasm`, `linux`, `mac` and `windows`, and is held by `lidra check` alone: `lidra build` makes a program for this computer unless a flag says otherwise. Everything else on this page is as 0.2.0 does it.
-:::
-
 ## A whole file
 
 ```lidra
@@ -297,9 +293,7 @@ OK: 1 goal, 1 function, 0 tests
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
-:::planned
-`lidra run` does not read the `builds` line. The design is that with only `page` in the line, an app that lists no layer opens in the browser, unless `--on` or `LIDRA_ON` names another place.
-:::
+`lidra run` reads the line too. Where it lists only `page`, an app that names no place opens in the browser, unless `--on` or `LIDRA_ON` names another place (`PKG-047`). [Where a program runs](../platforms/overview.md) has the full rule.
 
 ## exports
 

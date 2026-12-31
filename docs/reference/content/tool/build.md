@@ -58,10 +58,6 @@ project Todo
 
 `lidra check` reads the same line and refuses code that cannot run where the line says. See [lidra check](check.md#what-the-project-file-adds).
 
-:::planned
-Lidra 0.2.0 has no `--native` option, and its `lidra build` does not read the `builds` line: it builds the native program, or what the one option given asks for. In 0.2.0 the line takes only `page`, `wasm`, `linux`, `mac` and `windows`, and its one effect is that `lidra check` and `lidra test` refuse what cannot run there.
-:::
-
 :::why
 What a program is built as is a fact about the program, so it is written once, in the project file, where every agent and every build server reads the same thing. With no line, a new program still builds with one short command, as with Cargo and Go.
 :::
@@ -78,7 +74,7 @@ At most one option is given.
 
 | Option | Value | Default | Effect |
 | --- | --- | --- | --- |
-| `--native` | None | Off | Makes only the native program for this computer, whatever the `builds` line says. Not in 0.2.0 |
+| `--native` | None | Off | Makes only the native program for this computer, whatever the `builds` line says. |
 | `--page` | None | Off | Writes the folder `<file>_page`, which any web host can show as a page |
 | `--wasm` | None | Off | Writes one `.wasm` file for the command line of any system |
 | `--android` | None | Off | Writes an app that Android phones install |

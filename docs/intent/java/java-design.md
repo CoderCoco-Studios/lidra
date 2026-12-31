@@ -112,7 +112,7 @@ the classes that come from `IOException` too. Whether Java makes its caller hand
 
 Packages are fetched with Maven, by their names there: `java "org.jsoup:jsoup" 1.18.3`.
 
-- **Some packages are only found by others**, such as a database driver, which `java.sql` finds by itself. These need a line in `packages.lid` but no import.
+- **Some packages are only found by others**, such as a database driver, which `java.sql` finds by itself. These need a line in `project.lid` but no import.
 - **Kotlin keeps its classes for Java elsewhere** for a library that also runs outside Java. `lidra add` then names the package that has them, `okhttp-jvm` for `okhttp`.
 
 Building needs Maven and a JDK, since Lidra's helper is compiled with

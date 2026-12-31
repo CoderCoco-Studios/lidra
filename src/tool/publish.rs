@@ -160,7 +160,7 @@ fn few(names: &[&str]) -> String {
     names[..names.len() - more].join(", ") + &if more > 0 { format!(" and {more} more") } else { String::new() }
 }
 
-/// What is wrong with the package file for others.
+/// What is wrong with the project's file for others.
 // @spec PUB-043, PUB-048
 fn unfit(all: &Packages, publishes: &Publishes) -> Vec<String> {
     let mut wrong = Vec::new();

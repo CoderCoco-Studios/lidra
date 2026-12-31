@@ -357,11 +357,11 @@ The pages under [Testing](../testing/overview.md) show the messages of each form
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `nothing imports slugify` | The project file has a package that no file imports | Import it, or take the `try:` line: `lidra remove js slugify` |
-| `ann/colors is not in packages.lid` | An import names a package that the project file lacks | Take the `try:` line: `lidra add lidra ann/colors` |
+| `ann/colors is not in project.lid` | An import names a package that the project file lacks | Take the `try:` line: `lidra add lidra ann/colors` |
 
 ```console
 $ lidra check blog.lid
-packages.lid:3:3: nothing imports slugify
+project.lid:3:3: nothing imports slugify
     js "slugify" 1.6.9
     ^
   try: lidra remove js slugify

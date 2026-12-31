@@ -347,7 +347,7 @@ Static rules:
 
 ```console
 $ lidra check library.lid
-library.lid:5:1: slugify is not in packages.lid
+library.lid:5:1: slugify is not in project.lid
   import slugify from js "slugify" for Library
   ^
   try: lidra add js slugify

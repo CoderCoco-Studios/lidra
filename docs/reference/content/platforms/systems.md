@@ -125,17 +125,13 @@ project Shell
 
 ```console
 $ lidra check shell.lid
-shell.lid:5:1: c "zlib" is not there on windows, and packages.lid says that the program must run there
+shell.lid:5:1: c "zlib" is not there on windows, and project.lid says that the program must run there
   import zlibVersion from c "zlib" for Shell
   ^
   goal Shell: Say which zlib this machine has.
 ```
 
 With the `builds` line, `lidra build` makes the program for the system it runs on, and lists the other systems named as still to be built there.
-
-:::planned
-In Lidra 0.2.0 the project file is named `packages.lid`, as the message above shows, and `lidra build` does not read the `builds` line. `lidra check` enforces it as shown.
-:::
 
 ## Getting and upgrading Lidra
 

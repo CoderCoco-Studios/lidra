@@ -225,6 +225,8 @@ pub struct For {
     pub fast: bool,
     /// Whether the program may be built as WebAssembly.
     pub wasm: bool,
+    /// Whether it is built as what its project's file lists, which may be WebAssembly.
+    pub listed: bool,
 }
 
 /// How a library is watched for data races: by a helper that is started in place of its own.

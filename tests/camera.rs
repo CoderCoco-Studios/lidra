@@ -51,9 +51,9 @@ view Front(app_now: Try) {{
 
 fn main(screen: Screen) {{ screen.run(Front) }}
 {rest}"));
-    folder.write("packages.lid", "packages for Try\n  lidra \"codercoco-studios/camera\" 1.0.0 from \"camera\"\n");
+    folder.write("project.lid", "project Try\n  lidra \"codercoco-studios/camera\" 1.0.0 from \"camera\"\n");
     fs::create_dir(folder.0.join("camera")).unwrap();
-    for name in ["camera.lid", "camera.js", "packages.lid"] {
+    for name in ["camera.lid", "camera.js", "project.lid"] {
         fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("packages/camera").join(name), folder.0.join("camera").join(name)).unwrap();
     }
     folder

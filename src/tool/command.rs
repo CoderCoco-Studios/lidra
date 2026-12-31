@@ -19,7 +19,6 @@ use crate::languages::imports::libraries;
 use crate::languages::imports::lidra::packs;
 use crate::languages::imports::packages;
 use crate::languages::imports::unsure;
-use crate::languages::js::compiled;
 use crate::tool::add;
 use crate::tool::breaks;
 use crate::tool::changed;
@@ -35,7 +34,7 @@ use crate::tool::speed;
 use crate::tool::upgrade;
 use crate::tool::watch;
 use crate::{say, Stop, LIBRARY, TESTS};
-use super::build::{bars_where_it_must_build, for_phone, for_this_machine, for_wasm};
+use super::build::{self as builds, bars_where_it_must_build};
 use super::load::{load, name_of, purposes};
 use build::Workshop;
 use emit::Emitter;
@@ -78,10 +77,12 @@ lidra run file.lid     checks the file, then runs the program, which is given an
                          after that name, and --phone name after phone says which)
 lidra debug file.lid   runs the program in GDB or LLDB, which then stops at its lines
                          and shows its values; words after the name are for it
-lidra build file.lid   checks the file, then writes a native program beside it
-    --sign               signs it with your certificate for macOS or Windows
-    --debug              keeps the lines and names that a debugger shows, which run
-                         and test always do
+lidra build file.lid   checks the file, then writes beside it what the builds line in
+                         project.lid lists, or a program for this computer
+    --native             writes only a program for this computer
+    --sign               the same, signed with your certificate for macOS or Windows
+    --debug              the same, with the lines and names that a debugger shows,
+                         which run and test always keep
     --page               writes a folder that any web host can show as a page
     --wasm               writes one .wasm file for the command line of any system
     --android            writes an app that Android phones install
@@ -96,7 +97,7 @@ lidra speed file.lid   times each speed in it, beside its last time here
 lidra record file.lid name
                          runs the tests that use the recording of that name with
                          the real service, and keeps what it says in recordings
-lidra add js name        adds a package of another language to packages.lid, in its
+lidra add js name        adds a package of another language to project.lid, in its
                          newest version (or the one written after its name)
 lidra add c name 1.2 from address
                          adds a C library from its source: an https address or a
@@ -136,7 +137,9 @@ pub enum Command {
     Test(Options),
     Cover(Options),
     Run,
-    /// As WebAssembly, or else as a native program.
+    /// As what the project's file lists.
+    BuildListed,
+    /// As WebAssembly or for phones, or else as a native program.
     Build(Option<Target>),
     /// For another language to call.
     Export(called::Language),
@@ -169,11 +172,19 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
     let mut files = Files::default();
     files.0.push(File::new("core.lid".into(), LIBRARY.into()));
     let (mut trees, mut libraries) = load(path, &mut files, matches!(command, Command::Check(_)), matches!(command, Command::Test(Options { race: true, .. })), clang::For {
-        fast: matches!(command, Command::Build(_) | Command::Speed),
+        fast: matches!(command, Command::BuildListed | Command::Build(_) | Command::Speed),
         wasm: matches!(&command, Command::Check(_) | Command::Export(_) | Command::Build(Some(_)) | Command::Test(Options { wasm: true, .. })) || command == Command::Run && given.starts_with(&["--on".into(), "web".into()]),
+        listed: command == Command::BuildListed,
     })?;
     if command == Command::Run {
-        layers::ask_for(&mut trees, given);
+        let name = trees[1].module.as_ref().map_or("", |module| module.name.text.as_str());
+        let asked = given.first().is_some_and(|on| on == "--on") || std::env::var_os("LIDRA_ON").is_some_and(|on| !on.is_empty());
+        // @spec PKG-047
+        if !asked && libraries.builds(name) == ["page"] {
+            layers::ask_for(&mut trees, &["--on".into(), "page".into()]);
+        } else {
+            layers::ask_for(&mut trees, given);
+        }
     }
     // @spec PUB-013
     if std::env::var_os(packs::ONLY_SEALED).is_some() && !libraries.all_sealed(&trees) {
@@ -213,6 +224,20 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
         problems = bars_where_it_must_build(&checked, &libraries, drawn, path);
     }
     let program = checked.world.trees[1].module.as_ref().map_or("", |module| module.name.text.as_str());
+    let (kinds, elsewhere) = match command {
+        Command::BuildListed => builds::listed(&libraries, program),
+        Command::Build(on) => (vec![on], vec![]),
+        // @spec PKG-048
+        Command::Signed | Command::Debugged => (vec![None], vec![]),
+        _ => (vec![], vec![]),
+    };
+    if problems.is_empty() && command == Command::BuildListed {
+        // @spec PKG-044
+        if kinds.is_empty() {
+            return Err(Stop::Problems(format!("{} lists only {}, and this is {}, so there is nothing to build here.\n  try: lidra build {path} --native\n", packages::FILE, packs::and(&elsewhere), packages::HERE)));
+        }
+        problems = kinds.iter().flatten().flat_map(|on| builds::bars_of(*on, &checked, &libraries, path)).collect();
+    }
     let mut surface = None;
     // @spec CALLED-008
     let promised = matches!(command, Command::Check(_) | Command::Test(_)) && !libraries.exports(program).1.is_empty();
@@ -278,43 +303,40 @@ pub fn lidra(args: &[String]) -> Result<u8, Stop> {
             say(&(intent::intent(&checked, &tested.every, &places::missed(&checked, emitter.counted(), &tested.seen)) + &libraries.intent(&checked, &files)));
             return Ok(0);
         }
-        Command::Run | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Export(_) | Command::Draw { .. } | Command::Record | Command::Speed => {}
+        Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Export(_) | Command::Draw { .. } | Command::Record | Command::Speed => {}
     }
     let warnings = without.iter().map(|(span, what)| Problem::new(*span, format!("warning: {what}"))).collect();
     eprint!("{}", show(&files, warnings, &purposes));
-    if on == Some(Target::Phone) {
-        return for_phone(&command, given, &checked, &mut emitter, &libraries, workshop, Path::new(path));
+    // @spec PKG-040, PKG-042, PKG-043
+    if !kinds.is_empty() {
+        let made = kinds.iter().map(|on| builds::made(*on, &command, &checked, &libraries, &purposes, drawn, path)).collect::<Result<Vec<_>, _>>()?;
+        for put in made {
+            say(&put()?);
+        }
+        if !elsewhere.is_empty() {
+            say(&format!("Still to be built: {}. Run lidra build {path} there.", packs::and(&elsewhere)));
+        }
+        return Ok(0);
     }
     // @spec CALLED-001
     if let (Command::Export(language), Some(surface)) = (&command, &surface) {
         say(&called::export(&checked, &libraries, &mut emitter, &workshop, surface, *language, called::About::of(&libraries, program, *language), Path::new(path))?);
         return Ok(0);
     }
-    if on == Some(Target::Page) {
-        emitter.for_page();
-    } else if on.is_some() {
-        emitter.for_wasm();
+    if on == Some(Target::Phone) {
+        return builds::run_on_phone(given, &checked, &mut emitter, &libraries, workshop, Path::new(path));
     }
-    // @spec WEBJS-013
-    let compiled = if on == Some(Target::CommandLine) { libraries.scripts(&checked, false).map(|scripts| compiled::compiled(&scripts)).transpose()? } else { None };
-    if compiled.is_some() {
-        emitter.compiled();
+    if on.is_some() {
+        builds::for_wasm(Target::Page, &checked, &libraries, &mut emitter)?;
+        emitter.shows = None;
+        let code = builds::program(&mut emitter, &workshop)?;
+        return builds::shown(&checked, &libraries, workshop, &code, path);
     }
     // @spec LLVM-032
-    emitter.shows = match command {
-        Command::Run if on.is_none() && !build::debugged() => Some(build::Speed::OfTheProgram),
-        Command::Run if on.is_none() => Some(build::Speed::OfTheBuild),
-        Command::Debugged | Command::Debug => Some(build::Speed::OfTheBuild),
-        _ => None,
-    };
-    let code = emitter.program(&workshop)?;
-    if let Some(kept) = std::env::var_os("LIDRA_KEEP") {
-        fs::write(&kept, &code.llvm).map_err(|why| format!("Lidra could not write {}: {why}", Path::new(&kept).display()))?;
-    }
-    if let Some(on) = on {
-        return for_wasm(on, &command, &checked, &libraries, workshop, &code, compiled.as_ref(), path);
-    }
-    for_this_machine(&command, given, &checked, &libraries, workshop, &code, drawn, path)
+    let quick = command == Command::Debug || build::debugged();
+    emitter.shows = Some(if quick { build::Speed::OfTheBuild } else { build::Speed::OfTheProgram });
+    let code = builds::program(&mut emitter, &workshop)?;
+    builds::run(&command, given, &checked, workshop, &code, drawn)
 }
 
 /// Does what runs no tests: draws a screen, saves a result, measures speed or makes a
@@ -470,7 +492,9 @@ fn understand(args: &[String]) -> Result<(Command, &str, &[String]), Stop> {
     }
     let (options, words): (Vec<&str>, Vec<&str>) = args.iter().map(String::as_str).partition(|arg| arg.starts_with("--"));
     match words.as_slice() {
-        ["build", file] if options.is_empty() => Ok((Command::Build(None), file, &[])),
+        ["build", file] if options.is_empty() => Ok((Command::BuildListed, file, &[])),
+        // @spec PKG-041
+        ["build", file] if options == ["--native"] => Ok((Command::Build(None), file, &[])),
         ["build", file] if options == ["--sign"] => Ok((Command::Signed, file, &[])),
         ["build", file] if options == ["--debug"] => Ok((Command::Debugged, file, &[])),
         ["build", file] if options == ["--wasm"] => Ok((Command::Build(Some(Target::CommandLine)), file, &[])),
@@ -486,7 +510,7 @@ fn understand(args: &[String]) -> Result<(Command, &str, &[String]), Stop> {
 
 // @spec TOOL-005
 fn missing_main(command: &Command, world: &world::World) -> Option<Problem> {
-    let needs_main = matches!(command, Command::Run | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Draw { .. });
+    let needs_main = matches!(command, Command::Run | Command::BuildListed | Command::Build(_) | Command::Signed | Command::Debugged | Command::Debug | Command::Draw { .. });
     if !needs_main || world.functions.iter().any(|function| function.name == "main" && function.file > 0) {
         return None;
     }

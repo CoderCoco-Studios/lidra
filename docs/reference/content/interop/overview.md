@@ -64,16 +64,12 @@ If you forget the first step, the checker gives the command:
 
 ```console
 $ lidra check addresses.lid
-addresses.lid:6:1: slugify is not in packages.lid
+addresses.lid:6:1: slugify is not in project.lid
   import slugify from js "slugify" for Blog
   ^
   try: lidra add js slugify
   goal Blog: Give every post a web address made from its title.
 ```
-
-:::note
-Lidra 0.2.0 names the project file `packages.lid` in its messages. This documentation calls it the project file, `project.lid`. See [The project file](../packages/project-file.md).
-:::
 
 ## The import
 
@@ -206,7 +202,7 @@ A JavaScript, Python or Java import still needs its runtime, so the project file
 
 ```console
 $ lidra check names.lid
-names.lid:6:1: node:path needs Node, and packages.lid has no line for it
+names.lid:6:1: node:path needs Node, and project.lid has no line for it
   import basename from js "node:path" for Files
   ^
   try: needs node 22.24

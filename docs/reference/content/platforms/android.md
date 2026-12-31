@@ -92,7 +92,7 @@ project Todo
 ```console
 $ lidra build todo.lid --android
 An app that is handed out needs an identity of its own, which never changes, and a version.
-  try: in packages.lid beside the program, under packages for Todo, the line app "com.example.todo" 1.0.0
+  try: in project.lid beside the program, under project Todo, the line app "com.example.todo" 1.0.0
 ```
 
 The icon is checked before anything is built:
