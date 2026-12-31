@@ -149,7 +149,7 @@ The tool by itself checks, tests, runs and builds every program written only in 
 | Imports C libraries | Clang |
 | Opens a window of its own | `libwebkitgtk-6.0-4` on Linux. On Windows, WebView2, which comes with Edge |
 | Is built with `--android` | Android's build tools and Java |
-| Is run with `lidra debug` | GDB or LLDB |
+| Is run with `lidra debug`, or debugged [in an editor](../tool/debug-editor.md) | GDB or LLDB |
 
 Install Clang with your system's own installer:
 

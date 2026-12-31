@@ -25,6 +25,7 @@ wrong, where, how to fix it, and what the code is for.
 | `lidra build file.lid` | Checks, then writes beside the file what [the project's file](../packages/packages-design.md) lists, or a native program |
 | `lidra build file.lid --page` | Writes only that. The same goes for `--native`, `--wasm` and `--android` |
 | `lidra debug file.lid` | Runs the program in a [debugger](../llvm/llvm-design.md) that shows Lidra's lines and values |
+| `lidra debug --editor` | The same, for an [editor](../editors/editors-design.md) that starts it |
 | `lidra build file.lid --debug` | Writes a native program for a debugger |
 | `lidra cover file.lid` | Runs the tests, then lists what they never ran, or with `--break` what they would not notice, as the [coverage design](../coverage/coverage-design.md) says |
 | `lidra intent file.lid` | Checks, then prints the goals, rules and choices |

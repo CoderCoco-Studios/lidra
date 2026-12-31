@@ -58,9 +58,12 @@ old counts as not installed. With neither, the launch fails with the line that i
 | A list opens to nothing in GDB, and to `count` and raw memory in LLDB | It opens to its items, a map to its entries, a record to its fields, and a number or `Decimal` to nothing |
 | LLDB writes an address before a value | The value alone |
 | A value that is gone opens to errors | It opens to nothing |
+| A long list has as many parts as it has items | The first 1,000 |
 | The call stack ends in functions of the runtime | They are marked as less important, which editors show in grey or fold |
 | LLDB leaves out a place's column, which the protocol asks for | 0 |
-| GDB 15 starts the program before it knows the breakpoints | `launch` reaches it after the editor has sent them all |
+| GDB 14 and 15 answer `launch` only once the program runs, and GDB 16 and LLDB wait for the breakpoints | Each gets the requests in the order it needs, with all breakpoints set before the program starts |
+| They offer to stop at C++ and Ada exceptions, and to run one thread alone | Neither: Lidra has no such exceptions, and a program whose other threads stand still may never end |
+| GDB may say that the program ended before its last lines are read | The end comes after the last lines |
 | A restart runs the old program | Lidra does not offer one, so the editor ends the session and starts another, which builds again |
 
 The parts of a value come from `views.py`, for both debuggers.
@@ -87,7 +90,7 @@ Neovim and Zed need settings only. VS Code starts a debugger only through an ext
 |---|---|---|
 | Neovim | nvim-dap [R2] | An adapter of the type `executable`, and that `.lid` files are `lidra` |
 | Zed | Nothing | `.zed/debug.json`: the adapter `GDB`, with `gdb_path` and `gdb_args` [R3] |
-| VS Code | LLDB DAP, by the LLVM project [R4] | `launch.json`: `debugAdapterExecutable` and `debugAdapterArgs`; and `debug.allowBreakpointsEverywhere`, since no extension there knows `.lid` |
+| VS Code | LLDB DAP, by the LLVM project [R4] | `launch.json`: `debugAdapterExecutable`, `debugAdapterArgs` and `internalConsoleOptions`, which keeps the debug console from covering the program's terminal; and `debug.allowBreakpointsEverywhere`, since no extension there knows `.lid` |
 | JetBrains IDEs, from 2025.3 | LSP4IJ, by Red Hat [R5] | A debug adapter with the command, and `*.lid` as its files |
 
 CLion can start a debugger that speaks DAP without a plugin [R6], but the other JetBrains IDEs cannot, so the documentation gives the way that all share.
@@ -108,6 +111,7 @@ The documentation has a page with the settings of all four, to copy.
 
 - What is typed to be worked out, and the condition of a breakpoint, is the debugger's language, not Lidra's: names, their parts, and sums of whole numbers.
 - On Windows a program gets no terminal yet.
+- A number, `Decimal` or `Bool` that has no value yet shows as 0 or `false`, since every pattern of its bits is a value.
 - Only a native program. A web page or a phone has debuggers of its own.
 
 ## Decisions & Alternatives
@@ -125,8 +129,8 @@ The documentation has a page with the settings of all four, to copy.
 ## Open Questions & Future Decisions
 
 ### Not tried yet
-1. VS Code, Zed and a JetBrains IDE themselves. What they send was read in their code and documentation.
-2. A terminal on Windows.
+1. A JetBrains IDE. What LSP4IJ sends was read in its code and documentation.
+2. macOS and Windows, and a terminal on Windows.
 
 ### Deferred
 1. Debugging one test.

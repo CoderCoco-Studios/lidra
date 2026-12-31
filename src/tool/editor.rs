@@ -155,7 +155,7 @@ pub fn serve() -> Result<u8, Stop> {
             }
             News::Said(what) => {
                 session.said += &what;
-                session.output(&what);
+                session.output("stderr", &what);
             }
             News::Built(built) => session.is_built(built),
             News::Terminal(name) => session.has_terminal(name),
@@ -187,8 +187,8 @@ impl Session {
     }
 
     /// Writes to the editor's debug console.
-    fn output(&mut self, what: &str) {
-        let body = Data::fields([("category", Data::words("stderr")), ("output", Data::words(what))]);
+    fn output(&mut self, category: &str, what: &str) {
+        let body = Data::fields([("category", Data::words(category)), ("output", Data::words(what))]);
         self.event("output", body);
     }
 
@@ -270,6 +270,10 @@ impl Session {
         if self.is(Kind::Lldb) && command == "evaluate" && text(&arguments, "context") == "hover" {
             arguments = with(arguments, "context", Data::words("watch"));
         }
+        // `main` and each task have a thread of their own, and wait for each other.
+        if arguments.get("singleThread").is_some() {
+            arguments = with(arguments, "singleThread", Data::Flag(false));
+        }
         if command == "cancel" {
             let meant = digits(&arguments, "requestId");
             if let Some((known, _)) = self.asked.iter().find(|(_, asked)| asked.seq == meant) {
@@ -327,7 +331,7 @@ impl Session {
             return self.refuse(&seq, "launch", "This session has a program already.");
         }
         if let Some(why) = self.missing.clone() {
-            self.output(&format!("{why}\n"));
+            self.output("stderr", &format!("{why}\n"));
             return self.refuse(&seq, "launch", first_line(&why));
         }
         let arguments = message.get("arguments").cloned().unwrap_or(Data::Null);
@@ -342,7 +346,7 @@ impl Session {
             Ok(()) => {
                 // The first build of all may take a while.
                 let name = program.file_name().unwrap_or_default().to_string_lossy();
-                self.output(&format!("Lidra builds {name}\n"));
+                self.output("console", &format!("Lidra builds {name}\n"));
                 self.launch = Some(message);
             }
             Err(why) => self.refuse(&seq, "launch", &why),
@@ -697,8 +701,9 @@ fn as_lidra(command: &str, body: Data) -> Data {
             // A restart would run the program as it was before the last change.
             // @spec EDITOR-006
             let Data::Fields(mut fields) = body else { return body };
-            // Lidra has no exceptions, and these are those of C++ and Ada.
-            fields.retain(|(name, _)| !["supportsRestartRequest", "exceptionBreakpointFilters"].contains(&name.as_str()));
+            // Lidra has no exceptions, and the filters are for those of C++ and Ada.
+            let not_for_lidra = ["supportsRestartRequest", "exceptionBreakpointFilters", "supportsSingleThreadExecutionRequests"];
+            fields.retain(|(name, _)| !not_for_lidra.contains(&name.as_str()));
             Data::Fields(fields)
         }
         "stackTrace" => each(body, "stackFrames", frame),

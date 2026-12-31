@@ -19,7 +19,20 @@ From starting the debugger to the stop, build included, took less than a second 
 **Files without their folder.** `lidra build p/orders.lid --debug`, started above `p`, writes the starting folder and `orders.lid` into the program. LLDB then finds no
 line for a breakpoint at `/.../p/orders.lid`.
 
-**Neovim** 0.9.5 with nvim-dap 0.8.0 stopped at the line with both. With LLDB it also reported an error, since LLDB leaves out `column`.
+## In the editors themselves
 
-**Read, not run.** VS Code's LLDB DAP extension 0.6.1 starts any program that `debugAdapterExecutable` names by its whole path. Zed's GDB adapter starts what `gdb_path` names, and puts
-`-i=dap` first unless it is already in `gdb_args`. LSP4IJ starts any command, for files by pattern.
+With `lidra debug --editor` as built, the settings of the [documentation](../../reference/content/tool/debug-editor.md), and a program that asks a question:
+
+| | Debugger | Breakpoint, values, steps | Answer typed in the editor's terminal | Ends clean |
+|---|---|---|---|---|
+| VSCodium 1.143 (VS Code's open build), LLDB DAP 0.4.1 | GDB and LLDB | Yes | Yes, with LLDB | Yes |
+| Zed 1.33.0 | GDB | Yes | Yes | Yes |
+| Neovim 0.13.0, nvim-dap 0.8.0 | GDB and LLDB | Yes | Not tried | Yes |
+
+What they showed that a script had not:
+
+- VS Code brings its debug console to the front, over the terminal where the program asks. `internalConsoleOptions` stops that.
+- Zed goes on with `singleThread`, and the program's other threads then stood still for good.
+- One `Text` without a value made GDB fail the whole list of variables.
+
+LSP4IJ was read, not run: it starts any command, for files by pattern. No JetBrains IDE could be had on the machine.

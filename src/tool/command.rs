@@ -78,6 +78,8 @@ lidra run file.lid     checks the file, then runs the program, which is given an
                          after that name, and --phone name after phone says which)
 lidra debug file.lid   runs the program in GDB or LLDB, which then stops at its lines
                          and shows its values; words after the name are for it
+lidra debug --editor   does the same for VS Code, Zed, Neovim and other editors, which
+                         start it themselves
 lidra build file.lid   checks the file, then writes beside it what the builds line in
                          project.lid lists, or a program for this computer
     --native             writes only a program for this computer

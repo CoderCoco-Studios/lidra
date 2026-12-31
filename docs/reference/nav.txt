@@ -132,6 +132,7 @@ tool/cover | lidra cover | O
 tool/run | lidra run | O
 tool/build | lidra build | O
 tool/debug | lidra debug | O
+tool/debug-editor | Debugging in an editor | O
 tool/export | lidra export | O
 tool/draw | lidra draw | O
 tool/intent | lidra intent | O

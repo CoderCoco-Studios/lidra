@@ -1,6 +1,6 @@
 # Lidra documentation
 
-This folder is the source of Lidra's documentation: 139 pages in 13 sections, written
+This folder is the source of Lidra's documentation: 140 pages in 13 sections, written
 against Lidra 0.2.0. It is the one reference that is kept up to date. A change to the
 language, the library or the tool changes the page here in the same pull request.
 

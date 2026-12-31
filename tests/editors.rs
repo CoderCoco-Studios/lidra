@@ -246,7 +246,8 @@ impl Editor {
     }
 
     fn go_on(&mut self, thread: usize) {
-        self.ask("continue", Data::fields([("threadId", number(thread))]));
+        // Zed asks for one thread alone, and the rest of the program would stand still.
+        self.ask("continue", Data::fields([("threadId", number(thread)), ("singleThread", Data::Flag(true))]));
     }
 
     /// Ends the session as an editor does, and waits for Lidra to end too.
