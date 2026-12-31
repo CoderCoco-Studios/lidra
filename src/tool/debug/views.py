@@ -43,7 +43,8 @@ def row(count, one):
 
 def parts_of_case(of):
     """The name of the case that a value is, and its parts after the one that says which."""
-    case = of.parts()[0][1].part("case").word()
+    # By their places, since a part that a person wrote may be called `case` as well.
+    case = of.parts()[0][1].parts()[0][1].word()
     return case, of.part(case).parts()[1:]
 
 
@@ -223,7 +224,7 @@ def in_gdb(gdb):
             return Value(self.value[name])
 
         def parts(self):
-            return [(part.name, Value(self.value[part.name])) for part in self.type.fields()]
+            return [(part.name, Value(self.value[part])) for part in self.type.fields()]
 
         def item(self, at):
             return Value(self.value[at])
@@ -331,7 +332,7 @@ def in_lldb(lldb, debugger):
             return Value(self.value.GetChildMemberWithName(name))
 
         def parts(self):
-            return [(name, self.part(name)) for name in self.names()]
+            return [(name, Value(self.value.GetChildAtIndex(at))) for at, name in enumerate(self.names())]
 
         def item(self, at):
             is_row = self.type.IsArrayType()
