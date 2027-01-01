@@ -92,8 +92,19 @@ fn run(
   if dead > 0 { fail SomeDead(dead) }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files, net: system.Network, clock: system.Clock) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  net: system.Network,
+  clock: system.Clock,
+)
+  exits 1
+{
   match run(terminal, settings, files, net, clock) {
-    NoList | NoSuchFile | FileError | SomeDead as problem => system.exit(1, saying: problem.message)
+    NoList | NoSuchFile | FileError | SomeDead as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

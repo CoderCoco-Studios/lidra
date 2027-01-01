@@ -161,7 +161,10 @@ test {
   load(files).tasks == [task]
 }
 test typing_is_free {
-  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(
+    into: "New task",
+    text: "Milk",
+  )])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },

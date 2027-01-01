@@ -69,7 +69,12 @@ fn save(files: system.Files, list: ReadingList) fails FileError {
   try files.write_text(name: "books.json", text: Json.write(list.books))
 }
 
-fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails FileError, BadJson
   keeps asked_first
 {
@@ -90,7 +95,14 @@ fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settin
   )
 }
 
-fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, agents, settings, files) {
     FileError | BadJson as problem => system.exit(1, saying: problem.message)
   }
