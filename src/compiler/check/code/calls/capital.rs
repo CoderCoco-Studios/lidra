@@ -87,13 +87,13 @@ impl<'a> Checker<'a> {
                 Some(Meaning::Type(id)) => Some(id),
                 _ => None,
             },
-            _ => self.from_system(tree).and_then(|name| self.kind_of_access(&name.text)),
+            _ => self.behind_system(tree).and_then(|name| self.kind_of_access(&name.text)),
         }
     }
 
     /// What code names in `system`, if it names something there.
     // @spec ACCESS-001
-    pub(super) fn from_system<'t>(&self, tree: &'t tree::Expr) -> Option<&'t Name> {
+    pub(super) fn behind_system<'t>(&self, tree: &'t tree::Expr) -> Option<&'t Name> {
         match &tree.kind {
             ExprKind::Field { on, name } if self.is_system(on) => Some(name),
             _ => None,
