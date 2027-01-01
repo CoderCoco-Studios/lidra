@@ -12,7 +12,7 @@ went with one number when it ends. Three things lead:
 
 1. **Nothing is magic.** Each access names where it comes from, and one command lists them all.
 2. **No error leaves unseen.** `main` is the last function, so it handles whatever is left.
-3. **Only `main` ends a program.** Everything else can be called by a test or by another program.
+3. **No function ends the program unseen.** One that can says so on its first lines, with the codes.
 
 ## What there is
 
@@ -53,28 +53,42 @@ something else.
 `main` lists no errors, so it deals with each one:
 
 ```
-fn main(terminal: system.Terminal, settings: system.Settings) {
-  match report(settings.words) {
-    line => terminal.print(line)
+fn cents(word: Text) -> Int exits 3 {
+  match Int(word) {
+    number => number
+    NotANumber as problem => system.exit(3, saying: problem.message)
+  }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 2, 3 {
+  match split(cents(settings.words.first() else ""), people: settings.words.count - 1) {
+    shares => terminal.print("{shares}")
     NobodyPays as problem => system.exit(2, saying: problem.message)
-    BadAmount as problem => system.exit(3, saying: problem.message)
   }
 }
 ```
 
-- **Only `main` can exit**, and not from a function value or a `together` block in it. Any other
-  function gives back an error, so it can be tested, and a library never ends the
-  program that uses it.
-- **It tidies up first**, as `return` does: what a `with` opened is closed, and everything
+- **Any function can exit, and says so.** After `exits` comes every code it can end the program with, by
+  itself or through a function it calls. So the first line of `main` lists every code of the program.
+  The list is exact, like `fails`: a code that is missing and one that can never happen are both errors.
+- **A call needs nothing.** There is no `try`, because nothing comes back to be handled.
+- **A code is from 0 to 125.** Shells use those above for their own messages, and Wasmtime refuses them. One worked out
+  while running, such as the code of another program, needs a range: `exits 0 to 125`. Outside its range it is a bug.
+- **It tidies up first.** What every `with` opened is closed, other tasks are stopped, and everything
   printed is written out.
 - **It can stand wherever a value is expected**, as `fail` can, because nothing after it runs.
-- **A code is from 0 to 125.** Shells use those above for their own messages, and Wasmtime refuses them. The
-  checker refuses another number written in the code. One worked out while running is a bug.
-- **With a screen** it is the same. Closing the app lets `main` go on after `screen.run`. The words go to standard error, which is the log on a phone
-  and the console on a page.
+- **A function value** does not show its codes in its type, as it does not show its access. They count for the function that
+  makes or names it.
+- **In a `together` block** it acts as an error does: it counts only if no earlier task failed or exited.
+- **With a screen** it is the same. The words go to standard error, which is the log on a phone and the
+  console on a page. An `action` or a `view` cannot exit, since a run is replayed from its actions; a job can.
+- **A library for another language** cannot be exported with a function that exits, which would end its caller.
 
-A program with many calls that can fail does its work in one function that lists the
-errors, and its `main` is one `match`.
+A test expects an exit as it expects an error, and any other exit fails it:
+
+```
+test cents("x") exits 3
+```
 
 ## Decisions & Alternatives
 
@@ -83,7 +97,9 @@ errors, and its `main` is one `match`.
 | Errors from `main` | None; each is handled, and `system.exit` gives the code | Listed after `fails`, always ending with code 1 | A script could not tell one failure from another |
 | | | Any error ends the program | An error nobody thought of would no longer be seen by the checker |
 | Where the exit call lives | In `system` | On the terminal | Every function given a terminal would seem able to end the program, and one with only a screen would need a terminal |
-| Who may exit | `main` | Any function | A test of that function would end too, and its first line would not say that it may never come back |
+| Who may exit | Any function, listed after `exits` | Only `main` | An error deep inside would be passed up through every function between |
+| | | Any function, not listed | A reader, and a test, would not know that a call may never come back |
+| How far `exits` goes | Up to `main` | Only where `system.exit` stands | The caller, who needs to know, would have to look into every function it calls |
 | Code of a bug | 101, as in Rust | 1 | 1 is the code programs choose most, so a script could not tell a refusal from a fault |
 | The name of an access | With `system.` everywhere | Only on `main` | One thing would have two names |
 | | | Plain names | Nothing in the code says where an access comes from or which others there are |
