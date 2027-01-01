@@ -125,7 +125,7 @@ fn restored(kept: Kept) -> Film {
   Film(left_off: kept.left_off, worded: kept.worded)
 }
 
-fn load(files: Files) -> Film fails FileError, BadJson {
+fn load(files: system.Files) -> Film fails FileError, BadJson {
   match files.read_text("film.json") {
     text => restored(try Json.read(text))
     NoSuchFile => Film()
@@ -133,12 +133,12 @@ fn load(files: Files) -> Film fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, film: Film) fails FileError {
+fn save(files: system.Files, film: Film) fails FileError {
   const kept = Kept(left_off: film.left_off, worded: film.worded)
   try files.write_text(name: "film.json", text: Json.write(kept))
 }
 
-fn main(screen: Screen, net: Network, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, net: system.Network, files: system.Files) fails FileError, BadJson {
   const here = files.inside(".")
   screen.run(
     Front,
@@ -146,6 +146,12 @@ fn main(screen: Screen, net: Network, files: Files) fails FileError, BadJson {
     save: fn(film) { try save(files: here, film) },
     net: net.only("films.example.com"),
   )
+}
+
+fn main(screen: system.Screen, net: system.Network, files: system.Files) exits 1 {
+  match run(screen, net, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test honest_button: doing [Press("Play")] shows ["Pause", "Rain: playing"]
@@ -163,7 +169,7 @@ test words_offered: doing [Press("Captions")] shows ["Captions: off"]
 test resumes: after [stopped_at(72.seconds)] left_off == 72.seconds
 test clock_in_player {
   const steps = [Press("Play"), Tell(label: "Rain", event: Reached(72.seconds))]
-  const screen = Screen.mock(steps)
+  const screen = system.Screen.mock(steps)
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },

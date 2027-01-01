@@ -7,7 +7,7 @@ fn add_line(shared basket: List<Text>, line: Text) fails Full {
   if basket.count > 2 { fail Full }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var mine = ["tea", "milk"]
   match add_line(basket: shared mine, line: "cake") {
     Full as problem => terminal.print(problem.message)

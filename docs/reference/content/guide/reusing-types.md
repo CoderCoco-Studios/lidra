@@ -84,7 +84,7 @@ type Invoice {
   rule asks "An invoice asks for something." { total > 0 }
 }
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const zero = settings.words.count
   match Invoice(made: zero, total: zero) {
     invoice => terminal.print("{invoice.total} {invoice.made}")

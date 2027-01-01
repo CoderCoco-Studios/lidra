@@ -60,7 +60,7 @@ Braces in a text hold an expression, and the text holds its value in their place
 ```lidra
 module Inserting "Show what a text holds after values are put into it."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Mira"
   const count = 3
   const price = 2.50
@@ -149,7 +149,7 @@ One way to build a text means one thing to read. A text with braces shows its fi
 ```lidra
 module Counting "Show the two ways to count a text."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for word in ["tea", "naïve", "👍🏽", "🇫🇷"] {
     const shown = word.padded_end(to: 6, with: " ")
     terminal.print(
@@ -217,7 +217,7 @@ fn answer(command: Text) -> Text {
 test answer("add milk") == "Adding milk."
 test answer("dance") == "I do not know that."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(answer("add green tea"))
   terminal.print(answer("list"))
 }
@@ -556,7 +556,7 @@ test setting(" Color = dark blue ") == Some(Setting(
 ))
 test setting("no sign here") == None
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const file = "Color = dark blue\nsize=12\n\nnot a setting\n"
   for line in file.lines() {
     if setting(line) is Some(found) {

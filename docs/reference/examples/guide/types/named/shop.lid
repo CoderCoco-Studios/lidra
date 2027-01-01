@@ -11,14 +11,14 @@ type Percent: Int "A share of 100."
 
 fn total(price: Cents, count: Int) -> Cents { Cents(price.value * count) }
 
-fn send(terminal: Terminal, typed: Text) {
+fn send(terminal: system.Terminal, typed: Text) {
   match Email(typed) {
     email => terminal.print("Sent to {email.value}")
     Email.has_at as problem => terminal.print(problem.message)
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = Cents(250)
   const bag = Grams(100)
   const half = Percent(50)

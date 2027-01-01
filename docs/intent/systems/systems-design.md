@@ -29,7 +29,7 @@ A Lidra program on Windows is an ordinary `.exe`. It needs no Visual Studio, no 
 |---|---|---|
 | Tasks | The system's threads | The same calls, from a small library that is built in |
 | Page, and serving | Sockets | Winsock |
-| `Network` | libcurl | WinHTTP, whose updates come with Windows |
+| `system.Network` | libcurl | WinHTTP, whose updates come with Windows |
 | Other programs and helpers | Started and ended as a group | The same with a job object, so that no helper is left behind |
 | What a program is started with | Words | One line of text, which Lidra quotes so that each word arrives as given. Words that a `.bat` or `.cmd` could not get safely are refused |
 | Ctrl-C, closing the window | Signals | Console events, with the same result |

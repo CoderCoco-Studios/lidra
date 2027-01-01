@@ -30,7 +30,7 @@ fn said(folder: &Folder) -> String {
 // ---- Files ----
 
 /// The same work on real files and on mock ones.
-const WORK: &str = r#"fn work(files: Files) -> Text fails NoSuchFile, FileError {
+const WORK: &str = r#"fn work(files: system.Files) -> Text fails NoSuchFile, FileError {
   try files.make_folder("a/b")
   try files.make_folder("a/b")
   try files.write_text(name: "a/one.txt", text: "hé")
@@ -60,7 +60,13 @@ const DONE: &str = r#"["12,b log one.txt two,3,log two,log two","hé,hé","[fals
 // @spec OUT-020, OUT-022
 #[test]
 fn works_with_real_files() {
-    let folder = built(&format!("{WORK}fn main(t: Terminal, files: Files) fails NoSuchFile, FileError {{ t.print(try work(files)) }}\n"));
+    let folder = built(&format!("{WORK}fn run(t: system.Terminal, files: system.Files) fails NoSuchFile, FileError {{ t.print(try work(files)) }}
+
+fn main(t: system.Terminal, files: system.Files) exits 1 {{
+  match run(t, files) {{
+    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
     assert_eq!(said(&folder), format!("{DONE}\n"));
     assert_eq!(fs::read(folder.0.join("a/two")).unwrap(), &"hé".as_bytes()[1..]);
 }
@@ -68,10 +74,10 @@ fn works_with_real_files() {
 // @spec OUT-020, OUT-022
 #[test]
 fn works_the_same_with_mock_files() {
-    passes(&format!("{WORK}test work(Files.mock([:])) == \"{}\"\n", DONE.replace('"', "\\\"")));
+    passes(&format!("{WORK}test work(system.Files.mock([:])) == \"{}\"\n", DONE.replace('"', "\\\"")));
 }
 
-const EACH: &str = r#"fn main(t: Terminal, files: Files, clock: Clock) {
+const EACH: &str = r#"fn main(t: system.Terminal, files: system.Files, clock: system.Clock) {
   tried(t, "read", do: fn() { try files.read_bytes("no") })
   tried(t, "list", do: fn() { try files.list("no") })
   tried(t, "about", do: fn() { try files.about("no") })
@@ -92,7 +98,7 @@ const EACH: &str = r#"fn main(t: Terminal, files: Files, clock: Clock) {
 // @spec OUT-020, OUT-022
 #[test]
 fn says_what_went_wrong_with_a_file() {
-    let work = "fn tried<R>(t: Terminal, name: Text, do: fn() -> R fails NoSuchFile, FileError) {
+    let work = "fn tried<R>(t: system.Terminal, name: Text, do: fn() -> R fails NoSuchFile, FileError) {
   match do() {
     _ => t.print(\"{name}: well\")
     NoSuchFile => t.print(\"{name}: none\")
@@ -100,7 +106,7 @@ fn says_what_went_wrong_with_a_file() {
   }
 }
 ";
-    let folder = built(&format!("{work}{}", EACH.replace(", clock: Clock", "").replace("tried(t, \"", "tried(t, name: \"")));
+    let folder = built(&format!("{work}{}", EACH.replace(", clock: system.Clock", "").replace("tried(t, \"", "tried(t, name: \"")));
     fs::create_dir(folder.0.join("full")).unwrap();
     folder.write("full/a", "a");
     folder.write("bad", [0xff]);
@@ -127,7 +133,13 @@ text: it is not UTF-8 text
 #[test]
 #[cfg(unix)]
 fn leaves_the_old_file_or_the_whole_new_one() {
-    let folder = built("fn main(files: Files) fails FileError { try files.write_text(name: \"a.txt\", text: \"\".padded(to: 3000000, with: \"x\")) }\n");
+    let folder = built("fn run(files: system.Files) fails FileError { try files.write_text(name: \"a.txt\", text: \"\".padded(to: 3000000, with: \"x\")) }
+
+fn main(files: system.Files) exits 1 {
+  match run(files) {
+    FileError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     folder.write("a.txt", "old");
     // The system ends the program when it has written this much.
     let ended = Command::new("sh").args(["-c", "ulimit -c 0; ulimit -f 1000; ./try"]).current_dir(&folder.0).output().unwrap();
@@ -152,14 +164,14 @@ fn leaves_the_old_file_or_the_whole_new_one() {
 #[test]
 fn follows_no_link_out_of_its_folder() {
     let folder = built(
-        r#"fn tried<R>(t: Terminal, do: fn() -> R fails NoSuchFile, FileError) {
+        r#"fn tried<R>(t: system.Terminal, do: fn() -> R fails NoSuchFile, FileError) {
   match do() {
     _ => t.print("well")
     NoSuchFile => t.print("none")
     FileError(why) => t.print(why)
   }
 }
-fn main(t: Terminal, files: Files) {
+fn main(t: system.Terminal, files: system.Files) {
   const only = files.inside("in")
   tried(t, do: fn() { try only.read_bytes("out/secret") })
   tried(t, do: fn() { try only.write_text(name: "out/a/b/new", text: "x") })
@@ -188,7 +200,13 @@ fn main(t: Terminal, files: Files) {
 // @spec OUT-024
 #[test]
 fn keeps_what_an_app_saves_where_the_system_does() {
-    let folder = built("fn main(files: Files) fails FileError { try files.of_app(\"Try It\").write_text(name: \"a.txt\", text: \"x\") }\n");
+    let folder = built("fn run(files: system.Files) fails FileError { try files.of_app(\"Try It\").write_text(name: \"a.txt\", text: \"x\") }
+
+fn main(files: system.Files) exits 1 {
+  match run(files) {
+    FileError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     let ran = ran(program(&folder).env("HOME", &folder.0).env("XDG_DATA_HOME", folder.0.join("data")).env("APPDATA", folder.0.join("data")));
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     let place = if cfg!(target_os = "macos") { "Library/Application Support/Try It/a.txt" } else { "data/Try It/a.txt" };
@@ -196,13 +214,13 @@ fn keeps_what_an_app_saves_where_the_system_does() {
     let ran = common::ran(program(&folder).env_remove("HOME").env_remove("XDG_DATA_HOME").env_remove("APPDATA"));
     assert!(ran.code == 1 && ran.err.contains("a.txt could not be used: the system names no folder for what apps save"), "{}", ran.err);
     passes(
-        "fn a(files: Files) -> Bool fails FileError, NoSuchFile {
+        "fn a(files: system.Files) -> Bool fails FileError, NoSuchFile {
   try files.of_app(\"A\").write_text(name: \"a\", text: \"x\")
   (try files.of_app(\"A\").read_text(\"a\")) == \"x\" and not (try files.of_app(\"B\").exists(\"a\")) and not (try files.exists(\"a\"))
 }
-test a(Files.mock([:]))
-test Files.mock([:]).of_app(\"../x\").exists(\"a\") fails FileError
-test Files.mock([:]).inside(\"a\").of_app(\"x\").exists(\"a\") fails FileError
+test a(system.Files.mock([:]))
+test system.Files.mock([:]).of_app(\"../x\").exists(\"a\") fails FileError
+test system.Files.mock([:]).inside(\"a\").of_app(\"x\").exists(\"a\") fails FileError
 ",
     );
 }
@@ -212,12 +230,12 @@ test Files.mock([:]).inside(\"a\").of_app(\"x\").exists(\"a\") fails FileError
 fn mocks_a_full_disk() {
     passes(
         "const why = \"no space left on device\"
-fn logged(files: Files) fails FileError { try with log = files.add_to(\"a\") { try log.write(\"1\") } }
-test Files.mock([\"a\": \"x\"], full: true).write_text(name: \"a\", text: \"b\") fails FileError(name: \"a\", why)
-test Files.mock([\"a\": \"x\"], full: true).write_bytes(name: \"a\", bytes: \"b\".bytes) fails FileError(name: \"a\", why)
-test Files.mock([\"a\": \"x\"], full: true).copy(from: \"a\", to: \"b\") fails FileError(name: \"b\", why)
-test logged(Files.mock([\"a\": \"x\"], full: true)) fails FileError(name: \"a\", why)
-test Files.mock([\"a\": \"x\"], full: true).read_text(\"a\") == \"x\"
+fn logged(files: system.Files) fails FileError { try with log = files.add_to(\"a\") { try log.write(\"1\") } }
+test system.Files.mock([\"a\": \"x\"], full: true).write_text(name: \"a\", text: \"b\") fails FileError(name: \"a\", why)
+test system.Files.mock([\"a\": \"x\"], full: true).write_bytes(name: \"a\", bytes: \"b\".bytes) fails FileError(name: \"a\", why)
+test system.Files.mock([\"a\": \"x\"], full: true).copy(from: \"a\", to: \"b\") fails FileError(name: \"b\", why)
+test logged(system.Files.mock([\"a\": \"x\"], full: true)) fails FileError(name: \"a\", why)
+test system.Files.mock([\"a\": \"x\"], full: true).read_text(\"a\") == \"x\"
 ",
     );
 }
@@ -228,7 +246,7 @@ test Files.mock([\"a\": \"x\"], full: true).read_text(\"a\") == \"x\"
 #[test]
 fn reads_settings() {
     let folder = built(
-        r#"fn main(t: Terminal, settings: Settings) {
+        r#"fn main(t: system.Terminal, settings: system.Settings) {
   t.print([settings.variable("TRY_IT") else "none", settings.variable("TRY_NOT") else "none", Json.write(settings.system)].join(" "))
 }
 "#,
@@ -238,10 +256,10 @@ fn reads_settings() {
     holds(
         "fn made() -> Text { \"\" }",
         &[
-            "Settings.mock(words: [\"a\"], variables: [\"HOME\": \"/me\"]).variable(\"HOME\") == Some(\"/me\")",
-            "Settings.mock(words: [\"a\"], variables: [\"HOME\": \"/me\"]).words == [\"a\"]",
-            "Settings.mock().variable(\"HOME\") == None",
-            "Settings.mock(system: Windows).system == Windows and Settings.mock().system == Linux",
+            "system.Settings.mock(words: [\"a\"], variables: [\"HOME\": \"/me\"]).variable(\"HOME\") == Some(\"/me\")",
+            "system.Settings.mock(words: [\"a\"], variables: [\"HOME\": \"/me\"]).words == [\"a\"]",
+            "system.Settings.mock().variable(\"HOME\") == None",
+            "system.Settings.mock(system: Windows).system == Windows and system.Settings.mock().system == Linux",
         ],
     );
 }
@@ -251,7 +269,7 @@ fn reads_settings() {
 // @spec OUT-031, OUT-062
 #[test]
 fn draws_by_chance() {
-    let code = r#"fn drawn(random: Random) -> Text {
+    let code = r#"fn drawn(random: system.Random) -> Text {
   var counts: Map<Int, Int> = [:]
   for _ in 1 to 60000 {
     const n = random.whole(1 to 6)
@@ -277,17 +295,17 @@ fn long_ones(ids: Set<Text>) -> Bool {
   true
 }
 "#;
-    let folder = built(&format!("{code}fn main(t: Terminal, random: Random) {{ t.print(drawn(random)) }}\n"));
+    let folder = built(&format!("{code}fn main(t: system.Terminal, random: system.Random) {{ t.print(drawn(random)) }}\n"));
     assert_eq!(said(&folder), "[true,true,true,true,true,true,true]\n");
     passes(&format!(
-        "{code}test drawn(Random.mock(seed: 1)) == \"[true,true,true,true,true,true,true]\"
-fn few(random: Random) -> List<Int> {{ [random.whole(1 to 100), random.whole(1 to 100), random.whole(1 to 100)] }}
-test few(Random.mock(seed: 1)) == few(Random.mock(seed: 1)) and few(Random.mock(seed: 1)) != few(Random.mock(seed: 2))
+        "{code}test drawn(system.Random.mock(seed: 1)) == \"[true,true,true,true,true,true,true]\"
+fn few(random: system.Random) -> List<Int> {{ [random.whole(1 to 100), random.whole(1 to 100), random.whole(1 to 100)] }}
+test few(system.Random.mock(seed: 1)) == few(system.Random.mock(seed: 1)) and few(system.Random.mock(seed: 1)) != few(system.Random.mock(seed: 2))
 fn empty() -> List<Int> {{ [] }}
-test Random.mock(seed: 1).pick(from: empty()) == None
+test system.Random.mock(seed: 1).pick(from: empty()) == None
 "
     ));
-    let ran = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal, random: Random) {{ t.print(\"{{random.whole(2 to 1)}}\") }}\n")).lidra(&["run", "try.lid"]);
+    let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal, random: system.Random) {{ t.print(\"{{random.whole(2 to 1)}}\") }}\n")).lidra(&["run", "try.lid"]);
     assert!(ran.err.contains("random.whole(2 to 1) chooses from a range that holds nothing"), "{}", ran.err);
 }
 
@@ -316,7 +334,7 @@ fn rolls_dice_that_are_data() {
 
 // ---- Other programs ----
 
-const PROGRAMS: &str = r#"fn work(programs: Programs) -> Text fails ProgramError {
+const PROGRAMS: &str = r#"fn work(programs: system.Programs) -> Text fails ProgramError {
   const plain = try programs.run("printf", words: ["%s|", "a b", "; rm", "$HOME"])
   const typed = try programs.run("cat", typed: "hello")
   const bad = try programs.run("sh", words: ["-c", "echo no >&2; exit 3"])
@@ -329,10 +347,22 @@ const RAN: &str = r#"[{"code":0,"printed":"a b|; rm|$HOME|","complained":""},{"c
 #[cfg(unix)]
 #[test]
 fn runs_other_programs() {
-    let folder = built(&format!("{PROGRAMS}fn main(t: Terminal, programs: Programs) fails ProgramError {{ t.print(try work(programs)) }}\n"));
+    let folder = built(&format!("{PROGRAMS}fn run(t: system.Terminal, programs: system.Programs) fails ProgramError {{ t.print(try work(programs)) }}
+
+fn main(t: system.Terminal, programs: system.Programs) exits 1 {{
+  match run(t, programs) {{
+    ProgramError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
     assert_eq!(said(&folder), format!("{RAN}\n"));
     let of = |line: &str| {
-        let ran = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal, programs: Programs) fails ProgramError {{ {line} }}\n")).lidra(&["run", "try.lid"]);
+        let ran = Folder::with("try.lid", format!("{TOP}fn run(t: system.Terminal, programs: system.Programs) fails ProgramError {{ {line} }}
+
+fn main(t: system.Terminal, programs: system.Programs) exits 1 {{
+  match run(t, programs) {{
+    ProgramError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n")).lidra(&["run", "try.lid"]);
         ran.out + &ran.err
     };
     assert_eq!(of("t.print((try programs.run(\"no-such-one\")).printed)"), "no-such-one could not be run: there is no such program.\n");
@@ -347,10 +377,10 @@ fn runs_other_programs() {
 #[test]
 fn mocks_the_programs_it_runs() {
     passes(&format!(
-        "{}test work(Programs.mock([\"cat\": Ran(code: 0, printed: \"x\", complained: \"\")])) == \"x0\"
-test work(Programs.mock([:])) fails ProgramError
+        "{}test work(system.Programs.mock([\"cat\": Ran(code: 0, printed: \"x\", complained: \"\")])) == \"x0\"
+test work(system.Programs.mock([:])) fails ProgramError
 ",
-        "fn work(programs: Programs) -> Text fails ProgramError {\n  const ran = try programs.run(\"cat\", typed: \"hello\")\n  \"{ran.printed}{ran.code}\"\n}\n"
+        "fn work(programs: system.Programs) -> Text fails ProgramError {\n  const ran = try programs.run(\"cat\", typed: \"hello\")\n  \"{ran.printed}{ran.code}\"\n}\n"
     ));
 }
 
@@ -359,12 +389,18 @@ test work(Programs.mock([:])) fails ProgramError
 #[test]
 fn reads_what_a_program_prints_as_it_comes() {
     let folder = built(
-        r#"fn main(t: Terminal, programs: Programs) fails ProgramError {
+        r#"fn run(t: system.Terminal, programs: system.Programs) fails ProgramError {
   try with running = programs.start("sh", words: ["-c", "echo $$; echo two; exec sleep 100"]) {
     for at, line in try running.lines() {
       t.print(line)
       if at == 1 { break }
     }
+  }
+}
+
+fn main(t: system.Terminal, programs: system.Programs) exits 1 {
+  match run(t, programs) {
+    ProgramError as problem => system.exit(1, saying: problem.message)
   }
 }
 "#,
@@ -375,11 +411,17 @@ fn reads_what_a_program_prints_as_it_comes() {
     let id = out.lines().next().unwrap();
     assert!(!Command::new("kill").args(["-0", id]).stderr(Stdio::null()).status().unwrap().success(), "it still runs");
     let folder = built(
-        r#"fn main(t: Terminal, programs: Programs, clock: Clock) fails ProgramError {
+        r#"fn run(t: system.Terminal, programs: system.Programs, clock: system.Clock) fails ProgramError {
   match clock.within(limit: 200.milliseconds, do: fn() { try programs.run("sleep", words: ["100"]) }) {
     _ => t.print("done")
     TooSlow => t.print("too slow")
     ProgramError as problem => fail problem
+  }
+}
+
+fn main(t: system.Terminal, programs: system.Programs, clock: system.Clock) exits 1 {
+  match run(t, programs, clock) {
+    ProgramError as problem => system.exit(1, saying: problem.message)
   }
 }
 "#,
@@ -393,7 +435,7 @@ fn reads_what_a_program_prints_as_it_comes() {
 #[test]
 fn narrows_programs() {
     passes(
-        "fn lines(programs: Programs) -> List<Text> fails ProgramError {
+        "fn lines(programs: system.Programs) -> List<Text> fails ProgramError {
   var made: List<Text> = []
   try with running = programs.start(\"git\", words: [\"log\"]) {
     for line in try running.lines() { made = made.add(line) }
@@ -401,10 +443,10 @@ fn narrows_programs() {
   made
 }
 fn one() -> Ran { Ran(code: 0, printed: \"a\\nb\\n\", complained: \"\") }
-test lines(Programs.mock([\"git log\": one()])) == [\"a\", \"b\"]
-test lines(Programs.mock([\"git log\": one()]).only(\"git\")) == [\"a\", \"b\"]
-test lines(Programs.mock([\"git log\": one()]).only(\"ls\")) fails ProgramError(name: \"git\", why: \"only ls may be run here\")
-test Programs.mock([\"git\": one()]).only(\"ls\").only(\"git\").run(\"git\") fails ProgramError
+test lines(system.Programs.mock([\"git log\": one()])) == [\"a\", \"b\"]
+test lines(system.Programs.mock([\"git log\": one()]).only(\"git\")) == [\"a\", \"b\"]
+test lines(system.Programs.mock([\"git log\": one()]).only(\"ls\")) fails ProgramError(name: \"git\", why: \"only ls may be run here\")
+test system.Programs.mock([\"git\": one()]).only(\"ls\").only(\"git\").run(\"git\") fails ProgramError
 ",
     );
 }
@@ -414,7 +456,7 @@ test Programs.mock([\"git\": one()]).only(\"ls\").only(\"git\").run(\"git\") fai
 // @spec OUT-050
 #[test]
 fn talks_through_the_terminal() {
-    let code = r#"fn talk(t: Terminal) {
+    let code = r#"fn talk(t: system.Terminal) {
   const name = t.ask("Name? ") else "nobody"
   t.complain("odd")
   var all: List<Text> = [name]
@@ -423,13 +465,13 @@ fn talks_through_the_terminal() {
   t.print(t.ask("More? ") else "none")
 }
 "#;
-    let folder = built(&format!("{code}fn main(t: Terminal) {{ talk(t) }}\n"));
+    let folder = built(&format!("{code}fn main(t: system.Terminal) {{ talk(t) }}\n"));
     folder.write("typed.txt", " Ann \r\ntwo\n\nlast");
     let ran = ran(program(&folder).stdin(fs::File::open(folder.0.join("typed.txt")).unwrap()));
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "Name?  Ann |two||last\nMore? none\n", "odd\n"));
     passes(&format!(
         "{code}test {{
-  const t = Terminal.mock(typed: [\"Ann\", \"two\"])
+  const t = system.Terminal.mock(typed: [\"Ann\", \"two\"])
   talk(t)
   t.printed() == [\"Name? \", \"Ann|two\", \"More? \", \"none\"] and t.complained() == [\"odd\"]
 }}
@@ -447,19 +489,19 @@ fn gives_main_mock_access_in_a_typing_test() {
 
 action add(n: Int) { total += n }
 
-fn main(t: Terminal, random: Random, programs: Programs, settings: Settings, files: Files) {
+fn main(t: system.Terminal, random: system.Random, programs: system.Programs, settings: system.Settings, files: system.Files) {
   t.run(
     read: fn(_) { add(random.whole(5 to 5)) },
     show: fn(it) { "{it.total} {seen(programs)} {settings.words.count} {left(files)}" },
   )
 }
-fn seen(programs: Programs) -> Text {
+fn seen(programs: system.Programs) -> Text {
   match programs.run("true") {
     _ => "ran"
     ProgramError => "none"
   }
 }
-fn left(files: Files) -> Int {
+fn left(files: system.Files) -> Int {
   match files.list("/") {
     names => names.count
     NoSuchFile => 0
@@ -473,7 +515,7 @@ test typing ["a"] shows ["5 none 0 0"]
 
 /// Work on the parts of files, on real files and on mock ones.
 const PARTS: &str = r#"fn hex(bytes: Bytes) -> Text { bytes.to_hex() }
-fn parts(files: Files) -> List<Text> fails NoSuchFile, FileError, AlreadyThere {
+fn parts(files: system.Files) -> List<Text> fails NoSuchFile, FileError, AlreadyThere {
   var said: List<Text> = []
   try with file = files.create_new("a/data") {
     try file.write_bytes(Bytes.from_list([80, 75, 3, 4, 255, 0]))
@@ -520,7 +562,7 @@ fn parts(files: Files) -> List<Text> fails NoSuchFile, FileError, AlreadyThere {
   }
   said.add(hex(try files.read_bytes("a/data")))
 }
-fn told(files: Files) -> Text {
+fn told(files: system.Files) -> Text {
   match parts(files) {
     said => said.join("|")
     NoSuchFile(name) => "no {name}"
@@ -528,7 +570,7 @@ fn told(files: Files) -> Text {
     AlreadyThere(name) => "{name} is there"
   }
 }
-fn edited(files: Files) -> Text {
+fn edited(files: system.Files) -> Text {
   match with file = files.edit("none") { "{file.size}" } {
     said => said
     NoSuchFile(name) => "no {name}"
@@ -542,10 +584,10 @@ const PARTS_SAID: &str = "0 20|504b0304 4|one|11|74776f 0a7468726565 0 20|0 1000
 #[test]
 fn reads_and_changes_parts_of_a_file() {
     let folder = built(&format!(
-        "{PARTS}fn main(terminal: Terminal, files: Files) {{\n  terminal.print(told(files))\n  terminal.print(told(files))\n  terminal.print(edited(files))\n}}\n"
+        "{PARTS}fn main(terminal: system.Terminal, files: system.Files) {{\n  terminal.print(told(files))\n  terminal.print(told(files))\n  terminal.print(edited(files))\n}}\n"
     ));
     assert_eq!(said(&folder), format!("{PARTS_SAID}\na/data is there\nno none\n"));
-    let mocked = format!("{PARTS}test {{\n  const files = Files.mock([:])\n  [told(files), told(files), edited(files)] == [\"{PARTS_SAID}\", \"a/data is there\", \"no none\"]\n}}\n");
+    let mocked = format!("{PARTS}test {{\n  const files = system.Files.mock([:])\n  [told(files), told(files), edited(files)] == [\"{PARTS_SAID}\", \"a/data is there\", \"no none\"]\n}}\n");
     let ran = Folder::with("try.lid", format!("{TOP}{mocked}")).lidra(&["test", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{}", ran.out);
 }
@@ -554,8 +596,8 @@ fn reads_and_changes_parts_of_a_file() {
 #[test]
 fn a_full_disk_stops_a_change() {
     holds(
-        "fn change(files: Files) -> Int fails NoSuchFile, FileError {\n  try with file = files.edit(\"a\") {\n    try file.write(\"b\")\n    file.place\n  }\n}",
-        &["change(Files.mock([\"a\": \"xy\"])) == 1", "change(Files.mock([\"a\": \"xy\"], full: true)) fails FileError"],
+        "fn change(files: system.Files) -> Int fails NoSuchFile, FileError {\n  try with file = files.edit(\"a\") {\n    try file.write(\"b\")\n    file.place\n  }\n}",
+        &["change(system.Files.mock([\"a\": \"xy\"])) == 1", "change(system.Files.mock([\"a\": \"xy\"], full: true)) fails FileError"],
     );
-    has(&problems("fn a(files: Files) fails NoSuchFile, FileError {\n  try with file = files.open(\"a\") { try file.write(\"b\") }\n}"), "4: a Reader cannot write");
+    has(&problems("fn a(files: system.Files) fails NoSuchFile, FileError {\n  try with file = files.open(\"a\") { try file.write(\"b\") }\n}"), "4: a Reader cannot write");
 }

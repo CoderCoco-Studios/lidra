@@ -10,7 +10,7 @@ fn longer(trip: Trip, days: Int) -> Trip fails Trip.in_order {
   try trip.copy(to_day: trip.to_day + days)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const trip = Trip(from_day: 1, to_day: 3)
   match longer(trip, days: 6) {
     changed => terminal.print("Ends on day {changed.to_day}")

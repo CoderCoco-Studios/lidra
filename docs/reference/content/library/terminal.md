@@ -3,13 +3,13 @@ title: Terminal
 summary: The Terminal access handed to main: printing, complaining to standard error, asking, reading typed lines, running an app's loop, and its mock form.
 ---
 
-A `Terminal` is the access to the text that a program prints and the lines that are typed into it: standard output, standard error and standard input. `main` asks for it as an input and hands it on, as [Access](../guide/access.md) describes. A function that was given no `Terminal` prints nothing, and its signature shows that. Lidra has no global `print`.
+A `system.Terminal` is the access to the text that a program prints and the lines that are typed into it: standard output, standard error and standard input. `main` asks for it as an input and hands it on, as [Access](../guide/access.md) describes. A function that was given no `system.Terminal` prints nothing, and its signature shows that. Lidra has no global `print`.
 
-This page covers the `Terminal` value. A screen drawn in the terminal with views, keys and colors is a different thing, built on `Screen`, and is covered in [Terminal views](../screens/terminal-views.md).
+This page covers the `system.Terminal` value. A screen drawn in the terminal with views, keys and colors is a different thing, built on `system.Screen`, and is covered in [Terminal views](../screens/terminal-views.md).
 
 ## How to read the signatures
 
-Signatures are shown as the library declares them in `core.lid`. `fn Terminal.print(text: Text)` is a method: with `terminal: Terminal` you write `terminal.print("Hello")`. No function here lists errors, so none needs `try`.
+Signatures are shown as the library declares them in `core.lid`. `fn Terminal.print(text: Text)` is a method: with `terminal: system.Terminal` you write `terminal.print("Hello")`. No function here lists errors, so none needs `try`.
 
 ## Summary
 
@@ -20,12 +20,12 @@ Signatures are shown as the library declares them in `core.lid`. `fn Terminal.pr
 | Ask a question | [`terminal.ask(text)`](#terminalask) | `Option<Text>` |
 | Read every typed line | [`terminal.lines()`](#terminallines) | [`Typed`](#typed), for a `for` |
 | Run an app's loop | [`terminal.run(read, show)`](#terminalrun) | |
-| Stand in for the terminal in a test | [`Terminal.mock(typed:)`](#terminalmock) | `Terminal` |
+| Stand in for the terminal in a test | [`system.Terminal.mock(typed:)`](#terminalmock) | `system.Terminal` |
 | See what a mock was given | [`printed()`](#terminalprinted), [`complained()`](#terminalcomplained) | `List<Text>` |
 
 ## Where it runs
 
-| Place | `Terminal` |
+| Place | `system.Terminal` |
 | --- | --- |
 | Native program (Linux, Windows) | Standard output, standard error and standard input |
 | `.wasm` file for the command line | The same, through the host |
@@ -43,7 +43,7 @@ export type Terminal native
 The access to printed and typed text. The smallest program that prints asks for one:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   greet(terminal)
   terminal.print("Type numbers, one to a line.")
   terminal.print("Sum: {total(terminal)}")
@@ -56,7 +56,7 @@ fn main(terminal: Terminal) {
 two_mains.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
 ```
 
-A `Terminal` is not data: it cannot be compared, written as JSON or kept in an app's state.
+A `system.Terminal` is not data: it cannot be compared, written as JSON or kept in an app's state.
 
 ### Terminal.print
 
@@ -87,7 +87,7 @@ fn Terminal.ask(text: Text) -> Option<Text>
 Prints a text without a line end, then gives the next line typed, without its line end. It gives `None` when the input has ended.
 
 ```lidra
-fn greet(terminal: Terminal) {
+fn greet(terminal: system.Terminal) {
   match terminal.ask("Your name? ") {
     Some(name) => terminal.print("Hello, {name}.")
     None => terminal.complain("Nobody answered.")
@@ -104,7 +104,7 @@ fn Terminal.lines() -> Typed
 Gives the lines typed or piped in, for a `for` to go through, until the input ends. Every line comes, empty ones too. Reading typed lines cannot fail, so the `for` needs no `try`.
 
 ```lidra
-fn total(terminal: Terminal) -> Int {
+fn total(terminal: system.Terminal) -> Int {
   var sum = 0
   for line in terminal.lines() {
     match Int(line) {
@@ -166,7 +166,7 @@ For each line, `run` drops the spaces around it, skips it when it is blank, make
 Where a person is typing, `run` prints `> ` before each line.
 
 ```lidra
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 ```
 
 ```console
@@ -181,7 +181,7 @@ With `start` and `save`, in tests:
 
 ```lidra
 test {
-  const terminal = Terminal.mock(typed: ["put 2", "", "spend 1", "take 1"])
+  const terminal = system.Terminal.mock(typed: ["put 2", "", "spend 1", "take 1"])
   terminal.run(read, show, start: Piggy(saved: 10))
   terminal.printed() == [
     "Saved: 12",
@@ -190,8 +190,8 @@ test {
   ]
 }
 test {
-  const files = Files.mock()
-  const terminal = Terminal.mock(typed: ["put 2", "take 5"])
+  const files = system.Files.mock()
+  const terminal = system.Terminal.mock(typed: ["put 2", "take 5"])
   terminal.run(
     read,
     show,
@@ -211,10 +211,10 @@ Every terminal app needs the same loop. One that is written once in the library 
 ### Terminal.mock
 
 ```lidra
-fn mock_terminal(typed: List<Text> = []) -> Terminal
+fn mock_terminal(typed: List<Text> = []) -> system.Terminal
 ```
 
-Gives a `Terminal` that prints nowhere and is typed into from a list, for tests. It is declared as `mock_terminal` and called as `Terminal.mock(...)`. `typed` holds the lines that will be read, in order. After the last one, the input has ended.
+Gives a `system.Terminal` that prints nowhere and is typed into from a list, for tests. It is declared as `mock_terminal` and called as `system.Terminal.mock(...)`. `typed` holds the lines that will be read, in order. After the last one, the input has ended.
 
 Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its Terminal by whoever calls it`.
 
@@ -224,7 +224,7 @@ Only a test can make one. Elsewhere the checker says `only a test has mocks. Cod
 fn Terminal.printed() -> List<Text>
 ```
 
-Gives every text that a mock `Terminal` was told to print so far, in order. The question of an `ask` is one of them. On the real terminal it gives an empty list.
+Gives every text that a mock `system.Terminal` was told to print so far, in order. The question of an `ask` is one of them. On the real terminal it gives an empty list.
 
 ### Terminal.complained
 
@@ -232,21 +232,21 @@ Gives every text that a mock `Terminal` was told to print so far, in order. The 
 fn Terminal.complained() -> List<Text>
 ```
 
-Gives every text that a mock `Terminal` was told to complain so far, in order. On the real terminal it gives an empty list.
+Gives every text that a mock `system.Terminal` was told to complain so far, in order. On the real terminal it gives an empty list.
 
 ```lidra
 test {
-  const terminal = Terminal.mock(typed: ["Ann"])
+  const terminal = system.Terminal.mock(typed: ["Ann"])
   greet(terminal)
   terminal.printed() == ["Your name? ", "Hello, Ann."]
   terminal.complained() == []
 }
 test {
-  const terminal = Terminal.mock()
+  const terminal = system.Terminal.mock()
   greet(terminal)
   terminal.complained() == ["Nobody answered."]
 }
-test total(Terminal.mock(typed: ["1", "two", "", "3"])) == 4
+test total(system.Terminal.mock(typed: ["1", "two", "", "3"])) == 4
 ```
 
 ```console
@@ -290,7 +290,7 @@ That run ended with exit code 1: its `main` lists `NetworkError`, and another pr
 
 ## See also
 
-- [Your first program](../start/hello.md): a first `main` with a `Terminal`
+- [Your first program](../start/hello.md): a first `main` with a `system.Terminal`
 - [Apps: state and actions](../guide/apps.md): the app that `terminal.run` runs
 - [Terminal programs](../platforms/terminal.md): building and running programs for the command line
 - [Terminal views](../screens/terminal-views.md): screens drawn in the terminal

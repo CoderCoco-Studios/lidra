@@ -1,6 +1,6 @@
 module Words "Show what a text can do."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Ada Lovelace"
   terminal.print("{name} has {name.characters.count} characters")
   terminal.print(name.uppercase())

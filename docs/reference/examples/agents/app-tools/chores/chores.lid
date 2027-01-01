@@ -42,7 +42,7 @@ fn show(chores: Chores) -> Text {
   chores.open.join("\n")
 }
 
-fn load(files: Files) -> Chores fails FileError, BadJson {
+fn load(files: system.Files) -> Chores fails FileError, BadJson {
   match files.read_text("chores.json") {
     text => Chores(try Json.read(text))
     NoSuchFile => Chores()
@@ -50,11 +50,11 @@ fn load(files: Files) -> Chores fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, chores: Chores) fails FileError {
+fn save(files: system.Files, chores: Chores) fails FileError {
   try files.write_text(name: "chores.json", text: Json.write(chores.open))
 }
 
-fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
   fails FileError, BadJson
   keeps person_clears
 {
@@ -74,6 +74,12 @@ fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
     start,
     save: keep,
   )
+}
+
+fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, agents, settings, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test named: asking [

@@ -42,7 +42,7 @@ flowchart LR
 |---|---|
 | Nothing below: files, tasks, the terminal, a page, serving, other programs | Static |
 | Libraries of JavaScript, Python and Java, which run in a helper | Static, and needs Node, Python or Java there |
-| `Network`, which loads the system's libcurl | Of the system |
+| `system.Network`, which loads the system's libcurl | Of the system |
 | A window, or a native window, which load WebKitGTK and GTK | Of the system |
 | Libraries of C, Rust and Go | Of the system, and built with its Clang |
 
@@ -58,7 +58,7 @@ It uses Network, so it runs on Linux with glibc 2.17 or newer.
 One that the system's Clang links, with a library of C, Rust or Go, needs the C library of the machine that built it, or a newer one.
 
 **A program of the system** is linked with a list of the names in the C library, for the kind that the machine has. That kind is the one that `/bin/sh` asks for.
-With glibc it needs 2.17 or newer, with musl 1.2. A program that uses `Network` starts there, and says so where libcurl is older than 7.66, as on CentOS 7 and Debian 10.
+With glibc it needs 2.17 or newer, with musl 1.2. A program that uses `system.Network` starts there, and says so where libcurl is older than 7.66, as on CentOS 7 and Debian 10.
 
 **Memory in a static program** comes from mimalloc, not from musl, whose own way lets one task wait for another:
 
@@ -109,7 +109,7 @@ GitHub's ARM machines are free for a public repository [R1]. What samples print 
 | A program's C library | musl | glibc, static | glibc's license, the LGPL, asks the author of a closed program to let others put in another glibc |
 | Memory | mimalloc | musl's own | Three times slower with texts, twelve times with four tasks |
 | | | One written for Lidra | mimalloc is small, and proven |
-| `Network` | The system's libcurl | A secure connection brought along | The system's updates fix it, which matters most for what faces the internet |
+| `system.Network` | The system's libcurl | A secure connection brought along | The system's updates fix it, which matters most for what faces the internet |
 | Oldest glibc for programs of the system | 2.17 | 2.31 | A page opens in the browser on such systems, and what lacks libcurl says so in words, not with a loader's message about versions |
 
 ## Open Questions & Future Decisions

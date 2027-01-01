@@ -38,8 +38,14 @@ test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
 test first_pay_more: split(cents: 5, people: 2) == [3, 2]
 test split(cents: 1000, people: 0) fails NobodyPays
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -143,10 +149,16 @@ The `if` refuses a negative amount and one that is not a whole number of cents. 
 Change `main` to use both:
 
 ```lidra
-fn main(terminal: Terminal) fails NobodyPays, BadAmount {
+fn run(terminal: system.Terminal) fails NobodyPays, BadAmount {
   const total = try read_cents("45.80")
   for share in try split(cents: total, people: 3) {
     terminal.print(money(share))
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays | BadAmount as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -236,15 +248,21 @@ fn report(cents: Int, names: List<Text>) -> List<Text> fails NobodyPays {
 
 `report` turns the shares into lines of text. It gives back the lines and prints nothing, which is why tests can reach it.
 
-Now `main` asks for a second access, `Settings`. `settings.words` holds the words that follow the program's name:
+Now `main` asks for a second access, `system.Settings`. `settings.words` holds the words that follow the program's name:
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings) fails NobodyPays, BadAmount {
+fn run(terminal: system.Terminal, settings: system.Settings) fails NobodyPays, BadAmount {
   const lines = match settings.words {
     [] => fail NobodyPays
     [amount, ..names] => try report(cents: read_cents(amount), names)
   }
   for line in lines { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NobodyPays | BadAmount as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -300,11 +318,11 @@ error NoAnswer "The input ended before the question was answered."
 ```
 
 ```lidra
-fn asked(terminal: Terminal, question: Text) -> Text fails NoAnswer {
+fn asked(terminal: system.Terminal, question: Text) -> Text fails NoAnswer {
   terminal.ask(question) else fail NoAnswer
 }
 
-fn from_questions(terminal: Terminal) -> List<Text>
+fn from_questions(terminal: system.Terminal) -> List<Text>
   fails NobodyPays, BadAmount, NoAnswer
   keeps asks_when_bare
 {
@@ -313,26 +331,26 @@ fn from_questions(terminal: Terminal) -> List<Text>
   try report(cents: total, names: names.words())
 }
 test asks_when_bare {
-  const terminal = Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
+  const terminal = system.Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
   from_questions(terminal) == [
     "Ann pays 15.27",
     "Bo pays 15.27",
     "Cy pays 15.26",
   ]
 }
-test from_questions(Terminal.mock(typed: ["45.80"])) fails NoAnswer
+test from_questions(system.Terminal.mock(typed: ["45.80"])) fails NoAnswer
 ```
 
 `terminal.ask` prints a question and gives the next typed line as an `Option<Text>`: `None` when the input has ended. `else fail NoAnswer` turns the missing answer into an error.
 
-Both functions take the `Terminal` as a parameter. Only `main` is given access by the system, and it hands the terminal on to the code that needs it.
+Both functions take the `system.Terminal` as a parameter. Only `main` is given access by the system, and it hands the terminal on to the code that needs it.
 
-That is also what makes the functions testable. `Terminal.mock(typed: [...])` is a stand-in terminal that answers with the lines you give it. The test named `asks_when_bare` proves the choice with one, and the test under it checks what happens when the second answer never comes.
+That is also what makes the functions testable. `system.Terminal.mock(typed: [...])` is a stand-in terminal that answers with the lines you give it. The test named `asks_when_bare` proves the choice with one, and the test under it checks what happens when the second answer never comes.
 
 `main` gets the new branch and the new error:
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings)
+fn run(terminal: system.Terminal, settings: system.Settings)
   fails NobodyPays, BadAmount, NoAnswer
 {
   const lines = match settings.words {
@@ -340,6 +358,12 @@ fn main(terminal: Terminal, settings: Settings)
     [amount, ..names] => try report(cents: read_cents(amount), names)
   }
   for line in lines { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NobodyPays | BadAmount | NoAnswer as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -437,7 +461,7 @@ bill.lid:90:1: test failed
 Add the function that works with files above `main`:
 
 ```lidra
-fn from_receipt(files: Files, name: Text, names: List<Text>) -> List<Text>
+fn from_receipt(files: system.Files, name: Text, names: List<Text>) -> List<Text>
   fails NobodyPays, BadLine, NoSuchFile, FileError
 {
   const total = try receipt_total(files.read_text(name))
@@ -446,26 +470,26 @@ fn from_receipt(files: Files, name: Text, names: List<Text>) -> List<Text>
   lines
 }
 test {
-  const files = Files.mock(["dinner.txt": "pizza 18.50\nwater 2"])
+  const files = system.Files.mock(["dinner.txt": "pizza 18.50\nwater 2"])
   const lines = from_receipt(files, name: "dinner.txt", names: ["Ann", "Bo"])
   lines == ["Ann pays 10.25", "Bo pays 10.25"]
   files.read_text("shares.txt") == "Ann pays 10.25\nBo pays 10.25"
 }
 test from_receipt(
-  files: Files.mock([:]),
+  files: system.Files.mock([:]),
   name: "dinner.txt",
   names: ["Ann"],
 ) fails NoSuchFile("dinner.txt")
 ```
 
-`Files` is the access to the file system. `read_text` can fail with `NoSuchFile` or `FileError`, and `write_text` with `FileError`, so `from_receipt` lists both and passes them on with `try`. The order of the lines keeps the rule: nothing is written until the whole receipt has been read and split.
+`system.Files` is the access to the file system. `read_text` can fail with `NoSuchFile` or `FileError`, and `write_text` with `FileError`, so `from_receipt` lists both and passes them on with `try`. The order of the lines keeps the rule: nothing is written until the whole receipt has been read and split.
 
-`Files.mock([...])` is a stand-in that holds the files you give it, by name, in memory. The first test hands in a receipt, then reads back the file the function wrote. A block test may hold several conditions, and passes when all are true. The second test hands in no files and expects `NoSuchFile`.
+`system.Files.mock([...])` is a stand-in that holds the files you give it, by name, in memory. The first test hands in a receipt, then reads back the file the function wrote. A block test may hold several conditions, and passes when all are true. The second test hands in no files and expects `NoSuchFile`.
 
-`main` asks for `Files` and gets its last branch:
+`main` asks for `system.Files` and gets its last branch:
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
   fails NobodyPays, BadAmount, BadLine, NoAnswer, NoSuchFile, FileError
 {
   const lines = match settings.words {
@@ -479,9 +503,15 @@ fn main(terminal: Terminal, settings: Settings, files: Files)
   }
   for line in lines { terminal.print(line) }
 }
+
+fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, settings, files) {
+    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ```
 
-`files.inside(".")` hands on less than `main` was given: a `Files` that reaches only the folder the program was started in and what is under it. `from_receipt` cannot read or write anywhere else, whatever name it is given.
+`files.inside(".")` hands on less than `main` was given: a `system.Files` that reaches only the folder the program was started in and what is under it. `from_receipt` cannot read or write anywhere else, whatever name it is given.
 
 The order of the branches matters. `["from", name, ..names]` stands before `[amount, ..names]`, which would fit the same words.
 
@@ -646,11 +676,11 @@ test receipt_or_nothing: receipt_total("pizza 18.50\nwine") fails BadLine(
   line: "wine",
 )
 
-fn asked(terminal: Terminal, question: Text) -> Text fails NoAnswer {
+fn asked(terminal: system.Terminal, question: Text) -> Text fails NoAnswer {
   terminal.ask(question) else fail NoAnswer
 }
 
-fn from_questions(terminal: Terminal) -> List<Text>
+fn from_questions(terminal: system.Terminal) -> List<Text>
   fails NobodyPays, BadAmount, NoAnswer
   keeps asks_when_bare
 {
@@ -659,16 +689,16 @@ fn from_questions(terminal: Terminal) -> List<Text>
   try report(cents: total, names: names.words())
 }
 test asks_when_bare {
-  const terminal = Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
+  const terminal = system.Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
   from_questions(terminal) == [
     "Ann pays 15.27",
     "Bo pays 15.27",
     "Cy pays 15.26",
   ]
 }
-test from_questions(Terminal.mock(typed: ["45.80"])) fails NoAnswer
+test from_questions(system.Terminal.mock(typed: ["45.80"])) fails NoAnswer
 
-fn from_receipt(files: Files, name: Text, names: List<Text>) -> List<Text>
+fn from_receipt(files: system.Files, name: Text, names: List<Text>) -> List<Text>
   fails NobodyPays, BadLine, NoSuchFile, FileError
 {
   const total = try receipt_total(files.read_text(name))
@@ -677,18 +707,18 @@ fn from_receipt(files: Files, name: Text, names: List<Text>) -> List<Text>
   lines
 }
 test {
-  const files = Files.mock(["dinner.txt": "pizza 18.50\nwater 2"])
+  const files = system.Files.mock(["dinner.txt": "pizza 18.50\nwater 2"])
   const lines = from_receipt(files, name: "dinner.txt", names: ["Ann", "Bo"])
   lines == ["Ann pays 10.25", "Bo pays 10.25"]
   files.read_text("shares.txt") == "Ann pays 10.25\nBo pays 10.25"
 }
 test from_receipt(
-  files: Files.mock([:]),
+  files: system.Files.mock([:]),
   name: "dinner.txt",
   names: ["Ann"],
 ) fails NoSuchFile("dinner.txt")
 
-fn main(terminal: Terminal, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
   fails NobodyPays, BadAmount, BadLine, NoAnswer, NoSuchFile, FileError
 {
   const lines = match settings.words {
@@ -701,6 +731,12 @@ fn main(terminal: Terminal, settings: Settings, files: Files)
     [amount, ..names] => try report(cents: read_cents(amount), names)
   }
   for line in lines { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, settings, files) {
+    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -779,8 +815,8 @@ Bo pays 22.90
 | Exact numbers, `quotient`, `Decimal(text)` | Steps 1 and 2 | [Numbers](../library/numbers.md) |
 | Records, function values, `paired`, `map` | Step 3 | [Types](../guide/types.md), [List](../library/lists.md) |
 | List patterns in `match` | Step 3 | [Choosing](../guide/choosing.md#patterns) |
-| `Settings`, `Terminal`, `Files`, handing access on | Steps 3 to 5 | [Access](../guide/access.md) |
-| `Terminal.mock`, `Files.mock` | Steps 4 and 5 | [Stand-ins](../testing/stand-ins.md) |
+| `system.Settings`, `system.Terminal`, `system.Files`, handing access on | Steps 3 to 5 | [Access](../guide/access.md) |
+| `system.Terminal.mock`, `system.Files.mock` | Steps 4 and 5 | [Stand-ins](../testing/stand-ins.md) |
 | `for any` | Step 6 | [Tests with made-up values](../testing/property-tests.md) |
 
 Things to try next: a tip given as a percent, with a type that keeps the percent in range ([Types with rules](../guide/types.md#types-with-rules)), or receipts read line by line from a file of any size ([Opening and closing with `with`](../guide/closing-things.md)).

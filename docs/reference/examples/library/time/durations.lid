@@ -1,6 +1,6 @@
 module Durations "Show what Duration does."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{250.milliseconds.in_seconds()}")
   terminal.print("{2.5.seconds.whole_seconds()}")
   terminal.print("{(90.minutes + 30.seconds).in_seconds()}")

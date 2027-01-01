@@ -31,7 +31,7 @@ fn number(text: Text) -> Decimal fails NotUnderstood {
 
 fn show(piggy: Piggy) -> Text { "Saved: {piggy.saved}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test no_debt: typing ["put 5", "take 9", "take 2"] shows [
   "Saved: 5",

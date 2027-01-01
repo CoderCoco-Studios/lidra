@@ -66,7 +66,7 @@ Two `Bool` values compare with `==` and `!=`. A `Bool` has no order: `true < fal
 ```lidra
 module Logic "Show that and and or stop as soon as the answer is known."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const stock: List<Int> = []
   const count = stock.count
   if count > 0 and stock.sum() / count > 10 {
@@ -199,7 +199,7 @@ fn label(prices: Map<Text, Decimal>, item: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const prices = ["tea": 2.5, "milk": 1.2]
   const tea = prices["tea"] else 0
   const jam = prices["jam"] else 0
@@ -400,7 +400,7 @@ Three kinds of value have no `==` (`EXPR-051`):
 | --- | --- | --- |
 | Two different types | `== compares two of the same type, but this one compares a Text with an Int` | Convert one |
 | A `Float`, or anything that holds one | `== cannot compare a Float, because two sums that should be equal rarely are. Use near` | [`near`](numbers.md#functions-of-float) |
-| A function, an access such as `Files`, a queue, or anything else that is not data | `== cannot compare a function, because it is not data` | Compare the data that led to it |
+| A function, an access such as `system.Files`, a queue, or anything else that is not data | `== cannot compare a function, because it is not data` | Compare the data that led to it |
 
 ## Order
 
@@ -498,7 +498,7 @@ fn top<T: Ordered>(items: List<T>) -> Option<T> {
 test top([3, 9, 4]) == Some(9)
 test top(["pear", "apple"]) == Some("pear")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{count_of(items: [1, 2, 1], wanted: 1)}")
   terminal.print(top(["pear", "apple"]) else "nothing")
 }

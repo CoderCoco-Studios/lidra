@@ -51,7 +51,7 @@ test age(item: invoice, today: tenth) == 0
 test age(item: letter, today: tenth) == 9
 test touch(item: invoice, today: first) fails Invoice.in_order
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{invoice.made.day} {invoice.total} {letter.city}")
   terminal.print(
     "{age(item: invoice, today: tenth)} {age(item: letter, today: tenth)}",

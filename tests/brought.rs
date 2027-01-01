@@ -24,7 +24,7 @@ view Front(app_now: Try) {
   Words(app_now.said)
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 const EYE: &str = "import view Eye(label: Text, back: Bool, tell: fn(Seen) -> Action) from file \"eye.js\"\n";
 

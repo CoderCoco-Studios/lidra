@@ -102,7 +102,7 @@ $ lidra build todo.lid --android
 An app's icon is a PNG picture, square and at least 1024 points wide, and art/icon.png is 64 by 64.
 ```
 
-The app asks the system for no permission but those that what it uses calls for. An app whose `main` takes a `Network` asks for the internet, and one that does not, cannot reach it.
+The app asks the system for no permission but those that what it uses calls for. An app whose `main` takes a `system.Network` asks for the internet, and one that does not, cannot reach it.
 
 ## Keep your key
 
@@ -125,11 +125,11 @@ If you lose the key, nobody can install your next version over the one they have
 
 | | On a phone |
 | --- | --- |
-| Values, dates, errors, rules, tasks, queues, `Clock` | The same as on a computer |
-| `Files` | A private folder of the app, and nothing else. `files.inside(".")` is that folder. It goes when the app is removed |
-| `Network` | The phone's own network calls, so its settings and certificates count. A line held open with `connect` is not built |
-| `Terminal` | Goes to the terminal of `lidra run`, or to the phone's log |
-| `Programs`, serving requests, serving agents | No |
+| Values, dates, errors, rules, tasks, queues, `system.Clock` | The same as on a computer |
+| `system.Files` | A private folder of the app, and nothing else. `files.inside(".")` is that folder. It goes when the app is removed |
+| `system.Network` | The phone's own network calls, so its settings and certificates count. A line held open with `connect` is not built |
+| `system.Terminal` | Goes to the terminal of `lidra run`, or to the phone's log |
+| `system.Programs`, serving requests, serving agents | No |
 | Libraries of other languages | No |
 | `Video`, `Sound`, `Drag`, `Picker`, a `Landing` that takes files, views drawn by JavaScript | No |
 
@@ -143,7 +143,7 @@ titles.lid:4:1: slugify is a JavaScript library, and an app on a phone has nothi
   app Titles: Show the web address that a title gets.
 ```
 
-For every program with a `Screen`, the last line of `lidra check` says whether it could be built for a phone:
+For every program with a `system.Screen`, the last line of `lidra check` says whether it could be built for a phone:
 
 ```console
 $ lidra check todo.lid

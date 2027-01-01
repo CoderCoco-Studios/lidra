@@ -88,7 +88,13 @@ test once(all: Try(items: [\"a\"]), line: \"clear\").items.is_empty()
 test once(all: Try(), line: \"\") fails Empty
 ",
     ));
-    assert_eq!(run("fn main(t: Terminal) fails Full { t.print(show(try Try().after(add(\"x\")))) }\n", "").out, "x (1)\n");
+    assert_eq!(run("fn run(t: system.Terminal) fails Full { t.print(show(try Try().after(add(\"x\")))) }
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    Full as problem => system.exit(1, saying: problem.message)
+  }
+}\n", "").out, "x (1)\n");
 }
 
 // @spec STR-043
@@ -100,7 +106,7 @@ fn after_can_fail_as_any_action_can() {
 }
 
 const SAVING: &str = "\
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.run(
     read,
     show,
@@ -116,7 +122,7 @@ fn main(terminal: Terminal) {
 // @spec STR-044
 #[test]
 fn run_begins_with_the_state_it_is_given() {
-    let ran = run("fn main(terminal: Terminal) { terminal.run(read, show, start: Try(items: [\"old\"], edits: 7)) }\n", "new\n");
+    let ran = run("fn main(terminal: system.Terminal) { terminal.run(read, show, start: Try(items: [\"old\"], edits: 7)) }\n", "new\n");
     assert_eq!((ran.out.as_str(), ran.err.as_str()), ("old, new (8)\n", ""));
 }
 
@@ -132,7 +138,7 @@ fn a_change_that_cannot_be_saved_is_not_made() {
 #[test]
 fn nothing_is_saved_when_an_action_fails() {
     let ran = run(
-        "fn main(terminal: Terminal) {
+        "fn main(terminal: system.Terminal) {
   terminal.run(
     read,
     show,
@@ -150,7 +156,7 @@ fn nothing_is_saved_when_an_action_fails() {
 #[test]
 fn a_bug_while_saving_undoes_the_action() {
     let ran = run(
-        "fn main(terminal: Terminal) {
+        "fn main(terminal: system.Terminal) {
   terminal.run(
     read,
     show,
@@ -167,7 +173,7 @@ fn a_bug_while_saving_undoes_the_action() {
 // @spec STR-044, STR-045
 #[test]
 fn start_and_save_have_to_fit() {
-    let wrong = |given: &str| whole_file_problems(&with(&format!("fn main(t: Terminal) {{ t.run(read, show, {given}) }}\n")));
+    let wrong = |given: &str| whole_file_problems(&with(&format!("fn main(t: system.Terminal) {{ t.run(read, show, {given}) }}\n")));
     has(&wrong("start: 3"), "27: run needs the app for start, but got an Int");
     has(&wrong("save: 3"), "27: run needs a function that takes the app and gives nothing for save, and 3 is not one");
 }

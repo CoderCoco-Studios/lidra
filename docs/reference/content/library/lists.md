@@ -75,7 +75,7 @@ Nothing in a list ever changes. A `var` is given a new list:
 ```lidra
 module Basket "Show that a list is a value, changed by giving its name a new one."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var basket = ["tea", "milk"]
   const before = basket
   basket = basket.add("jam")
@@ -131,7 +131,7 @@ In languages where some functions change a list and others give a new one, forge
 ```lidra
 module Counting "Show the ways to go through a list and a range."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Mira"]
   for name in names { terminal.print(name) }
   for place, name in names { terminal.print("{place}: {name}") }
@@ -230,7 +230,7 @@ fn numbers(typed: List<Text>) -> List<Int> fails NotANumber {
 test numbers(["1", "2"]) == [1, 2]
 test numbers(["1", "x", "y"]) fails NotANumber("x")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for typed in [["4", "5"], ["4", "five"]] {
     const line = match numbers(typed) {
       all => "{all.sum()}"
@@ -265,7 +265,7 @@ fn total(sales: List<Sale>) -> Decimal {
 }
 test total([Sale(product: "tea", cups: 2, price: 2.5)]) == 5
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sales = [
     Sale(product: "tea", cups: 2, price: 2.5),
     Sale(product: "coffee", cups: 1, price: 3),
@@ -878,12 +878,12 @@ It pays where each item takes time: reading files, asking a service, heavy compu
 ```lidra
 module Pages "Count the words of several files at once."
 
-fn words(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn words(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)
   text.words().count
 }
 
-fn counts(files: Files, names: List<Text>) -> List<Int>
+fn counts(files: system.Files, names: List<Text>) -> List<Int>
   fails NoSuchFile, FileError
 {
   try names.map_together(
@@ -892,15 +892,15 @@ fn counts(files: Files, names: List<Text>) -> List<Int>
   )
 }
 test {
-  const files = Files.mock(["a.txt": "one two", "b.txt": "three"])
+  const files = system.Files.mock(["a.txt": "one two", "b.txt": "three"])
   counts(files, names: ["a.txt", "b.txt"]) == [2, 1]
 }
 test counts(
-  files: Files.mock(["b.txt": "x"]),
+  files: system.Files.mock(["b.txt": "x"]),
   names: ["a.txt", "b.txt", "c.txt"],
 ) fails NoSuchFile("a.txt")
 
-fn main(terminal: Terminal, files: Files, settings: Settings) {
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) {
   const line = match counts(files, names: settings.words) {
     all => "{all.sum()} words in {all.count} files"
     NoSuchFile as problem => problem.message
@@ -934,7 +934,7 @@ Fails: whatever the given function fails with, as `map_together` does.
 ```lidra
 module Loud "Do the same work for every item of a list at once."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Mira"]
   names.each_together(fn(name) { terminal.print("Hello, {name}.") })
   const lengths = names.map_together(fn(name) { name.characters.count })

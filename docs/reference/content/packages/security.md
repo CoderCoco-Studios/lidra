@@ -17,7 +17,7 @@ A package is somebody else's code running as part of your program. This page say
 
 ## Code written in Lidra
 
-A package written in Lidra is held by the language itself. Lidra code reaches the outside only through values such as `Files`, `Network`, `Clock` and `Terminal`, and those enter a program in one place: the inputs of `main`. A function of a package that wants to read a file has to take a `Files` as an input, and your code has to hand it one. [Access](../guide/access.md) describes the model.
+A package written in Lidra is held by the language itself. Lidra code reaches the outside only through values such as `system.Files`, `system.Network`, `system.Clock` and `system.Terminal`, and those enter a program in one place: the inputs of `main`. A function of a package that wants to read a file has to take a `system.Files` as an input, and your code has to hand it one. [Access](../guide/access.md) describes the model.
 
 So the signature of a function says what it can reach:
 
@@ -25,9 +25,9 @@ So the signature of a function says what it can reach:
 fn shade(brightness: Int) -> Shade fails TooBright
 ```
 
-This function is given a number. It cannot read a file, open a connection, start a program or read the clock, because it has no value to do it with. There is no global to import and no way to make a `Files` from nothing.
+This function is given a number. It cannot read a file, open a connection, start a program or read the clock, because it has no value to do it with. There is no global to import and no way to make a `system.Files` from nothing.
 
-When you do hand access to a package, you can hand less than you have. `files.inside("photos")` gives a `Files` that sees one folder, and a `Network` can be narrowed to one address. The package gets what you pass and nothing wider.
+When you do hand access to a package, you can hand less than you have. `files.inside("photos")` gives a `system.Files` that sees one folder, and a `system.Network` can be narrowed to one address. The package gets what you pass and nothing wider.
 
 The two ways around the language, an import from another language and `unsafe`, are both shown to you, as the next sections say.
 
@@ -62,8 +62,14 @@ module Album "Keep photos in order."
 import name from lidra "ann/photos"
   access Files
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try name("trips/rome.png"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

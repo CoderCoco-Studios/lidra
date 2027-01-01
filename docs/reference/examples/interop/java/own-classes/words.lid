@@ -13,6 +13,12 @@ fn turned(line: Text) -> Text fails JavaError, WrongKind {
   words.join(" ")
 }
 
-fn main(terminal: Terminal) fails JavaError, WrongKind {
+fn run(terminal: system.Terminal) fails JavaError, WrongKind {
   terminal.print(try turned("one two three"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError | WrongKind as problem => system.exit(1, saying: problem.message)
+  }
 }

@@ -10,7 +10,7 @@ const NOTES: &str = "app TryON \"Try something.\"
 action note(words: Text) { notes = notes.add(words) }
 
 ";
-const MAIN: &str = "fn main(screen: Screen) { screen.run(Front) }\n";
+const MAIN: &str = "fn main(screen: system.Screen) { screen.run(Front) }\n";
 
 fn notes(on: &str, below: &str) -> String {
     format!("{}{below}{MAIN}", NOTES.replace("ON", on))
@@ -58,8 +58,8 @@ action heard(event: Played) { if event is Ended { notes = notes.add(\"over\") } 
 
 /// The app, built, in a folder of its own.
 fn app_on(on: &str) -> Folder {
-    let main = "(screen: Screen, terminal: Terminal, settings: Settings) {\n  if settings.words.is_empty() { terminal.print(\"ran\") } else { screen.run(Front) }\n}";
-    let folder = Folder::with("try.lid", notes(on, PLAIN).replace("(screen: Screen) { screen.run(Front) }", main));
+    let main = "(screen: system.Screen, terminal: system.Terminal, settings: system.Settings) {\n  if settings.words.is_empty() { terminal.print(\"ran\") } else { screen.run(Front) }\n}";
+    let folder = Folder::with("try.lid", notes(on, PLAIN).replace("(screen: system.Screen) { screen.run(Front) }", main));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     folder
 }
@@ -141,7 +141,7 @@ fn the_layer_after_the_file_wins_over_the_one_set() {
 // @spec TOOL-007
 #[test]
 fn a_program_with_no_screen_gets_every_word() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal, settings: Settings) {{ terminal.print(settings.words.join(\" \")) }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal, settings: system.Settings) {{ terminal.print(settings.words.join(\" \")) }}\n"));
     assert_eq!(folder.lidra(&["run", "try.lid", "--on", "page"]).out, "--on page\n");
 }
 
@@ -156,7 +156,7 @@ fn a_look_can_differ_by_layer() {
     whole_file_passes(&notes(" on terminal, page", &format!("{front}test doing [] shows [\"terminal\"]\ntest Front(Try()).read() == [\"terminal\"]\n")));
     whole_file_passes(&notes(" on page, terminal", &format!("{front}test doing [] shows [\"window\"]\ntest Front(Try()).read() == [\"window\"]\n")));
     let shown = "test {
-  const screen = Screen.mock(MOCK)
+  const screen = system.Screen.mock(MOCK)
   screen.run(Front)
   screen.read() == [\"WORDS\"]
 }
@@ -301,7 +301,7 @@ fn elements_are_drawn_in_rows_of_characters() {
 /// Runs a test of a program that is expected to give rows, and gives those it gave.
 fn mocked(view: &str, steps: &str, columns: u32, rows: u32) -> Vec<String> {
     let program = notes(" on terminal", view)
-        + &format!("test {{\n  const screen = Screen.mock(steps: {steps}, terminal: true)\n  screen.run(Front)\n  screen.drawn(columns: {columns}, rows: {rows}) == [\"\"]\n}}\n");
+        + &format!("test {{\n  const screen = system.Screen.mock(steps: {steps}, terminal: true)\n  screen.run(Front)\n  screen.drawn(columns: {columns}, rows: {rows}) == [\"\"]\n}}\n");
     let done = Folder::with("try.lid", program).lidra(&["test", "try.lid"]);
     let said = done.out + &done.err;
     let gave = said.split_once(" gave [\"").unwrap_or_else(|| panic!("no rows in {said}")).1;
@@ -391,7 +391,7 @@ fn a_running_program_is_drawn_between_its_steps() {
     folder.write("try.tests.lid", "tests for Try
 
 test {
-  const screen = Screen.mock(terminal: true)
+  const screen = system.Screen.mock(terminal: true)
   const run = main.start(screen)
   screen.drawn(columns: 20, rows: 2) == [\"Notes: 0\", \"[ More ]\"]
   run.do(Press(\"More\"))
@@ -458,7 +458,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ");
     folder.write("notes.txt", "hello");
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
@@ -486,7 +486,7 @@ action called(words: Text) { name = words }
 
 view Front(it: Try) { Words(\"Name {it.name}\") }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(Front, jobs: fn(_) { [1] }, work: fn(_, _) { called(terminal.ask(\"Name\") else \"nobody\") })
 }
 ");
@@ -515,7 +515,7 @@ view Front(it: Try) {
   Picture(label: \"Far\", from: At(\"https://example.com/a.png\"))
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ");
     std::fs::write(folder.0.join("waves.jpg"), include_bytes!("page/waves.jpg")).unwrap();
     let done = folder.lidra(&["draw", "try.lid", "--columns", "20", "--rows", "8"]);

@@ -59,11 +59,11 @@ view Front(shelf: Shelf) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Remove Emma")] shows ["Dune", "Ulysses"]
 test {
-  const screen = Screen.mock(steps: [Press("Remove Emma")])
+  const screen = system.Screen.mock(steps: [Press("Remove Emma")])
   screen.run(Front)
   not screen.read().contains("Emma")
 }

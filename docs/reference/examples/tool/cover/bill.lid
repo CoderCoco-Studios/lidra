@@ -31,8 +31,14 @@ fn shown(cents: Int) -> Text {
 test shown(334) == "3.34"
 test shown(1005) == "10.05"
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) {
     terminal.print(shown(share))
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
   }
 }

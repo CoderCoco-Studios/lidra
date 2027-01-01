@@ -1,6 +1,6 @@
 module Tea "Tell people what their tea costs."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const million = 1_000_000
   const mask = 0xFF
   const bits = 0b1010

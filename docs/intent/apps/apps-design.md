@@ -57,7 +57,7 @@ fn read(line: Text) -> Action fails NotANumber {
 
 fn show(calculator: Calculator) -> Text { shown(calculator.total) }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test in_order: after [set(2), add(3), multiply(4)] total == 20
 test safe_divide: typing ["8", "/ 0"] shows ["8", "Can't divide by 0. Still 8."]

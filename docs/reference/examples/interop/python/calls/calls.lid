@@ -11,7 +11,7 @@ import join,
 
 error BadWord "That is no word."
 
-fn main(terminal: Terminal) fails PythonError, BadWord {
+fn run(terminal: system.Terminal) fails PythonError, BadWord {
   terminal.print(try join(["tea", "milk"]))
   terminal.print(try join(words: ["tea", "milk"], between: " and ", end: "."))
   terminal.print(try tag(text: "tea", by: "b"))
@@ -24,5 +24,11 @@ fn main(terminal: Terminal) fails PythonError, BadWord {
     BadWord => terminal.print("a bad word")
     PythonError(said) => terminal.print(said)
     word => terminal.print(word)
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError | BadWord as problem => system.exit(1, saying: problem.message)
   }
 }

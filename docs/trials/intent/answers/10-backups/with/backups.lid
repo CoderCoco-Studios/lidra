@@ -10,7 +10,7 @@ error Unknown "Say: list, remove <name>, or clear <day>."
 
 fn newest_first(names: List<Text>) -> List<Text> { names.sorted().reversed() }
 
-fn remove(files: Files, name: Text) fails StillNeeded, NoSuchFile, FileError
+fn remove(files: system.Files, name: Text) fails StillNeeded, NoSuchFile, FileError
   keeps three_stay
 {
   const kept = newest_first(try files.list(".")).take(3)
@@ -18,7 +18,7 @@ fn remove(files: Files, name: Text) fails StillNeeded, NoSuchFile, FileError
   try files.remove(name)
 }
 test three_stay: remove(
-  files: Files.mock(["2026-01-01": "a"]),
+  files: system.Files.mock(["2026-01-01": "a"]),
   name: "2026-01-01",
 ) fails StillNeeded("2026-01-01")
 
@@ -29,7 +29,7 @@ fn made_before(name: Text, day: Date) -> Bool {
   }
 }
 
-fn clear(files: Files, day: Date) -> List<Text>
+fn clear(files: system.Files, day: Date) -> List<Text>
   fails StillNeeded, NoSuchFile, FileError
   keeps three_stay, only_older, clear_keeps_three
 {
@@ -46,7 +46,7 @@ fn clear(files: Files, day: Date) -> List<Text>
   old
 }
 test three_stay: clear(
-  files: Files.mock([
+  files: system.Files.mock([
     "2026-01-01": "a",
     "2026-01-02": "b",
     "2026-01-03": "c",
@@ -54,7 +54,7 @@ test three_stay: clear(
   day: Date(year: 2027, month: 1, day: 1),
 ) == []
 test clear_keeps_three: clear(
-  files: Files.mock([
+  files: system.Files.mock([
     "2026-01-04": "d",
     "2026-01-02": "b",
     "2026-01-01": "a",
@@ -64,7 +64,7 @@ test clear_keeps_three: clear(
   day: Date(year: 2027, month: 1, day: 1),
 ) == ["2026-01-01", "2026-01-02"]
 test only_older {
-  const files = Files.mock([
+  const files = system.Files.mock([
     "2026-10-30": "a",
     "2026-11-01": "b",
     "2026-11-02": "c",
@@ -76,7 +76,7 @@ test only_older {
   said == ["removed 2026-10-30"] and left.count == 4
 }
 
-fn work(files: Files, words: List<Text>) -> List<Text>
+fn work(files: system.Files, words: List<Text>) -> List<Text>
   fails StillNeeded, Unknown, NotADate, NoSuchFile, FileError
 {
   match words {
@@ -93,14 +93,20 @@ fn work(files: Files, words: List<Text>) -> List<Text>
     _ => fail Unknown
   }
 }
-test work(files: Files.mock([:]), words: []) fails Unknown
-test work(files: Files.mock([:]), words: ["clear", "soon"]) fails NotADate
+test work(files: system.Files.mock([:]), words: []) fails Unknown
+test work(files: system.Files.mock([:]), words: ["clear", "soon"]) fails NotADate
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails StillNeeded, Unknown, NotADate, NoSuchFile, FileError
 {
   const backups = files.inside("backups")
   for line in try work(files: backups, words: settings.words) {
     terminal.print(line)
+  }
+}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    StillNeeded | Unknown | NotADate | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
   }
 }

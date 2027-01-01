@@ -304,7 +304,7 @@ without parentheses, such as `names.count` or `text.characters`. A property is r
 called: `names.count()` is refused.
 
 `Type.name` names something that belongs to a type and not to one value of it: a case
-(`Payment.Cash`), a function of the type (`Files.mock`, `Bytes.from_hex`), or the error of
+(`Payment.Cash`), a function of the type (`system.Files.mock`, `Bytes.from_hex`), or the error of
 a type's rule (`Email.has_at`).
 
 A field of a value cannot be given a new value through an expression. See
@@ -318,7 +318,7 @@ A call applies one of the following to its arguments (`EXPR-070`).
 | --- | --- | --- |
 | A function | `price(tea, count: 2)` | Its result |
 | A library function of a value | `names.add("Bo")` | Its result |
-| A library function of a type | `Files.mock()` | Its result |
+| A library function of a type | `system.Files.mock()` | Its result |
 | A record type | `Line(tea: "green", count: 2)` | A record |
 | A case that holds values | `Card("1234")` | A value of the choice type |
 | A type made of another | `Percent(40)` | A value of that type, or its rule's error |
@@ -884,7 +884,7 @@ share values.
 ```lidra
 module Opening "Show with and together."
 
-fn longest(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn longest(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
   try with file = files.open(name) {
     var longest_yet = 0
     for line in try file.lines() { longest_yet = most(a: longest_yet, b: line.characters.count) }
@@ -892,13 +892,13 @@ fn longest(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   }
 }
 
-fn copy(files: Files, from_name: Text, to_name: Text) fails NoSuchFile, FileError {
+fn copy(files: system.Files, from_name: Text, to_name: Text) fails NoSuchFile, FileError {
   try with source = files.open(from_name), target = files.create(to_name) {
     for line in try source.lines() { try target.write_line(line) }
   }
 }
 
-fn sizes(files: Files) -> Int fails NoSuchFile, FileError {
+fn sizes(files: system.Files) -> Int fails NoSuchFile, FileError {
   together {
     const first = try longest(files, name: "a.txt")
     const second = try longest(files, name: "b.txt")
@@ -907,7 +907,7 @@ fn sizes(files: Files) -> Int fails NoSuchFile, FileError {
 }
 
 test {
-  const files = Files.mock(["a.txt": "one\nthree", "b.txt": "two"])
+  const files = system.Files.mock(["a.txt": "one\nthree", "b.txt": "two"])
   try copy(files, from_name: "a.txt", to_name: "c.txt")
   sizes(files) == 8 and files.read_text("c.txt") == "one\nthree\n"
 }

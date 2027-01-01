@@ -30,7 +30,7 @@ import Bank from tests Payments
 
 test paid_once: for any trouble: Trouble {
   const bank = Bank()
-  const shop = main.start(net: Network.mock(services: [bank]))
+  const shop = main.start(net: system.Network.mock(services: [bank]))
 
   step "the bank has a bad day, and Ann presses Pay" {
     bank.becomes(trouble)
@@ -60,7 +60,7 @@ as in a `typing` test. Steps and typed lines that a given mock holds are done fi
 | `shop.do(step)` | One step, as in a `doing` test: `Press`, `Type`, `Enter`, `Back`. Also `Say("add Milk")`, a line typed in the terminal, and `Wait(5.minutes)` |
 | `shop.shows("Paid")`, `shop.read()` | Whether that line is on the screen; every line |
 | `shop.ask(request)` | Sends a request to a program that serves, and gives its `Answer` |
-| `shop.close()` | Closes the screen, ends what is typed, and stops a program that still runs. Starting `main` again with the same `Files` shows what was kept |
+| `shop.close()` | Closes the screen, ends what is typed, and stops a program that still runs. Starting `main` again with the same `system.Files` shows what was kept |
 | `shop.ended()` | An `Option<Ran>`: the exit code, what was printed, and the words on standard error |
 
 After each call the program runs until it can go no further, with tasks and mock time as in
@@ -70,7 +70,7 @@ After each call the program runs until it can go no further, with tasks and mock
 
 | What | How | Held to |
 |---|---|---|
-| The machine: files, clock, chance, network | `Files.mock(...)` and the others ([outside](../outside/outside-design.md)) | Lidra's own library |
+| The machine: files, clock, chance, network | `system.Files.mock(...)` and the others ([outside](../outside/outside-design.md)) | Lidra's own library |
 | A remote service | `mock Bank at "https://..."` | A recording of the real one |
 | A library in another language | `mock Post for js "nodemailer"` | Its typings file |
 | A function of the program | `swap price_today with fn(...) { ... } "why"` | The function's first line |

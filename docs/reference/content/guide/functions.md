@@ -16,7 +16,7 @@ fn price(tea: Decimal, count: Int = 1) -> Decimal { tea * count }
 
 fn label(cents: Int) -> Text { "{cents} cents" }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = 2.50
   terminal.print("{price(tea, count: 2)}")
   terminal.print("{price(tea: 3.00, count: 2)}")
@@ -136,7 +136,7 @@ fn first_long(words: List<Text>) -> Text {
   "none"
 }
 
-fn greet(terminal: Terminal, name: Text) {
+fn greet(terminal: system.Terminal, name: Text) {
   if name == "" { return }
   terminal.print("Hello, {name}")
 }
@@ -187,7 +187,7 @@ A function can change a caller's variable when both sides say `shared`:
 ```lidra
 fn add_line(shared basket: List<Text>, line: Text) { basket = basket.add(line) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var mine = ["tea"]
   add_line(basket: shared mine, line: "cake")
   terminal.print(mine.join(", "))
@@ -218,7 +218,7 @@ fn add_line(shared basket: List<Text>, line: Text) fails Full {
   if basket.count > 2 { fail Full }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var mine = ["tea", "milk"]
   match add_line(basket: shared mine, line: "cake") {
     Full as problem => terminal.print(problem.message)
@@ -244,7 +244,7 @@ fn double(n: Int) -> Int { n * 2 }
 
 fn apply(n: Int, change: fn(Int) -> Int) -> Int { change(n) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const add = 10
   const plus_ten = fn(n: Int) { n + add }
   const squared = apply(
@@ -300,7 +300,7 @@ fn apply(a: Int, b: Int, join: fn(left: Int, right: Int) -> Int) -> Int {
   join(left: a, right: b)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const difference = apply(
     a: 1,
     b: 2,
@@ -326,7 +326,7 @@ type Courier {
   send: fn(Text) -> Text
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const post = Courier(
     name: "Post",
     send: fn(buyer) { "Posted to {buyer}" },
@@ -353,7 +353,7 @@ fn largest<T: Ordered>(items: List<T>, start: T) -> T {
 
 fn pair<T>(item: T) -> List<T> { [item, item] }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const teas = pair("tea")
   terminal.print("{largest(items: [3, 9, 4], start: 0)}")
   terminal.print(largest(items: ["pear", "apple"], start: ""))
@@ -430,7 +430,7 @@ tea.lid:3:32: only Lidra itself calls main
   try: move what main does to a function that both can call
 ```
 
-The parameters of `main` are the program's request for access: a `Terminal`, `Files`, a `Network` and so on. `main` hands them on to the functions that need them, and no function can reach the outside world in any other way. `main` takes nothing else and gives nothing back:
+The parameters of `main` are the program's request for access: a `system.Terminal`, `system.Files`, a `system.Network` and so on. `main` hands them on to the functions that need them, and no function can reach the outside world in any other way. `main` takes nothing else and gives nothing back:
 
 ```text
 tea.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
@@ -444,7 +444,7 @@ tea.lid:3:32: main gives nothing back. It ends well, or with an error that it li
                                  ^
 ```
 
-[Access](access.md) covers what `main` can ask for. Words typed after the program's name arrive through `Settings`.
+[Access](access.md) covers what `main` can ask for. Words typed after the program's name arrive through `system.Settings`.
 
 ## See also
 

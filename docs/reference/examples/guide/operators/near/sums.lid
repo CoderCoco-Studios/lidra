@@ -1,6 +1,6 @@
 module Sums "Show how Lidra works out a line."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const a: Float = 0.1
   const b: Float = 0.2
   const sum = a + b

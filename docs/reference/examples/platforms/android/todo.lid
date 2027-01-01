@@ -27,7 +27,7 @@ view Entry() {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Type(into: "New task", text: "Milk"), Press("Add")] shows ["Milk"]
 test draft_kept: doing [

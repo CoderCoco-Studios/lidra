@@ -25,7 +25,7 @@ view Front(aside: Aside) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test drafts_stay: doing [
   Type(into: "Note", text: "Buy milk"),

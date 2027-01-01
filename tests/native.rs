@@ -198,7 +198,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec PHONE-043

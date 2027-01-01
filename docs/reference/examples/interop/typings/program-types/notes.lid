@@ -11,8 +11,14 @@ fn open(notes: List<Note>) -> List<Text> {
   notes.filter(fn(note) { not note.done }).map(fn(note) { note.title })
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(open(try all()).join(", "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test open([

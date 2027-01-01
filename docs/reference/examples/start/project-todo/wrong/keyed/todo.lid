@@ -30,7 +30,7 @@ view Front(todo: Todo) {
 }
 test Front(Todo()).read() == ["To do", "Nothing to do."]
 
-fn main(screen: Screen) {
+fn main(screen: system.Screen) {
   const milk = Task(title: "Milk", done: false)
   screen.run(Front, start: Todo(tasks: [milk]))
 }

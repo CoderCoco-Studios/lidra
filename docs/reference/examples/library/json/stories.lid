@@ -41,7 +41,7 @@ fn why_not(answer: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) fails BadJson {
+fn run(terminal: system.Terminal) fails BadJson {
   const story = Story(
     id: 7,
     title: "Tea",
@@ -90,5 +90,11 @@ fn main(terminal: Terminal) fails BadJson {
   match reader_in("\{\"postedOn\": \"2027-01-05\", \"email\": \"ann\"\}") {
     read => terminal.print(Json.write(read))
     BadJson as problem => terminal.print(problem.message)
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadJson as problem => system.exit(1, saying: problem.message)
   }
 }

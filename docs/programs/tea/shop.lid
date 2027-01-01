@@ -21,7 +21,7 @@ fn jobs(shop: Shop) -> List<Job>
   if shop.order == Paying { [Pay(tea)] } else { [] }
 }
 
-fn work(job: Job, net: Network, clock: Clock, bank: Text) -> Action {
+fn work(job: Job, net: system.Network, clock: system.Clock, bank: Text) -> Action {
   match job {
     Pay(payment) => finished(pay(net, clock, bank, payment))
   }
@@ -44,7 +44,7 @@ view Front(shop: Shop)
   }
 }
 
-fn main(screen: Screen, net: Network, clock: Clock) {
+fn main(screen: system.Screen, net: system.Network, clock: system.Clock) {
   screen.run(
     Front,
     jobs,

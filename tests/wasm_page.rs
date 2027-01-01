@@ -32,7 +32,7 @@ view Front(now: Try) {
 fn app(access: &str, does: &str) -> String {
     let given: String = access.split(", ").filter(|one| !one.is_empty()).map(|one| format!(", {0}: {0}", one.split(':').next().unwrap())).collect();
     let taken = if access.is_empty() { String::new() } else { format!(", {access}") };
-    format!("{APP}\n{does}\nfn main(screen: Screen{taken}) {{\n  screen.run(Front, jobs, work: fn(job, tell) {{\n    add(does(job, tell: tell{given}))\n  }})\n}}\n")
+    format!("{APP}\n{does}\nfn main(screen: system.Screen{taken}) {{\n  screen.run(Front, jobs, work: fn(job, tell) {{\n    add(does(job, tell: tell{given}))\n  }})\n}}\n")
 }
 
 fn paged(code: &str, script: &str) {
@@ -62,11 +62,11 @@ fn a_page_needs_only_its_own_files() {
 // @spec WASM-022, TOG-024, TOG-030
 #[test]
 fn tasks_that_wait_do_so_at_the_same_time() {
-    let does = "fn slow(clock: Clock, name: Text) -> Text {
+    let does = "fn slow(clock: system.Clock, name: Text) -> Text {
   clock.wait(300.milliseconds)
   name
 }
-fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {
+fn does(job: Text, tell: fn(Action), clock: system.Clock) -> Text {
   match job {
     \"One\" => {
       const start = clock.now()
@@ -114,7 +114,7 @@ fn total(queue: Queue<Int>) -> Int {
   sum
 }
 ";
-    paged(&app("clock: Clock", does), "
+    paged(&app("clock: system.Clock", does), "
   const page = await open();
   for (const [name, ...says] of [['One', 'abc quick'], ['Two', 'sum 5050'], ['Three', 'too slow', 'never ends'], ['Four', '1 4 9']]) {
     await page.press(name);
@@ -148,7 +148,7 @@ fn a_page_answers_while_its_program_works() {
 // @spec WASM-023
 #[test]
 fn files_stay_in_the_browser_for_this_page() {
-    let does = "fn does(job: Text, tell: fn(Action), files: Files) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), files: system.Files) -> Text {
   tell(add(job))
   match worked(job, files) {
     words => words
@@ -156,7 +156,7 @@ fn files_stay_in_the_browser_for_this_page() {
     FileError as e => \"failed: {e.message}\"
   }
 }
-fn worked(job: Text, files: Files) -> Text fails NoSuchFile, FileError {
+fn worked(job: Text, files: system.Files) -> Text fails NoSuchFile, FileError {
   match job {
     \"One\" => {
       try files.write_text(name: \"notes/a.txt\", text: \"first\")
@@ -188,7 +188,7 @@ fn worked(job: Text, files: Files) -> Text fails NoSuchFile, FileError {
   }
 }
 ";
-    let folder = Folder::with("try.lid", app("files: Files", does));
+    let folder = Folder::with("try.lid", app("files: system.Files", does));
     paged_in(&folder, "try", "
   const page = await open();
   await page.press('Two');
@@ -216,7 +216,7 @@ fn worked(job: Text, files: Files) -> Text fails NoSuchFile, FileError {
 // @spec WASM-024, WASM-027
 #[test]
 fn the_network_is_the_browsers() {
-    let does = "fn does(job: Text, tell: fn(Action), net: Network) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), net: system.Network) -> Text {
   tell(add(job))
   const near = net.only(\"localhost:PORT\")
   match worked(job, net, near) {
@@ -224,7 +224,7 @@ fn the_network_is_the_browsers() {
     NetworkError as e => e.why
   }
 }
-fn worked(job: Text, net: Network, near: Network) -> Text fails NetworkError {
+fn worked(job: Text, net: system.Network, near: system.Network) -> Text fails NetworkError {
   match job {
     \"One\" => {
       const answer = try near.ask(Request(address: \"http://localhost:PORT/echo\", method: \"PUT\", headers: [\"X-Own\": \"mine\"], body: \"sent\".bytes))
@@ -242,7 +242,7 @@ fn worked(job: Text, net: Network, near: Network) -> Text fails NetworkError {
 }
 ";
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port().to_string();
-    paged(&app("net: Network", does).replace("PORT", &port), &"
+    paged(&app("net: system.Network", does).replace("PORT", &port), &"
   const asked = [];
   const host = require('http').createServer((asks, to) => {
     asked.push(`${asks.headers.host}${asks.url} ${asks.method}`);
@@ -270,14 +270,14 @@ fn worked(job: Text, net: Network, near: Network) -> Text fails NetworkError {
 // @spec WASM-024
 #[test]
 fn a_line_stays_open_from_a_page() {
-    let does = "fn does(job: Text, tell: fn(Action), net: Network) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), net: system.Network) -> Text {
   tell(add(job))
   match talk(net, tell) {
     words => words
     NetworkError as e => e.why
   }
 }
-fn talk(net: Network, tell: fn(Action)) -> Text fails NetworkError {
+fn talk(net: system.Network, tell: fn(Action)) -> Text fails NetworkError {
   try with line = net.connect(\"ws://localhost:PORT/\") {
     try line.send(\"Hé\")
     for message in try line.messages() { tell(add(message)) }
@@ -286,7 +286,7 @@ fn talk(net: Network, tell: fn(Action)) -> Text fails NetworkError {
 }
 ";
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port().to_string();
-    paged(&app("net: Network", does).replace("PORT", &port), &"
+    paged(&app("net: system.Network", does).replace("PORT", &port), &"
   const page = await open();
   await page.press('One');
   await page.shows('nothing answers there, or it does not keep a line open');
@@ -308,7 +308,7 @@ fn talk(net: Network, tell: fn(Action)) -> Text fails NetworkError {
 // @spec WASM-010, TIME-031
 #[test]
 fn a_page_knows_the_time_zones() {
-    let does = "fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), clock: system.Clock) -> Text {
   tell(add(job))
   match clock.zone_of(\"Europe/Paris\") {
     paris => for seconds in [1799136000, 1783000000, 0] { tell(add(Time.from_unix(seconds).in_zone(paris).to_text(as: \"year-month-day hour:minute offset\"))) }
@@ -321,7 +321,7 @@ fn a_page_knows_the_time_zones() {
   clock.zone().name
 }
 ";
-    paged(&app("clock: Clock", does), "
+    paged(&app("clock: system.Clock", does), "
   const page = await open(undefined, { timezoneId: 'Asia/Tokyo' });
   await page.press('One');
   await page.shows('Asia/Tokyo');
@@ -352,7 +352,7 @@ fn a_page_says_why_it_cannot_go_on() {
 // @spec WASM-010
 #[test]
 fn what_a_program_prints_is_in_the_console() {
-    let code = app("clock: Clock", "fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {\n  clock.wait(1.milliseconds)\n  tell(add(job))\n  job\n}\n").replace("fn main(screen: Screen, clock: Clock) {\n", "fn main(screen: Screen, clock: Clock, terminal: Terminal) {\n  terminal.print(\"hello, größe\")\n").replace("  screen.run(Front,", "  clock.wait(1.milliseconds)\n  screen.run(Front,");
+    let code = app("clock: system.Clock", "fn does(job: Text, tell: fn(Action), clock: system.Clock) -> Text {\n  clock.wait(1.milliseconds)\n  tell(add(job))\n  job\n}\n").replace("fn main(screen: system.Screen, clock: system.Clock) {\n", "fn main(screen: system.Screen, clock: system.Clock, terminal: system.Terminal) {\n  terminal.print(\"hello, größe\")\n").replace("  screen.run(Front,", "  clock.wait(1.milliseconds)\n  screen.run(Front,");
     paged(&code, "
   const page = await open();
   await page.shows('Trying');
@@ -382,7 +382,7 @@ fn shown(folder: &Folder, script: &str) {
 // @spec WASM-003
 #[test]
 fn one_command_shows_the_page() {
-    let does = "fn does(job: Text, tell: fn(Action), files: Files) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), files: system.Files) -> Text {
   tell(add(job))
   match kept(files, job) {
     words => words
@@ -390,13 +390,13 @@ fn one_command_shows_the_page() {
     FileError as e => \"failed: {e.message}\"
   }
 }
-fn kept(files: Files, job: Text) -> Text fails NoSuchFile, FileError {
+fn kept(files: system.Files, job: Text) -> Text fails NoSuchFile, FileError {
   const old = if try files.exists(\"kept\") { try files.read_text(\"kept\") } else { \"\" }
   try files.write_text(name: \"kept\", text: \"{old}{job}.\")
   try files.read_text(\"kept\")
 }
 ";
-    let folder = Folder::with("try.lid", app("files: Files", does));
+    let folder = Folder::with("try.lid", app("files: system.Files", does));
     shown(&folder, "
   const page = await open();
   await page.press('One');
@@ -427,7 +427,7 @@ fn kept(files: Files, job: Text) -> Text fails NoSuchFile, FileError {
 // @spec WASM-003, WASM-005
 #[test]
 fn what_cannot_be_a_page_is_not_shown() {
-    let folder = Folder::with("try.lid", app("programs: Programs", "fn does(job: Text, tell: fn(Action), programs: Programs) -> Text {\n  tell(add(job))\n  match programs.run(\"ls\") {\n    ran => ran.printed\n    ProgramError as e => e.message\n  }\n}\n"));
+    let folder = Folder::with("try.lid", app("programs: system.Programs", "fn does(job: Text, tell: fn(Action), programs: system.Programs) -> Text {\n  tell(add(job))\n  match programs.run(\"ls\") {\n    ran => ran.printed\n    ProgramError as e => e.message\n  }\n}\n"));
     let ran = folder.lidra(&["run", "try.lid", "--on", "web"]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains("a web page cannot start other programs"), "{}", ran.err);
@@ -445,7 +445,7 @@ fn libraries_are_sealed_inside_a_page_too() {
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
     folder.write("thing/src/lib.rs", "pub fn picked(all: Vec<String>, keep: impl Fn(&str) -> bool) -> Vec<String> { all.into_iter().filter(|one| keep(one)).collect() }\n");
     folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
-    let does = "fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {
+    let does = "fn does(job: Text, tell: fn(Action), clock: system.Clock) -> Text {
   match job {
     \"One\" => {
       tell(add(\"started\"))
@@ -469,7 +469,7 @@ fn libraries_are_sealed_inside_a_page_too() {
   }
 }
 
-fn slowly(clock: Clock) -> Text {
+fn slowly(clock: system.Clock) -> Text {
   match picked(all: [\"a\", \"b\", \"c\"], keep: fn(one) {
     clock.wait(50.milliseconds)
     one != \"b\"
@@ -479,7 +479,7 @@ fn slowly(clock: Clock) -> Text {
   }
 }
 
-fn sums(clock: Clock) -> Int32 {
+fn sums(clock: system.Clock) -> Int32 {
   var sum: Int32 = 0
   for _ in 1 to 10 {
     match more(1) {
@@ -498,7 +498,7 @@ fn on_and_on() -> Int32 {
   }
 }
 ";
-    let code = app("clock: Clock", does).replacen("  state said: List<Text> = []\n", "  state said: List<Text> = []\n\nimport more, crash, endless from c \"box.h\"\nimport picked from rust \"thing\"\n\n", 1);
+    let code = app("clock: system.Clock", does).replacen("  state said: List<Text> = []\n", "  state said: List<Text> = []\n\nimport more, crash, endless from c \"box.h\"\nimport picked from rust \"thing\"\n\n", 1);
     folder.write("try.lid", code);
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);

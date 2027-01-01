@@ -106,7 +106,7 @@ fn restored(kept: Kept) -> TodoScreen {
   TodoScreen(tasks: kept.tasks, made: kept.made)
 }
 
-fn load(files: Files) -> TodoScreen fails FileError, BadJson {
+fn load(files: system.Files) -> TodoScreen fails FileError, BadJson {
   match files.read_text("todo.json") {
     text => restored(try Json.read(text))
     NoSuchFile => TodoScreen()
@@ -114,18 +114,24 @@ fn load(files: Files) -> TodoScreen fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, todo: TodoScreen) fails FileError {
+fn save(files: system.Files, todo: TodoScreen) fails FileError {
   const kept = Kept(tasks: todo.tasks, made: todo.made)
   try files.write_text(name: "todo.json", text: Json.write(kept))
 }
 
-fn main(screen: Screen, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, files: system.Files) fails FileError, BadJson {
   const here = files.inside(".")
   screen.run(
     Front,
     start: try load(here),
     save: fn(todo) { try save(files: here, todo) },
   )
+}
+
+fn main(screen: system.Screen, files: system.Files) exits 1 {
+  match run(screen, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test needs_words: doing [Press("Add")] shows [
@@ -149,13 +155,13 @@ test nothing_lost: after [
   clear_done(),
 ] tasks.map(fn(task) { task.title }) == ["Eggs"]
 test {
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   const task = Task(id: TaskId(1), title: "Milk", done: true)
   save(files, todo: TodoScreen(tasks: [task], made: 1))
   load(files).tasks == [task]
 }
 test typing_is_free {
-  const screen = Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },
@@ -169,7 +175,7 @@ test typing_is_free {
   ]
 }
 test shown_is_saved {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
   ])
@@ -182,7 +188,7 @@ test shown_is_saved {
   told and lines.contains("Nothing to do.")
 }
 test draft_kept {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
   ])

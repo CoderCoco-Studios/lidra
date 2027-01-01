@@ -63,15 +63,15 @@ project Todo
 
 | | On a phone |
 |---|---|
-| Values, dates, errors, tasks, queues, `Clock` | The same |
-| `Files` | A private folder of the app. `files.inside(".")` is that folder. It goes when the app is removed |
-| `Network` | Through the phone's own network calls, so its settings and certificates count |
-| `Terminal` | Goes to the terminal of `lidra run`, or to the phone's log |
+| Values, dates, errors, tasks, queues, `system.Clock` | The same |
+| `system.Files` | A private folder of the app. `files.inside(".")` is that folder. It goes when the app is removed |
+| `system.Network` | Through the phone's own network calls, so its settings and certificates count |
+| `system.Terminal` | Goes to the terminal of `lidra run`, or to the phone's log |
 | C, Rust and Go libraries | Sealed inside, as everywhere. Not yet built for phones, and the check says so |
 | JavaScript, Python and Java libraries | No. They need a helper program, which an iPhone forbids |
 | Serving, other programs, MCP | No |
 
-`lidra check` says so for every program with a `Screen`, and names the line:
+`lidra check` says so for every program with a `system.Screen`, and names the line:
 
 ```
 native: yes. page: no, sharp needs Node (photos.lid:4). phone: no, sharp needs Node (photos.lid:4)

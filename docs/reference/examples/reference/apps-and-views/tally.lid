@@ -36,7 +36,7 @@ view Front(tally: Tally) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test after [add("Ann")] count == 1
 test doing [

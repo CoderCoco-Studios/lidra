@@ -1,38 +1,38 @@
 module Clocks "Show what a Clock gives."
 
-fn greeting(clock: Clock) -> Text {
+fn greeting(clock: system.Clock) -> Text {
   const hour = clock.now().at(clock.zone()).time.hour
   if hour < 12 { "Good morning" } else { "Good afternoon" }
 }
-test greeting(Clock.mock()) == "Good afternoon"
+test greeting(system.Clock.mock()) == "Good afternoon"
 test {
   const early = Time.read("2027-01-05T06:00:00Z")
-  greeting(Clock.mock(now: early)) == "Good morning"
+  greeting(system.Clock.mock(now: early)) == "Good morning"
 }
 test {
   const early = Time.read("2027-01-05T06:00:00Z")
-  greeting(Clock.mock(
+  greeting(system.Clock.mock(
     now: early,
     zone: Zone.fixed(hours: 8),
   )) == "Good afternoon"
 }
 
-fn slept(clock: Clock) -> Duration {
+fn slept(clock: system.Clock) -> Duration {
   const start = clock.now()
   clock.wait(3.hours)
   clock.now() - start
 }
-test slept(Clock.mock()) == 3.hours
-test Clock.mock().now().to_text() == "2000-01-01T12:00:00Z"
-test Clock.mock().today() == Date(year: 2000, month: 1, day: 1)
-test Clock.mock().zone().name == "UTC"
+test slept(system.Clock.mock()) == 3.hours
+test system.Clock.mock().now().to_text() == "2000-01-01T12:00:00Z"
+test system.Clock.mock().today() == Date(year: 2000, month: 1, day: 1)
+test system.Clock.mock().zone().name == "UTC"
 
-fn slow_answer(clock: Clock) -> Text {
+fn slow_answer(clock: system.Clock) -> Text {
   clock.wait(1.minutes)
   "done"
 }
 
-fn patient(clock: Clock, limit: Duration) -> Text {
+fn patient(clock: system.Clock, limit: Duration) -> Text {
   match clock.within(
     limit,
     do: fn() { slow_answer(clock) },
@@ -41,13 +41,13 @@ fn patient(clock: Clock, limit: Duration) -> Text {
     TooSlow as problem => problem.message
   }
 }
-test patient(clock: Clock.mock(), limit: 2.minutes) == "done"
+test patient(clock: system.Clock.mock(), limit: 2.minutes) == "done"
 test patient(
-  clock: Clock.mock(),
+  clock: system.Clock.mock(),
   limit: 5.seconds,
 ) == "It took longer than its limit."
 
-fn main(terminal: Terminal, clock: Clock) fails NoSuchZone {
+fn run(terminal: system.Terminal, clock: system.Clock) fails NoSuchZone {
   const before = clock.now()
   clock.wait(250.milliseconds)
   const took = clock.now() - before
@@ -58,4 +58,10 @@ fn main(terminal: Terminal, clock: Clock) fails NoSuchZone {
   terminal.print(patient(clock, limit: 100.milliseconds))
   const paris = try clock.zone_of("Europe/Paris")
   terminal.print(paris.name)
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    NoSuchZone as problem => system.exit(1, saying: problem.message)
+  }
 }

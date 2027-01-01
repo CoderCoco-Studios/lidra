@@ -13,7 +13,7 @@ type Invoice {
 
 fn touch<T: Dated>(item: T, today: Int) -> T { item.copy(changed: today) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invoice = Invoice(made: 1, changed: 1, total: 3)
   terminal.print("{touch(item: invoice, today: 2).total}")
 }

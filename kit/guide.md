@@ -69,7 +69,7 @@ fn owed(loans: List<Loan>) -> Map<Text, Decimal> {
   sums
 }
 
-fn report(files: Files, name: Text) -> List<Text>
+fn report(files: system.Files, name: Text) -> List<Text>
   fails BadLine, NoSuchFile, FileError
 {
   const text = try files.read_text(name)
@@ -79,15 +79,21 @@ fn report(files: Files, name: Text) -> List<Text>
     .map(fn(entry) { "{entry.key}: {entry.value.to_text(places: 2)}" })
 }
 test {
-  const files = Files.mock(["a.csv": "Bo,4\nAnn,2\nBo,1"])
+  const files = system.Files.mock(["a.csv": "Bo,4\nAnn,2\nBo,1"])
   report(files, name: "a.csv") == ["Ann: 0.50", "Bo: 1.25"]
 }
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "loans.csv"
   for line in try report(files, name) { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -129,7 +135,7 @@ fn number(text: Text) -> Decimal fails NotUnderstood {
 
 fn show(piggy: Piggy) -> Text { "Saved: {piggy.saved}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [put(5), take(2)] saved == 3
 test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
@@ -162,7 +168,7 @@ test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
   `n.quotient(2)` and `n.remainder(2)`. `1 to 10` holds 10, `0 until 10` does not.
   `5.seconds` is a time.
 - **Access.** Files, network, clock and chance reach a function only as inputs, from
-  `main`. Tests use `Files.mock(...)`.
+  `main`. Tests use `system.Files.mock(...)`.
 - **`and` with `or`** needs parentheses. Join text: `"{a} and {b}"`. Code
   inside the braces has no quotes. An error there is `{problem.message}`.
 - **`text.words()`** drops punctuation, so `-5` becomes `5`. `split(" ")` does not.

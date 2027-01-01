@@ -50,7 +50,7 @@ test price_of("mint") fails NoSuchTea("mint")
 
 fn add_line(shared basket: List<Text>, line: Text) { basket = basket.add(line) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var basket = ["green"]
   add_line(shared basket, line: "black")
   terminal.print("{basket.count} lines")
@@ -411,7 +411,7 @@ Static rules:
 - `untested` comes last.
 
 ```lidra
-fn greet(terminal: Terminal)
+fn greet(terminal: system.Terminal)
   untested "It only prints, and a test of main covers the words."
 {
   terminal.print("Sums")
@@ -437,7 +437,7 @@ Static rules:
 
 - A program has at most one `main`.
 - `main` has no result type. It may have a `fails` clause.
-- Each parameter of `main` has the type of a kind of access: `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` or `Agents`. No two parameters have the same one.
+- Each parameter of `main` has the type of a kind of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` or `system.Agents`. No two parameters have the same one.
 - No code calls `main`.
 
 ```console

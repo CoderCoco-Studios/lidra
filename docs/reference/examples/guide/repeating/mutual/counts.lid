@@ -10,6 +10,6 @@ recursive fn is_odd(n: Int) -> Bool {
   if n == 0 { false } else { is_even(n - 1) }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(if is_even(1_000_000) { "even" } else { "odd" })
 }

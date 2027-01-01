@@ -8,8 +8,14 @@ fn title(page: Text) -> Text fails JavaError {
   try document.title()
 }
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print(try title("<html><head><title>Tea</title></head></html>"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test titled: title("<title>Tea</title>") == "Tea"

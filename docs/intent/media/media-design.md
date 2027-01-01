@@ -96,7 +96,7 @@ silent unless the views are shown.
 
 | Reach | How it is given |
 |---|---|
-| A film or sound on the network | The layer fetches it only through a `Network` handed to `screen.run(net:)`. Without one, the player sends `Failed` |
+| A film or sound on the network | The layer fetches it only through a `system.Network` handed to `screen.run(net:)`. Without one, the player sends `Failed` |
 | The camera or the microphone | A `device` line under the import of the view that uses it, as in [brought](../brought/brought-design.md) |
 
 One line of `main` still says everything that Lidra's own players can reach.
@@ -137,7 +137,7 @@ and playing on while the window is hidden.
 | Moving the film | A value the player owns, replaced when the program says otherwise | A `seek` call | A view gives values and calls nothing. The rule is the field's |
 | Captions | A required input, drawn by the platform | Words the program draws from the position | A few ticks a second are too coarse, and the person's caption settings would be lost |
 | A short sound | An element that appears | `play(sound)` in an action | An action reaches nothing outside, and replay would make noise |
-| Fetching | Through a `Network` given to the screen | The layer fetches any address | `main` would no longer list what the program reaches |
+| Fetching | Through a `system.Network` given to the screen | The layer fetches any address | `main` would no longer list what the program reaches |
 | The camera | A package's view | A view in the standard library | Few programs need one, and a package can bring one for any device |
 | Decoding | The platform | A Lidra library | Hardware decoders and licences belong to the platform |
 

@@ -5,7 +5,7 @@ type Line {
   count: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const line = Line(item: "tea", count: 1)
   line.count = 2
   terminal.print("{line.count}")

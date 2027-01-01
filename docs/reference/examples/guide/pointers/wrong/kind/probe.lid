@@ -8,7 +8,7 @@ type Train {
   name: Text
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stations: Pool<Station> = Pool()
   var trains: Pool<Train> = Pool()
   const north = Pool.place(item: Station("North"), into: shared stations)

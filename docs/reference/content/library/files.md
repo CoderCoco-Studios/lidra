@@ -3,17 +3,17 @@ title: Files
 summary: The Files access and everything it gives: whole files, open files for with, folders, narrowing to one folder, and the file errors.
 ---
 
-A Lidra program reads and writes files only through a `Files` value. `Files` is an access: `main` asks for it as an input and hands it on to the functions that need it, as [Access](../guide/access.md) describes. A function that was given no `Files` cannot touch the disk, and its signature shows that.
+A Lidra program reads and writes files only through a `system.Files` value. `system.Files` is an access: `main` asks for it as an input and hands it on to the functions that need it, as [Access](../guide/access.md) describes. A function that was given no `system.Files` cannot touch the disk, and its signature shows that.
 
 Three things hold for everything on this page:
 
 1. **It can be narrowed.** `files.inside("reports")` gives the same access for one folder alone.
 2. **Everything can fail, and says so.** Each call lists its errors, whose messages can be shown to a person as they are.
-3. **It has a mock form.** `Files.mock(...)` gives a `Files` that lives in memory, so a test touches no disk.
+3. **It has a mock form.** `system.Files.mock(...)` gives a `system.Files` that lives in memory, so a test touches no disk.
 
 ## How to read the signatures
 
-Signatures are shown as the library declares them in `core.lid`. `fn Files.read_text(name: Text) -> Text fails NoSuchFile, FileError` is a method: with `files: Files` you write `files.read_text("notes.txt")`. A signature without parentheses, such as `fn Reader.size -> Int`, is read without them: `file.size`. A call that lists errors after `fails` needs `try` or `match`.
+Signatures are shown as the library declares them in `core.lid`. `fn Files.read_text(name: Text) -> Text fails NoSuchFile, FileError` is a method: with `files: system.Files` you write `files.read_text("notes.txt")`. A signature without parentheses, such as `fn Reader.size -> Int`, is read without them: `file.size`. A call that lists errors after `fails` needs `try` or `match`.
 
 ## Summary
 
@@ -27,9 +27,9 @@ Signatures are shown as the library declares them in `core.lid`. `fn Files.read_
 | Change parts of a file | [`edit`](#filesedit) | [`Editor`](#editor) |
 | Look around | [`list`](#fileslist), [`exists`](#filesexists), [`about`](#filesabout) | `List<Text>`, `Bool`, [`About`](#about) |
 | Tidy up | [`make_folder`](#filesmake_folder), [`copy`](#filescopy), [`move`](#filesmove), [`remove`](#filesremove), [`remove_all`](#filesremove_all) | |
-| Hand on one folder only | [`inside`](#filesinside) | `Files` |
-| Use the folder the system keeps for an app | [`of_app`](#filesof_app) | `Files` |
-| Stand in for the disk in a test | [`Files.mock`](#filesmock) | `Files` |
+| Hand on one folder only | [`inside`](#filesinside) | `system.Files` |
+| Use the folder the system keeps for an app | [`of_app`](#filesof_app) | `system.Files` |
+| Stand in for the disk in a test | [`system.Files.mock`](#filesmock) | `system.Files` |
 
 | Error | Fields | Means |
 | --- | --- | --- |
@@ -39,13 +39,13 @@ Signatures are shown as the library declares them in `core.lid`. `fn Files.read_
 
 ## Names of files
 
-A name is a path written with `/` on every system, Windows included. It is looked for from the folder the program was started in, and may be absolute. A `Files` made by `inside` or `of_app` looks from its own folder and refuses every name that leads out of it.
+A name is a path written with `/` on every system, Windows included. It is looked for from the folder the program was started in, and may be absolute. A `system.Files` made by `inside` or `of_app` looks from its own folder and refuses every name that leads out of it.
 
 On Windows, a name that the system cannot hold, such as `a:b` or `con`, gives a `FileError` there.
 
 ## Where it runs
 
-| Place | A `Files` reaches |
+| Place | A `system.Files` reaches |
 | --- | --- |
 | Native program (Linux, Windows) | The disk, with the rights of the person who runs the program |
 | Web page (`lidra build --page`) | A private folder that the browser keeps for this page |
@@ -63,7 +63,7 @@ export type Files native
 The access to files. `main` receives one by asking for it:
 
 ```lidra
-fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
+fn main(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
   try files.write_text(name: "notes/today.txt", text: "Milk\nTea\n")
   terminal.print(try files.read_text("notes/today.txt"))
 ```
@@ -74,7 +74,7 @@ Tea
 
 ```
 
-A `Files` is not data: it cannot be compared, written as JSON or kept in an app's state.
+A `system.Files` is not data: it cannot be compared, written as JSON or kept in an app's state.
 
 ### Files.read_text
 
@@ -102,7 +102,7 @@ A file whose bytes are not text is refused, here in a test with a mock:
 
 ```lidra
 test {
-  const files = Files.mock()
+  const files = system.Files.mock()
   files.write_bytes(name: "mark.bin", bytes: Bytes.from_list([255, 254]))
   as_text(files) == "mark.bin could not be used: it is not UTF-8 text."
 }
@@ -295,7 +295,7 @@ fn Files.remove_all(folder: Text) fails NoSuchFile, FileError
 
 Removes a folder with everything it holds.
 
-It works only on a `Files` made by `inside` or `of_app` (`OUT-022`). On the access that `main` was given it fails, so that a wrong word cannot delete a tree anywhere on the disk.
+It works only on a `system.Files` made by `inside` or `of_app` (`OUT-022`). On the access that `main` was given it fails, so that a wrong word cannot delete a tree anywhere on the disk.
 
 Fails: `NoSuchFile(folder)`, `FileError(folder, why)`.
 
@@ -321,7 +321,7 @@ try files.inside("old").remove_all("2026")
 ### Files.inside
 
 ```lidra
-fn Files.inside(folder: Text) -> Files
+fn Files.inside(folder: Text) -> system.Files
 ```
 
 Gives the same access for that folder alone. Names are then looked for from that folder, and a name that leads out of it, by `..`, by an absolute path or by a link, fails with `FileError` (`OUT-023`). The call itself cannot fail: the folder need not exist yet.
@@ -348,10 +348,10 @@ Tea
 ### Files.of_app
 
 ```lidra
-fn Files.of_app(name: Text) -> Files
+fn Files.of_app(name: Text) -> system.Files
 ```
 
-Gives the `Files` of the folder in which the system keeps what an app of that name saves for this person. The folder is made when it is first written to (`OUT-024`).
+Gives the `system.Files` of the folder in which the system keeps what an app of that name saves for this person. The folder is made when it is first written to (`OUT-024`).
 
 | System | Folder |
 | --- | --- |
@@ -360,14 +360,14 @@ Gives the `Files` of the folder in which the system keeps what an app of that na
 | Windows | `%APPDATA%\name` |
 | A mock | `apps/name` |
 
-The name is one folder's name: it may not be empty, start with a dot, or hold `/` or `:`. The call itself cannot fail. A wrong name, or a call on a `Files` that `inside` has narrowed, shows as a `FileError` at the first use.
+The name is one folder's name: it may not be empty, start with a dot, or hold `/` or `:`. The call itself cannot fail. A wrong name, or a call on a `system.Files` that `inside` has narrowed, shows as a `FileError` at the first use.
 
 ```lidra
-fn remember(files: Files, note: Text) fails FileError {
+fn remember(files: system.Files, note: Text) fails FileError {
   try files.of_app("notes-example").write_text(name: "last.txt", text: note)
 }
 test {
-  const files = Files.mock()
+  const files = system.Files.mock()
   remember(files, note: "Milk")
   files.read_text("apps/notes-example/last.txt") == "Milk"
   files.of_app("notes-example").list(".") == ["last.txt"]
@@ -376,11 +376,11 @@ test {
 
 ```lidra
 test tried(
-  files: Files.mock(),
+  files: system.Files.mock(),
   called: "a/b",
 ) == "last.txt could not be used: that is not a name an app can have."
 test tried(
-  files: Files.mock().inside("data"),
+  files: system.Files.mock().inside("data"),
   called: "notes",
 ) == "last.txt could not be used: what apps save is outside its folder."
 ```
@@ -388,28 +388,28 @@ test tried(
 ### Files.mock
 
 ```lidra
-fn mock_files(files: Map<Text, Text> = [:], full: Bool = false) -> Files
+fn mock_files(files: Map<Text, Text> = [:], full: Bool = false) -> system.Files
 ```
 
-Gives a `Files` that lives in memory, for tests. It is declared as `mock_files` and called as `Files.mock(...)`.
+Gives a `system.Files` that lives in memory, for tests. It is declared as `mock_files` and called as `system.Files.mock(...)`.
 
 `files` maps names to the text each file starts with. With `full: true` every write fails as a full disk does (`OUT-061`). Everything on this page works on a mock, including open files, folders and `inside`.
 
 Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its Files by whoever calls it`.
 
 ```lidra
-fn shout(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn shout(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
   const text = try files.read_text(name)
   try files.write_text(name: "loud/{name}", text: text.uppercase())
   text.uppercase()
 }
 test {
-  const files = Files.mock(["a.txt": "hello"])
+  const files = system.Files.mock(["a.txt": "hello"])
   shout(files, name: "a.txt") == "HELLO"
   files.read_text("loud/a.txt") == "HELLO"
   files.list("loud") == ["a.txt"]
 }
-test shout(files: Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test shout(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 ```
 
 ```console
@@ -461,7 +461,7 @@ Opens a file for reading and gives a [`Reader`](#reader), for `with`.
 Fails: `NoSuchFile(name)`, `FileError(name, why)`.
 
 ```lidra
-fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn longest(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
   var found = ""
   try with file = files.open(name) {
     for line in try file.lines() {
@@ -471,10 +471,10 @@ fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   found
 }
 test longest(
-  files: Files.mock(["a.txt": "tea\nmilk\nrye"]),
+  files: system.Files.mock(["a.txt": "tea\nmilk\nrye"]),
   name: "a.txt",
 ) == "milk"
-test longest(files: Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test longest(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 ```
 
 ### Files.create
@@ -513,7 +513,7 @@ Opens a file for writing at its end and gives a [`Writer`](#writer), for `with`.
 Fails: `FileError(name, why)`.
 
 ```lidra
-fn log(files: Files, line: Text) fails FileError {
+fn log(files: system.Files, line: Text) fails FileError {
   try with file = files.add_to("log.txt") { try file.write_line(line) }
 }
 ```
@@ -705,7 +705,7 @@ export type Editor native
 
 A file open for reading and changing, from `edit`. It has everything a `Reader` has, and writes over what is at its place.
 
-An `Editor` changes the file where it is, so a power cut can leave a change half done. `write_text` and `write_bytes` on `Files` never do.
+An `Editor` changes the file where it is, so a power cut can leave a change half done. `write_text` and `write_bytes` on `system.Files` never do.
 
 ### Editor.lines
 
@@ -882,7 +882,7 @@ With a mock made with `full: true`:
 
 ```lidra
 test {
-  const files = Files.mock(["a.txt": "hello"], full: true)
+  const files = system.Files.mock(["a.txt": "hello"], full: true)
   match shout(files, name: "a.txt") {
     _ => false
     NoSuchFile => false
@@ -899,9 +899,9 @@ Not in Lidra 0.2.0: watching a folder for changes. Today a program lists the fol
 
 ## See also
 
-- [Access: what a program can reach](../guide/access.md): how `main` hands `Files` on
+- [Access: what a program can reach](../guide/access.md): how `main` hands `system.Files` on
 - [Opening and closing with `with`](../guide/closing-things.md): the statement that closes a file
 - [Bytes](bytes.md): single bytes and numbers in a file
-- [Stand-ins for files, clock and network](../testing/stand-ins.md): `Files.mock` in tests
+- [Stand-ins for files, clock and network](../testing/stand-ins.md): `system.Files.mock` in tests
 - [JSON](json.md): turning the text of a file into values
 - [Linux, Windows and macOS](../platforms/systems.md): what differs between systems

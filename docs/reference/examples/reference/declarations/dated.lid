@@ -20,7 +20,7 @@ fn touch<T: Dated>(item: T, today: Int) -> T fails T {
   try item.copy(changed: Some(today))
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invoice = Invoice(made: 10, changed: None, total: 12.5)
   terminal.print("{age(item: invoice, today: 14)}")
   match touch(item: invoice, today: 3) {

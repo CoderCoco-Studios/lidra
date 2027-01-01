@@ -132,7 +132,7 @@ module Shop "Sell tea, and give every customer a receipt."
 import Order, Line, Payment, vat from Orders
 import receipt from Receipts
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = Line(name: "Tea", price: 2.50)
   const order = Order(buyer: "Ann", lines: [tea, tea], payment: Card("4242"))
   terminal.print(receipt(order))
@@ -232,7 +232,7 @@ When two modules need each other, move what both use into a third module that bo
 
 ### What needs no import
 
-The standard library is always there: `Text`, `List`, `Option`, `Date`, `Json`, the accesses such as `Files`, and errors such as `NoSuchFile` are used without an import. A file may declare or import its own thing with the name of a standard library function or type, and in that file the name then means the file's own.
+The standard library is always there: `Text`, `List`, `Option`, `Date`, `Json`, the accesses such as `system.Files`, and errors such as `NoSuchFile` are used without an import. A file may declare or import its own thing with the name of a standard library function or type, and in that file the name then means the file's own.
 
 ## Constants of a file
 
@@ -343,7 +343,7 @@ module Letter "Say how large the shop's logo is."
 
 import logo from file "logo.svg"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{logo.name}: {logo.bytes.count} bytes")
 }
 ```

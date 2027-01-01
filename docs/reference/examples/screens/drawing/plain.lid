@@ -14,6 +14,6 @@ view Front(plain: Plain) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Frames(count: 1, held: Set([]))] shows ["More 0"]

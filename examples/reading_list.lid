@@ -57,7 +57,7 @@ fn show(list: ReadingList) -> Text {
   list.books.map(fn(book) { book.title.value }).join("\n")
 }
 
-fn load(files: Files) -> ReadingList fails FileError, BadJson {
+fn load(files: system.Files) -> ReadingList fails FileError, BadJson {
   match files.read_text("books.json") {
     text => ReadingList(try Json.read(text))
     NoSuchFile => ReadingList()
@@ -65,11 +65,11 @@ fn load(files: Files) -> ReadingList fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, list: ReadingList) fails FileError {
+fn save(files: system.Files, list: ReadingList) fails FileError {
   try files.write_text(name: "books.json", text: Json.write(list.books))
 }
 
-fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
   fails FileError, BadJson
   keeps asked_first
 {
@@ -88,6 +88,12 @@ fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
     start,
     save: keep,
   )
+}
+
+fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, agents, settings, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test once: after [add(Title("Emma"))] books.count == 1

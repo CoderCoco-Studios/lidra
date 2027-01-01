@@ -40,7 +40,7 @@ view Front(plans: Plans) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Team")] shows ["Team: on", "Solo: off", "You chose Team."]
 test brand.stands_out(Paper)

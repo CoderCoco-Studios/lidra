@@ -12,8 +12,8 @@ export type Paid = Yes | No(why: Text) | Unsure
 const patience = 10.seconds
 
 export fn pay(
-  net: Network,
-  clock: Clock,
+  net: system.Network,
+  clock: system.Clock,
   bank: Text,
   payment: Payment,
 ) -> Paid {

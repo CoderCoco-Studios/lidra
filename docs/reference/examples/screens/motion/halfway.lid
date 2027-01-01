@@ -14,4 +14,4 @@ view Front(halfway: Halfway) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

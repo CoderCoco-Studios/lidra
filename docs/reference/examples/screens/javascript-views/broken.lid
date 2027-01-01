@@ -3,7 +3,7 @@ app Broken "Show a dial."
 
 import view Dial(
   level: Int,
-  screen: Screen,
+  screen: system.Screen,
   tell: fn(Int, Int) -> Action,
 ) from file "bad.js"
   device "webcam" "To look at the dial."
@@ -16,4 +16,4 @@ view Front(broken: Broken) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

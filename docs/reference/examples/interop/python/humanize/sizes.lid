@@ -6,10 +6,16 @@ import naturalsize, intcomma from python "humanize"
 
 fn size(bytes: Int) -> Text fails PythonError { try naturalsize(bytes) }
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   terminal.print(try size(1000000))
   terminal.print(try naturalsize(1000000, binary: true))
   terminal.print(try intcomma(1234567))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test rounded: size(1000000) == "1.0 MB"

@@ -19,7 +19,7 @@ and [coverage](../coverage/coverage-design.md). Each thing reuses a form that Li
 | Many cases of one test | `test for any row in [...]` | Built |
 | Random values, shrinking | `test for any order: Order` | Built |
 | Steps, setup, fixtures | `step`, `test fn` | Built |
-| Mocks, fake time, recorded answers | `mock`, `Clock.mock`, `Recording` | Built |
+| Mocks, fake time, recorded answers | `mock`, `system.Clock.mock`, `Recording` | Built |
 | Cleaning up after a test | Not needed: nothing real was touched | Built |
 | Running side by side, flaky tests | Always side by side. The same result each time | Built |
 | Screens without a browser | `doing`, `read()`, `main.start` | Built |

@@ -10,4 +10,4 @@ fn sum_to(n: Int) -> Int {
 
 speed "dividing by nothing" { sum_to(most).quotient(sum_to(0)) }
 
-fn main(terminal: Terminal) { terminal.print("{sum_to(most)}") }
+fn main(terminal: system.Terminal) { terminal.print("{sum_to(most)}") }

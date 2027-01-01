@@ -1,6 +1,6 @@
 module Written "Show the forms in which a number is written as text."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const count = 1234567
   const price = 1234.5
   const ratio = Float(2) / Float(3)

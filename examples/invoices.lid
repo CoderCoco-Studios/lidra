@@ -72,7 +72,7 @@ test touch(
   today: day(4),
 ) fails Dated.in_order
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for invoice in waiting(papers: invoices, today: day(14)) {
     terminal.print("{invoice.customer} owes {invoice.total.to_text(places: 2)}")
   }

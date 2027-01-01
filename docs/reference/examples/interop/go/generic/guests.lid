@@ -16,7 +16,7 @@ fn each_once(guests: List<Guest>) -> List<Guest> fails GoError {
   )
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const guests = [
     Guest(name: "Ann", email: "ann@tea.example"),
     Guest(name: "Bo", email: "bo@tea.example"),
@@ -26,6 +26,12 @@ fn main(terminal: Terminal) fails GoError {
   terminal.print(invited.map(fn(guest) { guest.name }).join(", "))
   terminal.print("{try max([3, 9, 4])}")
   terminal.print((try sorted(["pear", "apple", "fig"])).join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test once: each_once([

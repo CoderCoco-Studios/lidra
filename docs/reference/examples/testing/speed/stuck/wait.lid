@@ -7,4 +7,4 @@ fn count_to(most: Int) -> Int {
 }
 test count_to(60000000000) == 60000000000
 
-fn main(terminal: Terminal) { terminal.print("{count_to(10)}") }
+fn main(terminal: system.Terminal) { terminal.print("{count_to(10)}") }

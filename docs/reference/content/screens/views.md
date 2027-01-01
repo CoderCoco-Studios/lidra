@@ -30,7 +30,7 @@ view Front(studio: Studio) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 The file `studio.lid` holds this view with its app, and draws like this:
@@ -106,7 +106,7 @@ A view's inputs alone decide what it shows. An input is one of three things:
 - a `View`
 - a function that takes data and gives data or an `Action`, and lists no errors
 
-A view cannot be given an access such as `Files` or `Screen`, so it cannot read a file or the clock while it is worked out:
+A view cannot be given an access such as `system.Files` or `system.Screen`, so it cannot read a file or the clock while it is worked out:
 
 ```console
 $ lidra check wrong.lid

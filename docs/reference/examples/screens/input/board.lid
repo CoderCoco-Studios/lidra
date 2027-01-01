@@ -50,7 +50,7 @@ view Front(board: Board) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Board()).read() == [
   "Board",
@@ -66,7 +66,7 @@ test Front(Board()).read() == [
   "Plan",
 ]
 test one_place {
-  const screen = Screen.mock(steps: [LetGo(
+  const screen = system.Screen.mock(steps: [LetGo(
     label: "Write",
     across: 220,
     down: 0,

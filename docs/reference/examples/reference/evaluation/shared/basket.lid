@@ -7,7 +7,7 @@ fn add(shared items: List<Text>, item: Text) fails Full {
   if items.count > 2 { fail Full(2) }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var basket = ["tea"]
   match add(items: shared basket, item: "milk") {
     Full as problem => terminal.print(problem.message)

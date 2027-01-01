@@ -140,7 +140,7 @@ fn presses(keys: Text) -> List<Step> {
   keys.split(" ").map(fn(key) { Press(key) })
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test in_order: doing presses("2 + 3 × 4 =") shows ["Total: 20"]
 test safe_divide: doing presses("8 ÷ 0 =") shows [

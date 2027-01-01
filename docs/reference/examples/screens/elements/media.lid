@@ -40,7 +40,7 @@ view Front(media: Media) {
   }
 }
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   screen.run(Front, net: net.only("films.example.com"))
 }
 

@@ -7,6 +7,12 @@ fn address(title: Text) -> Text fails JSError {
 }
 test address("Hello, World!") == "hello-world"
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try address("Packages in Lidra"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }

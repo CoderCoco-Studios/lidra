@@ -11,7 +11,7 @@ fn total(sales: List<Sale>) -> Decimal {
 }
 test total([Sale(product: "tea", cups: 2, price: 2.5)]) == 5
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sales = [
     Sale(product: "tea", cups: 2, price: 2.5),
     Sale(product: "coffee", cups: 1, price: 3),

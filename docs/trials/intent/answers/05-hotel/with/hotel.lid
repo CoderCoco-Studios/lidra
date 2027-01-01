@@ -56,7 +56,7 @@ test search_staff_only: search(everybody: people, word: "lind") == search(
 
 fn staff_line(person: Person) -> Text { "{person.name}, room {person.room}" }
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const word = settings.words.join(" ")
   const lines = if word.is_empty() {
     overview(people)

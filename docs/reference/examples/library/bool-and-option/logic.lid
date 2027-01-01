@@ -1,6 +1,6 @@
 module Logic "Show that and and or stop as soon as the answer is known."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const stock: List<Int> = []
   const count = stock.count
   if count > 0 and stock.sum() / count > 10 {

@@ -11,7 +11,7 @@ There are four ways to look at a screen from code and from the command line:
 | --- | --- |
 | The lines one view shows for given inputs | `view.read()` in a `test` |
 | The lines on the screen after a person did some things | `test doing [steps] shows [lines]` |
-| The whole screen after some steps, as lines or as rows of characters | `Screen.mock(steps: ...)`, then `screen.read()` or `screen.drawn()` |
+| The whole screen after some steps, as lines or as rows of characters | `system.Screen.mock(steps: ...)`, then `screen.read()` or `screen.drawn()` |
 | The first screen, printed | `lidra draw` |
 
 The examples use one small app. It keeps a list of dinner guests. Its app line has three rules, and its actions fail with errors such as `NoName "Give the guest a name."`:
@@ -75,7 +75,7 @@ view Front(guests: Guests) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 ## Reading a view
@@ -242,11 +242,11 @@ A `doing` test builds its own mock access, so the mock network has no answers. T
 
 ## A mock screen
 
-`Screen.mock` gives a `Screen` that a test can pass to `main`, or to `screen.run` directly. Afterwards the test asks what it shows:
+`system.Screen.mock` gives a `system.Screen` that a test can pass to `main`, or to `screen.run` directly. Afterwards the test asks what it shows:
 
 ```lidra
 test {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New guest", text: "Ada"),
     Enter("New guest"),
     Press("Ada"),
@@ -264,12 +264,12 @@ test {
   ]
 }
 test {
-  const screen = Screen.mock(steps: [], width: 400)
+  const screen = system.Screen.mock(steps: [], width: 400)
   screen.run(Front)
   not screen.read().contains("Swipe is not needed here.")
 }
 test {
-  const screen = Screen.mock(steps: [Press("Add")])
+  const screen = system.Screen.mock(steps: [Press("Add")])
   screen.run(Front)
   screen.drawn(columns: 44, rows: 9) == [
     "  Guests",
@@ -285,7 +285,7 @@ test {
 }
 ```
 
-| Input of `Screen.mock` | Default | Meaning |
+| Input of `system.Screen.mock` | Default | Meaning |
 | --- | --- | --- |
 | `steps` | `[]` | The steps to do, as in a `doing` test |
 | `width` | `800` | The window's width in points, which settles `Narrow` and `Roomy` |
@@ -317,7 +317,7 @@ $ lidra draw guests.lid --rows 9 --columns 56
   Arrived: 0 of 0
 ```
 
-It runs `main` with mock access, does no steps, and prints. `--columns` and `--rows` set the size, 80 by 24 when left out. It works for every app with a `Screen`, whichever places the app lists. Colors are left out, so a filled and a plain button look the same. [lidra draw](../tool/draw.md) is the full reference.
+It runs `main` with mock access, does no steps, and prints. `--columns` and `--rows` set the size, 80 by 24 when left out. It works for every app with a `system.Screen`, whichever places the app lists. Colors are left out, so a filled and a plain button look the same. [lidra draw](../tool/draw.md) is the full reference.
 
 To see a later screen, put `drawn` in a test with the wrong rows and read the failure, which prints the rows it got. Then paste them in.
 
@@ -336,7 +336,7 @@ view Front(lost: Lost) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Less")] shows ["Count: 0"]
 test doing [Press("More")] shows ["Count: 1"]
@@ -445,7 +445,7 @@ A test that drove a real browser would see more, and would be slow, would need a
 | Expecting `shows` to prove that something is gone | It cannot. Use `not screen.read().contains(...)` on a mock screen |
 | `Type` as the last step, to test `done` | `done` is not sent. End with `Enter` |
 | `Wait` in a `doing` test | `only a program that main.start gave can wait`. Jobs have already run on mock time |
-| Expecting a fetch to answer in a `doing` test | The mock network answers nothing. Make a `Network.mock` and a mock screen |
+| Expecting a fetch to answer in a `doing` test | The mock network answers nothing. Make a `system.Network.mock` and a mock screen |
 
 ## See also
 

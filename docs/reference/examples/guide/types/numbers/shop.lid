@@ -1,6 +1,6 @@
 module Shop "Take orders for tea."
 
-fn main(terminal: Terminal, settings: Settings) fails DivideByZero, TooBig {
+fn run(terminal: system.Terminal, settings: system.Settings) fails DivideByZero, TooBig {
   const people = settings.words.count + 2
   const whole = 7
   const exact = 0.1 + 0.2
@@ -18,4 +18,10 @@ fn main(terminal: Terminal, settings: Settings) fails DivideByZero, TooBig {
   const back = try 2.75.whole()
   const mixed = whole + 0.5
   terminal.print("{as_float} {back} {mixed}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    DivideByZero | TooBig as problem => system.exit(1, saying: problem.message)
+  }
 }

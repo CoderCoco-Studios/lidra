@@ -21,7 +21,7 @@ view Front(party: Party) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Party()).read() == ["Party", "A sliding square", "Stop"]
 test doing [Press("Stop")] shows ["A sliding square", "Play"]

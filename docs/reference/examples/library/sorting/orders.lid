@@ -12,7 +12,7 @@ fn line(order: Order) -> Text {
   "{customer} {total}  {order.placed.to_text()}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const orders = [
     Order(
       customer: "Mira",

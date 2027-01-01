@@ -63,7 +63,7 @@ view Front(swipe: Swipe) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test far_enough: doing [LetGo(
   label: "Lunch?",
@@ -72,7 +72,7 @@ test far_enough: doing [LetGo(
   onto: None,
 )] shows ["Lunch?"]
 test far_enough {
-  const screen = Screen.mock(steps: [LetGo(
+  const screen = system.Screen.mock(steps: [LetGo(
     label: "Lunch?",
     across: 150,
     down: 0,

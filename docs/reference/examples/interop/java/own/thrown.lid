@@ -2,7 +2,7 @@ module Thrown "Make tea with a Java class of our own."
 
 import Tea from java "Tea.java"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tea.pour("pot") {
     JavaError(library, name, code, said, trace) => {
       terminal.print("library: {library}")

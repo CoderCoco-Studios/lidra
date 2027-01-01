@@ -6,7 +6,7 @@ fn doubled(times: Int) -> Int {
   n
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{doubled(62)}")
   terminal.print("{doubled(64)}")
 }

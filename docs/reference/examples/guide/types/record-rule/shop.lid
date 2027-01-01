@@ -15,7 +15,7 @@ fn plan(from_day: Int, to_day: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(plan(from_day: 3, to_day: 9))
   terminal.print(plan(from_day: 9, to_day: 3))
   terminal.print(plan(from_day: 1, to_day: 90))

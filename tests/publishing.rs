@@ -101,7 +101,7 @@ test wall(80) == Light
 test wall(101) fails TooBright(101)
 test both() == [Light, Dark]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match wall(10) {
     Light => terminal.print(\"light\")
     Dark => terminal.print(\"dark\")
@@ -341,7 +341,7 @@ const WALL: &str = "import shade from lidra \"ann/colors\"\n\ntest shade(80) != 
 /// A program, and `ann/colors` in two versions online.
 fn shop_online() -> Folder {
     let folder = Folder::new();
-    put(&folder, "paint.lid", &format!("{}\nfn main(terminal: Terminal) {{ terminal.print(\"hello\") }}\n", paint(WALL)));
+    put(&folder, "paint.lid", &format!("{}\nfn main(terminal: system.Terminal) {{ terminal.print(\"hello\") }}\n", paint(WALL)));
     colors(&folder, "1.1.0", COLORS);
     colors(&folder, "1.2.0", COLORS);
     folder
@@ -465,7 +465,7 @@ fn a_packages_tests_run_when_it_is_added() {
 #[test]
 fn a_package_with_a_library_outside_is_not_run_when_it_is_added() {
     let folder = Folder::new();
-    put(&folder, "paint.lid", "module Paint \"Paint walls.\"\n\nfn main(terminal: Terminal) { terminal.print(\"hello\") }\n");
+    put(&folder, "paint.lid", "module Paint \"Paint walls.\"\n\nfn main(terminal: system.Terminal) { terminal.print(\"hello\") }\n");
     let photos = photos("  access everything \"It looks around.\"\n  test real \"It is only text.\"\n", "", "");
     let code = fs::read_to_string(photos.0.join("photos/photos.lid")).unwrap() + "\ntest (try name(\"a/b.png\")) == \"wrong\"\n";
     let read = |name: &str| fs::read_to_string(photos.0.join("photos").join(name)).unwrap();
@@ -568,7 +568,13 @@ fn a_library_outside_the_program_is_allowed_by_the_program() {
     says(&said, "  try: access everything \"It looks around.\"\n");
     let folder = photos("  access Files\n", "", "  access Files, Programs\n");
     let code = fs::read_to_string(folder.0.join("paint.lid")).unwrap();
-    put(&folder, "paint.lid", &format!("{code}\nfn main(terminal: Terminal) fails JSError {{ terminal.print(try name(\"a/b.png\")) }}\n"));
+    put(&folder, "paint.lid", &format!("{code}\nfn run(terminal: system.Terminal) fails JSError {{ terminal.print(try name(\"a/b.png\")) }}
+
+fn main(terminal: system.Terminal) exits 1 {{
+  match run(terminal) {{
+    JSError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
     says(&fine(&folder), "Needs Node 22.0, for node:path");
     assert_eq!(folder.names(), [".lidra", "paint.lid", "photos", "project.lid"]);
     let ran = folder.lidra(&["intent", "paint.lid"]);
@@ -714,7 +720,7 @@ fn a_version_is_shown_and_then_published() {
     let said = good(in_own(&folder, &["publish", "--now"]));
     assert!(said.starts_with("ann/colors 1.2.0 -> 1.3.0 is published.\n"), "{said}");
     assert_eq!(tags(&folder), "v1.2.0\nv1.3.0\n");
-    put(&folder, "paint.lid", &format!("{}\nfn main(terminal: Terminal) {{ terminal.print(\"hello\") }}\n", paint(WALL)));
+    put(&folder, "paint.lid", &format!("{}\nfn main(terminal: system.Terminal) {{ terminal.print(\"hello\") }}\n", paint(WALL)));
     assert_eq!(good(online(&folder, &["add", "lidra", "ann/colors"])), "Added ann/colors 1.3.0.\n");
     let again = in_own(&folder, &["publish", "--now"]);
     assert_eq!(again.code, 2);

@@ -5,4 +5,4 @@ fn bump(n: Int) -> Int {
   n
 }
 
-fn main(terminal: Terminal) { terminal.print("{bump(1)}") }
+fn main(terminal: system.Terminal) { terminal.print("{bump(1)}") }

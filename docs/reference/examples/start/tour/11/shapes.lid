@@ -13,7 +13,7 @@ fn area(shape: Shape) -> Decimal {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{area(Square(3))}")
   terminal.print("{area(Rectangle(wide: 2, high: 4.5))}")
   terminal.print("{area(Dot)}")

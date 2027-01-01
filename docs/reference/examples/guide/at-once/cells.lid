@@ -20,7 +20,7 @@ fn visits(size: Int, steps: List<Int>) -> List<Int>
 }
 test every_visit: visits(size: 3, steps: [0, 2, 2, 0, 2]) == [2, 0, 3]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const counted = visits(size: 3, steps: [0, 2, 2, 0, 2])
   terminal.print(counted.map(fn(n) { "{n}" }).join(" "))
 }

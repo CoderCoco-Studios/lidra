@@ -1,6 +1,6 @@
 module Numbers "Show how exact numbers are."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{0.1 + 0.2}")
   terminal.print("{Float(0.1) + Float(0.2)}")
   terminal.print("{1 / 3}")

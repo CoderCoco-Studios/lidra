@@ -102,7 +102,7 @@ fn a_part_of_a_var_can_be_given_a_new_value() {
 #[test]
 fn writing_past_the_end_of_a_list_is_a_bug() {
     let stops = |body: &str| {
-        let ran = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal) {{\n{body}\n  t.print(\"{{x.count}}\")\n}}")).lidra(&["run", "try.lid"]);
+        let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n{body}\n  t.print(\"{{x.count}}\")\n}}")).lidra(&["run", "try.lid"]);
         assert_eq!((ran.code, ran.out.as_str()), (1, ""));
         ran.err
     };
@@ -126,7 +126,7 @@ fn a_map_keeps_the_order_things_were_added() {
 #[test]
 fn a_key_is_something_equality_works_on() {
     has(&problems("fn a(map: Map<Float, Int>) -> Int { map.count }"), "3: a Map's key needs ==, and a Float has none");
-    has(&problems("fn a(set: Set<Terminal>) -> Int { set.count }"), "3: a Set's item needs ==, and a Terminal is not data");
+    has(&problems("fn a(set: Set<system.Terminal>) -> Int { set.count }"), "3: a Set's item needs ==, and a system.Terminal is not data");
 }
 
 // Working for many types

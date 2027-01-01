@@ -22,7 +22,7 @@ view Front(album: Album) {
   }
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(
     Front,
     opened: visit,

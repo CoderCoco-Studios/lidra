@@ -30,7 +30,7 @@ The [standard library](../library/index.md) adds types such as `Date`, `Duration
 ```lidra
 module Shop "Take orders for tea."
 
-fn main(terminal: Terminal, settings: Settings) fails DivideByZero, TooBig {
+fn run(terminal: system.Terminal, settings: system.Settings) fails DivideByZero, TooBig {
   const people = settings.words.count + 2
   const whole = 7
   const exact = 0.1 + 0.2
@@ -48,6 +48,12 @@ fn main(terminal: Terminal, settings: Settings) fails DivideByZero, TooBig {
   const back = try 2.75.whole()
   const mixed = whole + 0.5
   terminal.print("{as_float} {back} {mixed}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    DivideByZero | TooBig as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -126,7 +132,7 @@ shop.lid:6:21: == cannot compare a Float, because two sums that should be equal 
 A `Text` holds Unicode. It has two lengths, and you choose one by name:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const word = "naïve 👍🏽"
   terminal.print("{word.characters.count} {word.bytes.count}")
 }
@@ -152,7 +158,7 @@ shop.lid:5:25: a Text has no length, because languages count it differently. Use
 A type's name called with a `Text` reads a value from it, and can fail:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const typed = "42"
   const number = match Int(typed) {
     n => n
@@ -167,7 +173,7 @@ fn main(terminal: Terminal) {
 ## Lists, maps, sets and options
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo"]
   const stock = ["tea": 3, "cake": 12]
   const seen = Set([1, 2, 2, 3])
@@ -223,7 +229,7 @@ fn describe(order: Order) -> Text {
   "{order.buyer} pays by {how}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const first = Order(buyer: "Ann", note: None, payment: Cash)
   const second = Order(
     buyer: "Bo",
@@ -298,7 +304,7 @@ Two types can each have a case called `Cash`. Where the place says which type is
 type Payment = Cash | Card(last4: Text)
 type Drawer = Cash | Coupons
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const paid: Payment = Cash
   const other = Drawer.Cash
   terminal.print(if paid is Cash { "cash" } else { "card" })
@@ -378,7 +384,7 @@ type Email: Text "Where a receipt goes."
 type Percent: Int "A share of 100."
   rule in_range "From 0 to 100." { value >= 0 and value <= 100 }
 
-fn send(terminal: Terminal, typed: Text) {
+fn send(terminal: system.Terminal, typed: Text) {
   match Email(typed) {
     email => terminal.print("Sent to {email.value}")
     Email.has_at as problem => terminal.print(problem.message)
@@ -398,9 +404,15 @@ In a named type the rule's code refers to the wrapped value as `value`. The code
 Making a value of a type with rules can fail. The error is named `Type.rule`, here `Email.has_at`, and its message is the rule's sentence. You handle it like any other error: with a branch in a `match`, as above, or by passing it on with `try` and listing it after `fails`:
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings) fails Percent.in_range {
+fn run(terminal: system.Terminal, settings: system.Settings) fails Percent.in_range {
   const share = try Percent(settings.words.count + 200)
   terminal.print("{share.value}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    Percent.in_range as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -441,7 +453,7 @@ fn plan(from_day: Int, to_day: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(plan(from_day: 3, to_day: 9))
   terminal.print(plan(from_day: 9, to_day: 3))
   terminal.print(plan(from_day: 1, to_day: 90))
@@ -473,7 +485,7 @@ type Page<T> {
 
 type Tree<T> = Leaf | Branch(left: Tree<T>, item: T, right: Tree<T>)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const page = Page(items: ["tea", "cake"], number: 1)
   const tree: Tree<Int> = Branch(left: Leaf, item: 3, right: Leaf)
   terminal.print("{page.items.count} on page {page.number}")
@@ -489,7 +501,7 @@ A type can carry intent of its own between its first line and its brace: a `goal
 
 ## Data and what is not data
 
-Most values are data: they can be compared, stored in an app's state, put in a queue, and worked out at build time. A few kinds of value are not data: a function, a view, an access such as `Files`, a queue, a value that must be closed, and any record or case with a field that is one of those. The checker names the field that is the reason when something that must be data is not.
+Most values are data: they can be compared, stored in an app's state, put in a queue, and worked out at build time. A few kinds of value are not data: a function, a view, an access such as `system.Files`, a queue, a value that must be closed, and any record or case with a field that is one of those. The checker names the field that is the reason when something that must be data is not.
 
 ## See also
 

@@ -22,7 +22,7 @@ fn size(cups: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 4
   if cups > 3 { terminal.print("Bring a tray") }
   terminal.print(size(cups))
@@ -103,7 +103,7 @@ fn said(payment: Payment) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(said(Cash))
   terminal.print(said(Card("0000")))
   terminal.print(said(Card("4242")))
@@ -257,7 +257,7 @@ fn grade(score: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for score in [0, 30, 50, 71, 90, 101] { terminal.print(grade(score)) }
 }
 ```
@@ -290,7 +290,7 @@ fn reply(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(reply("help"))
   terminal.print(reply("add buy tea"))
   terminal.print(reply("move buy tea to tomorrow to see"))

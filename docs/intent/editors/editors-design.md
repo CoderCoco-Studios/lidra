@@ -75,7 +75,7 @@ the tool was started.
 
 ## The program's own terminal
 
-A program whose `main` takes a `Terminal`, or an app shown in the terminal, runs in the editor's own terminal, where it can ask and draw. Lidra asks the editor for one.
+A program whose `main` takes a `system.Terminal`, or an app shown in the terminal, runs in the editor's own terminal, where it can ask and draw. Lidra asks the editor for one.
 LLDB does this itself. For GDB, Lidra has the editor start a small process that holds the terminal open, and gives GDB its name.
 
 What any other program prints goes to the debug console. So does everything in an editor that offers no terminal, and a question then gets no answer.
@@ -125,7 +125,7 @@ The documentation has a page with the settings of all four, to copy.
 | VS Code | The LLVM project's extension | One of Lidra's own | Something more to publish and keep up. It would give a shorter setting and colors for `.lid` files, and can come later without a change here |
 | JetBrains IDEs | LSP4IJ | CLion's own support | It is in CLion alone |
 | How to ask for it | `--editor` | A command of its own | It is the same work as `lidra debug`, with somebody else asking |
-| Where the program runs | By whether it has a `Terminal` | A setting | Each editor names that setting differently |
+| Where the program runs | By whether it has a `system.Terminal` | A setting | Each editor names that setting differently |
 | Transport | Standard input and output | A port | All four editors offer it, and nobody else on the machine can connect |
 
 ## Open Questions & Future Decisions

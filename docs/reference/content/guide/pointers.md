@@ -31,7 +31,7 @@ fn swap(shared left: Int, shared right: Int) {
   right = kept
 }
 
-fn main(terminal: Terminal) fails BasketFull {
+fn run(terminal: system.Terminal) fails BasketFull {
   const tea = Line(name: "Tea", price: 3)
   var mine: List<Line> = []
   try add_line(basket: shared mine, line: tea)
@@ -45,6 +45,12 @@ fn main(terminal: Terminal) fails BasketFull {
   var scores = [1, 2, 3]
   swap(left: shared scores[0], right: shared scores[2])
   terminal.print(scores.map(fn(n) { "{n}" }).join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BasketFull as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -225,7 +231,7 @@ A `Pool<Person>` holds things of one type. `Pool.place(item:, into:)` puts one i
 ### Using it
 
 ```lidra
-fn main(terminal: Terminal) fails BadJson {
+fn run(terminal: system.Terminal) fails BadJson {
   var family: Pool<Person> = Pool()
   const ada = born(shared family, name: "Ada", of: None)
   const bo = born(shared family, name: "Bo", of: Some(ada))
@@ -248,6 +254,12 @@ fn main(terminal: Terminal) fails BadJson {
   const text = Json.write(family)
   const again: Pool<Person> = try Json.read(text)
   terminal.print("Read back. Cy: {listed(family: again, person: cy)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

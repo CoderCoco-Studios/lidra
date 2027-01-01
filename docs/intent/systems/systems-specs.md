@@ -14,7 +14,7 @@ Design: [systems-design.md](systems-design.md). `[x]` implemented, `[ ]` to do, 
 ## Windows
 
 - [x] **SYS-010**: On Windows, tasks, time limits and `Locked` shall do what they do on Linux.
-- [x] **SYS-011**: On Windows, `Network` shall use WinHTTP, and the page and served programs shall use Winsock.
+- [x] **SYS-011**: On Windows, `system.Network` shall use WinHTTP, and the page and served programs shall use Winsock.
 - [x] **SYS-012**: When a program ends on Windows, in any way, every helper and other program that it started and still holds shall end too.
 - [x] **SYS-013**: When a program starts another on Windows, each word shall arrive exactly as given. If a word cannot be given safely to a `.bat` or `.cmd` file, then the start shall fail.
 - [x] **SYS-014**: Ctrl-C and closing the window shall end a program on Windows as a signal does on Linux, with the same cleaning up.

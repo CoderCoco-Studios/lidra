@@ -18,7 +18,7 @@ fn before(from: Int, end: Int) -> List<Int> {
 test before(from: 0, end: 3) == [0, 1, 2]
 test before(from: 3, end: 3).is_empty()
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const span = 2 to 4
   var product = 1
   for n in span { product *= n }

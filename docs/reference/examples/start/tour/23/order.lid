@@ -5,6 +5,6 @@ import price from Prices
 fn total(teas: List<Text>) -> Decimal { teas.map(price).sum() }
 test total(["green", "black"]) == 5.50
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   terminal.print("{total(settings.words)}")
 }

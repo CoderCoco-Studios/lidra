@@ -130,7 +130,7 @@ test chart(chosen: None, room: sheet) == chart(
 )
 ```
 
-- A mock screen, and `read()` on a view, give every drawing a room of 300 by 150 points. `Screen.mock(room: Size(wide: 600, tall: 200))` and `Front(state).read(room: ...)` give another.
+- A mock screen, and `read()` on a view, give every drawing a room of 300 by 150 points. `system.Screen.mock(room: Size(wide: 600, tall: 200))` and `Front(state).read(room: ...)` give another.
 - A drawing is asked for the room it has, and is not scaled from a fixed box. A chart with more room can draw more bars, and its words stay the size of words.
 
 ## Shapes

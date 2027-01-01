@@ -19,7 +19,7 @@ fn summary(cells: List<Int>) -> Summary
 }
 test same_answer: summary([3, 8, 5, 2]) == Summary(sum: 18, top: 8, evens: 2)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const found = summary([3, 8, 5, 2])
   terminal.print("sum {found.sum}, top {found.top}, {found.evens} even")
 }

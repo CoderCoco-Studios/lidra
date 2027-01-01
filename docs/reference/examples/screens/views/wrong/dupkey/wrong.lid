@@ -8,4 +8,4 @@ view Front(wrong: Wrong) {
 }
 test Front(Wrong()).read() == ["Ada"]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

@@ -386,7 +386,7 @@ Point(x=0.0, y=0.0) 100 Color.RED Circle(at=Point(x=0.0, y=0.0), size=2.0)
 
 **Errors** are exceptions with the error's fields as attributes, and `str(error)` is the filled-in sentence. A bug is a `LidraBug`. A value of the wrong type is a `TypeError`.
 
-**Access:** `Files.all`, `Files.inside("shop")`, and the like for `Network` and `Programs`.
+**Access:** `Files.all`, `Files.inside("shop")`, and the like for `system.Network` and `system.Programs`.
 
 ## Java
 

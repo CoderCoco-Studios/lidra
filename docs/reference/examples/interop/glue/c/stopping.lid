@@ -9,7 +9,7 @@ fn careful(n: Int32) -> Int32 fails TooFar {
   n
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const bell = try bell_new()
   const _ = try bell_ring(bell)
 
@@ -28,5 +28,11 @@ fn main(terminal: Terminal) fails CError {
   match bell_ring(bell) {
     CError(name, said) => terminal.print("{name}: {said}")
     rings => terminal.print("{rings} rings")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
   }
 }

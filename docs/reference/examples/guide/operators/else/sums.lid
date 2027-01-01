@@ -10,7 +10,7 @@ fn first_or_guest(names: List<Text>, nick: Option<Text>) -> Text {
   nick else names[0] else "guest"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo"]
   terminal.print(first_or_guest(names, nick: None))
   terminal.print(first_or_guest(names: [], nick: None))

@@ -137,7 +137,7 @@ fn a_state_has_a_starting_value_of_its_type() {
     let of = |state: &str| whole_file_problems(&format!("app A \"One.\"\n{state}"));
     has(&of("state x: Decimal"), "2: expected =, but found the end of the file");
     has(&of("state x: Decimal = \"0\""), "2: x should start as a Decimal, but this gives a Text");
-    has(&of("state x: Terminal = 0"), "2: a state holds only data, and a Terminal is not data");
+    has(&of("state x: system.Terminal = 0"), "2: a state holds only data, and a system.Terminal is not data");
     has(&of("state x: Decimal = 0\nstate x: Decimal = 0"), "3: there is already a state called x");
     has(&of("state X: Decimal = 0"), "2: a state's name starts with a small letter: X");
     has(&of("state x: Decimal = Decimal(\"a\")"), "2: Decimal(\"a\") can fail with NotANumber, and a starting value cannot");
@@ -170,7 +170,7 @@ fn a_function_sees_state_only_through_the_app() {
 fn an_action_that_fails_changes_nothing() {
     let code = "error Odd \"Odd.\"\naction both(n: Decimal) fails Odd {\n  total = n\n  note = \"n is {n}\"\n  if n == 3 { fail Odd }\n}\n\
                 fn read(line: Text) -> Action fails NotANumber { both(try Decimal(line)) }\n\
-                fn show(it: Try) -> Text { \"{it.total}, {it.note}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
+                fn show(it: Try) -> Text { \"{it.total}, {it.note}\" }\nfn main(t: system.Terminal) { t.run(read, show) }\n";
     app_passes(&format!("{code}test after [both(1), both(2)] note == \"n is 2\"\ntest typing [\"1\", \"3\", \"x\", \"4\"] shows [\"1, n is 1\", \"Odd.\", \"\\\"x\\\" is not a number.\", \"4, n is 4\"]"));
     // The state after a failure is the one from before it.
     let folder = Folder::with("try.lid", format!("{APP}{}", code.replace("fn read(line: Text) -> Action fails NotANumber {", "action look() { note = note }\nfn read(line: Text) -> Action fails NotANumber {\n  if line == \"look\" { look() } else {").replace("(line)) }", "(line)) }\n}")));
@@ -195,7 +195,7 @@ fn an_action_gives_nothing_back_and_calls_no_other() {
     has(&app_problems("action a() { \"x\" }"), "6: a gives a Text, but an action gives nothing back");
     has(&app_problems("action a(total: Decimal) { note = \"\" }"), "6: total is already a state, and one name means one thing");
     has(&app_problems("action a() { note = \"\" }\nfn a() -> Text { \"\" }"), "7: there is already an action called a");
-    has(&app_problems("action a(t: Terminal) { t.print(\"\") }"), "6: an action holds only data, and a Terminal is not data");
+    has(&app_problems("action a(t: system.Terminal) { t.print(\"\") }"), "6: an action holds only data, and a system.Terminal is not data");
 }
 
 // @spec APP-014
@@ -227,7 +227,7 @@ fn rules_and_choices_have_names_and_reasons() {
 #[test]
 fn reads_each_line_without_the_spaces_around_it() {
     let code = "action say(line: Text) { note = \"{note}<{line}>\" }\nfn read(line: Text) -> Action { say(line) }\n\
-                fn show(it: Try) -> Text { it.note }\nfn main(t: Terminal) {\n  t.print(\"Hi\")\n  t.run(read, show)\n  t.print(\"Bye\")\n}\n";
+                fn show(it: Try) -> Text { it.note }\nfn main(t: system.Terminal) {\n  t.print(\"Hi\")\n  t.run(read, show)\n  t.print(\"Bye\")\n}\n";
     let folder = Folder::with("try.lid", format!("{APP}{code}test typing [\" a \", \"\"] shows [\"none<a>\", \"\"]"));
     assert_eq!(folder.typed("  a b\t\r\n\n   \né").out, "Hi\nnone<a b>\nnone<a b><é>\nBye\n");
     assert_eq!(folder.typed(b"a\xffb\xe2\x82\n\xed\xa0\x80\n").out, "Hi\nnone<a\u{fffd}b\u{fffd}\u{fffd}>\nnone<a\u{fffd}b\u{fffd}\u{fffd}><\u{fffd}\u{fffd}\u{fffd}>\nBye\n");
@@ -249,7 +249,7 @@ fn shows_a_prompt_only_to_a_person() {
 // @spec APP-035
 #[test]
 fn run_needs_functions_of_the_right_shape() {
-    let run = |functions: &str, args: &str| app_problems(&format!("fn main(t: Terminal) {{ t.run({args}) }}\naction a() {{ total = 1 }}\n{functions}"));
+    let run = |functions: &str, args: &str| app_problems(&format!("fn main(t: system.Terminal) {{ t.run({args}) }}\naction a() {{ total = 1 }}\n{functions}"));
     let show = "fn show(it: Try) -> Text { it.note }\n";
     let read = "fn read(x: Text) -> Action { a() }\n";
     has(&run(show, "read: a, show: show"), "6: run needs a function that takes a Text and gives an Action for read, and a is not one");
@@ -260,8 +260,8 @@ fn run_needs_functions_of_the_right_shape() {
     has(&run(show, "read: \"x\", show: show"), "6: run needs a function that takes a Text and gives an Action for read, and \"x\" is not one");
     let missing = run(&format!("{}{show}", read.replace("x:", "_:")), "show");
     assert_eq!(missing, format!("6: run needs a value for read\n  app Try: Try something.\n"));
-    has(&problems("fn main(t: Terminal) { t.run(a, b) }"), "3: run needs an app, and this file has a module");
-    has(&app_problems(&format!("{read}{show}fn main(t: Terminal) {{ read(t) }}")), "8: read needs a Text for x, but got a Terminal");
+    has(&problems("fn main(t: system.Terminal) { t.run(a, b) }"), "3: run needs an app, and this file has a module");
+    has(&app_problems(&format!("{read}{show}fn main(t: system.Terminal) {{ read(t) }}")), "8: read needs a Text for x, but got a system.Terminal");
 }
 
 // @spec APP-011, ERR-022, TYPE-004
@@ -282,7 +282,7 @@ fn a_bug_in_an_action_keeps_the_state_and_the_app_carries_on() {
 #[cfg(target_os = "linux")]
 #[test]
 fn memory_does_not_grow_with_the_lines_typed() {
-    let code = "action keep(line: Text) { note = \"{line}{line}\" }\nfn read(line: Text) -> Action { keep(line) }\nfn show(it: Try) -> Text { it.note }\nfn main(t: Terminal) { t.run(read, show) }";
+    let code = "action keep(line: Text) { note = \"{line}{line}\" }\nfn read(line: Text) -> Action { keep(line) }\nfn show(it: Try) -> Text { it.note }\nfn main(t: system.Terminal) { t.run(read, show) }";
     let folder = Folder::with("try.lid", format!("{APP}{code}"));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     // 200,000 lines of 1,000 letters are 200 MB, and the program may use 20.

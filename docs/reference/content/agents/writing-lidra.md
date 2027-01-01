@@ -101,7 +101,7 @@ fn read_tea(line: Text) -> Tea fails BadLine {
 test read_tea("Assam, 5") == Tea(name: "Assam", left: 5, kind: Loose)
 test read_tea("Assam") fails BadLine("Assam")
 
-fn orders(files: Files, name: Text) -> List<Text>
+fn orders(files: system.Files, name: Text) -> List<Text>
   fails BadLine, NoSuchFile, FileError
 {
   const text = try files.read_text(name)
@@ -110,15 +110,21 @@ fn orders(files: Files, name: Text) -> List<Text>
     .map(fn(tea) { "{tea.name}: {boxes(tea)}" })
 }
 test {
-  const files = Files.mock(["shelf.csv": "Assam, 5\nSencha, 40"])
+  const files = system.Files.mock(["shelf.csv": "Assam, 5\nSencha, 40"])
   orders(files, name: "shelf.csv") == ["Assam: 3"]
 }
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "shelf.csv"
   for line in try orders(files, name) { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -135,7 +141,7 @@ Read from the top, a file holds:
 | Functions | `fn name(input: Type) -> Type fails Error { ... }` | The last expression is the result. `return` only leaves early |
 | Clauses | `choice`, `keeps`, `ends` and `untested` on lines of their own between the first line and `{`. `fails` may stand on the first line | `keeps` links the code to rules and choices. A `choice` says what was decided and what lost |
 | Tests | `test ...` right under the function they test | `test rule_name: ...` proves that rule |
-| `main` | `fn main(terminal: Terminal, files: Files, settings: Settings)` | It asks for each access by its type. Tests cannot call `main`, so keep it short |
+| `main` | `fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings)` | It asks for each access by its type. Tests cannot call `main`, so keep it short |
 
 ## Rules that differ from other languages
 
@@ -301,11 +307,11 @@ recursive fn depth(size: Size) -> Int
 test depth(Large(2)) == 2
 ```
 
-**Access is an input.** Files, network, clock, chance and the terminal reach a function only as inputs that `main` was handed. A test hands in a stand-in: `Files.mock([...])`, `Clock.mock()`. A test can also try made-up values with `for any`.
+**Access is an input.** Files, network, clock, chance and the terminal reach a function only as inputs that `main` was handed. A test hands in a stand-in: `system.Files.mock([...])`, `system.Clock.mock()`. A test can also try made-up values with `for any`.
 
 ```lidra
-fn stamp(clock: Clock) -> Date { clock.today() }
-test stamp(Clock.mock()) == Date(year: 2000, month: 1, day: 1)
+fn stamp(clock: system.Clock) -> Date { clock.today() }
+test stamp(system.Clock.mock()) == Date(year: 2000, month: 1, day: 1)
 
 test for any n: Int { bigger(a: n, b: n) == n }
 ```
@@ -348,7 +354,7 @@ fn number(text: Text) -> Decimal fails NotUnderstood {
 
 fn show(piggy: Piggy) -> Text { "Saved: {piggy.saved}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [put(5), take(2)] saved == 3
 test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
@@ -388,7 +394,7 @@ fn owed(lines: List<Line>) -> Text {
 }
 test owed([Line(name: "tea", cost: 2.50)]) == "You owe 2.50."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(owed([Line(name: "tea", cost: 2.50)]))
 }
 ```
@@ -435,7 +441,7 @@ Each row is a real refusal. The middle column is the first line of the checker's
 | A parameter or field called `to` or `with` | `to is a Lidra word, so it cannot be a name` | Another name, such as `place` |
 | A pattern name that is already a function | `extra is already a function on line 5, and one name means one thing` | A name of its own |
 | `test main(...)` | `only Lidra itself calls main` | Test the function that `main` calls |
-| `Clock.now()` without a clock | `Clock has nothing called now` | `fn stamp(clock: Clock)`, handed down from `main` |
+| `Clock.now()` without a clock | `Clock has nothing called now` | `fn stamp(clock: system.Clock)`, handed down from `main` |
 | A rule with no test, on `lidra test` | `rule never_free has no test` | `test never_free: ...` that runs the code which `keeps` it |
 | `module Other` in `shop.lid` | `this file holds Other, so its name should be other.lid` | Name the file after its module |
 | `module Shop` with nothing after it | `Shop says neither what it is for nor which module it is in` | `module Shop "What it is for."` |

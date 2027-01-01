@@ -1,6 +1,6 @@
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var n = 0
   while true {
     n += 1

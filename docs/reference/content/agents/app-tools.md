@@ -15,12 +15,12 @@ Everything comes from the standard library. There is no import.
 
 | Name | What it is |
 |---|---|
-| `Agents` | An access, like `Terminal`: `main` asks for it as an input. See [Access](../guide/access.md) |
+| `system.Agents` | An access, like `system.Terminal`: `main` asks for it as an input. See [Access](../guide/access.md) |
 | `agents.run(tools:, show, start:, save:)` | Serves agents with the program's app, until the input ends. It is to an agent what `terminal.run` is to a person |
 | `agents.serve(tools:)` | The same for a program that has a `module` and no app |
 | `Tool(do:, name:, why:)` | One entry of the `tools` list |
 | `test asking [calls] shows [lines]` | A test that runs `main` and sends calls the way an agent would |
-| `Agents.mock()` | A stand-in for a test that calls a function of yours which takes `Agents` |
+| `system.Agents.mock()` | A stand-in for a test that calls a function of yours which takes `system.Agents` |
 
 The inputs of `agents.run`:
 
@@ -96,7 +96,7 @@ fn show(chores: Chores) -> Text {
   chores.open.join("\n")
 }
 
-fn load(files: Files) -> Chores fails FileError, BadJson {
+fn load(files: system.Files) -> Chores fails FileError, BadJson {
   match files.read_text("chores.json") {
     text => Chores(try Json.read(text))
     NoSuchFile => Chores()
@@ -104,15 +104,15 @@ fn load(files: Files) -> Chores fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, chores: Chores) fails FileError {
+fn save(files: system.Files, chores: Chores) fails FileError {
   try files.write_text(name: "chores.json", text: Json.write(chores.open))
 }
 ```
 
-**2. List the tools in `main`.** Ask for `Agents`, and give each tool a `why`. This `main` looks at the words the program was started with, so that the same program serves a person and an agent:
+**2. List the tools in `main`.** Ask for `system.Agents`, and give each tool a `why`. This `main` looks at the words the program was started with, so that the same program serves a person and an agent:
 
 ```lidra
-fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
   fails FileError, BadJson
   keeps person_clears
 {
@@ -132,6 +132,12 @@ fn main(terminal: Terminal, agents: Agents, settings: Settings, files: Files)
     start,
     save: keep,
   )
+}
+
+fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, agents, settings, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -224,7 +230,7 @@ Lidra writes this from your code, so you never describe a tool twice. This is wh
 | Its description | `why`, then the words of every rule that the function `keeps`, then the words of each rule of its input types |
 | The shape of its result | The type that a function gives. An action has none: it answers with `show` |
 | What the program is for | The words of the program's goal. An agent that asks gets `"Remember what has to be done at home, for a person and for their AI app."` as the program's instructions, and `Chores` as its name |
-| "Only reads" | Marked where the checker knows it: a function that is given only data or the app. An action, and a function that uses an access such as `Files` or `Terminal`, keep the protocol's cautious default |
+| "Only reads" | Marked where the checker knows it: a function that is given only data or the app. An action, and a function that uses an access such as `system.Files` or `system.Terminal`, keep the protocol's cautious default |
 | A failure | The error's words, as a result marked as an error, so that the agent can try again |
 
 :::why
@@ -293,7 +299,7 @@ The rules of a call:
 
 ## A function that needs access
 
-A tool's inputs and result must be data, because an agent sends and gets only JSON. A function that takes an access such as `Files` cannot be listed as it is:
+A tool's inputs and result must be data, because an agent sends and gets only JSON. A function that takes an access such as `system.Files` cannot be listed as it is:
 
 ```text
 tea_notes.lid:17:33: an agent sends and gets only data, and a Files is not data. Look at files
@@ -307,11 +313,11 @@ Wrap it in a function written on the spot, which hands it the access and takes o
 ```lidra
 module TeaNotes "Let an AI app read the tea notes, and nothing else on the disk."
 
-fn note(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn note(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
   try files.read_text("{name}.txt")
 }
 test note(
-  files: Files.mock(["green.txt": "Two minutes."]),
+  files: system.Files.mock(["green.txt": "Two minutes."]),
   name: "green",
 ) == "Two minutes."
 
@@ -320,7 +326,7 @@ fn minutes(grams: Int, strong: Bool = false) -> Int {
 }
 test minutes(3) == 3
 
-fn main(agents: Agents, files: Files) {
+fn main(agents: system.Agents, files: system.Files) {
   const notes = files.inside("notes")
   agents.serve(tools: [
     Tool(
@@ -355,7 +361,7 @@ test asking [note("black"), minutes(3), minutes(grams: 3, strong: true)] shows [
 ]
 ```
 
-`test asking [calls] shows [lines]` runs `main`, sends each call as an agent would, and compares the words of each answer with the line at the same place. It needs a `main` that asks for `Agents`.
+`test asking [calls] shows [lines]` runs `main`, sends each call as an agent would, and compares the words of each answer with the line at the same place. It needs a `main` that asks for `system.Agents`.
 
 - The calls are written as Lidra calls, and are checked like them: a tool's inputs keep their names and order, and one with a default may be left out.
 - The program's words are `mcp` there, for a `main` that looks at them.
@@ -375,7 +381,7 @@ The functions and actions behind the tools are tested like any other code, with 
 | `Tool(do: minutes)` | `Tool needs a value for why` |
 | `tools: [minutes]` | `tools lists each one as Tool(do: ..., why: "..."), so that one place shows all that an agent can do` |
 | `agents.run(...)` in a file with a `module` | `run needs an app, and this file has a module. Without an app it is serve(tools: [...])` |
-| `test asking [...]` where `main` does not ask for `Agents` | `asking needs a main that asks for Agents` |
+| `test asking [...]` where `main` does not ask for `system.Agents` | `asking needs a main that asks for Agents` |
 
 ## Where it runs
 

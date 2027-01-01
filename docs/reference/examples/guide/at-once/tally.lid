@@ -25,7 +25,7 @@ fn one_more(counts: Map<Text, Int>, word: Text) -> Map<Text, Int> {
   counts.joined([word: (counts[word] else 0) + 1])
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const counts = tally(["tea and cake", "tea and tea"])
   for word, count in counts { terminal.print("{word}: {count}") }
 }

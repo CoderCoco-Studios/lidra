@@ -22,7 +22,13 @@ test answer(
   Request.to("/search?q=tea&page=2"),
 ).body == "You asked for tea.".bytes
 
-fn main(terminal: Terminal, net: Network) fails NetworkError {
+fn run(terminal: system.Terminal, net: system.Network) fails NetworkError {
   terminal.print("Listening on http://localhost:8080")
   try net.serve(port: 8080, answer)
+}
+
+fn main(terminal: system.Terminal, net: system.Network) exits 1 {
+  match run(terminal, net) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }
 }

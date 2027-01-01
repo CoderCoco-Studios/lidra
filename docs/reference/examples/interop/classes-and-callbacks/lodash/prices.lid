@@ -10,7 +10,7 @@ fn dear(prices: List<Int>) -> List<Int> fails JSError {
   )
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const left = try dear([4, 8, 12, 3, 20])
   terminal.print(left.map(fn(price) { "{price}" }).join(" "))
   const pairs = try chunk(array: left, size: 2)
@@ -20,6 +20,12 @@ fn main(terminal: Terminal) fails JSError {
     by: fn(name) { name.characters.count },
   )
   terminal.print(names.join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test cheap_first: dear([4, 12, 3]) == [12, 3]

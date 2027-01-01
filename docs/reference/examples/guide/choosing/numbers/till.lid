@@ -11,6 +11,6 @@ fn grade(score: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for score in [0, 30, 50, 71, 90, 101] { terminal.print(grade(score)) }
 }

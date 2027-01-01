@@ -9,6 +9,6 @@ const with_vat = prices.values().map(fn(price) { price * (1 + vat) })
 const dearest = with_vat.largest() else 0
   choice largest "The dearest tea sets the deposit. The average lost: it changes too often."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{with_vat.count} teas, deposit {dearest}")
 }

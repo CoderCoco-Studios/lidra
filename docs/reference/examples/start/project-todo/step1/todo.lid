@@ -35,4 +35,4 @@ view Front(todo: Todo) {
 }
 test Front(Todo()).read() == ["To do", "Nothing to do."]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

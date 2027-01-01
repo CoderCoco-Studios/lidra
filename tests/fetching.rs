@@ -70,7 +70,7 @@ fn registry() -> &'static str {
     })
 }
 
-const PROGRAM: &str = "import loud from js \"shout\"\n\nfn main(terminal: Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n";
+const PROGRAM: &str = "import loud from js \"shout\"\n\nfn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
 
 /// A machine that has fetched nothing yet, with a program that uses `shout`.
 struct Machine(Folder);

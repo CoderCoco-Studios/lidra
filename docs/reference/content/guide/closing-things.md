@@ -17,7 +17,7 @@ module Longest "Find the longest line of a file of any size."
 
 error NoName "Give the name of one file."
 
-fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError
+fn longest(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError
   keeps one_at_a_time
 {
   try with file = files.open(name) {
@@ -29,15 +29,21 @@ fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError
   }
 }
 test one_at_a_time {
-  const files = Files.mock(["notes.txt": "milk\ngreen tea\neggs"])
+  const files = system.Files.mock(["notes.txt": "milk\ngreen tea\neggs"])
   longest(files, name: "notes.txt") == "green tea"
 }
 
-fn main(terminal: Terminal, settings: Settings, files: Files)
+fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
   fails NoName, NoSuchFile, FileError
 {
   const name = settings.words.first() else fail NoName
   terminal.print(try longest(files, name))
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+  match run(terminal, settings, files) {
+    NoName | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -75,7 +81,7 @@ These types of the standard library must be closed. A value of one of them is ca
 One `with` can open several things, with commas between them:
 
 ```lidra
-fn copy(files: Files, name: Text) -> Int fails NoSuchFile, FileError
+fn copy(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError
   keeps from_one, line_by_line
 {
   var written = 0
@@ -115,7 +121,7 @@ A `with` closes what it named in every case:
 A `return` from inside the block is the usual way to stop early:
 
 ```lidra
-fn first_with(files: Files, name: Text, word: Text) -> Option<Text>
+fn first_with(files: system.Files, name: Text, word: Text) -> Option<Text>
   fails NoSuchFile, FileError
 {
   try with file = files.open(name) {
@@ -144,11 +150,11 @@ log.lid:7:24: closing log can fail with FileError, and note does not list it
 Closing a `Writer` can fail because that is when the last of the data reaches the disk. On a full disk, the failure may show only then. This program handles it:
 
 ```lidra
-fn write(files: Files, line: Text) fails FileError {
+fn write(files: system.Files, line: Text) fails FileError {
   try with log = files.add_to("app.log") { try log.write_line(line) }
 }
 
-fn note(files: Files, line: Text) -> Text
+fn note(files: system.Files, line: Text) -> Text
   keeps says_so
 {
   match write(files, line) {
@@ -156,9 +162,9 @@ fn note(files: Files, line: Text) -> Text
   }
   "Noted."
 }
-test note(files: Files.mock([:]), line: "started") == "Noted."
+test note(files: system.Files.mock([:]), line: "started") == "Noted."
 test says_so: note(
-  files: Files.mock([:], full: true),
+  files: system.Files.mock([:], full: true),
   line: "started",
 ) == "Not noted: no space left on device."
 ```
@@ -229,7 +235,7 @@ fn count_lines(file: Reader) -> Int fails FileError {
   count
 }
 
-fn lines_in(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
   try with file = files.open(name) { try count_lines(file) }
 }
 ```
@@ -237,11 +243,11 @@ fn lines_in(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
 A function can also give an open thing back as its result. Such a function is then itself called only at the head of a `with`, or as the result of another function of the same kind:
 
 ```lidra
-fn opened(files: Files, name: Text) -> Reader fails NoSuchFile, FileError {
+fn opened(files: system.Files, name: Text) -> Reader fails NoSuchFile, FileError {
   try files.open("{name}.txt")
 }
 
-fn size(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn size(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
   try with file = opened(files, name) { file.size }
 }
 ```
@@ -255,7 +261,7 @@ Using an open thing after its block has ended is a bug.
 An `Editor` reads and changes any part of a file that is there. It is opened and closed like the others:
 
 ```lidra
-fn set_score(files: Files, player: Int, score: Int)
+fn set_score(files: system.Files, player: Int, score: Int)
   fails NoSuchFile, FileError
 {
   try with file = files.edit("scores.bin") {

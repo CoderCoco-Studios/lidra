@@ -23,6 +23,6 @@ test {
 }
 
 test {
-  const greeter = main.start(settings: Settings.mock(words: ["--version"]))
+  const greeter = main.start(settings: system.Settings.mock(words: ["--version"]))
   greeter.ended() == Some(Ran(code: 0, printed: "greeter 1", complained: ""))
 }

@@ -70,6 +70,6 @@ test Front(Shapes()).read() == [
   "Pressed 0 times",
 ]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Dot")] shows ["Pressed 1 times"]

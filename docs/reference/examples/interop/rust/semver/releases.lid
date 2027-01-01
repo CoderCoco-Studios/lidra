@@ -15,11 +15,17 @@ fn is_newer(left: Text, right: Text) -> Bool fails RustError {
   (try new.cmp_precedence(old)) > 0
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const major = try major_of("2.7.1")
   const newer = try is_newer(left: "2.10.0", right: "2.9.0")
   terminal.print("major {major}")
   terminal.print(if newer { "newer" } else { "not newer" })
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test major: major_of("2.7.1") == 2

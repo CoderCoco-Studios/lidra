@@ -11,6 +11,6 @@ mock Maker at "https://maker.example.com" {
 }
 
 test {
-  const net = Network.mock(services: [Maker()])
+  const net = system.Network.mock(services: [Maker()])
   net.get("https://maker.example.com/orders") == "ok"
 }

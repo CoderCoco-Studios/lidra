@@ -11,7 +11,7 @@ type Invoice {
 
 fn made_on(item: Dated) -> Int { item.made }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invoice = Invoice(made: 3, total: 120)
   terminal.print("{made_on(invoice)} {invoice.total}")
 }

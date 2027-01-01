@@ -67,7 +67,7 @@ view Front(holders: Holders) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Holders()).read() == [
   "Holders",
@@ -99,7 +99,7 @@ test doing [Press("Day: Monday")] shows ["Monday: on", "Tuesday: off"]
 test doing [Press("Day: Monday"), Press("Tuesday")] shows ["Day: Tuesday"]
 test doing [Press("Delete all")] shows ["Delete everything?", "Keep it"]
 test {
-  const screen = Screen.mock(steps: [Press("Delete all"), Back])
+  const screen = system.Screen.mock(steps: [Press("Delete all"), Back])
   screen.run(Front)
   not screen.read().contains("Delete everything?")
 }

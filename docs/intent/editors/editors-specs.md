@@ -29,7 +29,7 @@ Design: [editors-design.md](editors-design.md). `[x]` implemented, `[ ]` to do, 
 
 ## Terminal and end
 
-- [x] **EDITOR-030**: Where the editor offers a terminal, on Linux and macOS, a program whose `main` takes a `Terminal` and an app shown in the terminal shall run in it, and be able to ask questions there.
+- [x] **EDITOR-030**: Where the editor offers a terminal, on Linux and macOS, a program whose `main` takes a `system.Terminal` and an app shown in the terminal shall run in it, and be able to ask questions there.
 - [x] **EDITOR-031**: What any other program prints shall go to the editor's debug console, and so shall what a program prints where the editor offers no terminal.
 - [x] **EDITOR-032**: When the editor ends the session or its side of the connection closes, the tool shall end the program and the debugger, and leave no temporary file.
 

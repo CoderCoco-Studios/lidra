@@ -126,7 +126,7 @@ fn far(n: Int) -> Bool fails NoSuchDate {\n  const from = Date(year: 1, month: 1
             "[1, 58, 59, 365, 366, 1460, 1461, 36524, 146096, 146097, 700000, 3652058].map(fn(n) { try far(n) }).all(fn(right) { right })",
         ],
     );
-    let ran = run("fn main(t: Terminal) {\n  t.print(\"{Date(year: 9999, month: 12, day: 31).add_days(1).year}\")\n}\n", &[]);
+    let ran = run("fn main(t: system.Terminal) {\n  t.print(\"{Date(year: 9999, month: 12, day: 31).add_days(1).year}\")\n}\n", &[]);
     assert!(ran.code == 1 && ran.err.contains("A Date is in a year from 1 to 9999."), "{}", ran.err);
 }
 
@@ -152,11 +152,11 @@ fn a_program_may_name_its_own_days() {
     holds("type Day = Monday | Friday\nfn next(day: Day) -> Day { match day { Monday => Friday\nFriday => Monday } }", &["next(Monday) == Friday"]);
 }
 
-const PLACES: &str = "fn shown(clock: Clock, name: Text, moment: Text) -> Text fails NoSuchZone, NotATime {
+const PLACES: &str = "fn shown(clock: system.Clock, name: Text, moment: Text) -> Text fails NoSuchZone, NotATime {
   const zone = try clock.zone_of(name)
   (try Time.read(moment)).at(zone).to_text()
 }
-fn meant(clock: Clock, name: Text, local: Text) -> Text fails NoSuchZone, NotATime {
+fn meant(clock: system.Clock, name: Text, local: Text) -> Text fails NoSuchZone, NotATime {
   const zone = try clock.zone_of(name)
   (try LocalTime.read(local)).at(zone).to_text()
 }";
@@ -185,15 +185,15 @@ fn shows_a_moment_as_clocks_in_a_place_do() {
         lines += &format!("  t.print(try shown(clock, name: \"{place}\", moment: \"{moment}\"))\n");
         wanted += &format!("{local}\n");
     }
-    let ran = run(&format!("{PLACES}\nfn main(t: Terminal, clock: Clock) fails NoSuchZone, NotATime {{\n{lines}}}\n"), &[]);
+    let ran = run(&format!("{PLACES}\nfn run(t: system.Terminal, clock: system.Clock) fails NoSuchZone, NotATime {{\n{lines}}}\n\nfn main(t: system.Terminal, clock: system.Clock) exits 1 {{\n  match run(t, clock) {{\n    NoSuchZone | NotATime as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"), &[]);
     assert_eq!((ran.err.as_str(), ran.out), ("", wanted));
     holds(
         PLACES,
         &[
-            "shown(clock: Clock.mock(), name: \"Mars/Base\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"Mars/Base\")",
-            "shown(clock: Clock.mock(), name: \"../../../etc/passwd\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"../../../etc/passwd\")",
-            "shown(clock: Clock.mock(), name: \"\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"\")",
-            "shown(clock: Clock.mock(), name: \"Europe\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"Europe\")",
+            "shown(clock: system.Clock.mock(), name: \"Mars/Base\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"Mars/Base\")",
+            "shown(clock: system.Clock.mock(), name: \"../../../etc/passwd\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"../../../etc/passwd\")",
+            "shown(clock: system.Clock.mock(), name: \"\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"\")",
+            "shown(clock: system.Clock.mock(), name: \"Europe\", moment: \"2027-01-05T08:30:00Z\") fails NoSuchZone(\"Europe\")",
         ],
     );
 }
@@ -204,16 +204,16 @@ fn finds_the_moment_that_clocks_in_a_place_show() {
     holds(
         PLACES,
         &[
-            "meant(clock: Clock.mock(), name: \"Europe/Paris\", local: \"2027-01-05T09:30:00\") == \"2027-01-05T08:30:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Europe/Paris\", local: \"2027-01-05T09:30:00\") == \"2027-01-05T08:30:00Z\"",
             // 2:30 did not exist: the clock went from 2:00 to 3:00.
-            "meant(clock: Clock.mock(), name: \"Europe/Paris\", local: \"2027-03-28T02:30:00\") == \"2027-03-28T01:30:00Z\"",
-            "meant(clock: Clock.mock(), name: \"Europe/Paris\", local: \"2027-03-28T03:00:00\") == \"2027-03-28T01:00:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Europe/Paris\", local: \"2027-03-28T02:30:00\") == \"2027-03-28T01:30:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Europe/Paris\", local: \"2027-03-28T03:00:00\") == \"2027-03-28T01:00:00Z\"",
             // 2:30 came twice: the clock went from 3:00 back to 2:00.
-            "meant(clock: Clock.mock(), name: \"Europe/Paris\", local: \"2027-10-31T02:30:00\") == \"2027-10-31T00:30:00Z\"",
-            "meant(clock: Clock.mock(), name: \"Europe/Paris\", local: \"2027-10-31T03:00:00\") == \"2027-10-31T02:00:00Z\"",
-            "meant(clock: Clock.mock(), name: \"America/New_York\", local: \"2027-11-07T01:30:00.5\") == \"2027-11-07T05:30:00.5Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Europe/Paris\", local: \"2027-10-31T02:30:00\") == \"2027-10-31T00:30:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Europe/Paris\", local: \"2027-10-31T03:00:00\") == \"2027-10-31T02:00:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"America/New_York\", local: \"2027-11-07T01:30:00.5\") == \"2027-11-07T05:30:00.5Z\"",
             // Samoa left out a whole day.
-            "meant(clock: Clock.mock(), name: \"Pacific/Apia\", local: \"2011-12-30T12:00:00\") == \"2011-12-30T22:00:00Z\"",
+            "meant(clock: system.Clock.mock(), name: \"Pacific/Apia\", local: \"2011-12-30T12:00:00\") == \"2011-12-30T22:00:00Z\"",
         ],
     );
 }
@@ -236,7 +236,7 @@ fn has_zones_with_no_changes() {
 // @spec TIME-030
 #[test]
 fn reads_the_systems_clock() {
-    let code = "fn main(t: Terminal, clock: Clock) {\n  const now = clock.now()\n  t.print(now.to_text())\n  t.print(if now.at(clock.zone()).date == clock.today() { \"true\" } else { \"false\" })\n  t.print(now.at(clock.zone()).to_text())\n}\n";
+    let code = "fn main(t: system.Terminal, clock: system.Clock) {\n  const now = clock.now()\n  t.print(now.to_text())\n  t.print(if now.at(clock.zone()).date == clock.today() { \"true\" } else { \"false\" })\n  t.print(now.at(clock.zone()).to_text())\n}\n";
     let ran = run(code, &[("TZ", "Asia/Tokyo")]);
     assert_eq!(ran.err, "");
     let lines: Vec<&str> = ran.out.lines().collect();
@@ -259,14 +259,14 @@ fn a_mock_clock_moves_only_when_every_task_waits() {
     passes(
         "fn moment(text: Text) -> Time fails NotATime { try Time.read(text) }
 test {
-  const clock = Clock.mock()
+  const clock = system.Clock.mock()
   const before = [clock.now().to_text(), clock.today().to_text()]
   clock.wait(90.minutes)
   before.add(clock.now().to_text()) == [\"2000-01-01T12:00:00Z\", \"2000-01-01\", \"2000-01-01T13:30:00Z\"]
 }
 test {
   const evening = moment(\"2027-01-05T23:00:00Z\")
-  const clock = Clock.mock(now: evening, zone: Zone.fixed(hours: 2))
+  const clock = system.Clock.mock(now: evening, zone: Zone.fixed(hours: 2))
   const before = clock.now() - evening
   const today = clock.today()
   clock.wait(250.milliseconds)
@@ -400,7 +400,13 @@ fn moment(text: Text) -> Text fails NotATime { (try ZonedTime.read(text, as: \"y
             "moment(\"2027-1-5 9:30 Z\") == \"2027-01-05T09:30:00Z\"",
         ],
     );
-    let ran = run("fn main(t: Terminal) fails NotADate { t.print((try Date.read(\"1\", as: \"nth_day month_name year\")).to_text()) }\n", &[]);
+    let ran = run("fn run(t: system.Terminal) fails NotADate { t.print((try Date.read(\"1\", as: \"nth_day month_name year\")).to_text()) }
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    NotADate as problem => system.exit(1, saying: problem.message)
+  }
+}\n", &[]);
     assert_eq!(ran.err, "\"1\" is not a date such as 5th January 2027.\n");
 }
 
@@ -538,7 +544,7 @@ fn near(text: Text, by: Duration) -> Text fails NotATime { (try Time.read(text))
         ],
     );
     let ran = run(
-        "fn main(t: Terminal, clock: Clock) fails NoSuchZone {\n  const paris = try clock.zone_of(\"Europe/Paris\")\n  t.print(\"{paris.name} {clock.zone().name}\")\n  const at = Time(1799136000).in_zone(paris)\n  t.print(at.to_text(as: \"hour:minute zone\"))\n  t.print(at.to_text())\n}\n",
+        "fn run(t: system.Terminal, clock: system.Clock) fails NoSuchZone {\n  const paris = try clock.zone_of(\"Europe/Paris\")\n  t.print(\"{paris.name} {clock.zone().name}\")\n  const at = Time(1799136000).in_zone(paris)\n  t.print(at.to_text(as: \"hour:minute zone\"))\n  t.print(at.to_text())\n}\n\nfn main(t: system.Terminal, clock: system.Clock) exits 1 {\n  match run(t, clock) {\n    NoSuchZone as problem => system.exit(1, saying: problem.message)\n  }\n}\n",
         &[("TZ", "America/New_York")],
     );
     assert_eq!((ran.out.as_str(), ran.err.as_str()), ("Europe/Paris America/New_York\n9:00 Europe/Paris\n2027-01-05T09:00:00+01:00\n", ""));

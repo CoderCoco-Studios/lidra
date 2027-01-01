@@ -17,7 +17,7 @@ view Front(themed: Themed) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front, theme: ours) }
+fn main(screen: system.Screen) { screen.run(Front, theme: ours) }
 
 test ours.accent != standard_theme().accent
 test doing [Press("More")] shows ["Count: 1"]

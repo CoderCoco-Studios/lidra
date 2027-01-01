@@ -129,7 +129,7 @@ recursive fn depth(size: Size) -> Int
 }
 test depth(Large(2)) == 2
 
-fn stamp(clock: Clock) -> Date { clock.today() }
-test stamp(Clock.mock()) == Date(year: 2000, month: 1, day: 1)
+fn stamp(clock: system.Clock) -> Date { clock.today() }
+test stamp(system.Clock.mock()) == Date(year: 2000, month: 1, day: 1)
 
 test for any n: Int { bigger(a: n, b: n) == n }

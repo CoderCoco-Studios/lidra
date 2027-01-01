@@ -1,6 +1,6 @@
 module Shopping "Keep a shopping list."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const list = ["milk", "eggs"]
   const longer = list.add("tea")
   const first = longer[0] else "nothing"

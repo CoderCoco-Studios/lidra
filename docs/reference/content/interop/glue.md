@@ -25,8 +25,14 @@ fn shout(line: Text) -> Text fails GoError {
   )
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   terminal.print(try shout("hi @ann and @bo"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test shout: shout("hi @ann and @bo") == "hi @ANN and @BO"
@@ -69,12 +75,18 @@ pub fn sorted(mut words: Vec<String>, by: impl Fn(&str, &str) -> Ordering) -> Ve
 ```lidra
 import sorted from rust "words.rs"
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const longest_first = try sorted(
     words: ["fig", "banana", "pear"],
     by: fn(a, b) { b.characters.count - a.characters.count },
   )
   terminal.print(longest_first.join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -108,8 +120,14 @@ fn years(line: Text) -> Text fails RustError {
   )
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   terminal.print(try years("from 2027-01 to 2028-02"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test years: years("from 2027-01 to 2028-02") == "from 2027 to 2028"
@@ -164,7 +182,7 @@ import walk_dir from go "path/filepath"
 
 error Secret(path: Text) "{path} is not to be read"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match walk_dir(
     root: "tree",
     fn_: fn(path, _, _) {
@@ -261,7 +279,7 @@ fn polite(word: Text) -> Text fails Rude {
   word.uppercase()
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const longest_first = try sorted(
     words: ["fig", "banana", "pear"],
     by: fn(a, b) { b.characters.count - a.characters.count },
@@ -289,6 +307,12 @@ fn main(terminal: Terminal) fails RustError {
   match counter.seen() {
     RustError(name, said) => terminal.print("{name}: {said}")
     seen => terminal.print("seen {seen}")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -427,7 +451,7 @@ import sum_each,
   bell_on_ring,
   bell_ring from c "bell.h"
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const all = try sum_each(
     count: 4,
     step: fn(n) { n },
@@ -448,6 +472,12 @@ fn main(terminal: Terminal) fails CError {
   const _ = try bell_ring(bell)
   const rings = try bell_ring(bell)
   terminal.print("{rings} rings")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -516,7 +546,7 @@ fn careful(n: Int32) -> Int32 fails TooFar {
   n
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const bell = try bell_new()
   const _ = try bell_ring(bell)
 
@@ -535,6 +565,12 @@ fn main(terminal: Terminal) fails CError {
   match bell_ring(bell) {
     CError(name, said) => terminal.print("{name}: {said}")
     rings => terminal.print("{rings} rings")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```

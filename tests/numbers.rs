@@ -121,7 +121,7 @@ fn rejects_a_number_written_wrongly() {
 #[test]
 fn a_number_too_big_to_hold_ends_a_program_without_an_app() {
     let square = "fn a(n: Decimal) -> Decimal { n * n }\nfn big(n: Decimal) -> Decimal { a(a(a(a(a(a(a(a(n)))))))) }\n";
-    let folder = Folder::with("try.lid", format!("{TOP}{square}fn main(t: Terminal) {{\n  t.print(\"{{big({TOO_BIG})}}\")\n}}"));
+    let folder = Folder::with("try.lid", format!("{TOP}{square}fn main(t: system.Terminal) {{\n  t.print(\"{{big({TOO_BIG})}}\")\n}}"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str()), (1, ""));
     assert_eq!(ran.err, format!("try.lid:3:31: n * n is too big for a Decimal\n{GOAL}"));

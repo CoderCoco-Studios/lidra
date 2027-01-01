@@ -60,14 +60,14 @@ A program that `lidra build` wrote has no `lidra` beside it, and reads these by 
 | `LIDRA_BY_LINE` | When set to anything, `terminal.print` sends each line at once, also into a pipe. Without it, output into a pipe or a file is gathered and sent in blocks, which is faster |
 | `NO_COLOR` | When set and not empty, a terminal view uses no colors |
 | `TERM`, `COLORTERM` | How many colors a terminal view uses: none for `TERM=dumb`, all for `COLORTERM=truecolor` or `24bit`, 256 where `TERM` says so, and the basic colors otherwise |
-| `TZ` | The time zone of `Clock`, in place of the system's: a zone's name such as `Europe/Berlin`, or the path of a zone file |
+| `TZ` | The time zone of `system.Clock`, in place of the system's: a zone's name such as `Europe/Berlin`, or the path of a zone file |
 | `BROWSER` | On Windows, the browser that an app opens its page in |
-| `PATH` | Where the program finds the runtime that a library needs, such as Node, and the programs it starts through `Programs` |
+| `PATH` | Where the program finds the runtime that a library needs, such as Node, and the programs it starts through `system.Programs` |
 | `HOME`, `XDG_DATA_HOME`, `APPDATA` | Where the program's own private files are. See [Files](../library/files.md) |
 | `XDG_STATE_HOME`, `LOCALAPPDATA` | Where a window keeps its size between runs |
 | Any other | Read only when the program asks, with `settings.variable("NAME")`. See [Clock, random, environment and the rest](../library/system.md) |
 
-A program reads its environment only through `Settings`, which `main` must be handed. A function that was not given `Settings` cannot see a variable. See [Access](../guide/access.md).
+A program reads its environment only through `system.Settings`, which `main` must be handed. A function that was not given `system.Settings` cannot see a variable. See [Access](../guide/access.md).
 
 ### Seeing LIDRA_BY_LINE
 
@@ -76,7 +76,7 @@ This program prints a line, waits two seconds and prints another:
 ```lidra
 module Lines "Print two lines with a wait between them."
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   terminal.print("first")
   clock.wait(2.seconds)
   terminal.print("second")
@@ -174,7 +174,7 @@ Nothing in the cache folder is the only copy of anything. Deleting it costs time
 | --- | --- |
 | `android.jks`, in `$XDG_DATA_HOME/lidra` or `~/.local/share/lidra` on Linux, `~/Library/Application Support/lidra` on macOS, `%APPDATA%\lidra` on Windows | The key that signs your Android apps, made at the first build. Keep a copy: a phone takes a new version of an app only when it is signed with the same key |
 | `<app>.window`, in `$XDG_STATE_HOME/lidra` or `~/.local/state/lidra` on Linux | The size of an app's window, kept by the app between runs |
-| A program's private files | Where a built program keeps what it saves through `Files`. See [Files](../library/files.md) |
+| A program's private files | Where a built program keeps what it saves through `system.Files`. See [Files](../library/files.md) |
 
 ## Temporary files
 

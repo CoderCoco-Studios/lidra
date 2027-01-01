@@ -28,4 +28,4 @@ const sample = [Line(name: "Tea", cents: 450), Line(name: "Scone", cents: 305)]
 
 test shows_total: receipt(sample) == saved("receipt")
 
-fn main(terminal: Terminal) { terminal.print(receipt(sample)) }
+fn main(terminal: system.Terminal) { terminal.print(receipt(sample)) }

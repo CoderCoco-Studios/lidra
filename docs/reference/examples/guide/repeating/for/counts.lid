@@ -1,6 +1,6 @@
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Cy"]
   const stock = ["tea": 3, "cake": 12]
   var letters = 0

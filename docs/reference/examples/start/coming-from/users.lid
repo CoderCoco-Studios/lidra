@@ -27,7 +27,7 @@ test greeting("ann") == "Hello, Annie!"
 test guests_welcome: greeting("bo") == "Hello, bo!"
 test greeting("cy") fails NoSuchUser("cy")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for login in ["ann", "bo", "cy"] {
     match greeting(login) {
       words => terminal.print(words)

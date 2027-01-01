@@ -12,4 +12,4 @@ view Nest(depth: Int) {
   Nest(depth: depth + 1)
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

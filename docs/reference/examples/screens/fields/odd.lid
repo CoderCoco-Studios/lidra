@@ -17,6 +17,6 @@ view Front(odd: Odd) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Pick(label: "Repeat", option: "Daily")] shows ["Repeat: Daily"]

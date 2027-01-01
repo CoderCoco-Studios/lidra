@@ -1,6 +1,6 @@
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sold = [3, 5, 2]
   var total = 0
   var most = 0

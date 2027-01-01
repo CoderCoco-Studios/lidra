@@ -36,14 +36,14 @@ Lidra works expressions out in the order they are written.
 ```lidra
 module Order "Show the order in which values are worked out."
 
-fn say(terminal: Terminal, what: Text, n: Int) -> Int {
+fn say(terminal: system.Terminal, what: Text, n: Int) -> Int {
   terminal.print(what)
   n
 }
 
 fn add(a: Int, b: Int, c: Int) -> Int { a + b + c }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const total = add(
     a: say(terminal, what: "first value", n: 1),
     b: say(terminal, what: "second value", n: 2),
@@ -89,7 +89,7 @@ const sizes = [3, 2, 1]
 
 const share = 10.quotient(sizes.count - 3)
 
-fn main(terminal: Terminal) { terminal.print("{share}") }
+fn main(terminal: system.Terminal) { terminal.print("{share}") }
 ```
 
 ```console
@@ -129,7 +129,7 @@ fn add(shared items: List<Text>, item: Text) fails Full {
   if items.count > 2 { fail Full(2) }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var basket = ["tea"]
   match add(items: shared basket, item: "milk") {
     Full as problem => terminal.print(problem.message)
@@ -187,7 +187,7 @@ type Point {
 
 type Shape = Dot | Box(side: Int)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var copy = [1, 2]
   const first = copy
   copy[0] = 9
@@ -233,7 +233,7 @@ bug: the program does not wrap around and does not carry on with a wrong number
 ```lidra
 module Sums "Show a sum that is too big."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const most = 9_223_372_036_854_775_807
   terminal.print("{most}")
   const more = most + settings.words.count
@@ -255,7 +255,7 @@ instead (`ERR-024`).
 ```lidra
 module Sums "Show a sum that says it can be too big."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const most = 9_223_372_036_854_775_807
   match most.plus(settings.words.count) {
     sum => terminal.print("{sum}")
@@ -314,7 +314,7 @@ with it wherever it cannot see that the divisor is not zero (`ERR-020`).
 ```lidra
 module Numbers "Show how exact numbers are."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{0.1 + 0.2}")
   terminal.print("{Float(0.1) + Float(0.2)}")
   terminal.print("{1 / 3}")
@@ -391,10 +391,16 @@ fn name(day: Int) -> Text fails BadDay {
   names[day - 1] else fail BadDay(day)
 }
 
-fn main(terminal: Terminal) fails BadDay {
+fn run(terminal: system.Terminal) fails BadDay {
   terminal.print(try name(1))
   terminal.print(try name(9))
   terminal.print("never printed")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadDay as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -452,7 +458,7 @@ module Week "Show what a bug does."
 
 fn first(days: List<Text>) -> Text { days.first() else bug "A week is never empty, but this one has {days.count} days." }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("start")
   terminal.print(first([]))
   terminal.print("never printed")
@@ -502,7 +508,7 @@ recursive fn count(n: Int, so_far: Int) -> Int
   if n == 0 { so_far } else { count(n: n - 1, so_far: so_far + 1) }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{count(n: 50_000_000, so_far: 0)}")
   terminal.print("{deep(50_000_000)}")
 }

@@ -22,7 +22,7 @@ fn paid(lines: List<Text>) -> Map<Text, Decimal> fails NotANumber {
 test paid(["Ann: 2.50", "Bo: 4", "Ann: 1.25"]) == ["Ann": 3.75, "Bo": 4]
 test paid(["Ann: lots"]) fails NotANumber("lots")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const totals = match paid(["Ann: 2.50", "Bo: 4", "Ann: 1.25", "Mira: 12"]) {
     found => found
     NotANumber as problem => {
@@ -47,7 +47,7 @@ Bo    4.00
 Ann   3.75
 ```
 
-This program uses `Text`, `Decimal`, `List`, `Map`, `Option`, `Entry`, the error `NotANumber` and the access `Terminal`, and names none of them in an import.
+This program uses `Text`, `Decimal`, `List`, `Map`, `Option`, `Entry`, the error `NotANumber` and the access `system.Terminal`, and names none of them in an import.
 
 ## The pages of this section
 
@@ -61,11 +61,11 @@ This program uses `Text`, `Decimal`, `List`, `Map`, `Option`, `Entry`, the error
 | [Sorting](sorting.md) | `sorted`, `sorted_by`, `sorted_by_each`, `Rank` |
 | [Time and dates](time.md) | `Duration`, `Time`, `Date` and the other calendar types |
 | [JSON](json.md) | `Json`, reading and writing data as JSON |
-| [Files](files.md) | `Files`, `Reader`, `Writer`, `Editor` |
+| [Files](files.md) | `system.Files`, `Reader`, `Writer`, `Editor` |
 | [Bytes](bytes.md) | `Bytes`, byte order, hashes |
-| [Network](network.md) | `Network`, `Request`, `Answer`, `Connection` |
-| [Terminal](terminal.md) | `Terminal`, printing and asking |
-| [Clock, random, environment and the rest](system.md) | `Clock`, `Random`, `Dice`, `Settings`, `Programs` |
+| [Network](network.md) | `system.Network`, `Request`, `Answer`, `Connection` |
+| [Terminal](terminal.md) | `system.Terminal`, printing and asking |
+| [Clock, random, environment and the rest](system.md) | `system.Clock`, `system.Random`, `Dice`, `system.Settings`, `system.Programs` |
 | [Queue, Locked, Pool and Ref](tasks.md) | Values shared between tasks, and pools |
 
 The elements of screens, such as `Button` and `Row`, are a second library file with pages of their own: see [Screens overview](../screens/overview.md). Offering an app's actions to AI agents is a third: see [Tools in your own app](../agents/app-tools.md).
@@ -88,7 +88,7 @@ type Request {
   days: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const asked = Request(book: "Emma", days: 14)
   terminal.print("{asked.book} for {asked.days} days")
 }
@@ -105,7 +105,7 @@ A few names mean the same in every file and cannot be reused (`VAL-002`):
 | --- | --- |
 | Basic types | `Bool`, `Text`, `Bytes`, `Error`, `Int`, `Decimal`, `Float`, and the smaller number types |
 | Built from them | `Option`, `List`, `Map`, `Set` |
-| Kinds of access | `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs`, `Agents` |
+| Kinds of access | `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs`, `system.Agents` |
 | Errors that access gives back | `NoSuchFile`, `FileError`, `NetworkError`, `ProgramError`, `TooSlow` |
 
 ```console
@@ -122,22 +122,22 @@ No function of the library changes the value it is called on (`VAL-003`). `names
 
 ### Access is given, not taken
 
-A function reaches outside the program only through a value it was handed: a `Terminal` to print, a `Files` to read, a `Clock` for the time. `main` names the kinds of access it needs as parameters, the tool hands them in, and `main` passes them on. A function that is handed no `Network` cannot use the network, and its signature shows it. In a test, a mock stands in for each.
+A function reaches outside the program only through a value it was handed: a `system.Terminal` to print, a `system.Files` to read, a `system.Clock` for the time. `main` names the kinds of access it needs as parameters, the tool hands them in, and `main` passes them on. A function that is handed no `system.Network` cannot use the network, and its signature shows it. In a test, a mock stands in for each.
 
 ```lidra
 module Access "Show how a program is given the kinds of access it uses."
 
-fn greet(terminal: Terminal, clock: Clock, names: List<Text>) {
+fn greet(terminal: system.Terminal, clock: system.Clock, names: List<Text>) {
   const name = names.first() else "you"
   terminal.print("Hello, {name}. It is {clock.today().to_text()}.")
 }
 test {
-  const terminal = Terminal.mock()
-  greet(terminal, clock: Clock.mock(), names: ["Ann"])
+  const terminal = system.Terminal.mock()
+  greet(terminal, clock: system.Clock.mock(), names: ["Ann"])
   terminal.printed() == ["Hello, Ann. It is 2000-01-01."]
 }
 
-fn main(terminal: Terminal, clock: Clock, settings: Settings) {
+fn main(terminal: system.Terminal, clock: system.Clock, settings: system.Settings) {
   greet(terminal, clock, names: settings.words)
 }
 ```
@@ -338,15 +338,15 @@ A value of one of these types is handed to `main` or made by a mock in a test. N
 
 | Type | Reaches | Page |
 | --- | --- | --- |
-| `Terminal` | The terminal: printing, asking, typed lines | [Terminal](terminal.md) |
-| `Files` | Files and folders | [Files](files.md) |
-| `Network` | Services over the network | [Network](network.md) |
-| `Clock` | The time, time zones, waiting, time limits | [Clock, random, environment and the rest](system.md) |
-| `Random` | Chance | [Clock, random, environment and the rest](system.md) |
-| `Settings` | Words after the command, environment variables, the system | [Clock, random, environment and the rest](system.md) |
-| `Programs` | Other programs on the machine | [Clock, random, environment and the rest](system.md) |
+| `system.Terminal` | The terminal: printing, asking, typed lines | [Terminal](terminal.md) |
+| `system.Files` | Files and folders | [Files](files.md) |
+| `system.Network` | Services over the network | [Network](network.md) |
+| `system.Clock` | The time, time zones, waiting, time limits | [Clock, random, environment and the rest](system.md) |
+| `system.Random` | Chance | [Clock, random, environment and the rest](system.md) |
+| `system.Settings` | Words after the command, environment variables, the system | [Clock, random, environment and the rest](system.md) |
+| `system.Programs` | Other programs on the machine | [Clock, random, environment and the rest](system.md) |
 
-`Screen` and `Agents` are access too, declared in the other two library files: see [Screens overview](../screens/overview.md) and [Tools in your own app](../agents/app-tools.md).
+`system.Screen` and `system.Agents` are access too, declared in the other two library files: see [Screens overview](../screens/overview.md) and [Tools in your own app](../agents/app-tools.md).
 
 ### What access gives
 
@@ -403,9 +403,9 @@ All of these are on [Queue, Locked, Pool and Ref](tasks.md).
 | `NotATime(text, like)` | `Time.read`, `TimeOfDay.read`, `LocalTime.read`, `ZonedTime.read` | [Time and dates](time.md) |
 | `NoSuchZone(name)` | `clock.zone_of` | [Time and dates](time.md) |
 | `BadJson(at, why)` | `Json.read` | [JSON](json.md) |
-| `NoSuchFile(name)`, `AlreadyThere(name)`, `FileError(name, why)` | `Files` and open files | [Files](files.md) |
-| `NetworkError(address, status, why)` | `Network` and connections | [Network](network.md) |
-| `ProgramError(name, why)` | `Programs` | [Clock, random, environment and the rest](system.md) |
+| `NoSuchFile(name)`, `AlreadyThere(name)`, `FileError(name, why)` | `system.Files` and open files | [Files](files.md) |
+| `NetworkError(address, status, why)` | `system.Network` and connections | [Network](network.md) |
+| `ProgramError(name, why)` | `system.Programs` | [Clock, random, environment and the rest](system.md) |
 | `TooSlow` | `clock.within` | [Clock, random, environment and the rest](system.md) |
 | `WrongKind(at, why)` | `Any.read` | [How types cross over](../interop/types.md) |
 | `JSError`, `PythonError`, `JavaError`, `RustError`, `GoError`, `CError` | Calls into a library of that language. Each has `library`, `name`, `code`, `said`, `trace` | [Access, crashes and unsafe](../interop/access-and-safety.md) |
@@ -432,7 +432,7 @@ Types are made by calling their names. Records and choice types are made like an
 | `Int(n)`, `Float(n)`, `UInt8(n)` and the other number types | A number of that type | [Numbers](numbers.md#converting-between-number-types) |
 | `Set(items)` | A set of a list's items | [Map and Set](maps-and-sets.md#making-a-set) |
 | `Queue(limit:)`, `Locked(start:, why:)`, `Pool()` | A queue, a locked value, a pool | [Queue, Locked, Pool and Ref](tasks.md) |
-| `Files.mock(...)`, `Clock.mock(...)` and the other kinds of access | In a test, a mock of that access | [Stand-ins for files, clock and network](../testing/stand-ins.md) |
+| `system.Files.mock(...)`, `system.Clock.mock(...)` and the other kinds of access | In a test, a mock of that access | [Stand-ins for files, clock and network](../testing/stand-ins.md) |
 
 ## What the library leaves out
 

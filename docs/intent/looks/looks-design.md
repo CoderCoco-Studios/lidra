@@ -93,7 +93,7 @@ A grid's cell is as wide as its column. `Fit` has no width of its own, so there 
 grid's counts.
 
 No view reads a size. A hidden line is not laid out, read aloud or found by a
-test. A mock screen has a width, `Screen.mock(steps:, width: 400)`,
+test. A mock screen has a width, `system.Screen.mock(steps:, width: 400)`,
 and the step `Slide(label:, value:)` moves a `Slider`.
 
 ## Elements
@@ -138,7 +138,7 @@ import logo from file "art/logo.png"
 file, or a kind the tool does not know, fails the build. `Face(brand)` uses the
 font, and `Picture(label: "Logo", from: Packed(logo))` the picture.
 `from: At(address)` names one on the network. The layer fetches it only through a
-`Network` handed to `screen.run`, so `main` still lists all a program can reach.
+`system.Network` handed to `screen.run`, so `main` still lists all a program can reach.
 
 ## Phases
 
@@ -160,7 +160,7 @@ same looks to the other layers.
 | Two arrangements | Both written, one hidden | The window's width as a view's input | Resizing asks the program nothing. The cost: both are worked out |
 | Own colors | A light and dark pair | One color | Dark cannot be forgotten |
 | Depth | `Sheet`, `Menu`, `Popup`, `Hint` | Numbers | Numbers from different files fight each other |
-| Fonts and pictures | Packed by `import ... from file` | A path read while running | The build proves the file is there, and the view needs no `Files` |
+| Fonts and pictures | Packed by `import ... from file` | A path read while running | The build proves the file is there, and the view needs no `system.Files` |
 
 ## Open Questions & Future Decisions
 

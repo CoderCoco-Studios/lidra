@@ -370,7 +370,7 @@ An open file remembers its place, and you can move it. These functions are descr
 This reads the width of a PNG picture, which is always in bytes 16 to 19, largest part first:
 
 ```lidra
-fn width(files: Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
+fn width(files: system.Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
   try with file = files.open(name) {
     try file.go_to(16)
     const four = try file.read(4)
@@ -378,7 +378,7 @@ fn width(files: Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
   }
 }
 test {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const head = Bytes.from_hex("89504e470d0a1a0a0000000d49484452")
   files.write_bytes(
     name: "cat.png",
@@ -391,7 +391,7 @@ test {
 This changes one score in a file of 4-byte numbers and leaves the rest of the file alone:
 
 ```lidra
-fn set_score(files: Files, player: Int, score: Int)
+fn set_score(files: system.Files, player: Int, score: Int)
   fails NoSuchFile, FileError
 {
   try with file = files.edit("scores.bin") {
@@ -401,7 +401,7 @@ fn set_score(files: Files, player: Int, score: Int)
   }
 }
 test {
-  const files = Files.mock()
+  const files = system.Files.mock()
   files.write_bytes(
     name: "scores.bin",
     bytes: Bytes.from_list([1, 0, 0, 0, 2, 0, 0, 0]),

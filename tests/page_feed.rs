@@ -47,7 +47,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec TERM-020, TERM-021, TERM-022, TERM-036

@@ -5,7 +5,7 @@ type Player {
   score: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const players = [
     Player(name: "Mira", score: 30),
     Player(name: "Ann", score: 45),

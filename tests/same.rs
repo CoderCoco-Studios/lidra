@@ -66,7 +66,7 @@ fn the_other_samples_check_the_same_on_every_system() {
 // @spec SYS-020
 #[test]
 fn math_gives_the_same_bits_on_every_system() {
-    let lines = "module Try \"Try something.\"\n\nfn main(terminal: Terminal) {\n  const some: List<Float> = [0.1, 0.5, 1.0, 2.5, 3.14159, 10.0, 123.456, 0.0000001, 98765.4321]\n  for n in some {\n    const all = [n.sin(), n.cos(), n.tan(), n.exp(), n.log(), n.sqrt(), Float.angle(up: n, across: 3)]\n    terminal.print(all.map(fn(it) { \"{it}\" }).join(\" \"))\n  }\n}\n";
+    let lines = "module Try \"Try something.\"\n\nfn main(terminal: system.Terminal) {\n  const some: List<Float> = [0.1, 0.5, 1.0, 2.5, 3.14159, 10.0, 123.456, 0.0000001, 98765.4321]\n  for n in some {\n    const all = [n.sin(), n.cos(), n.tan(), n.exp(), n.log(), n.sqrt(), Float.angle(up: n, across: 3)]\n    terminal.print(all.map(fn(it) { \"{it}\" }).join(\" \"))\n  }\n}\n";
     let folder = Folder::with("try.lid", lines);
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
@@ -85,7 +85,7 @@ fn a_file_with_the_line_ends_of_windows_is_tidied() {
 // @spec SYS-022
 #[test]
 fn a_folder_lists_its_names_in_one_order() {
-    let folder = Folder::with("try.lid", "module Try \"Try something.\"\n\nfn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {\n  terminal.print((try files.list(\"all\")).join(\" \"))\n}\n");
+    let folder = Folder::with("try.lid", "module Try \"Try something.\"\n\nfn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {\n  terminal.print((try files.list(\"all\")).join(\" \"))\n}\n\nfn main(terminal: system.Terminal, files: system.Files) exits 1 {\n  match run(terminal, files) {\n    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     fs::create_dir(folder.0.join("all")).unwrap();
     for name in ["b", "a10", "Z", "a2", "é", "_", "a"] {
         folder.write(&format!("all/{name}"), "");

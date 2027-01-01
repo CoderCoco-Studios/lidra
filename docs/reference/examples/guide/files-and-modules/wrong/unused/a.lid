@@ -2,4 +2,4 @@ module A "A."
 
 import secret from B
 
-fn main(terminal: Terminal) { terminal.print("hi") }
+fn main(terminal: system.Terminal) { terminal.print("hi") }

@@ -13,7 +13,7 @@ fn jobs(watch: Stopwatch) -> List<Job> {
   if watch.running { [Count] } else { [] }
 }
 
-fn work(job: Job, clock: Clock, tell: fn(Action)) -> Action {
+fn work(job: Job, clock: system.Clock, tell: fn(Action)) -> Action {
   match job {
     Count => {
       for _ in 1 to 3600 {
@@ -38,7 +38,7 @@ view Front(watch: Stopwatch) {
   }
 }
 
-fn main(screen: Screen, clock: Clock) {
+fn main(screen: system.Screen, clock: system.Clock) {
   screen.run(
     Front,
     jobs,

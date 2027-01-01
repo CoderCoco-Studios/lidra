@@ -11,7 +11,7 @@ fn line(order: Order) -> Text {
 }
 test line(Order(buyer: "Ann", payment: Cash)) == "Ann paid 1.2 in cash, VAT 0.2"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const paid: Payment = Card("4242")
   terminal.print(line(Order(buyer: "Bo", payment: paid)))
   terminal.print("The stamp is {stamp.bytes.count} bytes.")

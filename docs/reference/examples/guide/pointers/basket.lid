@@ -40,7 +40,7 @@ test {
   low == 1 and high == 9
 }
 
-fn main(terminal: Terminal) fails BasketFull {
+fn run(terminal: system.Terminal) fails BasketFull {
   const tea = Line(name: "Tea", price: 3)
   var mine: List<Line> = []
   try add_line(basket: shared mine, line: tea)
@@ -54,4 +54,10 @@ fn main(terminal: Terminal) fails BasketFull {
   var scores = [1, 2, 3]
   swap(left: shared scores[0], right: shared scores[2])
   terminal.print(scores.map(fn(n) { "{n}" }).join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BasketFull as problem => system.exit(1, saying: problem.message)
+  }
 }

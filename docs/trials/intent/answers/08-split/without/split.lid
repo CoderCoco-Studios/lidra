@@ -90,7 +90,7 @@ fn cents_of(text: Text) -> Int fails Usage {
   }
 }
 
-fn main(terminal: Terminal, settings: Settings) fails Usage {
+fn run(terminal: system.Terminal, settings: system.Settings) fails Usage {
   match settings.words {
     [bill, one, ..others] => {
       const cents = try cents_of(bill)
@@ -98,5 +98,11 @@ fn main(terminal: Terminal, settings: Settings) fails Usage {
       for line in shares(cents, payers) { terminal.print(line) }
     }
     _ => fail Usage
+  }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    Usage as problem => system.exit(1, saying: problem.message)
   }
 }

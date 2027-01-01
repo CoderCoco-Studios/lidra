@@ -37,6 +37,6 @@ view Front(stories: Stories) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Story 1")] shows ["2 unread"]

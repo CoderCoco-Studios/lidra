@@ -17,7 +17,7 @@ fn read(line: Text) -> Action { add(line) }
 
 fn show(all: Notes) -> Text { "{all.notes.count} kept" }
 
-fn main(terminal: Terminal, agents: Agents, settings: Settings) {
+fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings) {
   if settings.words == ["mcp"] {
     agents.run(tools: [Tool(do: add, why: "Keep a note.")], show)
   } else {

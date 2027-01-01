@@ -27,7 +27,7 @@ module Hello "Greet someone. The smallest useful program."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
 
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 ## Files
@@ -73,7 +73,7 @@ full set.
 | Type | Values |
 |---|---|
 | `Text` | Unicode text, written `"like this"` |
-| `Terminal` | The right to print. Only `main` is given one |
+| `system.Terminal` | The right to print. Only `main` is given one |
 
 Inside quotes, `{name}` inserts a value. The expressions design has the rules and
 the escapes.
@@ -91,7 +91,7 @@ are worked out from left to right, so printing always happens in the order it is
 read.
 
 A program that runs has one `fn main`, whose parameters are the access it needs:
-`fn main(terminal: Terminal)`. A file without `main` can still be checked. Code
+`fn main(terminal: system.Terminal)`. A file without `main` can still be checked. Code
 cannot create access, so a function that prints shows it in its parameters.
 
 The flow design says when a function may call itself.
@@ -169,7 +169,7 @@ structure design lists the other kinds of test.
 | Unused value | Error | Ignore it | It is nearly always a mistake |
 | Fixed and changeable | `const` and `var` | `let` for one of them; a third word for build-time values | `let` means changeable in JavaScript and fixed in Rust and Swift, so it would mislead. Build-time values need no word: the compiler can tell |
 | Where `var` may live | Inside one function | Whole file | A changeable value others can reach is hidden state |
-| Name for terminal access | `Terminal` | `Console` | One word for one thing across all examples |
+| Name for terminal access | `system.Terminal` | `Console` | One word for one thing across all examples |
 
 ## Open Questions & Future Decisions
 

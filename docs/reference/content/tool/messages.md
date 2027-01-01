@@ -127,7 +127,7 @@ Each message below was produced by the program beside it. The names in a message
 | `this file holds Fees, so its name should be fees.lid` | The file's name does not fit its module's name | Rename the file. `LateFees` lives in `late_fees.lid` |
 | `Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked` | A line starts with `//` or `#` | Say why in a goal, a rule or a choice. See [Intent](../guide/intent.md) |
 | `there is no file prices.lid beside this one` | An `import ... from Prices` names a module whose file is missing | Create the file, or correct the name |
-| `there is no main to run` | `run`, `build`, `debug` or `draw` was given a program without `main` | Write `fn main(terminal: Terminal) { ... }`, or use `lidra check` |
+| `there is no main to run` | `run`, `build`, `debug` or `draw` was given a program without `main` | Write `fn main(terminal: system.Terminal) { ... }`, or use `lidra check` |
 
 ```console
 $ lidra check fees.lid

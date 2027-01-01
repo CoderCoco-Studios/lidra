@@ -57,7 +57,7 @@ fn show(books: Books) -> Text {
   "{lines} = {books.balance}"
 }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test all_kept: after [
   receive(amount: 10, what: "fee"),

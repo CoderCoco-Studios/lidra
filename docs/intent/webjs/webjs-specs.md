@@ -20,8 +20,8 @@ Design: [webjs-design.md](webjs-design.md). `[x]` implemented, `[ ]` to do, `[D]
 
 ## Access
 
-- [x] **WEBJS-020**: In a page, where no import of a JavaScript library lists `Network`, a library shall find no way to ask a site.
-- [x] **WEBJS-021**: Where an import lists `Files` or `Programs`, the tool shall say that the program cannot be built for a page.
+- [x] **WEBJS-020**: In a page, where no import of a JavaScript library lists `system.Network`, a library shall find no way to ask a site.
+- [x] **WEBJS-021**: Where an import lists `system.Files` or `system.Programs`, the tool shall say that the program cannot be built for a page.
 - [x] **WEBJS-022**: Where no import of a library lists `Browser`, the library shall not run on the page.
 
 ## On the page
@@ -30,9 +30,9 @@ Design: [webjs-design.md](webjs-design.md). `[x]` implemented, `[ ]` to do, `[D]
 - [x] **WEBJS-031**: The checker shall accept `from js "browser:path"` only with `access Browser`, and shall take its types from TypeScript's declarations of the browser.
 - [x] **WEBJS-032**: When such a call gives an object that is not plain data, the program shall hold it, and calls on it shall run on the page.
 - [x] **WEBJS-033**: If a function that gives a value is handed to a library with `access Browser`, then the checker shall reject it and say why.
-- [x] **WEBJS-034**: If a program with such an import has no `Screen`, then the checker shall reject the import.
-- [x] **WEBJS-035**: If no browser draws the `Screen`, then such a call shall give a `JSError` that says so.
-- [x] **WEBJS-036**: Such calls shall work the same in a native program whose `Screen` is a page as in a program built with `--page`.
+- [x] **WEBJS-034**: If a program with such an import has no `system.Screen`, then the checker shall reject the import.
+- [x] **WEBJS-035**: If no browser draws the `system.Screen`, then such a call shall give a `JSError` that says so.
+- [x] **WEBJS-036**: Such calls shall work the same in a native program whose `system.Screen` is a page as in a program built with `--page`.
 
 ## In a file for the command line
 

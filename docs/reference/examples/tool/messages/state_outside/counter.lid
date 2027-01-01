@@ -7,4 +7,4 @@ fn reset() { count = 0 }
 
 fn show(counter: Counter) -> Text { "{counter.count}" }
 
-fn main(terminal: Terminal) { terminal.print("ready") }
+fn main(terminal: system.Terminal) { terminal.print("ready") }

@@ -185,7 +185,7 @@ The same test always tries the same values, and shows the simplest that fails.
 
 There are no macros, decorators, code that inspects code, or code built on one
 system and not another. Each lets a line mean what reading it cannot show. A
-program that must differ by system asks `Settings` while it runs.
+program that must differ by system asks `system.Settings` while it runs.
 
 ## Decisions & Alternatives
 
@@ -200,7 +200,7 @@ program that must differ by system asks `Settings` while it runs.
 | A reason on a function | Belongs to it alone | Others may `keep` it | A reader of the other function would have to find this one first |
 | Reusing a name | Error | An inner name hides the outer | A function's name alone is a value, so a hidden name changes what a line means |
 | Apps in a program | One | Several that send each other messages | State spread over several apps can disagree with itself |
-| Keeping state | `start` and `save` where the app is run | A word on the `state` line | Saving needs `Files`, which only `main` can hand over |
+| Keeping state | `start` and `save` where the app is run | A word on the `state` line | Saving needs `system.Files`, which only `main` can hand over |
 | When saving fails | The action is undone | Keep the change and show the error | The screen would show what the file does not hold |
 | Access | Given to `main` and handed on | Reached from anywhere | The parameters show what a function can do |
 | Access held by a function value | Not shown in its type | A mark on every such type | A record of functions could then not stand in for the real thing in a test |

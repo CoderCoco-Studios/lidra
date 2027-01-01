@@ -21,7 +21,7 @@ fn largest<T: Ordered>(first: T, second: T) -> T {
 
 fn count_of<T>(items: List<T>) -> Int { items.count }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tenfold = apply(
     amount: 2,
     change: fn(n) { n * 10 },

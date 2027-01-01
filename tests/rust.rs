@@ -127,7 +127,7 @@ const FILE: &str = "typings/thing.rust.types.lid";
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails RustError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails RustError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    RustError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 /// Checks and runs a program, and gives what it prints and its typings.
@@ -249,14 +249,14 @@ for piece in all { terminal.print(\"{try piece.start()}\") }");
 #[test]
 fn errors_come_back_by_name() {
     let says = "  error Empty as Nothing\n";
-    let code = "error Nothing(why: Text) \"There is nothing: {why}\"\n\nfn shown(text: Text) -> Text {\n  const version = match Version.parse(text) {\n    good => good\n    Nothing as it => return it.message\n    RustError as it => return \"{it.library} {it.name}: {it.message}\"\n  }\n  match version.to_text() {\n    said => said\n    RustError | Nothing => \"?\"\n  }\n}\n\nfn main(terminal: Terminal) {\n  terminal.print(shown(\"\"))\n  terminal.print(shown(\"1.x\"))\n  terminal.print(shown(\"3\"))\n}\n";
+    let code = "error Nothing(why: Text) \"There is nothing: {why}\"\n\nfn shown(text: Text) -> Text {\n  const version = match Version.parse(text) {\n    good => good\n    Nothing as it => return it.message\n    RustError as it => return \"{it.library} {it.name}: {it.message}\"\n  }\n  match version.to_text() {\n    said => said\n    RustError | Nothing => \"?\"\n  }\n}\n\nfn main(terminal: system.Terminal) {\n  terminal.print(shown(\"\"))\n  terminal.print(shown(\"1.x\"))\n  terminal.print(shown(\"3\"))\n}\n";
     assert_eq!(runs("Version", says, code).0, "There is nothing: there is nothing\nthing NotANumber: x is no number\n3.0\n");
 }
 
 // @spec RUST-009, RUST-010, LIB-024
 #[test]
 fn a_panic_ends_the_call_and_not_the_program() {
-    let code = "fn tried(why: Text) -> Text {\n  match give_up(why) {\n    made => \"{made}\"\n    RustError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn main(terminal: Terminal) {\n  terminal.print(tried(\"broken\"))\n  terminal.print(tried(\"still broken\"))\n}\n";
+    let code = "fn tried(why: Text) -> Text {\n  match give_up(why) {\n    made => \"{made}\"\n    RustError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn main(terminal: system.Terminal) {\n  terminal.print(tried(\"broken\"))\n  terminal.print(tried(\"still broken\"))\n}\n";
     for says in ["", "  unsafe \"It is tried.\"\n", "  access Network\n"] {
         let folder = folder("give_up", says, code);
         let checked = folder.lidra(&["check", "try.lid"]);
@@ -274,14 +274,32 @@ fn a_panic_ends_the_call_and_not_the_program() {
 // @spec RUST-008
 #[test]
 fn what_cannot_be_called_is_said() {
-    let said = problems("put_all", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try put_all([1])) }\n");
+    let said = problems("put_all", "", "fn run(terminal: system.Terminal) fails RustError { terminal.print(try put_all([1])) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: thing's put_all cannot be called directly: it takes &[T], a type that each call would have to name");
     has(&said, "  try: a small Rust file beside the program with a function that calls it");
-    let said = problems("Version", "", "fn main(terminal: Terminal) fails RustError {\n  const version = try Version.parse(\"1.2\")\n  terminal.print(\"{try version.weighed(2)}\")\n}\n");
+    let said = problems("Version", "", "fn run(terminal: system.Terminal) fails RustError {\n  const version = try Version.parse(\"1.2\")\n  terminal.print(\"{try version.weighed(2)}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     has(&said, "try.lid:7:32: thing's Version.weighed cannot be called directly: it takes T, a type that each call would have to name");
-    let said = problems("Key", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try (try Key.new(\"a\")).shown()) }\n");
+    let said = problems("Key", "", "fn run(terminal: system.Terminal) fails RustError { terminal.print(try (try Key.new(\"a\")).shown()) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: thing has nothing called Key. Did you mean ThingKey?");
-    let said = problems("slugfy", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try slugfy(\"a\")) }\n");
+    let said = problems("slugfy", "", "fn run(terminal: system.Terminal) fails RustError { terminal.print(try slugfy(\"a\")) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: thing has nothing called slugfy. Did you mean slugify?");
 }
 
@@ -383,7 +401,7 @@ fn what_rust_lacks_is_said() {
 // @spec RUST-005
 #[test]
 fn an_iterator_ends_at_its_first_error() {
-    let lines = "fn all(text: Text) -> Text {\n  match numbers(text) {\n    it => \"{it.count}\"\n    RustError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn main(terminal: Terminal) fails RustError {\n  terminal.print(all(\"1 2 3\"))\n  terminal.print(all(\"1 b c\"))\n  const made = try versions(\"1.2 3\")\n  terminal.print(\"{made.count}\")\n  for key in try (Shelf.new()).into_iter() { terminal.print(try key.shown()) }\n}\n";
+    let lines = "fn all(text: Text) -> Text {\n  match numbers(text) {\n    it => \"{it.count}\"\n    RustError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn run(terminal: system.Terminal) fails RustError {\n  terminal.print(all(\"1 2 3\"))\n  terminal.print(all(\"1 b c\"))\n  const made = try versions(\"1.2 3\")\n  terminal.print(\"{made.count}\")\n  for key in try (Shelf.new()).into_iter() { terminal.print(try key.shown()) }\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     let (out, typings) = runs("numbers, versions, Shelf", "", lines);
     assert_eq!(out, "3\nNotANumber: b is no number\n2\na\nb\n");
     assert!(typings.contains("fn numbers(text: Text) -> List<UInt64>"), "{typings}");

@@ -70,7 +70,7 @@ fn refusal(address: Text) -> Text
   "We could not let you in. Check the spelling of {address}, then type your password again. Capital letters matter. If you have forgotten your password, ask the desk for a new one."
 }
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const address = settings.words.first() else ""
   const password = settings.words[1] else ""
   terminal.print(answer(address, password))

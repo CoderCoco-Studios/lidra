@@ -44,7 +44,7 @@ native: yes. page: no, it has no Screen. wasm: yes.
 | --- | --- | --- |
 | `OK: 1 module, 2 functions, 2 tests (2 run)` | What the program holds: its app and modules, functions, actions and views if it is an app, and tests. In brackets: how many tests ran, how many were unchanged since they last passed, and how many were left out | Always |
 | `Not proved yet:` | Each rule and choice that no test is named for, and each rule whose tests never run the code that keeps it | There is one |
-| `Layers: page yes. terminal yes. ...` | Which places the app's screen can be shown in | The program has a `Screen` |
+| `Layers: page yes. terminal yes. ...` | Which places the app's screen can be shown in | The program has a `system.Screen` |
 | `Needs Node 22.24, for slugify` | The runtimes that the program's libraries need, and what holds each library back from the network and the disk | The program imports a library |
 | `native: yes. page: no, it has no Screen. wasm: yes.` | Whether the program can be built as a native program, as a page and as a `.wasm` file, and the line that is in the way if not | The file has a `main` |
 
@@ -111,7 +111,7 @@ module Shop "Take a share off a price."
 fn off(price: Int,share: Int) -> Int {
       price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
-fn main(terminal: Terminal) { terminal.print("{off(price: 200, share: 50)}") }
+fn main(terminal: system.Terminal) { terminal.print("{off(price: 200, share: 50)}") }
 ```
 
 ```console
@@ -128,7 +128,7 @@ module Shop "Take a share off a price."
 
 fn off(price: Int, share: Int) -> Int { price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
-fn main(terminal: Terminal) { terminal.print("{off(price: 200, share: 50)}") }
+fn main(terminal: system.Terminal) { terminal.print("{off(price: 200, share: 50)}") }
 ```
 
 ### Problems

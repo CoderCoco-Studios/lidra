@@ -68,11 +68,11 @@ fn report(cents: Int, names: List<Text>) -> List<Text> fails NobodyPays {
   lines.map(fn(share) { "{share.name} pays {money(share.cents)}" })
 }
 
-fn asked(terminal: Terminal, question: Text) -> Text fails NoAnswer {
+fn asked(terminal: system.Terminal, question: Text) -> Text fails NoAnswer {
   terminal.ask(question) else fail NoAnswer
 }
 
-fn from_questions(terminal: Terminal) -> List<Text>
+fn from_questions(terminal: system.Terminal) -> List<Text>
   fails NobodyPays, BadAmount, NoAnswer
   keeps asks_when_bare
 {
@@ -81,16 +81,16 @@ fn from_questions(terminal: Terminal) -> List<Text>
   try report(cents: total, names: names.words())
 }
 test asks_when_bare {
-  const terminal = Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
+  const terminal = system.Terminal.mock(typed: ["45.80", "Ann Bo Cy"])
   from_questions(terminal) == [
     "Ann pays 15.27",
     "Bo pays 15.27",
     "Cy pays 15.26",
   ]
 }
-test from_questions(Terminal.mock(typed: ["45.80"])) fails NoAnswer
+test from_questions(system.Terminal.mock(typed: ["45.80"])) fails NoAnswer
 
-fn main(terminal: Terminal, settings: Settings)
+fn run(terminal: system.Terminal, settings: system.Settings)
   fails NobodyPays, BadAmount, NoAnswer
 {
   const lines = match settings.words {
@@ -98,4 +98,10 @@ fn main(terminal: Terminal, settings: Settings)
     [amount, ..names] => try report(cents: read_cents(amount), names)
   }
   for line in lines { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NobodyPays | BadAmount | NoAnswer as problem => system.exit(1, saying: problem.message)
+  }
 }

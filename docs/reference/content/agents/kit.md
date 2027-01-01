@@ -68,7 +68,7 @@ The guide says that `lidra test` does "the same" as `lidra check`. Both check th
 | Nothing | The guide |
 | `screens`, `tests`, `libraries`, `packages`, `typings` | That page of the kit |
 | An example: `hello`, `calculator`, `word_count`, `numbered`, `sums`, `todo`, `links`, `calculator_screen`, `todo_screen`, `journal`, `headlines`, `pinboard`, `rainfall`, `catch`, `stations`, `invoices`, `reading_list` | The whole program, as it stands in the repository's `examples` folder, where it is tested |
-| A type, such as `Set`, `Text`, `Files` or `Date` | Its declaration, how one is made or mocked, and each function on it once, with inputs, defaults, result and errors |
+| A type, such as `Set`, `Text`, `system.Files` or `Date` | Its declaration, how one is made or mocked, and each function on it once, with inputs, defaults, result and errors |
 | An element, an error or a function of the library, such as `Button`, `NoSuchFile` or `most` | Its declaration |
 | A function on a type, alone or after its type and a dot, such as `contains` or `List.map_together` | Each function of that name, with its type |
 | A word of the language, such as `keeps`, `match` or `shared` | The form it takes, in one or two lines |

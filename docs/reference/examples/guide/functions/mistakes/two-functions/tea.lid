@@ -4,4 +4,4 @@ fn price(tea: Decimal) -> Decimal { tea }
 
 fn price(tea: Decimal, count: Int) -> Decimal { tea * count }
 
-fn main(terminal: Terminal) { terminal.print("{price(2.50)}") }
+fn main(terminal: system.Terminal) { terminal.print("{price(2.50)}") }

@@ -1,6 +1,6 @@
 module Hello "Greet someone."
 
-fn main(terminal: Terminal) {
-  const files = Files.mock()
+fn main(terminal: system.Terminal) {
+  const files = system.Files.mock()
   terminal.print("Hello")
 }

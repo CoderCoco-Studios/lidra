@@ -10,7 +10,7 @@ fn sum(left: UInt8, right: UInt8) -> Int { left + right }
 
 fn quick(single: Float32, double: Float) -> Float { single + double }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const count = 7
   const price = 2.50
   const ratio: Float = 0.5

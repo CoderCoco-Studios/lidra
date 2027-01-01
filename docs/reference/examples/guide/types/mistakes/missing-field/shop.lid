@@ -5,7 +5,7 @@ type Order {
   note: Option<Text>
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const first = Order(buyer: "Ann")
   terminal.print(first.buyer)
 }

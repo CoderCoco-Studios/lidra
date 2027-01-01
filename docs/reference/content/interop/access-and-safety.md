@@ -18,7 +18,7 @@ module Notes "Show the note that is kept in a file."
 
 import read_file_sync from js "node:fs"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match read_file_sync(path: "note.txt", encoding: "utf8") {
     JSError(said) => terminal.print(said)
     note => terminal.print(note.trimmed())
@@ -73,7 +73,7 @@ notes.lid:4:10: access everything needs a reason in quotes
   module Notes: Show the note that is kept in a file.
 ```
 
-An access line is coarser than a program's own access. `access Files` allows every file, not one folder, because a library is not handed a `Files` value that could be narrowed.
+An access line is coarser than a program's own access. `access Files` allows every file, not one folder, because a library is not handed a `system.Files` value that could be narrowed.
 
 ### One library, one answer
 
@@ -109,7 +109,7 @@ packages
 Three limits apply to the middle rows:
 
 - **They guard against accidents, not against a harmful package.** Node says of its own permissions that they do not stop malicious code. Native code inside a Python package can ask the system directly, and Python's hook does not see it.
-- **Node 22 cannot refuse the network.** `lidra check` says so for each JavaScript import that does not list `Network` (`JS-023`):
+- **Node 22 cannot refuse the network.** `lidra check` says so for each JavaScript import that does not list `system.Network` (`JS-023`):
 
   ```console
   $ lidra check addresses.lid
@@ -181,7 +181,7 @@ module Orders "Keep a basket through a crash of the library."
 
 import Basket, shut_down from js "./stock.js"
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const basket = try Basket()
   const size = try basket.add("tea")
   terminal.print("{size} in the basket")
@@ -196,6 +196,12 @@ fn main(terminal: Terminal) fails JSError {
   const fresh = try Basket()
   const again = try fresh.add("milk")
   terminal.print("{again} in a new basket")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -366,7 +372,7 @@ fn order(item: Text, amount: Int) -> Text fails SoldOut, JSError {
   try reserve(item, amount)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match order(item: "kettles", amount: 5) {
     SoldOut as it => terminal.print(it.message)
     JSError(said) => terminal.print("something else went wrong: {said}")

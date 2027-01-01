@@ -1,6 +1,6 @@
 module Inserting "Show what a text holds after values are put into it."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Mira"
   const count = 3
   const price = 2.50

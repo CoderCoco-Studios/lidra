@@ -38,7 +38,7 @@ fn show(shop: Shop) -> Text {
   }
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock, settings: Settings) {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock, settings: system.Settings) {
   const bank = settings.words[0] else "https://bank.example.com"
   terminal.run(
     read,

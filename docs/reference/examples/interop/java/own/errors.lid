@@ -5,7 +5,7 @@ import Tea from java "Tea.java"
 
 error NothingLeft "nothing is left"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tea.pour("pot") {
     NothingLeft => terminal.print("nothing is left")
     JavaError(said) => terminal.print(said)

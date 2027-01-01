@@ -7,4 +7,4 @@ fn grade(score: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(grade(1)) }
+fn main(terminal: system.Terminal) { terminal.print(grade(1)) }

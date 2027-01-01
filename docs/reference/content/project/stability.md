@@ -114,7 +114,7 @@ Not built on any system:
 |---|---|
 | `lidra guide` and the agent kit | Works |
 | `lidra mcp` | Works on Linux and Windows |
-| A program's own tools (`Agents`, `Tool`, `test asking`) | Works for native programs. Not in a page, a `.wasm` file or on a phone |
+| A program's own tools (`system.Agents`, `Tool`, `test asking`) | Works for native programs. Not in a page, a `.wasm` file or on a phone |
 | An agent and a person in one running app, tools offered to other machines, and using other programs' MCP tools from Lidra | Not built |
 
 ## Not part of Lidra

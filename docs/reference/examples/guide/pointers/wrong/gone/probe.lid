@@ -4,7 +4,7 @@ type Station {
   name: Text
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stations: Pool<Station> = Pool()
   const north = Pool.place(item: Station("North"), into: shared stations)
   stations = stations.remove(north)

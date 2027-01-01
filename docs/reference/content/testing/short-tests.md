@@ -24,7 +24,7 @@ fn label(count: Int) -> Text
 test label(0) == "0 items"
 test one_item: label(1) == "1 item"
 
-fn main(terminal: Terminal) { terminal.print(label(3)) }
+fn main(terminal: system.Terminal) { terminal.print(label(3)) }
 ```
 
 ```console
@@ -138,9 +138,15 @@ test read_days(" 12 ") == 12
 test says_what: read_days("soon") fails BadLine("soon")
 test read_days("400") fails TooLong
 
-fn main(terminal: Terminal) fails BadLine, TooLong {
+fn run(terminal: system.Terminal) fails BadLine, TooLong {
   const days = try read_days("12")
   terminal.print("{days} days")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine | TooLong as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -226,7 +232,7 @@ labels.lid:15:8: the last line of a test holds or not, but this gives a Text
   module Labels: Say how many items a list holds.
 ```
 
-A block test in the program's own file may make stand-ins such as `Files.mock()`: see
+A block test in the program's own file may make stand-ins such as `system.Files.mock()`: see
 [Stand-ins for files, clock and network](stand-ins.md). Steps, mocks of services, swaps and
 `main.start` are for [tests files](tests-files.md).
 
@@ -269,7 +275,7 @@ fn read(line: Text) -> Action fails NotUnderstood
 
 fn show(tally: Tally) -> Text { "Count: {tally.count}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [more(), more()] count == 2
 test never_negative: after [more(), less(), less()] count == 0
@@ -367,7 +373,7 @@ view Front(clicker: Clicker)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test starts_empty: doing [] shows ["Count: 0"]
 test doing [Press("More"), Press("More")] shows ["Count: 2"]
@@ -385,7 +391,7 @@ clicker.lid:19:1: test failed
   app Clicker: Count presses on a screen.
 ```
 
-`doing` needs a `main` that asks for a `Screen`. The steps (`Press`, `Type`, `Enter`,
+`doing` needs a `main` that asks for a `system.Screen`. The steps (`Press`, `Type`, `Enter`,
 `Back` and more) and everything else about screens are on
 [Testing a screen](../screens/testing.md).
 
@@ -414,7 +420,7 @@ fn show(pantry: Pantry) -> Text {
   "On it: {all}"
 }
 
-fn main(agents: Agents) {
+fn main(agents: system.Agents) {
   agents.run(
     tools: [Tool(do: add, why: "Put a thing on the shopping list.")],
     show,
@@ -439,7 +445,7 @@ pantry.lid:26:1: test failed
   app Pantry: Keep a shopping list that a person's AI app can add to.
 ```
 
-`asking` needs a `main` that asks for `Agents`. A call of something that is not offered as
+`asking` needs a `main` that asks for `system.Agents`. A call of something that is not offered as
 a tool is answered as an agent would be answered, with a message that names the tools there
 are, so a test can prove that a tool is absent.
 
@@ -501,7 +507,7 @@ Some code cannot be tested: it rings a bell, or talks to a device. Say so with `
 "why"` on a line under the function's first line, where `keeps` goes:
 
 ```lidra
-fn chime(terminal: Terminal)
+fn chime(terminal: system.Terminal)
   untested "Only a person can hear the bell."
 {
   terminal.print("\u{7}")

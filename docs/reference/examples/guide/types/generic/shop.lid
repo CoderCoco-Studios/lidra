@@ -7,7 +7,7 @@ type Page<T> {
 
 type Tree<T> = Leaf | Branch(left: Tree<T>, item: T, right: Tree<T>)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const page = Page(items: ["tea", "cake"], number: 1)
   const tree: Tree<Int> = Branch(left: Leaf, item: 3, right: Leaf)
   terminal.print("{page.items.count} on page {page.number}")

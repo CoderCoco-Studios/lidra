@@ -8,7 +8,7 @@ fn largest<T: Ordered>(items: List<T>, start: T) -> T {
   best
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const best = largest(items: [true, false], start: false)
   terminal.print(if best { "y" } else { "n" })
 }

@@ -23,7 +23,7 @@ fn each_twice<T, E>(items: List<T>, change: fn(T) -> T fails E) -> List<T>
   changed
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const word = last_or(items: [], fallback: "none")
   terminal.print("{last_or(items: [1, 2, 3], fallback: 0)} {word}")
   match largest([3, 9, 4]) {

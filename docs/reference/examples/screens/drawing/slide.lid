@@ -86,7 +86,7 @@ view Front(slide: Slide) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Frames(count: 60, held: right_held)] shows ["At: 60", "Trips: 0"]
 test trips_kept: doing [Frames(count: 100, held: right_held)] shows [

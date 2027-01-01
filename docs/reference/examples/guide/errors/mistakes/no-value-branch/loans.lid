@@ -6,7 +6,7 @@ fn open_door(hour: Int) fails Closed {
   if hour < 9 { fail Closed }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match open_door(7) {
     Closed as problem => terminal.print(problem.message)
     _ => terminal.print("open")

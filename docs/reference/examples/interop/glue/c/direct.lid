@@ -10,6 +10,12 @@ fn careful(n: Int32) -> Int32 fails TooFar {
   n
 }
 
-fn main(terminal: Terminal) fails CError, TooFar {
+fn run(terminal: system.Terminal) fails CError, TooFar {
   terminal.print("{try sum_each_with(count: 4, step: careful)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError | TooFar as problem => system.exit(1, saying: problem.message)
+  }
 }

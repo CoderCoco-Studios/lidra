@@ -17,7 +17,7 @@ module Hello "Greet someone. The smallest useful program."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
 
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 ```console
@@ -25,7 +25,7 @@ $ lidra run hello.lid
 Hello, world!
 ```
 
-A program starts at `main`. `main` asks for what the program may touch, here a `Terminal`, and prints through it. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` and `Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for. The `test` line under `greeting` is run before the program starts.
+A program starts at `main`. `main` asks for what the program may touch, here a `system.Terminal`, and prints through it. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` and `system.Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for. The `test` line under `greeting` is run before the program starts.
 
 ### 2. Names and values
 
@@ -34,7 +34,7 @@ module Names "Show how values get their names."
 
 const price = 2.50
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 3
   var total = price * cups
   total += 1
@@ -56,7 +56,7 @@ More: [Names and values](../guide/values.md).
 ```lidra
 module Numbers "Show that sums come out exact."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{0.1 + 0.2}")
   if 0.1 + 0.2 == 0.3 { terminal.print("0.1 + 0.2 is 0.3") }
   terminal.print("{7 / 2}")
@@ -85,7 +85,7 @@ More: [Types](../guide/types.md#numbers), [Operators](../guide/operators.md).
 ```lidra
 module Words "Show what a text can do."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Ada Lovelace"
   terminal.print("{name} has {name.characters.count} characters")
   terminal.print(name.uppercase())
@@ -118,7 +118,7 @@ fn label(cups: Int) -> Text {
   "{cups} cups"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 3
   terminal.print("{label(cups)}: {price(cups, each: 2.50)}")
   terminal.print("{label(1)}: {price(cups: 1, each: 2.50)}")
@@ -144,7 +144,7 @@ fn shipping(total: Decimal) -> Decimal {
   if total >= 50 { 0 } else { 5 }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const total = 62
   const words = if shipping(total) == 0 { "free" } else { "extra" }
   terminal.print("Shipping is {words}")
@@ -167,7 +167,7 @@ More: [Choosing: if and match](../guide/choosing.md).
 ```lidra
 module Shopping "Keep a shopping list."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const list = ["milk", "eggs"]
   const longer = list.add("tea")
   const first = longer[0] else "nothing"
@@ -196,7 +196,7 @@ More: [List](../library/lists.md), [Changing data](../guide/changing-data.md).
 ```lidra
 module Stock "Count what is on the shelf."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var shelf: Map<Text, Int> = ["tea": 4, "milk": 1]
   shelf["eggs"] = 12
   shelf["tea"] = (shelf["tea"] else 0) + 1
@@ -223,7 +223,7 @@ More: [Map and Set](../library/maps-and-sets.md).
 ```lidra
 module Loops "Show the two loops."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var sum = 0
   for number in 1 to 5 { sum += number }
   terminal.print("1 to 5 adds up to {sum}")
@@ -265,7 +265,7 @@ type Book {
   read: Bool
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const book = Book(title: "Emma", pages: 474, read: false)
   const finished = book.copy(read: true)
   terminal.print("{book.title}: {book.pages} pages")
@@ -303,7 +303,7 @@ fn area(shape: Shape) -> Decimal {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{area(Square(3))}")
   terminal.print("{area(Rectangle(wide: 2, high: 4.5))}")
   terminal.print("{area(Dot)}")
@@ -330,7 +330,7 @@ const numbers = ["Ann": "555 0101", "Bo": "555 0199"]
 
 fn number(name: Text) -> Option<Text> { numbers[name] }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(number("Ann") else "not listed")
   terminal.print(number("Cy") else "not listed")
   if number("Bo") is Some(found) { terminal.print("Bo: {found}") }
@@ -367,7 +367,7 @@ fn answer(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(answer("add Buy milk"))
   terminal.print(answer("done 2"))
   terminal.print(answer("dance"))
@@ -407,7 +407,7 @@ fn next_year(typed: Text) -> Int fails NotAnAge, TooOld {
   now + 1
 }
 
-fn main(terminal: Terminal) fails NotAnAge, TooOld {
+fn run(terminal: system.Terminal) fails NotAnAge, TooOld {
   const first = try next_year("41")
   terminal.print("{first}")
   match next_year("900") {
@@ -417,6 +417,12 @@ fn main(terminal: Terminal) fails NotAnAge, TooOld {
   }
   const last = try next_year("old")
   terminal.print("{last} is never printed")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotAnAge | TooOld as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -449,7 +455,7 @@ test fee(2) == 0.50
 test top_fee: fee(90) == 5
 test whole_days: fee(1) == 0.25
 
-fn main(terminal: Terminal) { terminal.print("{fee(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{fee(3)}") }
 ```
 
 ```console
@@ -499,12 +505,18 @@ fn of_ten(points: Int) -> Percent fails Percent.in_range {
   try Percent(points * 10)
 }
 
-fn main(terminal: Terminal) fails Percent.in_range {
+fn run(terminal: system.Terminal) fails Percent.in_range {
   const half = Percent(50)
   const most = try of_ten(8)
   terminal.print("{half.value} and {most.value}")
   const wrong = try of_ten(14)
   terminal.print("{wrong.value}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    Percent.in_range as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -525,7 +537,7 @@ module Prices "Show a price list with tax."
 
 fn with_tax(price: Decimal) -> Decimal { price * 1.2 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const prices = [2.50, 10, 40]
   const taxed = prices.map(with_tax)
   const cheap = taxed.filter(fn(price) { price < 20 })
@@ -554,22 +566,28 @@ More: [Functions as values](../guide/functions.md#functions-as-values).
 ```lidra
 module Notes "Count the lines of a note."
 
-fn lines_in(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)
   text.lines().count
 }
 test {
-  const files = Files.mock(["note.txt": "milk\neggs\ntea"])
+  const files = system.Files.mock(["note.txt": "milk\neggs\ntea"])
   lines_in(files, name: "note.txt") == 3
 }
 test lines_in(
-  files: Files.mock([:]),
+  files: system.Files.mock([:]),
   name: "none.txt",
 ) fails NoSuchFile("none.txt")
 
-fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
   const count = try lines_in(files, name: "note.txt")
   terminal.print("{count} lines")
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -578,7 +596,7 @@ $ lidra run notes.lid
 2 lines
 ```
 
-No code can open a file by itself. `main` asks for `Files`, and hands it to the function that needs it. A function's parameters therefore say everything it can reach. Tests do not use the real disk: `Files.mock` makes a stand-in that holds the files you give it. The same goes for `Network`, `Clock` and `Random`.
+No code can open a file by itself. `main` asks for `system.Files`, and hands it to the function that needs it. A function's parameters therefore say everything it can reach. Tests do not use the real disk: `system.Files.mock` makes a stand-in that holds the files you give it. The same goes for `system.Network`, `system.Clock` and `system.Random`.
 
 More: [Access: what a program can reach](../guide/access.md), [Stand-ins](../testing/stand-ins.md).
 
@@ -610,7 +628,7 @@ fn spend(piggy: Piggy, amount: Decimal) -> Text {
 }
 test no_debt: spend(piggy: Piggy(saved: 5), amount: 9) == "There is only 5."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const piggy = Piggy(saved: 5)
   terminal.print(spend(piggy, amount: 2))
   terminal.print(spend(piggy, amount: 9))
@@ -667,7 +685,7 @@ fn number(text: Text) -> Decimal fails NotUnderstood {
 
 fn show(piggy: Piggy) -> Text { "Saved: {piggy.saved}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test no_debt: typing ["put 5", "take 9", "take 2"] shows [
   "Saved: 5",
@@ -720,7 +738,7 @@ view Front(counter: Counter) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("More"), Press("More")] shows ["Count: 2"]
 test not_below_zero: doing [Press("Less")] shows ["It is already zero."]
@@ -748,7 +766,7 @@ module Lengths "Measure several texts at once."
 
 fn measure(text: Text) -> Int { text.words().count }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const texts = ["one two", "three", "four five six"]
   const counts = texts.map_together(measure)
   terminal.print(counts.map(fn(count) { "{count}" }).join(", "))
@@ -797,7 +815,7 @@ import price from Prices
 fn total(teas: List<Text>) -> Decimal { teas.map(price).sum() }
 test total(["green", "black"]) == 5.50
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   terminal.print("{total(settings.words)}")
 }
 ```

@@ -13,7 +13,7 @@ LAYER-024 are in phase 11, with the second. LAYER-040 is in phase 7.
 
 ## The page
 
-- [x] **LAYER-010**: Where a program whose `main` asks for a `Screen` runs on `page`, `lidra run` shall show it as a page in a browser on the same machine, fed by the native program.
+- [x] **LAYER-010**: Where a program whose `main` asks for a `system.Screen` runs on `page`, `lidra run` shall show it as a page in a browser on the same machine, fed by the native program.
 - [x] **LAYER-011**: While the program is busy, a layer shall go on taking typing, scrolling and dragging, running motion and playing film, and shall need no answer from the program to do so.
 - [x] **LAYER-012**: A layer shall give each element's kind, label and value to the system's assistive technology, and shall have a notice announced.
 - [x] **LAYER-013**: No element, trait, shape or value of the standard library shall name something only one layer has.
@@ -27,7 +27,7 @@ LAYER-024 are in phase 11, with the second. LAYER-040 is in phase 7.
 ## What a layer may lack
 
 - [x] **LAYER-020**: The tool shall hold, for each element and trait of the standard library, whether it needs nothing, is finish, or is substance, and each layer shall list the finish and substance it has.
-- [x] **LAYER-021**: `lidra check` of a program whose `main` asks for a `Screen` shall print, for each layer, whether it can show the program, naming each substance it lacks with the line that uses it, and the finish it would drop.
+- [x] **LAYER-021**: `lidra check` of a program whose `main` asks for a `system.Screen` shall print, for each layer, whether it can show the program, naming each substance it lacks with the line that uses it, and the finish it would drop.
 - [x] **LAYER-022**: If a program declares a layer it must run on and uses substance that layer lacks, then the checker shall reject it and name the line.
 - [ ] **LAYER-023**: Where a layer lacks finish a look holds, it shall draw the element without that trait and change nothing else.
 - [ ] **LAYER-024**: Where a layer lacks substance, it shall show the element's label and a notice in its place.

@@ -9,4 +9,4 @@ view Front(wrong: Wrong) {
 test Front(Wrong()).read() == ["Milk"]
 test doing [] shows ["Milk"]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

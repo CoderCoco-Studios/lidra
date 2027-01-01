@@ -11,8 +11,14 @@ fn shout(line: Text) -> Text fails GoError {
   )
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   terminal.print(try shout("hi @ann and @bo"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test shout: shout("hi @ann and @bo") == "hi @ANN and @BO"

@@ -47,7 +47,7 @@ fn owed(loans: List<Loan>) -> Map<Text, Decimal> {
   sums
 }
 
-fn report(files: Files, name: Text) -> List<Text>
+fn report(files: system.Files, name: Text) -> List<Text>
   fails BadLine, NoSuchFile, FileError
 {
   const text = try files.read_text(name)
@@ -57,13 +57,19 @@ fn report(files: Files, name: Text) -> List<Text>
     .map(fn(entry) { "{entry.key}: {entry.value.to_text(places: 2)}" })
 }
 test {
-  const files = Files.mock(["a.csv": "Bo,4\nAnn,2\nBo,1"])
+  const files = system.Files.mock(["a.csv": "Bo,4\nAnn,2\nBo,1"])
   report(files, name: "a.csv") == ["Ann: 0.50", "Bo: 1.25"]
 }
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "loans.csv"
   for line in try report(files, name) { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }

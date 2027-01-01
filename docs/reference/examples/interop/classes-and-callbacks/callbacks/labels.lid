@@ -14,7 +14,7 @@ fn label(word: Text) -> Text fails TooLong {
   "[{word}]"
 }
 
-fn main(terminal: Terminal, clock: Clock) fails JSError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails JSError {
   const made = try each(
     words: ["tea", "milk"],
     change: fn(word) { "[{word}]" },
@@ -42,4 +42,10 @@ fn main(terminal: Terminal, clock: Clock) fails JSError {
   )
   clock.wait(200.milliseconds)
   terminal.print(try what_was_said())
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }

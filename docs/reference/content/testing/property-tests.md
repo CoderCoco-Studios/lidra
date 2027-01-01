@@ -52,8 +52,14 @@ test for any people in [0, -1, -12] {
   }
 }
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -184,7 +190,7 @@ test for any page: Page {
   address(page).starts_with("/")
 }
 
-fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
+fn main(terminal: system.Terminal) { terminal.print(slug("Hello, World")) }
 ```
 
 ```console
@@ -219,7 +225,7 @@ slug.lid:48:3: test failed
 The failing `Page` is the simplest one there is: a title of one letter, since the rule
 forbids an empty one, no tags, and the negative number nearest to zero.
 
-Only data can be made up. An access such as `Files` cannot:
+Only data can be made up. An access such as `system.Files` cannot:
 
 ```console
 $ lidra check slug.lid

@@ -13,7 +13,7 @@ view Front(clicker: Clicker)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test starts_empty: doing [] shows ["Count: 0"]
 test doing [Press("More"), Press("More")] shows ["Count: 3"]

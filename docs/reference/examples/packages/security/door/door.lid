@@ -30,4 +30,4 @@ test doing [takes(
   picture: "four".bytes,
 )] shows ["Picture: 4 bytes"]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

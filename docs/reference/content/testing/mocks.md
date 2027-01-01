@@ -8,7 +8,7 @@ Lidra has four kinds, for four kinds of thing:
 
 | What | How | Held to |
 | --- | --- | --- |
-| The machine: files, clock, chance, network | `Files.mock(...)` and the others, on [Stand-ins](stand-ins.md) | Lidra's own library |
+| The machine: files, clock, chance, network | `system.Files.mock(...)` and the others, on [Stand-ins](stand-ins.md) | Lidra's own library |
 | A remote service | `mock Bank at "https://..." { ... }` | A [recording](recordings.md) of the real one |
 | A library in another language | `mock Post for js "postbox" { ... }` | The library's typings file |
 | A function of the program | `swap price_today with fn() { ... } "why"` | The function's first line |
@@ -47,7 +47,7 @@ type Order {
 
 const maker_address = "https://maker.example.com"
 
-fn send(net: Network, clock: Clock, order: Order) fails NoAnswer
+fn send(net: system.Network, clock: system.Clock, order: Order) fails NoAnswer
   keeps once, says_so
 {
   const body = Json.write(order).bytes
@@ -66,9 +66,15 @@ fn send(net: Network, clock: Clock, order: Order) fails NoAnswer
   }
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock) fails NoAnswer {
+fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock) fails NoAnswer {
   try send(net, clock, order: Order(id: "A-1", count: 1))
   terminal.print("Ordered.")
+}
+
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) exits 1 {
+  match run(terminal, net, clock) {
+    NoAnswer as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -90,15 +96,15 @@ mock Maker at "https://maker.example.com" {
 
 test {
   const maker = Maker()
-  const net = Network.mock(services: [maker])
-  send(net, clock: Clock.mock(), order: Order(id: "A-1", count: 2))
+  const net = system.Network.mock(services: [maker])
+  send(net, clock: system.Clock.mock(), order: Order(id: "A-1", count: 2))
   maker.orders == [Order(id: "A-1", count: 2)]
 }
 
 test once: for any trouble: Trouble {
   const maker = Maker()
-  const net = Network.mock(services: [maker])
-  const clock = Clock.mock()
+  const net = system.Network.mock(services: [maker])
+  const clock = system.Clock.mock()
   const order = Order.mock(id: "A-1")
 
   step "the maker has a bad day" {
@@ -118,7 +124,7 @@ test once: for any trouble: Trouble {
 test says_so {
   const maker = Maker()
   maker.becomes(Down)
-  const program = main.start(net: Network.mock(services: [maker]))
+  const program = main.start(net: system.Network.mock(services: [maker]))
   match program.ended() {
     Some(ran) => ran.code == 1 and ran.complained == "The maker did not answer. Try again later."
     None => false
@@ -139,7 +145,7 @@ The parts:
   request to that address and to paths below it, and to no other host.
 - **`Maker()`** makes one. Each call makes a fresh mock with its starting state. Everything
   that holds the same one sees the same state.
-- **`Network.mock(services: [maker])`** puts it on a mock network. The program is handed
+- **`system.Network.mock(services: [maker])`** puts it on a mock network. The program is handed
   that network and never knows the difference.
 - **`maker.orders`** reads the mock's state from the test. This is how a test checks what
   came of the program's requests.
@@ -287,7 +293,7 @@ fn told(who: Text) -> Text
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(told("ann@example.com")) }
+fn main(terminal: system.Terminal) { terminal.print(told("ann@example.com")) }
 ```
 
 The library's typings file says what it offers:
@@ -487,7 +493,7 @@ See [Sharing between tests files](tests-files.md#sharing-between-tests-files).
 
 :::planned
 A mock service on a line that stays open, such as a WebSocket, which answers what it is
-sent, is not in Lidra 0.2.0. For such a connection, `Network.mock` gives the lines of an
+sent, is not in Lidra 0.2.0. For such a connection, `system.Network.mock` gives the lines of an
 address's text as its messages: see [Network](../library/network.md).
 :::
 

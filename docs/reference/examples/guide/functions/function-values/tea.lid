@@ -4,7 +4,7 @@ fn double(n: Int) -> Int { n * 2 }
 
 fn apply(n: Int, change: fn(Int) -> Int) -> Int { change(n) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const add = 10
   const plus_ten = fn(n: Int) { n + add }
   const squared = apply(

@@ -1,6 +1,6 @@
 module Shop "Take orders for tea."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stock = ["tea": 3]
   stock["cake"] = 12
   stock["tea"] = (stock["tea"] else 0) + 1

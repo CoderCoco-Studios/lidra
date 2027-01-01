@@ -13,6 +13,6 @@ fn top<T: Ordered>(items: List<T>) -> Option<T> {
   Some(best)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   if top([Point(x: 1, y: 2)]) is Some(point) { terminal.print("{point.x}") }
 }

@@ -207,7 +207,7 @@ The step `LetGo(label:, across:, down:, onto:)` sends the `drop` of the one `Dra
 
 ```lidra
 test one_place {
-  const screen = Screen.mock(steps: [LetGo(
+  const screen = system.Screen.mock(steps: [LetGo(
     label: "Write",
     across: 220,
     down: 0,
@@ -239,7 +239,7 @@ A test names the landing itself. If `onto` names a landing that is not on the sc
 
 ## Files
 
-A program with a screen does not need the `Files` access to take a file from a person. The person hands over that file and no other, and the program receives its bytes.
+A program with a screen does not need the `system.Files` access to take a file from a person. The person hands over that file and no other, and the program receives its bytes.
 
 ```lidra
 view Picker(label: Text, given: fn(List<Given>) -> Action, tone: Tone = Plain, look: List<Trait> = [])
@@ -309,7 +309,7 @@ view Front(inbox: Inbox) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 ```console
@@ -469,7 +469,7 @@ Because hovering is a look and not an event, nothing important may depend on it:
 | --- | --- |
 | Changing state in `drop` only when `onto` is set, and expecting the card to stay where it was let go | It goes back. A `Drag` rests where the view puts it. To keep a free position, store `across` and `down` in the state and use `Shift` |
 | The same label on a `Shortcut` and a `Button` | `Press` in a test fails: "2 things here called Clear can be pressed" |
-| Asking for `Files` to read a dropped file | Not needed. The bytes arrive in the `Given` |
+| Asking for `system.Files` to read a dropped file | Not needed. The bytes arrive in the `Given` |
 | A shortcut of Control and `c` in an app on `terminal` | The checker refuses it |
 | Listing `phone` for an app with a `Drag` or a `Picker` | The checker refuses the app and names the line |
 

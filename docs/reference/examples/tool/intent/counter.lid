@@ -25,12 +25,12 @@ view Front(counter: Counter) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("More")] shows ["Count: 1"]
 test not_below_zero: doing [Press("Less")] shows ["It is already zero."]
 test {
-  const screen = Screen.mock(steps: [Press("Less")])
+  const screen = system.Screen.mock(steps: [Press("Less")])
   screen.run(Front)
   screen.drawn(columns: 40, rows: 8) == [
     "  Counter",

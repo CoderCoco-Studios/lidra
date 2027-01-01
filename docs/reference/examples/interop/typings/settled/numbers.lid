@@ -10,9 +10,15 @@ fn place(number: Int) -> Text fails JSError, WrongKind {
   try Any.read(answer)
 }
 
-fn main(terminal: Terminal) fails JSError, WrongKind {
+fn run(terminal: system.Terminal) fails JSError, WrongKind {
   terminal.print(try written(3))
   terminal.print(try place(3))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError | WrongKind as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test third: written(3) == "三"

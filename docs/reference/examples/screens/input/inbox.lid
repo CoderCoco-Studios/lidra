@@ -52,7 +52,7 @@ view Front(inbox: Inbox) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test only_given: doing [Give(
   label: "Add files",

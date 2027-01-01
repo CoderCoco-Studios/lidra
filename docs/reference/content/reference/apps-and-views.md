@@ -100,7 +100,7 @@ Static rules:
 
 - The type and the starting value are both required, and the value has that type
   (`APP-002`).
-- The type is data: it holds no function, no `View`, and no access such as `Terminal`
+- The type is data: it holds no function, no `View`, and no access such as `system.Terminal`
   (`APP-005`).
 - The starting value cannot fail, and for a view's state it is worked out while the program
   is built, so it cannot use the view's inputs (`VIEW-102`).
@@ -239,7 +239,7 @@ fn number(text: Text) -> Decimal fails NotUnderstood {
 
 fn show(piggy: Piggy) -> Text { "Saved: {piggy.saved} in {piggy.moves} moves" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [put(5), take(2)] saved == 3
 test no_debt: typing ["put 5", "take 9"] shows [
@@ -360,7 +360,7 @@ view Front(tally: Tally) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test after [add("Ann")] count == 1
 test doing [
@@ -473,7 +473,7 @@ view Front(door: Door) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 ```text

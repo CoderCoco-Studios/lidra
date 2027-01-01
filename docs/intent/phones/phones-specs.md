@@ -10,8 +10,8 @@ Design: [phones-design.md](phones-design.md). `[x]` implemented, `[ ]` to do, `[
 - [x] **PHONE-004**: When `lidra run` is given `--on phone`, the tool shall build the app, put it on the phone that is plugged in or the emulator that runs, open it, and print what the program prints.
 - [x] **PHONE-005**: If there are several phones and no `--phone`, then the tool shall list them and end with code 2.
 - [x] **PHONE-006**: If what the build needs is missing, then the tool shall say what, and how to get it.
-- [x] **PHONE-007**: `lidra check` of a program whose `main` asks for a `Screen` shall say whether it can be built for a phone, naming each line that rules it out.
-- [x] **PHONE-008**: If an app `on phone` can reach a JavaScript, Python or Java library, `Programs`, or serving, then the checker shall reject it and name the line.
+- [x] **PHONE-007**: `lidra check` of a program whose `main` asks for a `system.Screen` shall say whether it can be built for a phone, naming each line that rules it out.
+- [x] **PHONE-008**: If an app `on phone` can reach a JavaScript, Python or Java library, `system.Programs`, or serving, then the checker shall reject it and name the line.
 - [x] **PHONE-009**: When an app `on phone` is run on a Linux computer and no phone is asked for, the tool shall open it in a window of a phone's size, drawn with GTK 4, to be tried.
 
 ## Name, icon and reasons
@@ -24,8 +24,8 @@ Design: [phones-design.md](phones-design.md). `[x]` implemented, `[ ]` to do, `[
 
 ## What it can use
 
-- [x] **PHONE-020**: On a phone, `Files` shall reach a private folder of the app and nothing else.
-- [x] **PHONE-021**: On a phone, `Network` shall use the system's own network calls and give the same results and errors as on a computer.
+- [x] **PHONE-020**: On a phone, `system.Files` shall reach a private folder of the app and nothing else.
+- [x] **PHONE-021**: On a phone, `system.Network` shall use the system's own network calls and give the same results and errors as on a computer.
 - [x] **PHONE-022**: Values, errors, rules, limits and tasks shall be the same as in a program on a computer.
 
 ## When the phone stops the app

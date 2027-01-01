@@ -48,4 +48,4 @@ test for any page: Page {
   page.views >= 0
 }
 
-fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
+fn main(terminal: system.Terminal) { terminal.print(slug("Hello, World")) }

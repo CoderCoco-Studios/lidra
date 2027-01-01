@@ -94,7 +94,7 @@ fn a_program_is_built_without_its_runtime() {
     let path = format!("{}:{}", tools.display(), std::env::var("PATH").unwrap());
     let folder = Folder::new();
     let told = |says: &str| {
-        folder.write("try.lid", format!("{TOP}fn main(terminal: Terminal) {{ terminal.print(\"{says}\") }}\n"));
+        folder.write("try.lid", format!("{TOP}fn main(terminal: system.Terminal) {{ terminal.print(\"{says}\") }}\n"));
         folder.write("told.txt", "");
         let built = ran(folder.command().args(["build", "try.lid"]).env("PATH", &path).env("TOLD", folder.0.join("told.txt")));
         assert_eq!((built.code, built.err.as_str()), (0, ""));
@@ -124,7 +124,7 @@ fn nothing_has_to_be_installed() {
     if !HOLDS {
         return;
     }
-    let folder = Folder::with("try.lid", format!("{TOP}const big = 3 * 14\nfn half(of: Decimal) -> Decimal {{ of / 2 }}\ntest half(5) == 2.5\nfn main(terminal: Terminal) {{ terminal.print(\"{{big}} {{half(3)}}\") }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}const big = 3 * 14\nfn half(of: Decimal) -> Decimal {{ of / 2 }}\ntest half(5) == 2.5\nfn main(terminal: system.Terminal) {{ terminal.print(\"{{big}} {{half(3)}}\") }}\n"));
     for words in [&["check", "try.lid"][..], &["test", "try.lid"], &["build", "try.lid"], &["build", "try.lid", "--wasm"]] {
         let ran = with_nothing(&folder, words);
         assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{words:?}");
@@ -143,7 +143,7 @@ fn lists_go_to_python_and_back_with_nothing_but_python_installed() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", "def twice(all: list[float]) -> list[float]:\n    return [one * 2 for one in all]\n");
-    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\"\n\nfn main(terminal: Terminal, files: Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n"));
+    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\"\n\nfn run(terminal: system.Terminal, files: system.Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n\nfn main(terminal: system.Terminal, files: system.Files) exits 1 {{\n  match run(terminal, files) {{\n    PythonError | FileError | NoSuchFile as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let bin = folder.0.join("only-python");
     fs::create_dir_all(&bin).unwrap();
     std::os::unix::fs::symlink("/usr/bin/python3", bin.join("python3")).unwrap();
@@ -160,7 +160,7 @@ fn a_fault_of_llvm_is_a_fault_in_lidra() {
     if !HOLDS {
         return;
     }
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal) {{ terminal.print(\"a\") }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal) {{ terminal.print(\"a\") }}\n"));
     let cache = folder.0.join("cache");
     let build = || ran(folder.command().args(["build", "try.lid"]).env("LIDRA_CACHE", &cache));
     assert_eq!(build().code, 0);
@@ -178,7 +178,7 @@ fn a_fault_of_llvm_is_a_fault_in_lidra() {
 // @spec LLVM-002
 #[test]
 fn an_import_that_needs_clang_is_named() {
-    let folder = Folder::with("try.lid", format!("{TOP}\nimport twice from c \"own.h\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try twice(n: 4)}}\")\n}}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}\nimport twice from c \"own.h\"\n\nfn run(terminal: system.Terminal) fails CError {{\n  terminal.print(\"{{try twice(n: 4)}}\")\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    CError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     folder.write("own.h", "int twice(int n);\n");
     folder.write("own.c", "int twice(int n) { return n * 2; }\n");
     let ran = ran(folder.command().args(["check", "try.lid"]).env("PATH", folder.0.join("no-tools")));
@@ -196,7 +196,7 @@ fn holds(bytes: &[u8], text: &str) -> bool {
 #[test]
 fn nothing_names_a_folder_of_the_machine_that_built_the_tool() {
     let Some(llvm) = option_env!("LIDRA_LLVM").filter(|_| HOLDS) else { return };
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal) {{ terminal.print(\"hi\") }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal) {{ terminal.print(\"hi\") }}\n"));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let built = folder.0.join(format!("try{}", std::env::consts::EXE_SUFFIX));
     for path in [Path::new(env!("CARGO_BIN_EXE_lidra")), &built] {
@@ -226,7 +226,7 @@ fn twice(n: Int, name: Text, price: Decimal, big: Bool) -> Int {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const made = twice(n: 21, name: "Ann", price: 12.5, big: true)
   terminal.print("{made}")
 }
@@ -332,7 +332,7 @@ fn look(items: List<Item>, stock: Map<Text, Int>, shape: Shape, note: Option<Tex
   cups + shapes.count + said.bytes.count + (if shape is Dot { 0 } else { 1 })
 }
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const tea = Item(name: "Tea", price: 2.5, sizes: [Small, Large])
   const made = look(items: [tea, Item(name: "Cup \"A\"", price: 10, sizes: [])], stock: ["Tea": 3, "Cup": 0], shape: Circle(radius: 1.5, name: "big"), note: Some("hi"), seen: Set([4, 5]), by: Name("Ann"), small: 0.1, shapes: [Dot])
   const by = settings.words.join(", ")
@@ -383,7 +383,7 @@ fn a_debugger_writes_values_as_lidra_does() {
 // @spec LLVM-034
 #[test]
 fn a_debugger_that_is_missing_is_named() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal) {{ terminal.print(\"hi\") }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal) {{ terminal.print(\"hi\") }}\n"));
     let mut lidra = std::process::Command::new(env!("CARGO_BIN_EXE_lidra"));
     let said = ran(lidra.args(["debug", "try.lid"]).current_dir(&folder.0).env("LIDRA_CACHE", env!("CARGO_TARGET_TMPDIR")).env("LIDRA_DEBUGGER", "no_debugger"));
     assert_eq!((said.code, said.out.as_str()), (2, ""));

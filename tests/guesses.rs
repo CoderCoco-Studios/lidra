@@ -31,7 +31,7 @@ fn program(names: &str, code: &str) -> Folder {
 
 fn main_of(fails: &str, lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails {fails} {{\n{lines}}}\n")
+    format!("fn main(terminal: system.Terminal) fails {fails} {{\n{lines}}}\n")
 }
 
 const FILE: &str = "typings/no-types-here.js.types.lid";
@@ -71,7 +71,7 @@ type Person {
   age: Option<Int>
 }
 
-fn main(terminal: Terminal) fails JSError, WrongKind {
+fn run(terminal: system.Terminal) fails JSError, WrongKind {
   const person: Person = try Any.read(read(\"\\{\\\"firstName\\\":\\\"Zoë\\\",\\\"more\\\":1\\}\"))
   terminal.print(person.first_name)
   const none: Option<Int> = try Any.read(read(\"null\"))
@@ -86,6 +86,12 @@ fn main(terminal: Terminal) fails JSError, WrongKind {
   terminal.print(\"{all.count}\")
   const sum: Int = try Any.read(number)
   terminal.print(\"{sum}\")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError | WrongKind as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let folder = program("read, box, label", code);

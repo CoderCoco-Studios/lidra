@@ -784,8 +784,8 @@ fn what_cannot_cross_is_named() {
     of("export fn add(shared total: Int) { total += 1 }\n", "3: add cannot be exported, because its total is lent\n  instead: an input, and the new value as the result");
     of("export fn adder(n: Int) -> fn(Int) -> Int { fn(more) { n + more } }\n", "3: adder cannot be exported, because for its result, a function is not data\n  instead: data, such as a record or a list");
     of("export fn put(items: Queue<Int>) { items.put(1) }\n", "3: put cannot be exported, because for its items, a Queue<Int> is not data\n  instead: data, such as a record or a list");
-    of("export fn draw(_: Screen) -> Int { 1 }\n", "3: draw cannot be exported, because for its _, a Screen belongs to a program\n  instead: a program of its own");
-    of("export fn run(net: Network, answer: fn(request: Request) -> Answer) fails NetworkError {\n  try net.serve(port: 80, answer)\n}\n", "4: run cannot be exported, because it can call Network.serve here, which has no end\n  instead: a program of its own");
+    of("export fn draw(_: system.Screen) -> Int { 1 }\n", "3: draw cannot be exported, because for its _, a system.Screen belongs to a program\n  instead: a program of its own");
+    of("export fn run(net: system.Network, answer: fn(request: Request) -> Answer) fails NetworkError {\n  try net.serve(port: 80, answer)\n}\n", "4: run cannot be exported, because it can call Network.serve here, which has no end\n  instead: a program of its own");
     of("export fn both(it: Option<Option<Int>>) -> Bool { it is None }\n", "3: both cannot be exported, because for its it, an Option<Option<Int>> cannot say which of the two holds nothing\n  instead: a type with cases");
     of("fn own() -> Int { 1 }\n", "1: this file exports nothing, so there is nothing for another language\n  try: export fn ...");
     let app = Folder::with("try.lid", APP);

@@ -8,4 +8,4 @@ fn first(names: List<Text>) -> Text {
   "none"
 }
 
-fn main(terminal: Terminal) { terminal.print(first(["a"])) }
+fn main(terminal: system.Terminal) { terminal.print(first(["a"])) }

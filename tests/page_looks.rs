@@ -71,7 +71,7 @@ const colors = Theme(
   roomy: 840,
 )
 
-fn main(screen: Screen) { screen.run(Front, theme: colors) }
+fn main(screen: system.Screen) { screen.run(Front, theme: colors) }
 ",
     );
     driven_in(&folder, "try", "
@@ -211,7 +211,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ",
         "
   const page = await open();

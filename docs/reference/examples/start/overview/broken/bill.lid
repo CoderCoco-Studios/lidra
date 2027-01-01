@@ -20,6 +20,12 @@ test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
 test first_pay_more: split(cents: 5, people: 2) == [3, 2]
 test split(cents: 1000, people: 0) fails NobodyPays
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
+  }
 }

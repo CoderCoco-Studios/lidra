@@ -35,7 +35,7 @@ A program that uses only Lidra is one file, with Lidra's runtime inside. It need
 | Linux, x64 or ARM64 | Nothing. It is static, with its C library inside, and runs on every distribution of the same chip, Alpine and an empty container included |
 | Windows 11, x64 | Nothing |
 
-On Linux, a program that uses `Network`, a window, a native window or a library of C, Rust or Go takes the C library of the system instead. `lidra build` then prints a second line that says where the program runs, such as `It uses Network, so it runs on Linux with glibc 2.17 or newer.` Such a program built on a distribution with glibc does not start on Alpine, which has musl, and the other way round. The rule is on [Linux, Windows and macOS](systems.md#static-programs-and-programs-of-the-system).
+On Linux, a program that uses `system.Network`, a window, a native window or a library of C, Rust or Go takes the C library of the system instead. `lidra build` then prints a second line that says where the program runs, such as `It uses Network, so it runs on Linux with glibc 2.17 or newer.` Such a program built on a distribution with glibc does not start on Alpine, which has musl, and the other way round. The rule is on [Linux, Windows and macOS](systems.md#static-programs-and-programs-of-the-system).
 
 It runs on the kind of system and chip it was built on. For Linux and Windows, or for x64 and ARM64, build once on each. The systems are on [Linux, Windows and macOS](systems.md).
 

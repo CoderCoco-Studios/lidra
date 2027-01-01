@@ -44,7 +44,7 @@ Lidra runs on x64, and on ARM64 with a 64-bit system: a Raspberry Pi 3 or later,
 | Clang | Only for programs that import C, Rust or Go libraries: `sudo apt install clang`, or your system's own installer |
 | A [window](window.md) | Needs the WebKitGTK 6.0 package, and falls back to the browser without it |
 | A [native window](native-window.md) | Needs GTK 4 |
-| `Network` | The system's libcurl, 7.66 or newer, looked for when the program starts |
+| `system.Network` | The system's libcurl, 7.66 or newer, looked for when the program starts |
 | An app's private files, `files.of_app("Todo")` | Under `~/.local/share` |
 
 ### Static programs, and programs of the system
@@ -55,7 +55,7 @@ Distributions differ in their C library, the part of the system through which a 
 | --- | --- | --- |
 | Nothing below: files, tasks, the terminal, a page, serving, other programs | Static | On every Linux of the same chip, also in an empty container |
 | Libraries of JavaScript, Python or Java | Static | The same, where Node, Python or Java is |
-| `Network` | Of the system | Where the same kind of C library is: glibc 2.17 or newer, or musl 1.2 or newer |
+| `system.Network` | Of the system | Where the same kind of C library is: glibc 2.17 or newer, or musl 1.2 or newer |
 | A [window](window.md) or a [native window](native-window.md) | Of the system | The same |
 | Libraries of C, Rust or Go | Of the system, and built with the system's Clang | With the C library of the machine that built it, or a newer one |
 
@@ -79,7 +79,7 @@ A web app opens in a window by default, so it is of the system. With `on page` i
 
 What to know on older and smaller systems:
 
-- A program that uses `Network` starts where libcurl is older than 7.66, as on CentOS 7 and Debian 10, and says there that it needs a newer one.
+- A program that uses `system.Network` starts where libcurl is older than 7.66, as on CentOS 7 and Debian 10, and says there that it needs a newer one.
 - An app on a window needs WebKitGTK 6.0, which older distributions do not have. It opens in the browser there.
 - The Clang of an old distribution may be too old for libraries of C, Rust and Go.
 - `lidra export` works where glibc is. On Alpine it says `lidra export does not work on a Linux with musl yet, such as Alpine. It does on one with glibc.` and writes nothing.
@@ -93,7 +93,7 @@ A Lidra program on Windows is an ordinary `.exe`. It needs no Visual Studio, no 
 | --- | --- | --- |
 | Tasks | The system's threads | The same calls, from a small library that is built in |
 | The page, and serving | Sockets | Winsock |
-| `Network` | libcurl | WinHTTP, whose updates come with Windows |
+| `system.Network` | libcurl | WinHTTP, whose updates come with Windows |
 | Other programs and helpers | Started and ended as a group | The same with a job object, so that no helper is left behind |
 | What a program is started with | Words | One line of text, which Lidra quotes so that each word arrives as given. Words that a `.bat` or `.cmd` file could not get safely are refused |
 | Ctrl-C, closing the window | Signals | Console events, with the same result |

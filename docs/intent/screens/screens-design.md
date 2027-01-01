@@ -125,7 +125,7 @@ draft only when something else, such as a button, uses the text.
 
 ## Running
 
-`Screen` is an access given to `main`. `screen.run(Front)` takes the view of the
+`system.Screen` is an access given to `main`. `screen.run(Front)` takes the view of the
 whole app, `start` and `save` as `terminal.run` does, and `jobs` and `work`. It
 ends when the window closes.
 
@@ -162,7 +162,7 @@ test needs_words: doing [Press("Add")] shows ["Type what there is to do first."]
 `Press(label)`, `Type(into:, text:)`, `Enter(label)` or `Back`, lets every job
 finish or wait for longer than a minute of mock time, and passes when each line
 is on the screen. Steps reach a view's memory
-through labels. `Screen.mock(steps:)` does so in a
+through labels. `system.Screen.mock(steps:)` does so in a
 `test { }`. Logic worth its own test goes in a function that the action calls.
 
 ## Phases

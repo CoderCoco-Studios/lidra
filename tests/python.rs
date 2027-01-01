@@ -266,7 +266,7 @@ fn program(names: &str, says: &str, code: &str) -> Folder {
 }
 
 fn main_of(code: &str) -> String {
-    format!("fn main(terminal: Terminal) fails PythonError {{\n{code}}}\n")
+    format!("fn run(terminal: system.Terminal) fails PythonError {{\n{code}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    PythonError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn prints(names: &str, code: &str) -> String {
@@ -291,7 +291,7 @@ fn a_program_calls_a_function_of_a_file() {
 // @spec PKG-003, PY-010
 #[test]
 fn all_libraries_share_one_python() {
-    let folder = program("pid", "", "import getpid from python \"os\"\n\nfn main(terminal: Terminal) fails PythonError {\n  const same = try pid() == getpid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("pid", "", "import getpid from python \"os\"\n\nfn run(terminal: system.Terminal) fails PythonError {\n  const same = try pid() == getpid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    PythonError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""));
 }
@@ -667,7 +667,7 @@ fn only_a_program_with_python_keeps_lists_where_others_can_see_them() {
         let folder = Folder::new();
         folder.write("project.lid", "project Try\n  needs python 3.10\n");
         folder.write("sums.py", "def one(all: list[float]) -> int:\n    return len(all)\n");
-        folder.write("try.lid", format!("{START}{import}\nfn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError{} {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n{call}  terminal.print(\"{{all.count}}\")\n  terminal.print(seen)\n}}\n", if call.is_empty() { "" } else { ", PythonError" }));
+        folder.write("try.lid", format!("{START}{import}\nfn main(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError{} {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n{call}  terminal.print(\"{{all.count}}\")\n  terminal.print(seen)\n}}\n", if call.is_empty() { "" } else { ", PythonError" }));
         let ran = folder.lidra(&["run", "try.lid"]);
         assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{}", ran.out);
         assert!(ran.out.contains("20000\n") && ran.out.contains("[stack]"), "{}", ran.out);
@@ -710,7 +710,7 @@ fn what_others_came_from_is_closed_after_them() {
 #[test]
 fn an_exception_is_an_error_with_its_parts() {
     let code = "\
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match refuse(\"broken\") {
     PythonError(library, name, said, trace) => {
       terminal.print(\"{library} {name}: {said}\")
@@ -734,7 +734,7 @@ fn an_error_line_takes_the_classes_that_come_from_its_class_too() {
     let code = "\
 error BadInput \"bad input\"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match refuse(\"broken\") {
     BadInput => terminal.print(\"bad input\")
     PythonError(said) => terminal.print(said)
@@ -772,7 +772,7 @@ fn an_error_in_a_given_function_ends_the_call_with_it() {
     let code = "\
 error Stop(at: Text) \"stopped at {at}\"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match each(words: [\"a\", \"b\"], change: fn(word) { if word == \"b\" { fail Stop(at: word) } else { word } }) {
     Stop(at) => terminal.print(\"stopped at {at}\")
     PythonError(said) => terminal.print(said)
@@ -806,12 +806,18 @@ fn calls_run_one_at_a_time_unless_the_import_or_the_function_says_more() {
 #[test]
 fn a_crash_gives_an_error_and_the_next_call_a_fresh_python() {
     let code = "\
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   match crash() {
     PythonError(said) => terminal.print(said)
     number => terminal.print(\"{number}\")
   }
   terminal.print(try loud(\"still\"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let ran = program("crash, loud", "", code).lidra(&["run", "try.lid"]);

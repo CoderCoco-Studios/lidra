@@ -9,7 +9,7 @@ const APP: &str = "app Try on page, phone \"Try something.\"
 
 view Front(now: Try) { Words(\"{now.total}\") }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 const NAMED: &str = "  app \"com.example.try\" 1.0.0\n    name \"Try\"\n";
 const HERE: &str = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "mac" } else { "linux" };

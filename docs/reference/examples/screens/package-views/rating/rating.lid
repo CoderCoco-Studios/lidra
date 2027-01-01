@@ -17,6 +17,6 @@ view Front(rating: Rating) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [rates(label: "Your stars", stars: 4)] shows ["You gave 4"]

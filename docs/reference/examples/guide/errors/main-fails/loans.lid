@@ -9,7 +9,13 @@ fn read_days(line: Text) -> Int fails BadLine {
   }
 }
 
-fn main(terminal: Terminal, settings: Settings) fails BadLine {
+fn run(terminal: system.Terminal, settings: system.Settings) fails BadLine {
   const days = try read_days(settings.words.first() else "none")
   terminal.print("{days} days")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

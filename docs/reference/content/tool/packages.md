@@ -179,8 +179,14 @@ fn address(title: Text) -> Text fails JSError {
 }
 test address("Green Tea") == "/posts/Green-Tea"
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try address("Green Tea"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

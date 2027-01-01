@@ -9,4 +9,4 @@ fn said(payment: Payment) -> Text {
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(said(Cash)) }
+fn main(terminal: system.Terminal) { terminal.print(said(Cash)) }

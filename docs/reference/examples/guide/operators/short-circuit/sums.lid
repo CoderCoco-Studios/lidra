@@ -1,6 +1,6 @@
 module Sums "Show how Lidra works out a line."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const count = settings.words.count
   const few = count != 0 and 10 / count > 2
   const share = if count == 0 { 0 } else { 10 / count }

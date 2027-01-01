@@ -140,7 +140,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   terminal.print(\"before\")
   screen.run(Front)
   terminal.print(\"after\")
@@ -196,7 +196,7 @@ view Front(it: Try) {
   Button(label: \"Few\", press: few())
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ");
     let t = Terminal::new(&folder, 40, 12);
     t.runs("echo here; ./try");
@@ -393,7 +393,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec TERM-030, TERM-032
@@ -513,7 +513,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(
     Front,
     jobs: fn(now) { [1, 2].filter(fn(job) { now.count == 1 and job == 1 }) },
@@ -564,7 +564,7 @@ view Front(it: Try) {
     for at in 1 to 30 keyed at { Words(\"row {at}\") }
   }
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ",
     );
     let t = Terminal::new(&folder, 50, 16);
@@ -611,11 +611,11 @@ fn main(screen: Screen) { screen.run(Front) }
 // @spec PICK-002, PICK-006
 #[test]
 fn tabs_choices_days_and_secrets_work_in_a_terminal() {
-    let folder = Folder::with("task.lid", include_str!("pickers/task.lid").replace(" on page, terminal, window", " on terminal").replace("fn main(screen: Screen) { screen.run(Front) }", "view Whole(app_now: Task) {
+    let folder = Folder::with("task.lid", include_str!("pickers/task.lid").replace(" on page, terminal, window", " on terminal").replace("fn main(screen: system.Screen) { screen.run(Front) }", "view Whole(app_now: Task) {
   Page(title: \"Task\") { Front(app_now) }
 }
 
-fn main(screen: Screen) { screen.run(Whole) }"));
+fn main(screen: system.Screen) { screen.run(Whole) }"));
     folder.write("red.png", include_bytes!("page/red.png"));
     let done = folder.lidra(&["build", "task.lid"]);
     assert_eq!(done.code, 0, "{}{}", done.out, done.err);

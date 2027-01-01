@@ -47,7 +47,7 @@ fn corners_and_edges() {
     }}
   }}
 }}
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 "
         ),
         "
@@ -122,7 +122,7 @@ view Front(it: Try) {{
     Popup(shows: Words(\"up here\", look: [Height(120)]), open: it.open == \"low\", close: show(\"\"), align: Stretch) {{ Button(label: \"Lowest of them all here\", press: flip(\"low\")) }}
   }}
 }}
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 "
         ),
         "
@@ -229,7 +229,7 @@ fn a_menus_list_has_a_look() {
     }}
   }}
 }}
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 "
         ),
         "

@@ -23,7 +23,7 @@ test told_when_unsent {
   deliver(courier, order: sample) == "The receipt could not be sent: no network"
 }
 
-fn main(terminal: Terminal, net: Network) {
+fn main(terminal: system.Terminal, net: system.Network) {
   const courier = by_email(net.only("mail.example.com"))
   terminal.print(deliver(courier, order: sample))
 }

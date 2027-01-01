@@ -3,11 +3,11 @@ module Notes "Keep short notes in one folder, and never touch anything else."
 
 error NoNote(name: Text) "There is no note called {name}."
 
-fn save(files: Files, name: Text, text: Text) fails FileError {
+fn save(files: system.Files, name: Text, text: Text) fails FileError {
   try files.write_text(name: "{name}.txt", text)
 }
 
-fn load(files: Files, name: Text) -> Text fails NoNote, FileError {
+fn load(files: system.Files, name: Text) -> Text fails NoNote, FileError {
   match files.read_text("{name}.txt") {
     text => text
     NoSuchFile => fail NoNote(name)
@@ -15,12 +15,12 @@ fn load(files: Files, name: Text) -> Text fails NoNote, FileError {
   }
 }
 test {
-  const files = Files.mock(["milk.txt": "Buy milk"])
+  const files = system.Files.mock(["milk.txt": "Buy milk"])
   load(files, name: "milk") == "Buy milk"
 }
-test load(files: Files.mock([:]), name: "eggs") fails NoNote("eggs")
+test load(files: system.Files.mock([:]), name: "eggs") fails NoNote("eggs")
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails NoNote, FileError
 {
   const notes = files.inside("notes")
@@ -31,8 +31,14 @@ fn main(terminal: Terminal, files: Files, settings: Settings)
   }
 }
 
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    NoNote | FileError as problem => system.exit(1, saying: problem.message)
+  }
+}
+
 test stays_inside {
-  const files = Files.mock(["secret.txt": "1234", "notes/milk.txt": "Buy milk"])
+  const files = system.Files.mock(["secret.txt": "1234", "notes/milk.txt": "Buy milk"])
   const notes = files.inside("notes")
   match notes.read_text("../secret.txt") {
     _ => false

@@ -1,20 +1,20 @@
 module Chance "Show what Random and Dice give."
 
-fn winner(random: Random, names: List<Text>) -> Text {
+fn winner(random: system.Random, names: List<Text>) -> Text {
   random.pick(from: names) else "nobody"
 }
-test winner(random: Random.mock(), names: []) == "nobody"
+test winner(random: system.Random.mock(), names: []) == "nobody"
 test {
   const names = ["Ann", "Bo", "Cy"]
-  winner(random: Random.mock(seed: 7), names) == winner(
-    random: Random.mock(seed: 7),
+  winner(random: system.Random.mock(seed: 7), names) == winner(
+    random: system.Random.mock(seed: 7),
     names,
   )
 }
-test Random.mock().whole(1 to 6).within(low: 1, high: 6) == Random.mock()
+test system.Random.mock().whole(1 to 6).within(low: 1, high: 6) == system.Random.mock()
   .whole(1 to 6)
-test Random.mock().shuffled([1, 2, 3]).sorted() == [1, 2, 3]
-test Random.mock().bytes(16).count == 16
+test system.Random.mock().shuffled([1, 2, 3]).sorted() == [1, 2, 3]
+test system.Random.mock().bytes(16).count == 16
 
 fn rolls(dice: Dice, count: Int) -> List<Int> {
   var left = dice
@@ -31,7 +31,7 @@ test rolls(dice: Dice(seed: 7), count: 5) == rolls(
   count: 5,
 )
 
-fn main(terminal: Terminal, random: Random) {
+fn main(terminal: system.Terminal, random: system.Random) {
   const roll = random.whole(1 to 6)
   if roll >= 1 and roll <= 6 { terminal.print("A roll from 1 to 6.") }
   terminal.print("{random.bytes(16).count} bytes")

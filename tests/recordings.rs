@@ -64,14 +64,14 @@ type Balance { amount: Int }
 
 const bank = "https://bank.example.com"
 
-fn balance(net: Network, key: Text) -> Int fails NetworkError, NotText, BadJson {
+fn balance(net: system.Network, key: Text) -> Int fails NetworkError, NotText, BadJson {
   const asked = Request.to(address: "{bank}/balance?of=ann", headers: ["x-key": key, "Authorization": "Bearer {key}"])
   const answer = try net.ask(asked)
   const read: Balance = try Json.read(answer.body.to_text())
   read.amount
 }
 
-fn pay(net: Network, amount: Int) -> Int fails NetworkError {
+fn pay(net: system.Network, amount: Int) -> Int fails NetworkError {
   const asked = Request.to(address: "{bank}/payments", method: "POST", body: Json.write(Balance(amount)).bytes)
   const answer = try net.ask(asked)
   answer.status
@@ -88,7 +88,7 @@ fn bank(real: &Real, tests: &str) -> Folder {
 
 const ONE: &str = r#"test tells_truth {
   const real = Recording(name: "bank", at: "THERE")
-  const net = Network.mock(services: [real])
+  const net = system.Network.mock(services: [real])
   balance(net, key: "k") == 10
 }
 "#;
@@ -136,7 +136,7 @@ fn a_recording_answers_in_the_order_it_was_told() {
     let folder = bank(
         &real,
         r#"test tells_truth {
-  const net = Network.mock(services: [Recording(name: "bank", at: "THERE")])
+  const net = system.Network.mock(services: [Recording(name: "bank", at: "THERE")])
   balance(net, key: "k") == 10
   pay(net, amount: 3) == 200
   balance(net, key: "k") == 12
@@ -183,7 +183,7 @@ fn bytes_that_are_no_text_are_kept_too() {
     let folder = bank(
         &real,
         r#"test tells_truth {
-  const net = Network.mock(services: [Recording(name: "bank", at: "THERE")])
+  const net = system.Network.mock(services: [Recording(name: "bank", at: "THERE")])
   const answer = net.ask(Request.to(address: "THERE/photo", method: "PUT", body: Bytes.from_hex("ff00")))
   answer.status == 201
   answer.body.to_hex() == "00ff07"
@@ -206,8 +206,8 @@ fn a_slow_real_service_is_waited_for() {
     let folder = bank(
         &real,
         r#"test tells_truth {
-  const net = Network.mock(services: [Recording(name: "bank", at: "THERE")])
-  const found = Clock.mock().within(limit: 10.seconds, do: fn() { try balance(net, key: "k") })
+  const net = system.Network.mock(services: [Recording(name: "bank", at: "THERE")])
+  const found = system.Clock.mock().within(limit: 10.seconds, do: fn() { try balance(net, key: "k") })
   found == 10
 }
 "#,
@@ -258,12 +258,12 @@ const LIKE: &str = r#"mock Bank at "THERE" like "bank" {
 }
 
 test tells_truth {
-  const net = Network.mock(services: [Bank()])
+  const net = system.Network.mock(services: [Bank()])
   balance(net, key: "k") == 0
 }
 
 test tells_truth {
-  const net = Network.mock(services: [Recording(name: "bank", at: "THERE")])
+  const net = system.Network.mock(services: [Recording(name: "bank", at: "THERE")])
   balance(net, key: "k") == 10
   pay(net, amount: 2) == 201
 }
@@ -310,7 +310,7 @@ mock Bank at "https://bank.example.com" {
   action answer(_: Request) -> Answer { Answer.text("\{\"amount\":5\}") }
 }
 
-test fn mocked() -> Network { Network.mock(services: [Bank()]) }
+test fn mocked() -> system.Network { system.Network.mock(services: [Bank()]) }
 
 test tells_truth {
   swap pay with fn(_, _) { 200 } "Nobody pays here."
@@ -318,7 +318,7 @@ test tells_truth {
 }
 
 test tells_truth {
-  balance(net: Network.mock(answers: ["https://bank.example.com/balance?of=ann": "\{\"amount\":7\}"]), key: "k") == 7
+  balance(net: system.Network.mock(answers: ["https://bank.example.com/balance?of=ann": "\{\"amount\":7\}"]), key: "k") == 7
 }
 "#,
     );

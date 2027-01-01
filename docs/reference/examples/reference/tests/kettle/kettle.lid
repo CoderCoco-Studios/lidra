@@ -13,7 +13,7 @@ const maker_address = "https://maker.example.com"
 
 fn price_today(count: Int) -> Decimal { 24.5 * count }
 
-fn send(net: Network, clock: Clock, order: Order) fails NoAnswer
+fn send(net: system.Network, clock: system.Clock, order: Order) fails NoAnswer
   keeps once, says_so
 {
   const body = Json.write(order).bytes
@@ -28,7 +28,13 @@ fn send(net: Network, clock: Clock, order: Order) fails NoAnswer
   }
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock) fails NoAnswer {
+fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock) fails NoAnswer {
   try send(net, clock, order: Order(id: "A-1", count: 1))
   terminal.print("Ordered for {price_today(1)}.")
+}
+
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) exits 1 {
+  match run(terminal, net, clock) {
+    NoAnswer as problem => system.exit(1, saying: problem.message)
+  }
 }

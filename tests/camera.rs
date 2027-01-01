@@ -47,7 +47,7 @@ view Front(app_now: Try) {{
   }}
 }}
 
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 {rest}"));
     folder.write("project.lid", "project Try\n  lidra \"codercoco-studios/camera\" 1.0.0 from \"camera\"\n");
     fs::create_dir(folder.0.join("camera")).unwrap();
@@ -181,7 +181,7 @@ fn it_says_why_it_cannot_show() {
 // @spec BRING-040
 #[test]
 fn lidra_itself_has_none() {
-    let lone = Folder::with("try.lid", "app Try \"Try something.\"\n  state count: Int = 1\n\nview Front(app_now: Try) { Words(\"{app_now.count}\") }\n\nfn main(screen: Screen, camera: Camera) { screen.run(Front) }\n");
+    let lone = Folder::with("try.lid", "app Try \"Try something.\"\n  state count: Int = 1\n\nview Front(app_now: Try) { Words(\"{app_now.count}\") }\n\nfn main(screen: system.Screen, camera: Camera) { screen.run(Front) }\n");
     let ran = lone.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
     assert!(ran.err.contains("Camera"), "{}", ran.err);

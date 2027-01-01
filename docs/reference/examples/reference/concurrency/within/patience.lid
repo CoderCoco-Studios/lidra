@@ -1,6 +1,6 @@
 module Patience "Show work that is given a time limit."
 
-fn answer(clock: Clock, takes: Duration) -> Text {
+fn answer(clock: system.Clock, takes: Duration) -> Text {
   const work = fn() {
     clock.wait(takes)
     "done"
@@ -11,5 +11,5 @@ fn answer(clock: Clock, takes: Duration) -> Text {
   }
 }
 
-test answer(clock: Clock.mock(), takes: 200.milliseconds) == "done"
-test answer(clock: Clock.mock(), takes: 5.seconds) == "gave up"
+test answer(clock: system.Clock.mock(), takes: 200.milliseconds) == "done"
+test answer(clock: system.Clock.mock(), takes: 5.seconds) == "gave up"

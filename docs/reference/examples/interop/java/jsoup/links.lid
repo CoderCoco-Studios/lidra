@@ -10,11 +10,17 @@ fn first_link(page: Text, base: Text) -> Text fails JavaError {
   "{try plain.title()}: {address}"
 }
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print(
     try first_link(
       page: "<title>Tea</title><a href='/green'>Green</a>",
       base: "https://tea.example",
     ),
   )
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }

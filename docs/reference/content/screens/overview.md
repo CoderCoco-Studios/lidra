@@ -39,7 +39,7 @@ view Front(counter: Counter) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("More")] shows ["Count: 1"]
 test not_below_zero: doing [Press("Less")] shows ["It is already zero."]
@@ -85,7 +85,7 @@ The `app` line names the app and says what it is for. Its `state` lines become t
 
 A view is a function of the state. `Front` takes the whole app as `counter: Counter` and lists what the screen holds: a `Page` with a `Column`, a `Readout` and two `Button`s. `Page`, `Column`, `Readout` and `Button` are [elements](elements.md), views that the standard library declares.
 
-`Screen` is an access, called a capability elsewhere: `main` asks for it in its parameters, and only code that is handed a `Screen` can show one. [Access](../guide/access.md) explains the idea.
+`system.Screen` is an access, called a capability elsewhere: `main` asks for it in its parameters, and only code that is handed a `system.Screen` can show one. [Access](../guide/access.md) explains the idea.
 
 ## One step, all or nothing
 
@@ -113,7 +113,7 @@ These rows are what `drawn` gives for a mock screen after that press. The same f
 
 ```lidra
 test {
-  const screen = Screen.mock(steps: [Press("Less")])
+  const screen = system.Screen.mock(steps: [Press("Less")])
   screen.run(Front)
   screen.drawn(columns: 40, rows: 8) == [
     "  Counter",
@@ -184,7 +184,7 @@ An app that names no place opens in a window of its own where the computer has a
 
 ### What a place cannot show
 
-Not every place can show everything. `lidra check` compares the elements and looks your views use with what each place has, and prints the result for every program whose `main` asks for a `Screen`:
+Not every place can show everything. `lidra check` compares the elements and looks your views use with what each place has, and prints the result for every program whose `main` asks for a `system.Screen`:
 
 ```console
 $ lidra check media.lid
@@ -213,7 +213,7 @@ If the app line lists a place that lacks substance the app uses, `check` refuses
 | `jobs` | `fn(App) -> List<Job>` | The slow work that should be going on for this state. See [Slow work](slow-work.md) |
 | `work` | `fn(Job) -> Action` | Does one job. Given together with `jobs` |
 | `theme` | `Theme` | The app's colors and width breaks. See [Looks](looks.md#themes) |
-| `net` | `Network` | Lets elements fetch pictures and films named with `At(address)` |
+| `net` | `system.Network` | Lets elements fetch pictures and films named with `At(address)` |
 | `opened` | `fn(Text) -> Action` | Turns an address that leads into the app into an action |
 | `record` | `fn(Did)` | Called for each action of a step that worked, with its name and values |
 
@@ -243,7 +243,7 @@ view Front(album: Album) {
   }
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(
     Front,
     opened: visit,

@@ -117,8 +117,8 @@ When you build the page, such an import becomes a small piece of JavaScript, `br
 
 | | With `access Browser` |
 | --- | --- |
-| Where it works | Wherever a browser draws your `Screen`: a built page, and `lidra run` with the [`page` place](browser.md) |
-| Without a `Screen` | Refused |
+| Where it works | Wherever a browser draws your `system.Screen`: a built page, and `lidra run` with the [`page` place](browser.md) |
+| Without a `system.Screen` | Refused |
 | In a terminal | The call gives a `JSError` |
 | In a `.wasm` file | Not possible |
 | What stays on the page | Is held, such as an element, and calls can be made on it |

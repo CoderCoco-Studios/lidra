@@ -68,7 +68,7 @@ fn holds_all(answer: &str, parts: &[&str]) {
 // The tool
 
 const FAILS: &str = "module Bad \"Try something.\"\n\nfn a() -> Int { b }\n";
-const TALKS: &str = "module Talk \"Try something.\"\n\nfn main(terminal: Terminal, settings: Settings) {\n  for line in terminal.lines() { terminal.print(\"heard {line}\") }\n  for word in settings.words { terminal.print(\"word {word}\") }\n  terminal.complain(\"done\")\n}\n";
+const TALKS: &str = "module Talk \"Try something.\"\n\nfn main(terminal: system.Terminal, settings: system.Settings) {\n  for line in terminal.lines() { terminal.print(\"heard {line}\") }\n  for word in settings.words { terminal.print(\"word {word}\") }\n  terminal.complain(\"done\")\n}\n";
 
 // @spec AGENT-001, AGENT-002, AGENT-008, AGENT-040
 #[test]
@@ -117,8 +117,8 @@ fn the_tool_gives_what_its_commands_print() {
 #[test]
 fn the_tool_runs_a_program() {
     let folder = Folder::with("talk.lid", TALKS);
-    folder.write("forever.lid", "module Forever \"Try something.\"\n\nfn main(terminal: Terminal) {\n  terminal.print(\"started\")\n  var n = 0\n  while true { n = 1 - n }\n}\n");
-    folder.write("fails.lid", "module Fails \"Try something.\"\n\nerror Broken \"It broke.\"\n\nfn main(terminal: Terminal) fails Broken {\n  terminal.print(\"before\")\n  fail Broken\n}\n");
+    folder.write("forever.lid", "module Forever \"Try something.\"\n\nfn main(terminal: system.Terminal) {\n  terminal.print(\"started\")\n  var n = 0\n  while true { n = 1 - n }\n}\n");
+    folder.write("fails.lid", "module Fails \"Try something.\"\n\nerror Broken \"It broke.\"\n\nfn run(terminal: system.Terminal) fails Broken {\n  terminal.print(\"before\")\n  fail Broken\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    Broken as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let mut client = Client::tool(&folder);
     let ran = client.call("run", r#""file":"talk.lid","words":["x y","--z"],"input":"one\ntwo\n""#);
     holds_all(&ran, &[r#"{"type":"text","text":"heard one\nheard two\nword x y\nword --z"}"#, r#""Standard error:\ndone""#, r#""Exit code 0""#, r#""isError":false"#]);
@@ -266,7 +266,7 @@ fn show(shopping: Shopping) -> Text {
   "On it: {all}"
 }
 
-fn main(agents: Agents, terminal: Terminal) {
+fn main(agents: system.Agents, terminal: system.Terminal) {
   agents.run(
     tools: [
       Tool(do: add, why: "Put a thing on the list."),
@@ -400,7 +400,7 @@ fn a_program_speaks_both_kinds_of_the_protocol() {
 // @spec AGENT-020, AGENT-030
 #[test]
 fn a_program_without_an_app_offers_tools() {
-    let code = "module Notes \"Find things.\"\n\ntype Tree { name: Text  under: List<Tree> }\n\nfn grown(name: Text, extra: Json) -> Tree { Tree(name, under: [Tree(name: Json.write(extra), under: [])]) }\n\nfn main(agents: Agents) {\n  const known = \"milk\"\n  agents.serve(tools: [\n    Tool(do: grown, why: \"Grow.\"),\n    Tool(do: fn(word: Text) { word == known }, name: \"knows\", why: \"Look a word up.\"),\n  ])\n}\n";
+    let code = "module Notes \"Find things.\"\n\ntype Tree { name: Text  under: List<Tree> }\n\nfn grown(name: Text, extra: Json) -> Tree { Tree(name, under: [Tree(name: Json.write(extra), under: [])]) }\n\nfn main(agents: system.Agents) {\n  const known = \"milk\"\n  agents.serve(tools: [\n    Tool(do: grown, why: \"Grow.\"),\n    Tool(do: fn(word: Text) { word == known }, name: \"knows\", why: \"Look a word up.\"),\n  ])\n}\n";
     let folder = Folder::with("notes.lid", code.replace("name: Text  under", "name: Text\n  under"));
     let mut client = Client::of(folder.command().args(["run", "notes.lid"]));
     holds_all(&client.ask("tools/list", ""), &[r##""outputSchema":{"$ref":"#/$defs/Tree","$defs":{"Tree":{"type":"object""##, r#""extra":{}"#]);
@@ -413,19 +413,19 @@ fn a_program_without_an_app_offers_tools() {
 #[test]
 fn tools_are_checked() {
     let wrong = |list: &str, line: &str| {
-        let code = format!("{}\nfn main(agents: Agents, files: Files) {{\n  files.inside(\".\")\n  agents.run(tools: [{list}], show)\n}}\n", SHOPPING.split("\nfn main").next().unwrap());
+        let code = format!("{}\nfn main(agents: system.Agents, files: system.Files) {{\n  files.inside(\".\")\n  agents.run(tools: [{list}], show)\n}}\n", SHOPPING.split("\nfn main").next().unwrap());
         let found = whole_file_problems(&code);
         assert!(found.contains(line), "no {line:?} in:\n{found}");
     };
     wrong("Tool(do: fn(n: Int) { n }, why: \"Try.\")", "a tool made on the spot needs a name, such as name: \"search\"");
     wrong("Tool(do: double, why: \"Try.\"), Tool(do: unlucky, name: \"double\", why: \"Try.\")", "two tools are called double");
     wrong("Tool(do: fn(n: Int) { n }, name: \"to do\", why: \"Try.\")", "a tool's name has only letters, digits, _, - and .");
-    wrong("Tool(do: fn(at: Files) { Some(at) is Some(_) }, name: \"look\", why: \"Try.\")", "an agent sends and gets only data, and a Files is not data. Look at at");
-    wrong("Tool(do: fn(_: Int) { files }, name: \"look\", why: \"Try.\")", "an agent sends and gets only data, and a Files is not data. Look at what look gives");
+    wrong("Tool(do: fn(at: system.Files) { Some(at) is Some(_) }, name: \"look\", why: \"Try.\")", "an agent sends and gets only data, and a system.Files is not data. Look at at");
+    wrong("Tool(do: fn(_: Int) { files }, name: \"look\", why: \"Try.\")", "an agent sends and gets only data, and a system.Files is not data. Look at what look gives");
     wrong("Tool(do: double)", "Tool needs");
     wrong("Tool(do: 5, why: \"Try.\")", "Tool needs a function");
     wrong("double", "tools lists each one as Tool(do: ..., why: \"...\")");
-    let code = format!("{TOP}fn a(n: Int) -> Int {{ n }}\nfn main(agents: Agents) {{ agents.run(tools: [Tool(do: a, why: \"Try.\")], show: fn(x: Int) {{ \"\" }}) }}\n");
+    let code = format!("{TOP}fn a(n: Int) -> Int {{ n }}\nfn main(agents: system.Agents) {{ agents.run(tools: [Tool(do: a, why: \"Try.\")], show: fn(x: Int) {{ \"\" }}) }}\n");
     assert!(whole_file_problems(&code).contains("run needs an app, and this file has a module"), "{}", whole_file_problems(&code));
 }
 
@@ -467,6 +467,6 @@ test asking [
     holds_all(&failed("test asking [double(4)] shows []"), &["asking has 1 call, but shows has 0"]);
     holds_all(&failed("test asking [nothing(4)] shows [\"\"]"), &["nothing here is called nothing"]);
     holds_all(&failed("test asking [double(count: 4)] shows [\"\"]"), &["double has no value called count"]);
-    let folder = Folder::with("try.lid", format!("{TOP}fn a() -> Int {{ 1 }}\nfn main(terminal: Terminal) {{ terminal.print(\"\") }}\ntest asking [a()] shows [\"1\"]\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn a() -> Int {{ 1 }}\nfn main(terminal: system.Terminal) {{ terminal.print(\"\") }}\ntest asking [a()] shows [\"1\"]\n"));
     holds_all(&folder.lidra(&["check", "try.lid"]).err, &["asking needs a main that asks for Agents"]);
 }

@@ -3,4 +3,4 @@ module Shop "Sell tea over a counter."
 
 import receipt from Receipts
 
-fn main(terminal: Terminal) { terminal.print(receipt(250)) }
+fn main(terminal: system.Terminal) { terminal.print(receipt(250)) }

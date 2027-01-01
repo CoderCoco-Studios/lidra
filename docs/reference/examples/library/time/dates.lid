@@ -1,6 +1,6 @@
 module Dates "Show what Date and Duration do."
 
-fn main(terminal: Terminal) fails NotADate {
+fn run(terminal: system.Terminal) fails NotADate {
   const due = Date(year: 2027, month: 1, day: 31)
   terminal.print(due.to_text())
   terminal.print(due.add_days(30).to_text())
@@ -55,4 +55,10 @@ fn main(terminal: Terminal) fails NotADate {
   terminal.print([due, start].sorted()
     .map(fn(date) { date.to_text() })
     .join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotADate as problem => system.exit(1, saying: problem.message)
+  }
 }

@@ -36,7 +36,7 @@ fn summary(cells: List<Int>) -> Summary
 }
 test same_answer: summary([3, 8, 5, 2]) == Summary(sum: 18, top: 8, evens: 2)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const found = summary([3, 8, 5, 2])
   terminal.print("sum {found.sum}, top {found.top}, {found.evens} even")
 }
@@ -103,7 +103,7 @@ A task that is started and left, as with Go's `go` statement, hides its errors a
 A function that waits for the network or the clock is written and called like every other function. Two requests go out at once like this:
 
 ```lidra
-fn load(net: Network, id: Int) -> Page fails NetworkError
+fn load(net: system.Network, id: Int) -> Page fails NetworkError
   keeps first_error
 {
   together {
@@ -177,7 +177,7 @@ A task can be stopped at each turn of a loop, at each call, and whenever it wait
 Nothing in Lidra gives up by itself. A limit on time is written out, with a function of the clock:
 
 ```lidra
-fn load_soon(net: Network, clock: Clock, id: Int) -> Page
+fn load_soon(net: system.Network, clock: system.Clock, id: Int) -> Page
   fails NetworkError, TooSlow
   keeps never_stuck
 {
@@ -187,11 +187,11 @@ fn load_soon(net: Network, clock: Clock, id: Int) -> Page
   )
 }
 test never_stuck {
-  const net = Network.mock(
+  const net = system.Network.mock(
     ["https://shop.example/customers/7": "Ann"],
     never_answers: ["https://shop.example/orders/7"],
   )
-  const clock = Clock.mock()
+  const clock = system.Clock.mock()
   match load_soon(net, clock, id: 7) {
     _ => false
     NetworkError => false
@@ -209,7 +209,7 @@ The test needs no real waiting. A mock clock moves only when no task can go on w
 | Thing | Shared between tasks | Notes |
 | --- | --- | --- |
 | Data | Freely | It never changes |
-| An access, such as a `Terminal` or `Files` | Yes | Each call is done whole, but the order of calls from different tasks can differ from run to run, so one task should own it |
+| An access, such as a `system.Terminal` or `system.Files` | Yes | Each call is done whole, but the order of calls from different tasks can differ from run to run, so one task should own it |
 | A `Queue` | Yes | For handing data from one task to another |
 | A `Locked` value | Yes | For the rare data that several tasks must change |
 | A `var` of the surrounding function | No | A task sees its value from when the block began |
@@ -268,7 +268,7 @@ Two mistakes with queues are bugs, found while the program runs:
 - **Everyone waiting.** If every task of the program is waiting on a queue, none can ever go on. The program stops and names the lines they wait on:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const lines: Queue<Text> = Queue(limit: 1)
   for line in lines { terminal.print(line) }
 }

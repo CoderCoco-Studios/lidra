@@ -8,4 +8,4 @@ fn label(count: Int) -> Text
 }
 test label(0) == "0 items"
 
-fn main(terminal: Terminal) { terminal.print(label(3)) }
+fn main(terminal: system.Terminal) { terminal.print(label(3)) }

@@ -11,7 +11,7 @@ fn reply(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(reply("help"))
   terminal.print(reply("add buy tea"))
   terminal.print(reply("move buy tea to tomorrow to see"))

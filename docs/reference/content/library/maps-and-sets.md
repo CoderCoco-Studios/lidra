@@ -43,7 +43,7 @@ The key can be any type that `==` works on, which Lidra calls `Equal`: numbers o
 ```lidra
 module Stock "Keep the count of each thing on a shelf."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stock = ["tea": 5, "milk": 2]
   stock["jam"] = 1
   stock["tea"] = (stock["tea"] else 0) + 4
@@ -136,7 +136,7 @@ fn counts(text: Text) -> Map<Text, Int> {
 }
 test counts("The cat. the dog") == ["the": 2, "cat": 1, "dog": 1]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const found = counts("the quick fox and the slow fox and the hen")
   const most = found.entries()
     .sorted_by(
@@ -371,7 +371,7 @@ fn names(set: Set<Text>) -> Text {
 }
 test names(Set(["Ann", "Bo", "Ann"])) == "Ann, Bo"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invited = Set(["Ann", "Bo", "Mira", "Tom"])
   var came: Set<Text> = Set([])
   for name in ["Mira", "Ann", "Zoe", "Ann"] { came = came.add(name) }

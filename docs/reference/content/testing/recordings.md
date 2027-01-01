@@ -35,7 +35,7 @@ type Payment {
 
 const bank = "http://127.0.0.1:8765"
 
-fn balance(net: Network, key: Text) -> Int fails NetworkError, NotText, BadJson
+fn balance(net: system.Network, key: Text) -> Int fails NetworkError, NotText, BadJson
   keeps tells_truth
 {
   const asked = Request.to(
@@ -47,7 +47,7 @@ fn balance(net: Network, key: Text) -> Int fails NetworkError, NotText, BadJson
   read.amount
 }
 
-fn pay(net: Network, amount: Int) -> Int fails NetworkError {
+fn pay(net: system.Network, amount: Int) -> Int fails NetworkError {
   const asked = Request.to(
     address: "{bank}/payments",
     method: "POST",
@@ -57,11 +57,17 @@ fn pay(net: Network, amount: Int) -> Int fails NetworkError {
   answer.status
 }
 
-fn main(terminal: Terminal, net: Network, settings: Settings)
+fn run(terminal: system.Terminal, net: system.Network, settings: system.Settings)
   fails NetworkError, NotText, BadJson
 {
   const key = settings.variable("BANK_KEY") else ""
   terminal.print("{try balance(net, key)}")
+}
+
+fn main(terminal: system.Terminal, net: system.Network, settings: system.Settings) exits 1 {
+  match run(terminal, net, settings) {
+    NetworkError | NotText | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -77,7 +83,7 @@ test tells_truth {
     at: "http://127.0.0.1:8765",
     keys: ["BANK_KEY"],
   )
-  const net = Network.mock(services: [real])
+  const net = system.Network.mock(services: [real])
   balance(net, key: "\{BANK_KEY\}") == 10
   pay(net, amount: 3) == 200
   balance(net, key: "\{BANK_KEY\}") == 7
@@ -254,7 +260,7 @@ type Taken {
 
 test {
   const mock = Bank()
-  const net = Network.mock(services: [mock])
+  const net = system.Network.mock(services: [mock])
   pay(net, amount: 4) == 200
   balance(net, key: "any") == 6
   mock.taken == 4
@@ -331,7 +337,7 @@ const sample = [Line(name: "Tea", cents: 450), Line(name: "Scone", cents: 305)]
 
 test shows_total: receipt(sample) == saved("receipt")
 
-fn main(terminal: Terminal) { terminal.print(receipt(sample)) }
+fn main(terminal: system.Terminal) { terminal.print(receipt(sample)) }
 ```
 
 ### Writing a saved result

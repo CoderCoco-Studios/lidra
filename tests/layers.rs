@@ -15,8 +15,8 @@ fn checked(code: &str) -> String {
 // @spec LAYER-021
 #[test]
 fn check_says_which_layers_can_show_a_program() {
-    let out = checked("view Front(_: Try) { Words(\"Hi\", look: [Blur(2), Fill(Panel)]) }\nfn main(screen: Screen) { screen.run(Front) }\n");
+    let out = checked("view Front(_: Try) { Words(\"Hi\", look: [Blur(2), Fill(Panel)]) }\nfn main(screen: system.Screen) { screen.run(Front) }\n");
     assert!(out.contains("Layers: page yes. terminal yes."), "{out}");
-    let out = checked("fn main(terminal: Terminal) { terminal.print(\"Hi\") }\n");
+    let out = checked("fn main(terminal: system.Terminal) { terminal.print(\"Hi\") }\n");
     assert!(!out.contains("Layers:"), "{out}");
 }

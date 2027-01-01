@@ -1,6 +1,6 @@
 module Probe "Greet."
 
-fn main(terminal: Terminal, other: Terminal) {
+fn main(terminal: system.Terminal, other: system.Terminal) {
   terminal.print("a")
   other.print("b")
 }

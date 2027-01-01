@@ -9,4 +9,4 @@ fn total(items: List<Item>) -> Int
   items.map(cost).sum()
 }
 
-fn main(terminal: Terminal) { terminal.print("{total([])}") }
+fn main(terminal: system.Terminal) { terminal.print("{total([])}") }

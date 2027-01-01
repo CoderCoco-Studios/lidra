@@ -4,7 +4,7 @@ module Shop "Sell tea, and give every customer a receipt."
 import Order, Line, Payment, vat from Orders
 import receipt from Receipts
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = Line(name: "Tea", price: 2.50)
   const order = Order(buyer: "Ann", lines: [tea, tea], payment: Card("4242"))
   terminal.print(receipt(order))

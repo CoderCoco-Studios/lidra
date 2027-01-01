@@ -10,8 +10,14 @@ import basename from js "node:path"
 
 fn name_of(path: Text) -> Text fails JSError { try basename(path) }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try name_of("photos/cat.png"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test short: name_of("photos/cat.png") == "cat.png"
@@ -35,7 +41,7 @@ test short: name_of("photos/cat.png") == "cat.png"
 - **What it may reach** stands under the import: `access Files`, `access Network` or
   `access Programs`. Without one it reaches none of them.
 - **The page and the browser** need `access Browser`: `import confetti from js "canvas-confetti"`, or
-  `from js "browser:navigator"` for what the browser itself has. It runs on the page, and needs a `Screen`.
+  `from js "browser:navigator"` for what the browser itself has. It runs on the page, and needs a `system.Screen`.
 - **An error with a meaning** gets a name of the program's own: `error ENOENT as NoSuchFile`.
 - **A crash** of a library ends the call, not the program. `unsafe "reason"` under a C, Rust or Go import
   gives that up for speed. Do so only when asked to.

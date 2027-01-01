@@ -1,6 +1,6 @@
 module Moments "Show what Time, Zone, LocalTime and ZonedTime do."
 
-fn main(terminal: Terminal, clock: Clock) fails NotATime, NoSuchZone {
+fn run(terminal: system.Terminal, clock: system.Clock) fails NotATime, NoSuchZone {
   const start = try Time.read("2027-01-05T08:30:00Z")
   terminal.print(start.to_text())
   terminal.print((start + 90.minutes).to_text())
@@ -49,4 +49,10 @@ fn main(terminal: Terminal, clock: Clock) fails NotATime, NoSuchZone {
     NoSuchZone(name) => terminal.print("no zone {name}")
   }
   if start < finish { terminal.print("start is earlier") }
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    NotATime | NoSuchZone as problem => system.exit(1, saying: problem.message)
+  }
 }

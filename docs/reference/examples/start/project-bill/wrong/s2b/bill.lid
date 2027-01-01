@@ -43,9 +43,15 @@ fn money(cents: Int) -> Text { (cents / 100).to_text(places: 2) }
 test money(1250) == "12.50"
 test money(5) == "0.05"
 
-fn main(terminal: Terminal) fails NobodyPays, BadAmount {
+fn run(terminal: system.Terminal) fails NobodyPays, BadAmount {
   const total = try read_cents("45.80")
   for share in try split(cents: total, people: 3) {
     terminal.print(money(share))
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays | BadAmount as problem => system.exit(1, saying: problem.message)
   }
 }

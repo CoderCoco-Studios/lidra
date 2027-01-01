@@ -28,4 +28,4 @@ action heard(event: Played) {
   }
 }
 
-fn main(screen: Screen, net: Network) { screen.run(Front, net: net.only("localhost")) }
+fn main(screen: system.Screen, net: system.Network) { screen.run(Front, net: net.only("localhost")) }

@@ -23,7 +23,7 @@ fn is_newer(left: Text, right: Text) -> Bool fails GoError {
   try new.greater_than(old)
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const next = try new_version("2.9.0").inc_minor()
   terminal.print(try next.to_text())
   terminal.print(if try is_newer(left: "2.10.0", right: "2.9.0") {
@@ -31,6 +31,12 @@ fn main(terminal: Terminal) fails GoError {
   } else {
     "not newer"
   })
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test newer: is_newer(left: "2.10.0", right: "2.9.0")
@@ -109,13 +115,19 @@ fn host_of(address: Text) -> Text fails GoError {
   try read.hostname()
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const read = try parse("https://tea.example/green?cup=2")
   terminal.print("{try read.scheme()} {try read.hostname()} {try read.path()}")
   const asked = try read.query()
   const cups = asked["cup"] else []
   terminal.print(cups.join(", "))
   terminal.print((try fields(" green   tea ")).join("+"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -210,7 +222,7 @@ module Shop "Keep count of what is on a shelf."
 
 import new_shelf, Item, joined, split from go "stock.go"
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const shelf = try new_shelf("Teas")
   try shelf.put(Item(name: "Assam", count: 2))
 
@@ -227,6 +239,12 @@ fn main(terminal: Terminal) fails GoError {
   terminal.print(try joined(between: ", ", words: ["a", "b", "c"]))
   const parts = try split("green tea")
   terminal.print("{parts.name} / {parts.rest}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -315,11 +333,17 @@ fn to_jpeg(png: Bytes) -> Bytes fails GoError {
   try encode(m: picture, o: Options(quality: 80))
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const blank = try new_gray(rect(x0: 0, y0: 0, x1: 4, y1: 4))
   const png = try to_png(m: blank.as_image())
   const jpeg = try to_jpeg(png)
   terminal.print("{png.count} bytes of PNG, {jpeg.count} bytes of JPEG")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -368,7 +392,7 @@ import new_shelf, give_up from go "stock.go"
 
 error NothingLeft "nothing is left"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match new_shelf("Teas") {
     NothingLeft => terminal.print("nothing is left")
     GoError(said) => terminal.print(said)
@@ -410,11 +434,17 @@ fn Shelf.find(name: Text) -> Option<Shelf>
 ```
 
 ```lidra
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const shelf = try new_shelf("Teas")
   match try shelf.find("Mint") {
     Some(found) => terminal.print(try found.to_text())
     None => terminal.print("no Mint here")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -453,7 +483,7 @@ fn each_once(guests: List<Guest>) -> List<Guest> fails GoError {
   )
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const guests = [
     Guest(name: "Ann", email: "ann@tea.example"),
     Guest(name: "Bo", email: "bo@tea.example"),
@@ -463,6 +493,12 @@ fn main(terminal: Terminal) fails GoError {
   terminal.print(invited.map(fn(guest) { guest.name }).join(", "))
   terminal.print("{try max([3, 9, 4])}")
   terminal.print((try sorted(["pear", "apple", "fig"])).join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test once: each_once([

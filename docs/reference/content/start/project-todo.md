@@ -51,7 +51,7 @@ view Front(todo: Todo) {
 }
 test Front(Todo()).read() == ["To do", "Nothing to do."]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 The parts:
@@ -60,7 +60,7 @@ The parts:
 - **`type Task`** is a record. Each task has an `id`, which the choice `own_number` explains.
 - **`action add`** is the only code so far that can change the state. Inside an action, state is read and assigned by its bare name. An action can fail, and one that fails changes nothing, whatever it had assigned before it failed.
 - **`view Front(todo: Todo)`** says what the screen shows for a state. It lists elements from the standard library: a `Page` holding a `Column`, which holds `Words`. An `if` shows its lines when the condition holds, and a `for` shows its lines once for each item.
-- **`main`** asks for a `Screen`, the access that shows views, and hands `screen.run` the view of the whole app.
+- **`main`** asks for a `system.Screen`, the access that shows views, and hands `screen.run` the view of the whole app.
 
 Three tests stand beside the code. `test after [actions] condition` runs actions in order from the starting state and checks a condition on the state. `Todo().after(add("  "))` applies one action to a state and gives the new state, or the action's error. `Front(Todo()).read()` gives the lines of a view as a screen reader would say them.
 
@@ -173,7 +173,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test {
-  const screen = Screen.mock(steps: [Press("Add")])
+  const screen = system.Screen.mock(steps: [Press("Add")])
   screen.run(Front)
   screen.drawn(columns: 50, rows: 8) == [
     "  To do",
@@ -188,7 +188,7 @@ test {
 }
 ```
 
-`test doing [steps] shows [lines]` runs `main` with a mock screen, does each step, and passes when every line is on the screen. Steps find an element by its label: `Type(into: "New task", text: "Milk")` types into the field, `Press("Add")` presses the button, `Enter("New task")` presses Enter in the field. The last test uses `Screen.mock` directly and compares `drawn`, the rows of characters. It shows what pressing `Add` on an empty box looks like: nothing is added, and the error's message appears in a notice.
+`test doing [steps] shows [lines]` runs `main` with a mock screen, does each step, and passes when every line is on the screen. Steps find an element by its label: `Type(into: "New task", text: "Milk")` types into the field, `Press("Add")` presses the button, `Enter("New task")` presses Enter in the field. The last test uses `system.Screen.mock` directly and compares `drawn`, the rows of characters. It shows what pressing `Add` on an empty box looks like: nothing is added, and the error's message appears in a notice.
 
 ```console
 $ lidra check todo.lid
@@ -326,7 +326,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
     Type(into: "New task", text: "Eggs"),
@@ -411,7 +411,7 @@ error DiskFull "There is no room to save."
 Add the functions that load and save, and change `main`:
 
 ```lidra
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("todo.json") {
     text => restored(try Json.read(text))
     NoSuchFile => Todo()
@@ -421,20 +421,20 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
 
 fn restored(kept: Kept) -> Todo { Todo(tasks: kept.tasks, made: kept.made) }
 
-fn save(files: Files, todo: Todo) fails FileError {
+fn save(files: system.Files, todo: Todo) fails FileError {
   const kept = Kept(tasks: todo.tasks, made: todo.made)
   try files.write_text(name: "todo.json", text: Json.write(kept))
 }
 test {
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   const task = Task(id: 1, title: "Milk", done: true)
   save(files, todo: Todo(tasks: [task], made: 1))
   load(files).tasks == [task]
   load(files).made == 1
 }
-test load(Files.mock([:])) == Todo()
+test load(system.Files.mock([:])) == Todo()
 
-fn main(screen: Screen, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, files: system.Files) fails FileError, BadJson {
   const here = files.inside(".")
   screen.run(
     Front,
@@ -442,17 +442,23 @@ fn main(screen: Screen, files: Files) fails FileError, BadJson {
     save: fn(todo) { try save(files: here, todo) },
   )
 }
+
+fn main(screen: system.Screen, files: system.Files) exits 1 {
+  match run(screen, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
+}
 ```
 
 `Json.write` turns a record into JSON text, and `Json.read` turns text back into the type the code expects, here `Kept`, failing with `BadJson` if the text does not fit. No field is listed by hand.
 
-`load` handles one error itself: a first run finds no file, and that means an empty list. Other trouble is passed on. `main` asks for `Files`, narrows it to the current folder with `inside`, and hands it to both functions. Two tests under `save` run both with `Files.mock`, a stand-in that keeps files in memory.
+`load` handles one error itself: a first run finds no file, and that means an empty list. Other trouble is passed on. `main` asks for `system.Files`, narrows it to the current folder with `inside`, and hands it to both functions. Two tests under `save` run both with `system.Files.mock`, a stand-in that keeps files in memory.
 
 Saving is part of the step. If `save` fails, the step changes nothing: the screen shows the error and the state it showed before. Nobody ever looks at a list that is not on disk. That is `shown_is_saved`, and the two tests at the end of the file prove it and the choice from step 2:
 
 ```lidra
 test shown_is_saved {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
   ])
@@ -466,7 +472,7 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },
@@ -668,7 +674,7 @@ view TaskRow(task: Task) {
   }
 }
 
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("todo.json") {
     text => restored(try Json.read(text))
     NoSuchFile => Todo()
@@ -678,26 +684,32 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
 
 fn restored(kept: Kept) -> Todo { Todo(tasks: kept.tasks, made: kept.made) }
 
-fn save(files: Files, todo: Todo) fails FileError {
+fn save(files: system.Files, todo: Todo) fails FileError {
   const kept = Kept(tasks: todo.tasks, made: todo.made)
   try files.write_text(name: "todo.json", text: Json.write(kept))
 }
 test {
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   const task = Task(id: 1, title: "Milk", done: true)
   save(files, todo: Todo(tasks: [task], made: 1))
   load(files).tasks == [task]
   load(files).made == 1
 }
-test load(Files.mock([:])) == Todo()
+test load(system.Files.mock([:])) == Todo()
 
-fn main(screen: Screen, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, files: system.Files) fails FileError, BadJson {
   const here = files.inside(".")
   screen.run(
     Front,
     start: try load(here),
     save: fn(todo) { try save(files: here, todo) },
   )
+}
+
+fn main(screen: system.Screen, files: system.Files) exits 1 {
+  match run(screen, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test doing [
@@ -725,7 +737,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test shown_is_saved {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
   ])
@@ -739,7 +751,7 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },
@@ -795,8 +807,8 @@ For an app, `lidra intent` also lists the state and every action: the complete l
 | `view`, elements, `keyed` loops | Steps 1 and 3 | [Views](../screens/views.md), [Elements](../screens/elements.md) |
 | A view's own state, an action that gives back an action | Step 2 | [A view's own state](../screens/view-state.md) |
 | One step, all or nothing | Steps 2 and 4 | [Screens overview](../screens/overview.md#one-step-all-or-nothing) |
-| `test doing ... shows`, `Screen.mock`, `read`, `drawn` | Steps 1 to 4 | [Testing a screen](../screens/testing.md) |
-| `start`, `save`, `Json`, `Files` | Step 4 | [JSON](../library/json.md), [Files](../library/files.md) |
+| `test doing ... shows`, `system.Screen.mock`, `read`, `drawn` | Steps 1 to 4 | [Testing a screen](../screens/testing.md) |
+| `start`, `save`, `Json`, `system.Files` | Step 4 | [JSON](../library/json.md), [Files](../library/files.md) |
 | Places and `on` | Step 5 | [Where a program runs](../platforms/overview.md) |
 
 Things to try next: let a task be renamed in place with a `Field` whose `done` sends a `rename` action, as the example printed by `lidra guide todo_screen` does. Give the screen colors and spacing with [looks](../screens/looks.md). Keep the list in the folder the system gives the app with `files.of_app("Todo")`.

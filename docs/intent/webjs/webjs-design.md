@@ -67,7 +67,7 @@ import share from js "browser:navigator"
 - **A function given to it** is told what happened and gives nothing back, since the page cannot wait for the program.
 - **What needs a press**, such as full screen, works in the job it starts.
 - **It can reach the whole page, the network included**, so the import has to say it.
-- **It works wherever a browser draws the `Screen`**, so with `lidra run` too. Without a `Screen` it is refused, and in a terminal the call gives a `JSError`.
+- **It works wherever a browser draws the `system.Screen`**, so with `lidra run` too. Without a `system.Screen` it is refused, and in a terminal the call gives a `JSError`.
 
 **What draws a part of the screen**, such as a chart or a map, is an `import view`, which gives it a place of its own. What a library with
 `access Browser` changes on Lidra's own elements may be changed back.

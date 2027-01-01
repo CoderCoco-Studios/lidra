@@ -1,11 +1,11 @@
 module Turns "See tasks take turns."
 
-fn slow(clock: Clock, name: Text) -> Text {
+fn slow(clock: system.Clock, name: Text) -> Text {
   clock.wait(300.milliseconds)
   name
 }
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   const start = clock.now()
   together {
     const a = slow(clock, name: "a")

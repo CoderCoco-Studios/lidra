@@ -12,7 +12,7 @@ Design: [linux-design.md](linux-design.md). `[x]` implemented, `[ ]` to do, `[D]
 
 ## Static programs
 
-- [x] **LINUX-010**: A native program built on Linux that uses no `Network`, no window, no native window and no library of C, Rust or Go shall be static, with its C library inside.
+- [x] **LINUX-010**: A native program built on Linux that uses no `system.Network`, no window, no native window and no library of C, Rust or Go shall be static, with its C library inside.
 - [x] **LINUX-011**: A static program shall run on every distribution of its chip, also in a container that holds nothing but what its libraries of JavaScript, Python or Java run in.
 - [x] **LINUX-012**: `lidra run`, `lidra test` and `lidra build` shall decide by the same rule whether a program is static.
 - [x] **LINUX-013**: No program of the speed trial shall run more than 10% slower as a static program than with glibc 2.39.
@@ -20,7 +20,7 @@ Design: [linux-design.md](linux-design.md). `[x]` implemented, `[ ]` to do, `[D]
 
 ## Programs of the system
 
-- [x] **LINUX-020**: Where a native program on Linux uses `Network`, a window or a native window, the tool shall build it for the kind of C library, glibc or musl, that the machine's `/bin/sh` asks for.
+- [x] **LINUX-020**: Where a native program on Linux uses `system.Network`, a window or a native window, the tool shall build it for the kind of C library, glibc or musl, that the machine's `/bin/sh` asks for.
 - [x] **LINUX-021**: Such a program shall start with glibc 2.17 or later where it was built for glibc, and with musl 1.2 or later where it was built for musl.
 - [x] **LINUX-022**: When `lidra build` makes a program of the system on Linux, it shall say which use makes it one, and which C library the program needs.
 

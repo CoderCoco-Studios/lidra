@@ -48,7 +48,7 @@ gives such an answer back, for code that wants to look.
 
 **Lidra borrows the secure part.** Encrypting traffic is the system's work, and
 its updates fix it: WinHTTP on Windows, and libcurl on macOS and Linux, loaded
-when `main` asks for a `Network`. In a trial, a 16 KB program fetched an `https`
+when `main` asks for a `system.Network`. In a trial, a 16 KB program fetched an `https`
 page this way, and loading took 18 ms [R1]. macOS and most Linux systems have
 libcurl. Where it is missing, the program says so, names the package, and ends
 before `main` starts.
@@ -124,7 +124,7 @@ A link that leads outside an `inside` folder is not followed.
 | `file.keep()` | `Writer`, `Editor` | Waits until the disk really has what was written |
 
 ```
-fn set_score(files: Files, player: Int, score: Int) fails NoSuchFile, FileError {
+fn set_score(files: system.Files, player: Int, score: Int) fails NoSuchFile, FileError {
   try with file = files.edit("scores.bin") {
     try file.go_to(player * 4)
     try file.write_bytes(Bytes.from_number(number: score, size: 4, order: Little))
@@ -146,7 +146,7 @@ so a power cut can leave a change half done.
 `random.whole(1 to 6)`, `random.pick(from: list)`, `random.shuffled(list)`,
 `random.bytes(16)`, and `random.id()`, a name nobody else will make. All come from
 the system's secure source, so the same call is right for a game and for a secret key.
-`Random.mock(seed: 1)` gives the same numbers each time.
+`system.Random.mock(seed: 1)` gives the same numbers each time.
 
 An action cannot take an access, so a game that wants chance is given a number by
 the job or function that chooses the action. For many numbers it is given one seed:
@@ -175,11 +175,11 @@ Beside `print` and `run`: `complain(text)` writes to standard error,
 
 | Access | Mock |
 |---|---|
-| `Network` | `Network.mock([address: "text"], never_answers: [...])`, and `by: answer` for a function that answers all other addresses, or `services:` for [mock services](../testing/testing-design.md). Without any they fail. `net.asked()` lists the requests. The messages on a line that stays open are the lines of its text |
-| `Files` | `Files.mock(["a.txt": "hello"])`, with `full: true` for a disk with no room |
-| `Random` | `Random.mock(seed: 1)` |
-| `Programs` | `Programs.mock(["git status": Ran(...)])` |
-| `Settings` | `Settings.mock(words: [...], variables: [...])` |
+| `system.Network` | `system.Network.mock([address: "text"], never_answers: [...])`, and `by: answer` for a function that answers all other addresses, or `services:` for [mock services](../testing/testing-design.md). Without any they fail. `net.asked()` lists the requests. The messages on a line that stays open are the lines of its text |
+| `system.Files` | `system.Files.mock(["a.txt": "hello"])`, with `full: true` for a disk with no room |
+| `system.Random` | `system.Random.mock(seed: 1)` |
+| `system.Programs` | `system.Programs.mock(["git status": Ran(...)])` |
+| `system.Settings` | `system.Settings.mock(words: [...], variables: [...])` |
 
 In a `typing` test every access is a mock and reaches nothing.
 

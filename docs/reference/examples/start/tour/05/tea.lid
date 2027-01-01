@@ -7,7 +7,7 @@ fn label(cups: Int) -> Text {
   "{cups} cups"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 3
   terminal.print("{label(cups)}: {price(cups, each: 2.50)}")
   terminal.print("{label(1)}: {price(cups: 1, each: 2.50)}")

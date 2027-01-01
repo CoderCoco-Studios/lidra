@@ -104,7 +104,7 @@ view TaskRow(task: Task) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [
   Type(into: "New task", text: "Milk"),
@@ -131,7 +131,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
     Type(into: "New task", text: "Eggs"),

@@ -26,10 +26,16 @@ fn safe(lines: List<Text>) -> List<Int> {
   })
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const both = try total(first: "3", second: "4")
   const lenient = safe(["1", "x", "3"]).sum()
   terminal.print("{both} {lenient}")
   const sum = try all(["1", "x", "3"]).sum()
   terminal.print("{sum}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

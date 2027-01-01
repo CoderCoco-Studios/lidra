@@ -112,6 +112,6 @@ test each_named: Front(Rainfall()).read() == [
   "Point at a bar.",
 ]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("March: 80 mm")] shows ["March is picked."]

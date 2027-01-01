@@ -5,7 +5,7 @@ type Courier {
   send: fn(Text) -> Text
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const post = Courier(
     name: "Post",
     send: fn(buyer) { "Posted to {buyer}" },

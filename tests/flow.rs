@@ -128,7 +128,7 @@ fn rejects_a_branch_that_nothing_reaches() {
 // @spec FLOW-019
 #[test]
 fn a_branch_may_do_nothing() {
-    assert_eq!(printed("fn a(t: Terminal, n: Int) {\n  match n {\n    1 => {}\n    2 => {\n      t.print(\"two\")\n      t.print(\"2\")\n    }\n    _ => t.print(\"other\")\n  }\n}\nfn main(t: Terminal) {\n  a(t, n: 1)\n  a(t, n: 2)\n  a(t, n: 3)\n}"), "two\n2\nother\n");
+    assert_eq!(printed("fn a(t: system.Terminal, n: Int) {\n  match n {\n    1 => {}\n    2 => {\n      t.print(\"two\")\n      t.print(\"2\")\n    }\n    _ => t.print(\"other\")\n  }\n}\nfn main(t: system.Terminal) {\n  a(t, n: 1)\n  a(t, n: 2)\n  a(t, n: 3)\n}"), "two\n2\nother\n");
     has(&problems("fn a(b: Bool) { if b { } }"), "3: this if does nothing");
     has(&problems("fn a(b: Bool) { while b { } }"), "3: this while does nothing");
 }
@@ -146,7 +146,7 @@ fn a_match_can_take_errors_apart() {
 // @spec FLOW-022
 #[test]
 fn a_match_on_cases_reads_the_case_once() {
-    let body = Folder::with("try.lid", format!("{TOP}{PAYMENT}fn a(payment: Payment) -> Int {{\n  match payment {{\n    Cash => 1\n    Card => 2\n    Transfer => 3\n    Voucher => 4\n  }}\n}}\nfn main(t: Terminal) {{\n  t.print(\"{{a(Cash)}}\")\n}}"));
+    let body = Folder::with("try.lid", format!("{TOP}{PAYMENT}fn a(payment: Payment) -> Int {{\n  match payment {{\n    Cash => 1\n    Card => 2\n    Transfer => 3\n    Voucher => 4\n  }}\n}}\nfn main(t: system.Terminal) {{\n  t.print(\"{{a(Cash)}}\")\n}}"));
     let body = body.body("a");
     let (choice, case) = ("switch i32 ", "getelementptr inbounds %Try_Payment, ");
     assert_eq!((body.matches(choice).count(), body.matches(case).count()), (1, 1), "{body}");
@@ -158,7 +158,7 @@ fn a_match_on_cases_reads_the_case_once() {
 #[test]
 fn a_loop_goes_through_a_collection_in_order() {
     assert_eq!(
-        printed("fn main(t: Terminal) {\n  for x in [\"a\", \"b\"] { t.print(x) }\n  for position, x in [\"c\", \"d\"] { t.print(\"{position}{x}\") }\n  for key in [\"z\": 1, \"a\": 2] { t.print(key) }\n  for key, value in [\"z\": 1, \"a\": 2] { t.print(\"{key}{value}\") }\n  for x in Set([3, 1, 3, 2]) { t.print(\"{x}\") }\n  for n in 2 to 4 { t.print(\"{n}\") }\n  for x in \"hé\".characters { t.print(x) }\n}"),
+        printed("fn main(t: system.Terminal) {\n  for x in [\"a\", \"b\"] { t.print(x) }\n  for position, x in [\"c\", \"d\"] { t.print(\"{position}{x}\") }\n  for key in [\"z\": 1, \"a\": 2] { t.print(key) }\n  for key, value in [\"z\": 1, \"a\": 2] { t.print(\"{key}{value}\") }\n  for x in Set([3, 1, 3, 2]) { t.print(\"{x}\") }\n  for n in 2 to 4 { t.print(\"{n}\") }\n  for x in \"hé\".characters { t.print(x) }\n}"),
         "a\nb\n0c\n1d\nz\na\nz1\na2\n3\n1\n2\n2\n3\n4\nh\né\n"
     );
     has(&problems("fn a() { for x, y in 1 to 2 { b(x + y) } }\nfn b(n: Int) { b(n) }"), "3: a range gives one name, not two");
@@ -204,7 +204,7 @@ fn return_leaves_with_a_value() {
         "fn a(list: List<Int>) -> Option<Int> {\n  for n in list {\n    if n > 5 { return Some(n) }\n  }\n  None\n}\nfn b(list: List<Int>) -> List<Int> {\n  list.map(fn(n) {\n    if n > 5 { return 0 }\n    n\n  })\n}",
         &["a([1, 7, 9]) == Some(7)", "a([1]) == None", "b([1, 7]) == [1, 0]"],
     );
-    assert_eq!(printed("fn main(t: Terminal) {\n  t.print(\"a\")\n  if 1 < 2 { return }\n  t.print(\"b\")\n}"), "a\n");
+    assert_eq!(printed("fn main(t: system.Terminal) {\n  t.print(\"a\")\n  if 1 < 2 { return }\n  t.print(\"b\")\n}"), "a\n");
 }
 
 // @spec FLOW-041
@@ -221,7 +221,7 @@ fn return_is_only_for_leaving_early() {
 fn return_gives_what_the_function_does() {
     has(&problems("fn a(b: Bool) -> Int {\n  if b { return \"x\" }\n  1\n}"), "4: a should give an Int, but this return gives a Text");
     has(&problems("fn a(b: Bool) -> Int {\n  if b { return }\n  1\n}"), "4: a should give an Int, but this return gives nothing");
-    has(&problems("fn a(b: Bool, t: Terminal) {\n  if b { return 1 }\n  t.print(\"\")\n}"), "4: a gives nothing, but this return gives an Int");
+    has(&problems("fn a(b: Bool, t: system.Terminal) {\n  if b { return 1 }\n  t.print(\"\")\n}"), "4: a gives nothing, but this return gives an Int");
 }
 
 // @spec FLOW-043
@@ -285,7 +285,7 @@ recursive fn counted(n: Int) -> Int { count(n) }";
         "count(4000) == 4000",
     ]);
     // What still has something to do after the call is as deep as before.
-    let ran = Folder::with("try.lid", format!("{TOP}{circle}\nfn main(t: Terminal) {{ t.print(\"{{count(20000)}}\") }}\n")).lidra(&["run", "try.lid"]);
+    let ran = Folder::with("try.lid", format!("{TOP}{circle}\nfn main(t: system.Terminal) {{ t.print(\"{{count(20000)}}\") }}\n")).lidra(&["run", "try.lid"]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains("counted calls itself more than 10,000 calls deep"), "{}", ran.err);
 }
@@ -313,7 +313,7 @@ fn rejects_code_that_never_runs() {
 // @spec FLOW-060, FLOW-061, FLOW-062
 #[test]
 fn a_bug_stops_the_program_with_its_reason() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn a(list: List<Int>) -> Int {{ list[0] else bug \"Never empty.\" }}\nfn main(t: Terminal) {{\n  t.print(\"{{a([1])}}\")\n  t.print(\"{{a([])}}\")\n}}"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn a(list: List<Int>) -> Int {{ list[0] else bug \"Never empty.\" }}\nfn main(t: system.Terminal) {{\n  t.print(\"{{a([1])}}\")\n  t.print(\"{{a([])}}\")\n}}"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "1\n", "try.lid:3:45: Never empty.\n  module Try: Try something.\n"));
     has(&problems("fn a() { bug \"\" }"), "3: this bug does not say why it should be impossible");
@@ -323,7 +323,7 @@ fn a_bug_stops_the_program_with_its_reason() {
 // @spec FLOW-023
 #[test]
 fn compares_letters_only_of_texts_as_long() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn a(x: Text) -> Int {{\n  match x {{\n    \"ab\" => 1\n    \"cde\" => 2\n    _ => 3\n  }}\n}}\nfn main(t: Terminal) {{\n  const n = a(\"cde\")\n  t.print(\"{{n}}\")\n}}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn a(x: Text) -> Int {{\n  match x {{\n    \"ab\" => 1\n    \"cde\" => 2\n    _ => 3\n  }}\n}}\nfn main(t: system.Terminal) {{\n  const n = a(\"cde\")\n  t.print(\"{{n}}\")\n}}\n"));
     let code = folder.body("a");
     let tests = [", 2\n", "@lidra.letters.", ", i64 2)", ", 3\n", "@lidra.letters.", ", i64 3)"];
     let mut rest = code.as_str();

@@ -48,7 +48,7 @@ view Front(counter: Counter) {
   }
 }
 
-fn load(files: Files) -> Counter fails FileError, BadJson {
+fn load(files: system.Files) -> Counter fails FileError, BadJson {
   match files.read_text(\"count.json\") {
     text => {
       const count: Int = try Json.read(text)
@@ -59,7 +59,7 @@ fn load(files: Files) -> Counter fails FileError, BadJson {
   }
 }
 
-fn main(screen: Screen, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, files: system.Files) fails FileError, BadJson {
   screen.run(
     Front,
     start: try load(files),
@@ -67,6 +67,12 @@ fn main(screen: Screen, files: Files) fails FileError, BadJson {
       try files.write_text(name: \"count.json\", text: Json.write(counter.count))
     },
   )
+}
+
+fn main(screen: system.Screen, files: system.Files) exits 1 {
+  match run(screen, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
 
@@ -76,7 +82,7 @@ fn a_test_runs_the_whole_program() {
     passes(
         COUNTER,
         "test counts {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const first = main.start(files)
   step \"press twice\" {
     first.shows(\"0\")
@@ -107,7 +113,7 @@ test counts {
 // @spec TEST-020
 #[test]
 fn given_steps_come_first() {
-    passes(COUNTER, "test counts: main.start(screen: Screen.mock(steps: [Press(\"More\")])).shows(\"1\")\n");
+    passes(COUNTER, "test counts: main.start(screen: system.Screen.mock(steps: [Press(\"More\")])).shows(\"1\")\n");
 }
 
 // @spec TEST-022, TEST-015
@@ -144,8 +150,8 @@ fn a_failed_check_shows_the_screen() {
 // @spec TEST-020
 #[test]
 fn main_is_started_as_it_asks() {
-    fails(COUNTER, "test counts: main.start(clock: Clock.mock()).shows(\"0\")\n", &["main has no value called clock"]);
-    fails(COUNTER, "test counts: main.start(files: 3).shows(\"0\")\n", &["main needs a Files for files, but got an Int"]);
+    fails(COUNTER, "test counts: main.start(clock: system.Clock.mock()).shows(\"0\")\n", &["main has no value called clock"]);
+    fails(COUNTER, "test counts: main.start(files: 3).shows(\"0\")\n", &["main needs a system.Files for files, but got an Int"]);
     fails(COUNTER, "test counts: main().shows(\"0\")\n", &["only Lidra itself calls main", "main.start("]);
     fails(COUNTER, "test counts: main.stop() == 1\n", &["main.start("]);
 }
@@ -169,7 +175,7 @@ action add(item: Text) { items = items.add(item) }
 fn read(line: Text) -> Action { add(line) }
 fn show(list: Items) -> Text { list.items.join(\"\\n\") }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(\"Ready\")
   terminal.run(read, show)
 }
@@ -181,7 +187,7 @@ fn a_line_is_typed_in_the_terminal() {
     passes(
         LIST,
         "test adds {
-  const list = main.start(terminal: Terminal.mock(typed: [\"Eggs\"]))
+  const list = main.start(terminal: system.Terminal.mock(typed: [\"Eggs\"]))
   list.read() == [\"Ready\", \"Eggs\"]
   list.do(Say(\"Milk\"))
   list.shows(\"Milk\")
@@ -199,12 +205,18 @@ module Waits \"Wait, then say so.\"
 
 error Tired \"I waited for too long.\"
 
-fn main(terminal: Terminal, clock: Clock) fails Tired {
+fn run(terminal: system.Terminal, clock: system.Clock) fails Tired {
   terminal.print(\"start\")
   clock.wait(2.minutes)
   terminal.print(\"later\")
   clock.wait(3.minutes)
   fail Tired
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    Tired as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
 
@@ -240,7 +252,7 @@ const BROKEN: &str = "\
 module Broken \"Meet a bug.\"
   rule breaks \"It breaks when it is told to.\"
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   for line in terminal.lines() {
     clock.wait(10.seconds)
     if line == \"break\" { bug \"it broke\" }
@@ -260,13 +272,19 @@ const SERVER: &str = "\
 module Server \"Answer who asks.\"
   rule answers \"It says hello by name.\"
 
-fn answer(request: Request, clock: Clock) -> Answer {
+fn answer(request: Request, clock: system.Clock) -> Answer {
   clock.wait(2.minutes)
   Answer.text(\"hello {request.path}\")
 }
 
-fn main(net: Network, clock: Clock) fails NetworkError {
+fn run(net: system.Network, clock: system.Clock) fails NetworkError {
   try net.serve(port: 8080, answer: fn(request) { answer(request, clock) })
+}
+
+fn main(net: system.Network, clock: system.Clock) exits 1 {
+  match run(net, clock) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
 

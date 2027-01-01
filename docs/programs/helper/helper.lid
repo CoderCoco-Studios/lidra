@@ -50,7 +50,7 @@ fn jobs(helper: Helper) -> List<Job> {
     .map(fn(turn) { Answer(id: turn.id, question: turn.question) })
 }
 
-fn work(job: Job, net: Network, tell: fn(Action)) -> Action {
+fn work(job: Job, net: system.Network, tell: fn(Action)) -> Action {
   match job {
     Answer(question) => {
       match listen(question, net, tell) {
@@ -61,7 +61,7 @@ fn work(job: Job, net: Network, tell: fn(Action)) -> Action {
   }
 }
 
-fn listen(question: Text, net: Network, tell: fn(Action)) fails NetworkError {
+fn listen(question: Text, net: system.Network, tell: fn(Action)) fails NetworkError {
   try with line = net.connect(address) {
     try line.send(question)
     for part in try line.messages() { tell(heard(part)) }
@@ -114,7 +114,7 @@ view AskBar(send: fn(Text) -> Action) {
   }
 }
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   const helper = net.only("helper.example.com")
   screen.run(
     Front,

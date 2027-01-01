@@ -10,7 +10,7 @@ action less()
   if count > 0 { count -= 1 }
 }
 
-fn chime(terminal: Terminal)
+fn chime(terminal: system.Terminal)
   untested "Only a person can hear the bell."
 {
   terminal.print("\u{7}")
@@ -18,7 +18,7 @@ fn chime(terminal: Terminal)
 
 fn show(tally: Tally) -> Text { "Count: {tally.count}" }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   chime(terminal)
   terminal.print(show(Tally()))
 }

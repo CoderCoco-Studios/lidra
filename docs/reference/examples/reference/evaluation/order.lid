@@ -1,13 +1,13 @@
 module Order "Show the order in which values are worked out."
 
-fn say(terminal: Terminal, what: Text, n: Int) -> Int {
+fn say(terminal: system.Terminal, what: Text, n: Int) -> Int {
   terminal.print(what)
   n
 }
 
 fn add(a: Int, b: Int, c: Int) -> Int { a + b + c }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const total = add(
     a: say(terminal, what: "first value", n: 1),
     b: say(terminal, what: "second value", n: 2),

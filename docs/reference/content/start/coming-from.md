@@ -124,7 +124,7 @@ noprint.lid:4:3: there is no function called print
     ^
 ```
 
-`main` asks for a `Terminal`, `Files`, `Network`, `Clock` or `Random` in its parameters and passes each to the functions that need it. A function without a `Files` parameter cannot touch the disk, and a test hands in `Files.mock(...)`. See [Access](../guide/access.md).
+`main` asks for a `system.Terminal`, `system.Files`, `system.Network`, `system.Clock` or `system.Random` in its parameters and passes each to the functions that need it. A function without a `system.Files` parameter cannot touch the disk, and a test hands in `system.Files.mock(...)`. See [Access](../guide/access.md).
 
 ### Values do not change
 
@@ -173,7 +173,7 @@ Mixing `and` with `or` needs parentheses. [Operators](../guide/operators.md#oper
 | `a === b` | `a == b`. There is one equality, and it compares values |
 | `import { f } from "./orders"` | `import f from Orders` |
 | `JSON.parse`, `JSON.stringify` | `Json.read`, `Json.write`, checked against a type |
-| `console.log` | `terminal.print`, with a `Terminal` handed in |
+| `console.log` | `terminal.print`, with a `system.Terminal` handed in |
 | An npm package | `import slugify from js "slugify"`. See [JavaScript](../interop/javascript.md) |
 
 What will surprise you:
@@ -213,7 +213,7 @@ test greeting("ann") == "Hello, Annie!"
 test guests_welcome: greeting("bo") == "Hello, bo!"
 test greeting("cy") fails NoSuchUser("cy")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for login in ["ann", "bo", "cy"] {
     match greeting(login) {
       words => terminal.print(words)
@@ -291,7 +291,7 @@ fn boxes(count: Int, in_each: Int) -> Int {
 }
 test boxes(count: 7, in_each: 2) == 3
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const lines = [
     Line(name: "tea", price: 2.50, count: 3),
     Line(name: "sweet", price: 0.10, count: 3),
@@ -381,11 +381,17 @@ fn record(shared rounds: List<Round>, round: Round) {
   rounds = rounds.add(round)
 }
 
-fn main(terminal: Terminal) fails NoRounds {
+fn run(terminal: system.Terminal) fails NoRounds {
   var rounds = [Won(3), Skipped("rain")]
   record(shared rounds, round: Won(8))
   const top = try best(rounds)
   terminal.print("{rounds.count} rounds, best {top}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NoRounds as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -419,7 +425,7 @@ $ lidra run scores.lid
 | `go f()`, `sync.WaitGroup` | `together { ... }`, `each_together` |
 | `chan T` | `Queue<T>` |
 | `sync.Mutex` | `Locked<T>` |
-| `os.ReadFile(name)` | `files.read_text(name)`, with `Files` handed in |
+| `os.ReadFile(name)` | `files.read_text(name)`, with `system.Files` handed in |
 | `gofmt` | `lidra check` |
 | `go test`, `_test.go` | `lidra test`, `test` under the function |
 | `go test -race` | `lidra test --race` |
@@ -428,7 +434,7 @@ $ lidra run scores.lid
 What will surprise you:
 
 - **An error cannot be dropped.** There is no `_ = f()`. A call that can fail has `try` or `match`, and the list after `fails` is exact: listing an error the function never gives back is a problem too.
-- **No package reaches the world.** There is no `os`, `net/http` or `time.Now()` to import. `main` receives `Files`, `Network` and `Clock` and hands them on.
+- **No package reaches the world.** There is no `os`, `net/http` or `time.Now()` to import. `main` receives `system.Files`, `system.Network` and `system.Clock` and hands them on.
 - **No zero values, no nil.** A map lookup that finds nothing gives `None`, not `0`.
 - **Tasks have a clear end.** A `together` block ends when all its tasks have ended. Nothing runs on after the function that started it.
 - **Unused names are problems**, as in Go, and so is an unused parameter.
@@ -439,7 +445,7 @@ module Config "Read the port a server listens on from its settings file."
 
 error BadPort(line: Text) "\"{line}\" is not a port."
 
-fn port(files: Files) -> Int fails BadPort, FileError
+fn port(files: system.Files) -> Int fails BadPort, FileError
   keeps has_default
 {
   match files.read_text("server.conf") {
@@ -448,9 +454,9 @@ fn port(files: Files) -> Int fails BadPort, FileError
     FileError as problem => fail problem
   }
 }
-test has_default: port(Files.mock([:])) == 8080
-test port(Files.mock(["server.conf": "9000\n"])) == 9000
-test port(Files.mock(["server.conf": "http"])) fails BadPort("http")
+test has_default: port(system.Files.mock([:])) == 8080
+test port(system.Files.mock(["server.conf": "9000\n"])) == 9000
+test port(system.Files.mock(["server.conf": "http"])) fails BadPort("http")
 
 fn parsed(line: Text) -> Int fails BadPort {
   match Int(line) {
@@ -459,9 +465,15 @@ fn parsed(line: Text) -> Int fails BadPort {
   }
 }
 
-fn main(terminal: Terminal, files: Files) fails BadPort, FileError {
+fn run(terminal: system.Terminal, files: system.Files) fails BadPort, FileError {
   const found = try port(files)
   terminal.print("Listening on {found}")
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    BadPort | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -470,7 +482,7 @@ $ lidra run config.lid
 Listening on 8080
 ```
 
-`port` handles one error itself, `NoSuchFile`, by giving the default, and passes the others on. `FileError as problem => fail problem` names the error value and gives it back unchanged. The three tests run without a disk: `Files.mock` holds the files each one needs.
+`port` handles one error itself, `NoSuchFile`, by giving the default, and passes the others on. `FileError as problem => fail problem` names the error value and gives it back unchanged. The three tests run without a disk: `system.Files.mock` holds the files each one needs.
 
 ## Kotlin and Java
 
@@ -533,7 +545,7 @@ test never_overdrawn: typing ["9"] shows ["Only 5.5 is there."]
 
 fn read(line: Text) -> Action fails NotANumber { withdraw(try Decimal(line)) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.run(read, show: summary, start: Account(balance: 5.50))
 }
 ```
@@ -605,10 +617,16 @@ fn card(name: Text, table: Int) -> Text fails NotInvited {
   "{name}: table {table}, seat {chair.value}"
 }
 
-fn main(terminal: Terminal) fails NotInvited {
+fn run(terminal: system.Terminal) fails NotInvited {
   if seats["Bo"] is Some(found) { terminal.print("Bo sits on {found.value}") }
   terminal.print(try card(name: "Ann", table: 2))
   terminal.print(try card(name: "Cy", table: 2))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotInvited as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

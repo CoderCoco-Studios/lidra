@@ -1,7 +1,7 @@
 module Log "Add a line to a log, and say plainly when that did not work."
   rule says_so "A line that could not be written is reported, not lost in silence."
 
-fn note(files: Files, line: Text) -> Text
+fn note(files: system.Files, line: Text) -> Text
   keeps says_so
 {
   const written = with log = files.add_to("app.log") {
@@ -13,13 +13,13 @@ fn note(files: Files, line: Text) -> Text
     FileError(why) => "Not noted: {why}."
   }
 }
-test note(files: Files.mock([:]), line: "started") == "Noted."
+test note(files: system.Files.mock([:]), line: "started") == "Noted."
 test says_so: note(
-  files: Files.mock([:], full: true),
+  files: system.Files.mock([:], full: true),
   line: "started",
 ) == "Not noted: x."
 
-fn set_score(files: Files, player: Int, score: Int)
+fn set_score(files: system.Files, player: Int, score: Int)
   fails NoSuchFile, FileError
 {
   try with file = files.edit("scores.bin") {
@@ -32,12 +32,12 @@ fn set_score(files: Files, player: Int, score: Int)
   }
 }
 test {
-  const files = Files.mock(["scores.bin": "aaaabbbb"])
+  const files = system.Files.mock(["scores.bin": "aaaabbbb"])
   set_score(files, player: 1, score: 0x41414141)
   files.read_text("scores.bin") == "aaaaAAAA"
 }
 
-fn main(terminal: Terminal, files: Files) {
+fn main(terminal: system.Terminal, files: system.Files) {
   terminal.print(note(files, line: "started"))
   terminal.print(note(files, line: "stopped"))
 }

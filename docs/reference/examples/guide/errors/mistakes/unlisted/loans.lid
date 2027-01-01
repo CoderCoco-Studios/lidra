@@ -9,7 +9,7 @@ fn read_days(line: Text) -> Int {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const days = read_days("1")
   terminal.print("{days}")
 }

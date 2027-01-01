@@ -31,7 +31,7 @@ fn summary(order: Order) -> Text {
   "{order.buyer}: {order.lines.count} lines, {note}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var order = Order(
     buyer: "Ann",
     note: None,
@@ -84,7 +84,7 @@ A path goes through fields of records. The fields of a case are read by `match`,
 ## Lists
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stock = ["tea": 3]
   stock["cake"] = 12
   stock["tea"] = (stock["tea"] else 0) + 1
@@ -209,7 +209,7 @@ fn longer(trip: Trip, days: Int) -> Trip fails Trip.in_order {
   try trip.copy(to_day: trip.to_day + days)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const trip = Trip(from_day: 1, to_day: 3)
   match longer(trip, days: 6) {
     changed => terminal.print("Ends on day {changed.to_day}")

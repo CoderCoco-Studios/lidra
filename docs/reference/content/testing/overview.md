@@ -47,9 +47,15 @@ fn shown(cents: Int) -> Text {
 test shown(334) == "3.34"
 test shown(1005) == "10.05"
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) {
     terminal.print(shown(share))
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -131,12 +137,12 @@ The grammar and the static rules of every form are in
 
 ## Nothing real is touched
 
-A Lidra function reaches the world only through an access it was handed, such as `Files`,
-`Clock` or `Network` (see [Access](../guide/access.md)). So a test hands it another one:
+A Lidra function reaches the world only through an access it was handed, such as `system.Files`,
+`system.Clock` or `system.Network` (see [Access](../guide/access.md)). So a test hands it another one:
 
 | To stand in for | Write | Page |
 | --- | --- | --- |
-| Files, clock, network, terminal, chance, settings, other programs | `Files.mock()`, `Clock.mock()` and the others | [Stand-ins](stand-ins.md) |
+| Files, clock, network, terminal, chance, settings, other programs | `system.Files.mock()`, `system.Clock.mock()` and the others | [Stand-ins](stand-ins.md) |
 | A remote service | `mock Bank at "https://bank.example.com" { ... }` | [Mocks](mocks.md) |
 | A library in another language | `mock Post for js "postbox" { ... }` and `swap js "postbox" with post` | [Mocks](mocks.md#a-library-in-another-language) |
 | A function of your own | `swap price_today with fn() { 3.00 } "why"` | [Mocks](mocks.md#a-function-of-the-program) |

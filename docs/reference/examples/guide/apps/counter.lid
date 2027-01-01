@@ -24,7 +24,7 @@ fn read(line: Text) -> Action fails NotUnderstood {
 
 fn show(counter: Counter) -> Text { "Inside: {counter.count}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [enter(), enter(), leave()] count == 1
 test not_below_zero: typing ["out", "in"] shows [

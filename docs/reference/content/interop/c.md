@@ -39,7 +39,7 @@ import ways, die_name, highest from c "dice.h"
 
 fn pairs(sides: Int32) -> Int32 fails CError { try ways(sides, dice: 2) }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const die = (try die_name(6)) else "a die"
   terminal.print(
     "{die}: {try pairs(6)} ways, at most {try highest(sides: 6, dice: 2)}",
@@ -49,6 +49,12 @@ fn main(terminal: Terminal) fails CError {
       "{library} {name} code {code}: {said}",
     )
     count => terminal.print("{count}")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
   }
 }
 
@@ -143,10 +149,16 @@ fn crc_of(data: Bytes) -> Int fails CError {
   try mz_crc32(crc: 0, data)
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print((try mz_version()) else "?")
   const crc = try crc_of("123456789".bytes)
   terminal.print("{crc}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test crc: crc_of("123456789".bytes) == 3421780262
@@ -320,9 +332,15 @@ fn first_title(path: Text) -> Option<Text> fails CError {
   }
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print((try sqlite3_libversion()) else "?")
   terminal.print((try first_title(":memory:")) else "no notes")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test first: first_title(":memory:") == Some("Buy tea")
@@ -369,7 +387,7 @@ import sqlite3_open, sqlite3_exec from c "sqlite3"
 
 error BadQuestion "the question makes no sense"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match sqlite3_open(":memory:") {
     BadQuestion => terminal.print("a bad question")
     CError(said) => terminal.print(said)
@@ -488,7 +506,7 @@ import shout,
   raised,
   Point from c "text.h"
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print(try shout("tea"))
   const sum = try checksum("abc".bytes)
   terminal.print("{sum}")
@@ -496,6 +514,12 @@ fn main(terminal: Terminal) fails CError {
   const at = try mirrored(Point(x: 1.0, y: 2.0))
   terminal.print("{at.x} {at.y}")
   terminal.print("{try raised(0)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -557,8 +581,14 @@ If sealing costs too much speed, `unsafe` with a reason calls the library direct
 import ways from c "dice.h"
   unsafe "Runs for every frame."
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print("{try ways(sides: 6, dice: 3)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

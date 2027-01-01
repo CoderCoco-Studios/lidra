@@ -1,6 +1,6 @@
 module Sums "Show how Lidra works out a line."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var a = 7
   const b = (a = 3)
   terminal.print("{a} {b}")

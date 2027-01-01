@@ -16,7 +16,7 @@ fn show(pantry: Pantry) -> Text {
   "On it: {all}"
 }
 
-fn main(agents: Agents) {
+fn main(agents: system.Agents) {
   agents.run(
     tools: [Tool(do: add, why: "Put a thing on the shopping list.")],
     show,

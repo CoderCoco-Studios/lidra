@@ -23,7 +23,7 @@ fn spend(piggy: Piggy, amount: Decimal) -> Text {
 }
 test no_debt: spend(piggy: Piggy(saved: 5), amount: 9) == "There is only 5."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const piggy = Piggy(saved: 5)
   terminal.print(spend(piggy, amount: 2))
   terminal.print(spend(piggy, amount: 9))

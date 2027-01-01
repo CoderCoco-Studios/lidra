@@ -16,4 +16,4 @@ fn letter() -> Text {
 }
 test letter() == "Dear reader,\n  thank you."
 
-fn main(terminal: Terminal) { terminal.print(letter()) }
+fn main(terminal: system.Terminal) { terminal.print(letter()) }

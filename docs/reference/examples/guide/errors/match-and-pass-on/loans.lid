@@ -18,7 +18,13 @@ fn lenient(line: Text) -> Int fails BadLine {
   }
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const capped = try lenient("90")
   terminal.print("{capped}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

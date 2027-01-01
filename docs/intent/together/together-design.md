@@ -20,7 +20,7 @@ other.**
 ## Different things at once
 
 ```
-fn load_page(net: Network, id: CustomerId) -> Page fails NetworkError {
+fn load_page(net: system.Network, id: CustomerId) -> Page fails NetworkError {
   together {
     const customer = try load_customer(net, id)
     const orders = try load_orders(net, id)

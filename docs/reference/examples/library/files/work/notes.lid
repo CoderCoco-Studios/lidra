@@ -1,19 +1,19 @@
 module Notes "Show what a Files access does."
 
-fn shout(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn shout(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
   const text = try files.read_text(name)
   try files.write_text(name: "loud/{name}", text: text.uppercase())
   text.uppercase()
 }
 test {
-  const files = Files.mock(["a.txt": "hello"])
+  const files = system.Files.mock(["a.txt": "hello"])
   shout(files, name: "a.txt") == "HELLO"
   files.read_text("loud/a.txt") == "HELLO"
   files.list("loud") == ["a.txt"]
 }
-test shout(files: Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test shout(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 test {
-  const files = Files.mock(["a.txt": "hello"], full: true)
+  const files = system.Files.mock(["a.txt": "hello"], full: true)
   match shout(files, name: "a.txt") {
     _ => false
     NoSuchFile => false
@@ -21,7 +21,7 @@ test {
   }
 }
 
-fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
   try files.write_text(name: "notes/today.txt", text: "Milk\nTea\n")
   terminal.print(try files.read_text("notes/today.txt"))
   const bytes = try files.read_bytes("notes/today.txt")
@@ -74,4 +74,10 @@ fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
   try files.remove("old")
   try files.inside(".").remove_all("notes")
   terminal.print((try files.list(".")).join(", "))
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }

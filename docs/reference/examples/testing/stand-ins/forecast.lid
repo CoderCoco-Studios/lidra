@@ -4,7 +4,7 @@ module Forecast "Tell a person whether to take an umbrella."
 
 const service = "https://weather.example.com/today"
 
-fn advice(net: Network, clock: Clock) -> Text
+fn advice(net: system.Network, clock: system.Clock) -> Text
   keeps patient, honest
 {
   match clock.within(
@@ -19,27 +19,27 @@ fn advice(net: Network, clock: Clock) -> Text
 }
 
 test advice(
-  net: Network.mock([service: "rain"]),
-  clock: Clock.mock(),
+  net: system.Network.mock([service: "rain"]),
+  clock: system.Clock.mock(),
 ) == "Take an umbrella."
 test advice(
-  net: Network.mock([service: "sun"]),
-  clock: Clock.mock(),
+  net: system.Network.mock([service: "sun"]),
+  clock: system.Clock.mock(),
 ) == "Leave it at home."
 test honest: advice(
-  net: Network.mock(),
-  clock: Clock.mock(),
+  net: system.Network.mock(),
+  clock: system.Clock.mock(),
 ) == "The forecast could not be reached."
 
 test patient {
-  const net = Network.mock(never_answers: [service])
-  const clock = Clock.mock()
+  const net = system.Network.mock(never_answers: [service])
+  const clock = system.Clock.mock()
   const before = clock.now()
   advice(net, clock) == "The forecast took too long."
   clock.now() - before == 5.seconds
   net.asked().count == 1
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock) {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) {
   terminal.print(advice(net, clock))
 }

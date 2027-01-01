@@ -87,7 +87,7 @@ fn a_type_is_shown_with_all_it_can_do() {
     assert!(date.starts_with("export type Date {\n  year: Int\n"), "{date}");
     assert!(date.contains("\n  Date.read(text: Text, as: Text = \"\") -> Date fails NotADate\n"), "{date}");
     let files = found("Files");
-    assert!(files.contains("\n  Files.mock(files: Map<Text, Text> = [:], full: Bool = false) -> Files\n"), "{files}");
+    assert!(files.contains("\n  system.Files.mock(files: Map<Text, Text> = [:], full: Bool = false) -> Files\n"), "{files}");
     assert!(files.contains("\n  .read_text(name: Text) -> Text fails NoSuchFile, FileError\n"), "{files}");
     // The basic types are Lidra's own, and declared nowhere.
     let text = found("Text");

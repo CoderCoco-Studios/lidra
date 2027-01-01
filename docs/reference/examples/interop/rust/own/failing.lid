@@ -11,7 +11,7 @@ fn used() -> Text fails RustError, NoTitle {
   "{title} and {try book.title()}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Book.new(title: "", pages: 1) {
     NoTitle => terminal.print("no title")
     RustError(said) => terminal.print(said)

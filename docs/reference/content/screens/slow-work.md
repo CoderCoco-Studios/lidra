@@ -60,7 +60,7 @@ test jobs(Weather().after(loaded("Rain"))) == []
 `work` does one job with the access it is handed, and gives back an action. It cannot fail: it turns each error into an action too, so the screen always learns how the job ended.
 
 ```lidra
-fn work(job: Job, net: Network) -> Action {
+fn work(job: Job, net: system.Network) -> Action {
   match job {
     Fetch(town) => match net.get(address(town)) {
       words => loaded(words)
@@ -69,7 +69,7 @@ fn work(job: Job, net: Network) -> Action {
   }
 }
 test {
-  const net = Network.mock([address("Oslo"): "Rain, 4 degrees"])
+  const net = system.Network.mock([address("Oslo"): "Rain, 4 degrees"])
   work(job: Fetch("Oslo"), net) == loaded("Rain, 4 degrees")
 }
 ```
@@ -104,7 +104,7 @@ test never_blank: Front(Weather()).read() == [
   "Refresh",
 ]
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   const weather = net.only("weather.example.com")
   screen.run(
     Front,
@@ -114,7 +114,7 @@ fn main(screen: Screen, net: Network) {
 }
 ```
 
-`main` asks for a `Network` and narrows it to one host with `net.only`. The view and the actions never see it. Only `work` can reach the network, and only that host.
+`main` asks for a `system.Network` and narrows it to one host with `net.only`. The view and the actions never see it. Only `work` can reach the network, and only that host.
 
 ## How jobs run
 
@@ -159,22 +159,22 @@ test jobs(Weather().after(loaded("Rain"))) == []
 
 ```lidra
 test {
-  const net = Network.mock([address("Oslo"): "Rain, 4 degrees"])
+  const net = system.Network.mock([address("Oslo"): "Rain, 4 degrees"])
   work(job: Fetch("Oslo"), net) == loaded("Rain, 4 degrees")
 }
 ```
 
-`Weather().after(refresh())` is the state after an action. `Network.mock` answers from a map of addresses. [Stand-ins for files, clock and network](../testing/stand-ins.md) covers both.
+`Weather().after(refresh())` is the state after an action. `system.Network.mock` answers from a map of addresses. [Stand-ins for files, clock and network](../testing/stand-ins.md) covers both.
 
 A test of the whole screen makes a mock screen with its steps, and runs the same `screen.run` with a mock network:
 
 ```lidra
 test {
-  const net = Network.mock([
+  const net = system.Network.mock([
     address("Oslo"): "Rain, 4 degrees",
     address("Lima"): "Sun, 22 degrees",
   ])
-  const screen = Screen.mock(steps: [Press("Lima")])
+  const screen = system.Screen.mock(steps: [Press("Lima")])
   screen.run(
     Front,
     jobs,
@@ -226,7 +226,7 @@ fn jobs(watch: Stopwatch) -> List<Job> {
   if watch.running { [Count] } else { [] }
 }
 
-fn work(job: Job, clock: Clock, tell: fn(Action)) -> Action {
+fn work(job: Job, clock: system.Clock, tell: fn(Action)) -> Action {
   match job {
     Count => {
       for _ in 1 to 3600 {
@@ -251,7 +251,7 @@ view Front(watch: Stopwatch) {
   }
 }
 
-fn main(screen: Screen, clock: Clock) {
+fn main(screen: system.Screen, clock: system.Clock) {
   screen.run(
     Front,
     jobs,
@@ -286,7 +286,7 @@ stopwatch.lid:41:27: jobs and work go together, and this run is given no work
 `work` lists no errors. Handle each error inside it and give back an action that says what happened:
 
 ```lidra
-fn work(job: Job, net: Network) -> Action fails NetworkError {
+fn work(job: Job, net: system.Network) -> Action fails NetworkError {
   match job {
     Count => set((try net.get("https://example.com/n")).characters.count)
   }
@@ -294,7 +294,7 @@ fn work(job: Job, net: Network) -> Action fails NetworkError {
 
 view Front(watch: Stopwatch) { Words("{watch.seconds}") }
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   screen.run(
     Front,
     jobs,

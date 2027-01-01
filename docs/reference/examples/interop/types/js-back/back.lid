@@ -8,7 +8,7 @@ import huge,
   ratio,
   part from js "./back.js"
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print("{try huge()}")
   match too_big() {
     JSError(said) => terminal.print(said)
@@ -23,5 +23,11 @@ fn main(terminal: Terminal) fails JSError {
   match part() {
     JSError(said) => terminal.print(said)
     number => terminal.print("{number}")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
   }
 }

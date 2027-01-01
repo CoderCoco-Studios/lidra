@@ -5,7 +5,7 @@ summary: The Clock, Random, Settings and Programs accesses handed to main, Dice 
 
 This page covers the accesses that `main` can ask for besides the terminal, files and the network: the clock, chance, the program's settings and other programs. It also lists the few names of the standard library that belong to no other page.
 
-An access is a value that lets code touch something outside the program. `main` asks for each one as an input and hands it on to the functions that need it, as [Access](../guide/access.md) describes. Code that was given no `Clock` cannot learn the time, and code that was given no `Random` gives the same answer every time. Every access has a mock form for tests, made with `Type.mock(...)`.
+An access is a value that lets code touch something outside the program. `main` asks for each one as an input and hands it on to the functions that need it, as [Access](../guide/access.md) describes. Code that was given no `system.Clock` cannot learn the time, and code that was given no `system.Random` gives the same answer every time. Every access has a mock form for tests, made with `Type.mock(...)`.
 
 ## What main can ask for
 
@@ -13,15 +13,15 @@ An access is a value that lets code touch something outside the program. `main` 
 
 | Access | For | Described in |
 | --- | --- | --- |
-| `Terminal` | Printing and reading lines | [Terminal](terminal.md) |
-| `Files` | Reading and saving files | [Files](files.md) |
-| `Network` | Requests, lines and serving | [Network](network.md) |
-| [`Clock`](#clock) | The time, zones, waiting and limits | This page |
-| [`Random`](#random) | Chance | This page |
-| [`Settings`](#settings) | Words after the command, environment variables, the system | This page |
-| [`Programs`](#programs) | Starting other programs | This page |
-| `Screen` | Views, buttons and pages | [Screens overview](../screens/overview.md) |
-| `Agents` | Letting an AI app use this program | [Tools in your own app](../agents/app-tools.md) |
+| `system.Terminal` | Printing and reading lines | [Terminal](terminal.md) |
+| `system.Files` | Reading and saving files | [Files](files.md) |
+| `system.Network` | Requests, lines and serving | [Network](network.md) |
+| [`system.Clock`](#clock) | The time, zones, waiting and limits | This page |
+| [`system.Random`](#random) | Chance | This page |
+| [`system.Settings`](#settings) | Words after the command, environment variables, the system | This page |
+| [`system.Programs`](#programs) | Starting other programs | This page |
+| `system.Screen` | Views, buttons and pages | [Screens overview](../screens/overview.md) |
+| `system.Agents` | Letting an AI app use this program | [Tools in your own app](../agents/app-tools.md) |
 
 A value of another type, and the same access twice, are refused:
 
@@ -42,7 +42,7 @@ no_access.lid:3:22: nothing here is called clock
 
 ## How to read the signatures
 
-Signatures are shown as the library declares them in `core.lid`. `fn Clock.now() -> Time` is a method: with `clock: Clock` you write `clock.now()`. A signature without parentheses, such as `fn Settings.words -> List<Text>`, is read without them. The mock functions are declared with names such as `mock_clock` and are called as `Clock.mock(...)`. Only a test can call them:
+Signatures are shown as the library declares them in `core.lid`. `fn Clock.now() -> Time` is a method: with `clock: system.Clock` you write `clock.now()`. A signature without parentheses, such as `fn Settings.words -> List<Text>`, is read without them. The mock functions are declared with names such as `mock_clock` and are called as `system.Clock.mock(...)`. Only a test can call them:
 
 ```console
 $ lidra check mock_outside.lid
@@ -56,13 +56,13 @@ mock_outside.lid:4:17: only a test has mocks. Code is given its Clock by whoever
 
 | Name | Kind | Does |
 | --- | --- | --- |
-| [`Clock`](#clock) | Access | `now`, `today`, `zone`, `zone_of`, `wait`, `within`, `Clock.mock` |
+| [`system.Clock`](#clock) | Access | `now`, `today`, `zone`, `zone_of`, `wait`, `within`, `system.Clock.mock` |
 | [`TooSlow`](#tooslow), [`NoSuchZone`](time.md#nosuchzone) | Errors | From `within` and `zone_of` |
-| [`Random`](#random) | Access | `whole`, `pick`, `shuffled`, `bytes`, `id`, `Random.mock` |
+| [`system.Random`](#random) | Access | `whole`, `pick`, `shuffled`, `bytes`, `id`, `system.Random.mock` |
 | [`Dice`](#dice), [`Roll`](#roll) | Types | Repeatable chance as plain data |
-| [`Settings`](#settings) | Access | `words`, `variable`, `system`, `Settings.mock` |
+| [`system.Settings`](#settings) | Access | `words`, `variable`, `system`, `system.Settings.mock` |
 | [`System`](#system) | Type | `Linux`, `Mac`, `Windows` or `Web` |
-| [`Programs`](#programs) | Access | `run`, `start`, `only`, `Programs.mock` |
+| [`system.Programs`](#programs) | Access | `run`, `start`, `only`, `system.Programs.mock` |
 | [`Ran`](#ran), [`Running`](#running), [`Printed`](#printed) | Types | What a program gave, and a running one |
 | [`ProgramError`](#programerror) | Error | A program could not be started |
 | [The rest](#the-rest) | | `Any`, `WrongKind`, errors of other languages, and names for tests |
@@ -71,12 +71,12 @@ mock_outside.lid:4:17: only a test has mocks. Code is given its Clock by whoever
 
 | Access | Native | Web page | `.wasm` for the command line | Phone |
 | --- | --- | --- | --- | --- |
-| `Clock` | Yes | Yes | Yes | Yes |
-| `Random` | Yes | Yes | Yes | Yes |
-| `Settings` | Yes | Yes, with `system` being `Web` | Yes | Yes |
-| `Programs` | Yes | No | No | No |
+| `system.Clock` | Yes | Yes | Yes | Yes |
+| `system.Random` | Yes | Yes | Yes | Yes |
+| `system.Settings` | Yes | Yes, with `system` being `Web` | Yes | Yes |
+| `system.Programs` | Yes | No | No | No |
 
-A program whose `main` takes a `Programs` is not built for a page, a `.wasm` file or a phone, and `lidra check` says so:
+A program whose `main` takes a `system.Programs` is not built for a page, a `.wasm` file or a phone, and `lidra check` says so:
 
 ```console
 $ lidra check setup.lid
@@ -95,7 +95,7 @@ export type Clock native
 The access to time: the moment now, the person's zone, the rules of named zones, waiting, and limits on how long work may take. The types of time themselves, such as `Time`, `Date` and `Duration`, are plain data and are described in [Time and dates](time.md).
 
 :::why
-A function that is given only data must give the same answer every time. So the time now, and the rules of a time zone, which governments change, come only from a `Clock`.
+A function that is given only data must give the same answer every time. So the time now, and the rules of a time zone, which governments change, come only from a `system.Clock`.
 :::
 
 ### Clock.now
@@ -115,14 +115,14 @@ fn Clock.zone() -> Zone
 Gives the [`Zone`](time.md#zone) of the person who runs the program, by the system's settings.
 
 ```lidra
-fn greeting(clock: Clock) -> Text {
+fn greeting(clock: system.Clock) -> Text {
   const hour = clock.now().at(clock.zone()).time.hour
   if hour < 12 { "Good morning" } else { "Good afternoon" }
 }
-test greeting(Clock.mock()) == "Good afternoon"
+test greeting(system.Clock.mock()) == "Good afternoon"
 test {
   const early = Time.read("2027-01-05T06:00:00Z")
-  greeting(Clock.mock(now: early)) == "Good morning"
+  greeting(system.Clock.mock(now: early)) == "Good morning"
 }
 ```
 
@@ -179,12 +179,12 @@ Waited at least a quarter of a second.
 With a mock clock nobody waits: the mock's time jumps ahead.
 
 ```lidra
-fn slept(clock: Clock) -> Duration {
+fn slept(clock: system.Clock) -> Duration {
   const start = clock.now()
   clock.wait(3.hours)
   clock.now() - start
 }
-test slept(Clock.mock()) == 3.hours
+test slept(system.Clock.mock()) == 3.hours
 ```
 
 ### Clock.within
@@ -202,12 +202,12 @@ Nothing in the library gives up by itself, so this is how every limit is written
 Fails: `TooSlow`, and whatever the function can fail with.
 
 ```lidra
-fn slow_answer(clock: Clock) -> Text {
+fn slow_answer(clock: system.Clock) -> Text {
   clock.wait(1.minutes)
   "done"
 }
 
-fn patient(clock: Clock, limit: Duration) -> Text {
+fn patient(clock: system.Clock, limit: Duration) -> Text {
   match clock.within(
     limit,
     do: fn() { slow_answer(clock) },
@@ -216,9 +216,9 @@ fn patient(clock: Clock, limit: Duration) -> Text {
     TooSlow as problem => problem.message
   }
 }
-test patient(clock: Clock.mock(), limit: 2.minutes) == "done"
+test patient(clock: system.Clock.mock(), limit: 2.minutes) == "done"
 test patient(
-  clock: Clock.mock(),
+  clock: system.Clock.mock(),
   limit: 5.seconds,
 ) == "It took longer than its limit."
 ```
@@ -236,18 +236,18 @@ It took longer than its limit.
 ### Clock.mock
 
 ```lidra
-fn mock_clock(now: Time = Time(946728000), zone: Zone = Zone.utc) -> Clock
+fn mock_clock(now: Time = Time(946728000), zone: Zone = Zone.utc) -> system.Clock
 ```
 
-Gives a `Clock` for tests, called as `Clock.mock(...)`. It starts at the moment `now`, or at noon UTC on 1 January 2000, in the zone given, or in UTC. Its time moves only when every task waits, and then to the earliest time that any of them waits for (`TIME-032`, `TOG-041`). So a test of an hour's wait runs in no time and gives the same result on every run.
+Gives a `system.Clock` for tests, called as `system.Clock.mock(...)`. It starts at the moment `now`, or at noon UTC on 1 January 2000, in the zone given, or in UTC. Its time moves only when every task waits, and then to the earliest time that any of them waits for (`TIME-032`, `TOG-041`). So a test of an hour's wait runs in no time and gives the same result on every run.
 
 ```lidra
-test Clock.mock().now().to_text() == "2000-01-01T12:00:00Z"
-test Clock.mock().today() == Date(year: 2000, month: 1, day: 1)
-test Clock.mock().zone().name == "UTC"
+test system.Clock.mock().now().to_text() == "2000-01-01T12:00:00Z"
+test system.Clock.mock().today() == Date(year: 2000, month: 1, day: 1)
+test system.Clock.mock().zone().name == "UTC"
 test {
   const early = Time.read("2027-01-05T06:00:00Z")
-  greeting(Clock.mock(
+  greeting(system.Clock.mock(
     now: early,
     zone: Zone.fixed(hours: 8),
   )) == "Good afternoon"
@@ -325,7 +325,7 @@ ad299b23-de85-42f8-95d5-e76d4b6e4a53
 ```
 
 ```lidra
-fn main(terminal: Terminal, random: Random) {
+fn main(terminal: system.Terminal, random: system.Random) {
   const roll = random.whole(1 to 6)
   if roll >= 1 and roll <= 6 { terminal.print("A roll from 1 to 6.") }
   terminal.print("{random.bytes(16).count} bytes")
@@ -343,25 +343,25 @@ A roll from 1 to 6.
 ### Random.mock
 
 ```lidra
-fn mock_random(seed: Int = 1) -> Random
+fn mock_random(seed: Int = 1) -> system.Random
 ```
 
-Gives a `Random` for tests, called as `Random.mock(...)`. It gives the same numbers in every run, and other numbers for another seed.
+Gives a `system.Random` for tests, called as `system.Random.mock(...)`. It gives the same numbers in every run, and other numbers for another seed.
 
 ```lidra
-fn winner(random: Random, names: List<Text>) -> Text {
+fn winner(random: system.Random, names: List<Text>) -> Text {
   random.pick(from: names) else "nobody"
 }
-test winner(random: Random.mock(), names: []) == "nobody"
+test winner(random: system.Random.mock(), names: []) == "nobody"
 test {
   const names = ["Ann", "Bo", "Cy"]
-  winner(random: Random.mock(seed: 7), names) == winner(
-    random: Random.mock(seed: 7),
+  winner(random: system.Random.mock(seed: 7), names) == winner(
+    random: system.Random.mock(seed: 7),
     names,
   )
 }
-test Random.mock().shuffled([1, 2, 3]).sorted() == [1, 2, 3]
-test Random.mock().bytes(16).count == 16
+test system.Random.mock().shuffled([1, 2, 3]).sorted() == [1, 2, 3]
+test system.Random.mock().bytes(16).count == 16
 ```
 
 ## Dice
@@ -450,15 +450,15 @@ fn Settings.system -> System
 Gives the [`System`](#system) that the program runs on. Read without parentheses. Lidra programs give the same results on every system, so this is for the few things that differ on purpose.
 
 ```lidra
-fn greeting(settings: Settings) -> Text {
+fn greeting(settings: system.Settings) -> Text {
   const name = settings.words.first() else settings.variable(
     "USER_NAME",
   ) else "you"
   "Hello, {name}."
 }
-test greeting(Settings.mock(words: ["Ann"])) == "Hello, Ann."
-test greeting(Settings.mock(variables: ["USER_NAME": "Bo"])) == "Hello, Bo."
-test greeting(Settings.mock()) == "Hello, you."
+test greeting(system.Settings.mock(words: ["Ann"])) == "Hello, Ann."
+test greeting(system.Settings.mock(variables: ["USER_NAME": "Bo"])) == "Hello, Bo."
+test greeting(system.Settings.mock()) == "Hello, you."
 ```
 
 ```lidra
@@ -486,20 +486,20 @@ Hello, Ann.
 ### Settings.mock
 
 ```lidra
-fn mock_settings(words: List<Text> = [], variables: Map<Text, Text> = [:], system: System = Linux) -> Settings
+fn mock_settings(words: List<Text> = [], variables: Map<Text, Text> = [:], system: System = Linux) -> system.Settings
 ```
 
-Gives a `Settings` for tests, called as `Settings.mock(...)`, with the words, variables and system given.
+Gives a `system.Settings` for tests, called as `system.Settings.mock(...)`, with the words, variables and system given.
 
 ```lidra
-fn line_end(settings: Settings) -> Text {
+fn line_end(settings: system.Settings) -> Text {
   match settings.system {
     Windows => "\r\n"
     Linux | Mac | Web => "\n"
   }
 }
-test line_end(Settings.mock(system: Windows)) == "\r\n"
-test line_end(Settings.mock()) == "\n"
+test line_end(system.Settings.mock(system: Windows)) == "\r\n"
+test line_end(system.Settings.mock()) == "\n"
 ```
 
 ### System
@@ -567,7 +567,7 @@ no-such-program could not be run: there is no such program.
 ### Programs.start
 
 ```lidra
-fn Programs.start(name: Text, words: List<Text> = []) -> Running fails ProgramError
+fn system.Programs.start(name: Text, words: List<Text> = []) -> Running fails ProgramError
 ```
 
 Starts a program and gives a [`Running`](#running) one, whose lines can be read as they come. A running program must be ended, so only a `with` can name it, and the `with` ends the program when its block is left (`OUT-041`).
@@ -591,7 +591,7 @@ it printed two
 ### Programs.only
 
 ```lidra
-fn Programs.only(name: Text) -> Programs
+fn Programs.only(name: Text) -> system.Programs
 ```
 
 Gives the same access for one program alone. Starting any other program with it fails with `ProgramError` (`OUT-042`).
@@ -611,18 +611,18 @@ ls could not be run: only echo may be run here.
 ### Programs.mock
 
 ```lidra
-fn mock_programs(answers: Map<Text, Ran> = [:]) -> Programs
+fn mock_programs(answers: Map<Text, Ran> = [:]) -> system.Programs
 ```
 
-Gives a `Programs` for tests, called as `Programs.mock(...)`, that starts nothing. `answers` maps a command, written as the name and its words with a space between, to the `Ran` it gives. A command that is not listed fails with `ProgramError`.
+Gives a `system.Programs` for tests, called as `system.Programs.mock(...)`, that starts nothing. `answers` maps a command, written as the name and its words with a space between, to the `Ran` it gives. A command that is not listed fails with `ProgramError`.
 
 ```lidra
-fn branch(programs: Programs) -> Text fails ProgramError {
+fn branch(programs: system.Programs) -> Text fails ProgramError {
   const ran = try programs.run(name: "git", words: ["branch", "--show-current"])
   if ran.code == 0 { ran.printed.trimmed() } else { ran.complained.trimmed() }
 }
 test {
-  const programs = Programs.mock([
+  const programs = system.Programs.mock([
     "git branch --show-current": Ran(
       code: 0,
       printed: "main\n",
@@ -631,7 +631,7 @@ test {
   ])
   branch(programs) == "main"
 }
-test branch(Programs.mock()) fails ProgramError(
+test branch(system.Programs.mock()) fails ProgramError(
   name: "git",
   why: "this mock Programs has no answer for git branch --show-current",
 )
@@ -727,7 +727,7 @@ export fn saved(name: Text) -> Text
 ## See also
 
 - [Access: what a program can reach](../guide/access.md): how `main` hands each access on
-- [Time and dates](time.md): the values that a `Clock` gives
+- [Time and dates](time.md): the values that a `system.Clock` gives
 - [Queue, Locked, Pool and Ref](tasks.md): the library types for tasks
 - [Doing things at once](../guide/at-once.md): tasks, which `wait` and `within` work with
 - [Stand-ins for files, clock and network](../testing/stand-ins.md): mocks in tests

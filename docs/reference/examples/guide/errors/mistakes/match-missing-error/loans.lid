@@ -10,7 +10,7 @@ fn checked(line: Text) -> Int fails BadLine, TooLate {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match checked("3") {
     days => terminal.print("{days}")
     BadLine as problem => terminal.print(problem.message)

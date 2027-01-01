@@ -2,7 +2,7 @@ module Shop "Keep count of what is on a shelf."
 
 import new_shelf, Item, joined, split from go "stock.go"
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const shelf = try new_shelf("Teas")
   try shelf.put(Item(name: "Assam", count: 2))
 
@@ -19,4 +19,10 @@ fn main(terminal: Terminal) fails GoError {
   terminal.print(try joined(between: ", ", words: ["a", "b", "c"]))
   const parts = try split("green tea")
   terminal.print("{parts.name} / {parts.rest}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }

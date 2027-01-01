@@ -9,8 +9,14 @@ fn name_of(text: Text) -> Text fails JSError {
   try made.label()
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try name_of("1.2.3"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test named: name_of("1.2.3") == "Release 1.2.3"

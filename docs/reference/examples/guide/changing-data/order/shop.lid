@@ -19,7 +19,7 @@ fn summary(order: Order) -> Text {
   "{order.buyer}: {order.lines.count} lines, {note}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var order = Order(
     buyer: "Ann",
     note: None,

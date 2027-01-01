@@ -35,7 +35,7 @@ is told of it once, as the command `lidra` with the word `mcp`.
 ## A program's own tools
 
 ```
-fn main(agents: Agents, files: Files) fails FileError {
+fn run(agents: system.Agents, files: system.Files) fails FileError {
   agents.run(
     tools: [
       Tool(do: add, why: "Put a task on the list."),
@@ -46,9 +46,15 @@ fn main(agents: Agents, files: Files) fails FileError {
     save: fn(todo) { try save(files, todo) },
   )
 }
+
+fn main(agents: system.Agents, files: system.Files) exits 1 {
+  match run(agents, files) {
+    FileError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ```
 
-`Agents` is an access like `Terminal`, and `agents.run` is to an agent what
+`system.Agents` is an access like `system.Terminal`, and `agents.run` is to an agent what
 `terminal.run` is to a person. The list in `main` is all that an agent can do.
 
 | What is given | An agent's call |

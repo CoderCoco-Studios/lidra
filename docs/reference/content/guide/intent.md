@@ -30,8 +30,14 @@ fn shares(cents: Int, people: Int) -> List<Int> fails DivideByZero
   out
 }
 
-fn main(terminal: Terminal) fails DivideByZero {
+fn run(terminal: system.Terminal) fails DivideByZero {
   for share in try shares(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    DivideByZero as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -266,7 +272,7 @@ fn fee(days: Int) -> Decimal
 test top_fee: fee(90) == 5
 test has_reader: Loan(reader: "Ann", late: Days(2)).reader == "Ann"
 
-fn main(terminal: Terminal) { terminal.print("{fee(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{fee(3)}") }
 ```
 
 The clauses of a function come in a fixed order after its first line: `fails`, then `goal`, then `rule` and `choice`, then `keeps`, `ends` and `untested`. When any clause other than `fails` is present, the `{` starts a line of its own. Writing them out of order is a problem: `goal, rule and choice come before keeps and ends`.
@@ -333,7 +339,7 @@ module Shop "Sell tea over a counter."
 
 import receipt from Receipts
 
-fn main(terminal: Terminal) { terminal.print(receipt(250)) }
+fn main(terminal: system.Terminal) { terminal.print(receipt(250)) }
 ```
 
 ```lidra
