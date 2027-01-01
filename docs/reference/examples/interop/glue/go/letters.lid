@@ -1,9 +1,7 @@
-goal Letters "Make the names in a line stand out."
+module Letters "Make the names in a line stand out."
   rule shout "A name after an @ is written in capitals."
 
-module Letters for Letters
-
-import must_compile from go "regexp" for Letters
+import must_compile from go "regexp"
 
 fn shout(line: Text) -> Text fails GoError {
   const names = try must_compile("@[a-z]+")

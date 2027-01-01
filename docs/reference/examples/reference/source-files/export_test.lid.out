@@ -1,6 +1,6 @@
 $ lidra check export_test.lid
-export_test.lid:5:1: a test is not something another file can use, so it is not exported
+export_test.lid:3:1: a test is not something another file can use, so it is not exported
   export test 1 + 1 == 2
   ^
-  goal ExportTest: Show an export of a test.
+  module ExportTest: Show an export of a test.
 [exit 1]

@@ -1,6 +1,4 @@
-goal Noise "Warn when the room gets loud."
-
-app Noise for Noise
+app Noise "Warn when the room gets loud."
   state loudest: Int = 0
   state trouble: Text = ""
 
@@ -9,7 +7,7 @@ import view Level(
   limit: Int,
   tell: fn(Int) -> Action,
   failed: fn(Text) -> Action,
-) from file "level.js" for Noise
+) from file "level.js"
   device "microphone" "It measures how loud the room is. Nothing is recorded."
 
 action heard(loud: Int) {

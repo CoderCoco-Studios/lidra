@@ -41,9 +41,7 @@ A map from keys of type `K` to values of type `V`. Each key is there at most onc
 The key can be any type that `==` works on, which Lidra calls `Equal`: numbers other than `Float`, texts, records, choice types, lists, and anything else made only of those. The value can be any type at all, a function or another map included. [Bool, Option and comparison](bool-and-option.md#equal-and-ordered) lists what is `Equal`.
 
 ```lidra
-goal Stock "Keep the count of each thing on a shelf."
-
-module Stock for Stock
+module Stock "Keep the count of each thing on a shelf."
 
 fn main(terminal: Terminal) {
   var stock = ["tea": 5, "milk": 2]
@@ -78,24 +76,24 @@ When a key is written twice, the map holds it once, with the value written last.
 
 ```console
 $ lidra check wrong_empty.lid
-wrong_empty.lid:6:14: nothing here says what this map holds. Give the name a type, such as const ages: Map<Text, Int> = [:]
+wrong_empty.lid:4:14: nothing here says what this map holds. Give the name a type, such as const ages: Map<Text, Int> = [:]
     var ages = [:]
                ^
-  goal WrongEmpty: Show a mistake that the checker refuses.
+  module WrongEmpty: Show a mistake that the checker refuses.
 ```
 
 A key that is not `Equal` is refused (`DATA-025`):
 
 ```console
 $ lidra check wrong_function.lid
-wrong_function.lid:7:16: a Map's key needs ==, and a function is not data
+wrong_function.lid:5:16: a Map's key needs ==, and a function is not data
     const jobs = [double: "double"]
                  ^
-  goal WrongFunction: Show a mistake that the checker refuses.
-wrong_function.lid:8:20: count needs a type that == works on, and a function is not data
+  module WrongFunction: Show a mistake that the checker refuses.
+wrong_function.lid:6:20: count needs a type that == works on, and a function is not data
     terminal.print("{jobs.count}")
                      ^
-  goal WrongFunction: Show a mistake that the checker refuses.
+  module WrongFunction: Show a mistake that the checker refuses.
 ```
 
 A `Float` cannot be a key for the same reason: it has no `==`. Use a `Decimal`, or a text of the number rounded to the places that matter.
@@ -127,9 +125,7 @@ test {
 The common line for counting, `found[word] = (found[word] else 0) + 1`, reads the old value with a lookup and writes the new one:
 
 ```lidra
-goal WordCount "Count how often each word is used in a text."
-
-module WordCount for WordCount
+module WordCount "Count how often each word is used in a text."
 
 fn counts(text: Text) -> Map<Text, Int> {
   var found: Map<Text, Int> = [:]
@@ -163,8 +159,8 @@ An assignment can go through several steps: `shelves["top"]["milk"] = 2` changes
 
 ```console
 $ lidra run nested.lid
-nested.lid:8:3: shelves["bottom"]["jam"] has nothing to change, because the map has no such key
-  goal Nested: Show the bug of changing a part under a key that a map does not have.
+nested.lid:6:3: shelves["bottom"]["jam"] has nothing to change, because the map has no such key
+  module Nested: Show the bug of changing a part under a key that a map does not have.
 ```
 
 Give `shelves["bottom"]` a map first.
@@ -366,9 +362,7 @@ A set of items of type `T`, each there at most once. The item can be any type th
 Use a set to remember what has been seen, to remove repeats, and to compare two groups.
 
 ```lidra
-goal Guests "Compare who was invited with who came."
-
-module Guests for Guests
+module Guests "Compare who was invited with who came."
 
 fn names(set: Set<Text>) -> Text {
   var all: List<Text> = []
@@ -437,10 +431,10 @@ fn listed(set: Set<Text>) -> List<Text> {
 
 ```console
 $ lidra check wrong_two.lid
-wrong_two.lid:7:14: a set gives one name, not two
+wrong_two.lid:5:14: a set gives one name, not two
     for place, n in odd { terminal.print("{place}: {n}") }
                ^
-  goal WrongTwo: Show a mistake that the checker refuses.
+  module WrongTwo: Show a mistake that the checker refuses.
 ```
 
 A set has no function that gives a list. A `for` that adds to a `var`, as `listed` above does, makes one. For a list without repeats in the first place, [`without_repeats`](lists.md#without_repeats) keeps it a list.
@@ -490,10 +484,10 @@ An item that is already there changes nothing, and keeps its place. Like every f
 
 ```console
 $ lidra check wrong_lost.lid
-wrong_lost.lid:7:3: seen.add("Bo") gives a new Set<Text>, and nothing keeps it
+wrong_lost.lid:5:3: seen.add("Bo") gives a new Set<Text>, and nothing keeps it
     seen.add("Bo")
     ^
-  goal WrongLost: Show a mistake that the checker refuses.
+  module WrongLost: Show a mistake that the checker refuses.
 ```
 
 ```lidra
@@ -570,11 +564,11 @@ When code calls a name that a map or a set does not have and another language us
 
 ```console
 $ lidra check wrong_union.lid
-wrong_union.lid:8:20: a Set<Int> cannot union
+wrong_union.lid:6:20: a Set<Int> cannot union
     terminal.print("{odd.union(even).count}")
                      ^
   try: either
-  goal WrongUnion: Show a mistake that the checker refuses.
+  module WrongUnion: Show a mistake that the checker refuses.
 ```
 
 | Elsewhere | In Lidra |

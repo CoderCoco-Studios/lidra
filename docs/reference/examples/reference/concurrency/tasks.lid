@@ -1,8 +1,6 @@
-goal Tasks "Show tasks, queues and locked values."
+module Tasks "Show tasks, queues and locked values."
   rule in_order "Results stand in the order of the list, whichever task ends first."
   rule every_count "No count is lost when many tasks count at once."
-
-module Tasks for Tasks
 
 error TooLong(word: Text) "\"{word}\" is too long."
 

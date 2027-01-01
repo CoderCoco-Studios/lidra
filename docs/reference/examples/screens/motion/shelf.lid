@@ -1,7 +1,5 @@
-goal Shelf "Keep a short list of books and open one."
+app Shelf "Keep a short list of books and open one."
   rule one_open "At most one book is open."
-
-app Shelf for Shelf
   state books: List<Text> = ["Dune", "Emma", "Ulysses"]
   state open: Option<Text> = None
 

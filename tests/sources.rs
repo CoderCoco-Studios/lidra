@@ -28,7 +28,7 @@ fn program(line: &str) -> Folder {
     folder.write("project.lid", format!("project Try\n  c \"tiny\" {line}\n"));
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/tiny.c.types.lid", "typings for c \"tiny\"\n\nfn doubled(a: Int32) -> Int32\n\nfn halved(a: Int32) -> Int32\n");
-    folder.write("try.lid", format!("{TOP}\nimport doubled, halved from c \"tiny\" for Try\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try doubled(4)}} {{try halved(4)}}\")\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport doubled, halved from c \"tiny\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try doubled(4)}} {{try halved(4)}}\")\n}}\n"));
     folder
 }
 

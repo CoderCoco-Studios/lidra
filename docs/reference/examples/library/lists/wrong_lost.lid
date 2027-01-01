@@ -1,6 +1,4 @@
-goal WrongLost "Show a mistake that the checker refuses."
-
-module WrongLost for WrongLost
+module WrongLost "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   var basket = ["tea"]

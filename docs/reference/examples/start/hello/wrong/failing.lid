@@ -1,6 +1,4 @@
-goal Failing "Greet someone. The smallest useful program."
-
-module Failing for Failing
+module Failing "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, World!"

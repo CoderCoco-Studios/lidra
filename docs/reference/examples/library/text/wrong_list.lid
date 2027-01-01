@@ -1,6 +1,4 @@
-goal WrongList "Show a mistake that the checker refuses."
-
-module WrongList for WrongList
+module WrongList "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const names = ["Mira", "Ann"]

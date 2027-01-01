@@ -1,6 +1,4 @@
-goal Sums "Add numbers."
-
-module Sums for Sums
+module Sums "Add numbers."
 
 const most = 10
 

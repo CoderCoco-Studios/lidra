@@ -1,6 +1,4 @@
-goal Calls "Show how calls name their values."
-
-module Calls for Calls
+module Calls "Show how calls name their values."
 
 type Line {
   tea: Text

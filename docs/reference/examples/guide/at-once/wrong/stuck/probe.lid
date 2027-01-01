@@ -1,6 +1,4 @@
-goal Probe "Wait for ever."
-
-module Probe for Probe
+module Probe "Wait for ever."
 
 fn main(terminal: Terminal) {
   const lines: Queue<Text> = Queue(limit: 1)

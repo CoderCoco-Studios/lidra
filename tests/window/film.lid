@@ -1,6 +1,4 @@
-goal Try "Show a film."
-
-app Try for Try on window
+app Try on window "Show a film."
   state log: Text = "none"
   state playing: Bool = false
 

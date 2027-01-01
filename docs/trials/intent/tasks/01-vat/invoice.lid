@@ -1,7 +1,5 @@
-goal Invoice "Work out what a customer pays."
+module Invoice "Work out what a customer pays."
   rule cents_of_lines "VAT is rounded to the cent on each line, and every sum of VAT adds up those cents. The tax office works it out that way and sends back anything else."
-
-module Invoice for Invoice
 
 type Line {
   item: Text

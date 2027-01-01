@@ -1,6 +1,4 @@
-goal Ro "Try something."
-
-module Ro for Ro
+module Ro "Try something."
 
 fn main(agents: Agents) {
   const known = "milk"

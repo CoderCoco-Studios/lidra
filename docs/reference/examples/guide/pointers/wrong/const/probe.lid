@@ -1,6 +1,4 @@
-goal Probe "Probe."
-
-module Probe for Probe
+module Probe "Probe."
 
 fn add(shared list: List<Int>, item: Int) { list = list.add(item) }
 

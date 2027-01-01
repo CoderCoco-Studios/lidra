@@ -1,6 +1,4 @@
-goal Probe "Change a station that was removed."
-
-module Probe for Probe
+module Probe "Change a station that was removed."
 
 type Station {
   name: Text

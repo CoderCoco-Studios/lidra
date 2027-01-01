@@ -1,13 +1,11 @@
-goal Deaf "Rate something from one to five stars."
-
-app Deaf for Deaf
+app Deaf "Rate something from one to five stars."
   state count: Int = 0
 
 import view Stars(
   label: Text,
   count: Int,
   tell: fn(Int) -> Action,
-) from file "stars.js" for Deaf
+) from file "stars.js"
 
 action rate(stars: Int) { count = stars }
 

@@ -64,7 +64,7 @@ fn closes_when_a_bug_ends_the_program() {
 // @spec FLOW-051
 #[test]
 fn closes_when_saving_meets_a_bug() {
-    let code = "goal Try \"Try something.\"\napp Try for Try\n  state n: Int = 0\n\naction step() { n += 1 }\nfn save(files: Files, now: Try) fails FileError {\n  try with file = files.create(\"out{now.n}.txt\") {\n    try file.write(\"{now.n}\")\n    if now.n == 1 { bug \"Not one.\" }\n  }\n}\nfn main(t: Terminal, files: Files) {\n  t.run(read: fn(_) { step() }, show: fn(it) { \"{it.n}\" }, save: fn(it) { try save(files, now: it) })\n}\n";
+    let code = "app Try \"Try something.\"\n  state n: Int = 0\n\naction step() { n += 1 }\nfn save(files: Files, now: Try) fails FileError {\n  try with file = files.create(\"out{now.n}.txt\") {\n    try file.write(\"{now.n}\")\n    if now.n == 1 { bug \"Not one.\" }\n  }\n}\nfn main(t: Terminal, files: Files) {\n  t.run(read: fn(_) { step() }, show: fn(it) { \"{it.n}\" }, save: fn(it) { try save(files, now: it) })\n}\n";
     let folder = Folder::with("try.lid", code);
     let ran = folder.typed("a\nb\n");
     assert!(ran.err.contains("Not one."), "{}{}", ran.out, ran.err);

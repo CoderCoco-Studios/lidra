@@ -16,11 +16,9 @@ Start with the one thing the program is for. Splitting 10.00 three ways gives 3.
 Save this as `bill.lid`:
 
 ```lidra
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
-
-module Bill for Bill
 
 error NobodyPays "A bill needs at least one person."
 
@@ -59,7 +57,7 @@ Three tests stand under the function. The first two start with a name and a colo
 
 ```console
 $ lidra test bill.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 ```
 
 ```console
@@ -75,29 +73,29 @@ To see what intent buys, make the mistake a hurried change would make. Change `p
 
 ```console
 $ lidra test bill.lid
-bill.lid:21:1: test failed
+bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
   ^
   split(cents: 1000, people: 3) gave [333, 333, 333]
   expected [334, 333, 333]
   rule adds_up: The shares add up to the whole bill.
-  goal Bill: Split a bill so that nobody feels cheated.
-bill.lid:22:1: test failed
+  module Bill: Split a bill so that nobody feels cheated.
+bill.lid:20:1: test failed
   test first_pay_more: split(cents: 5, people: 2) == [3, 2]
   ^
   split(cents: 5, people: 2) gave [2, 2]
   expected [3, 2]
   choice first_pay_more: Leftover cents go to the first people. Rounding up lost: the table would overpay.
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
-Each failure prints the sentence of the rule or choice that the test proves, and the goal above it. The message says what broke in the program's own terms. Put `<=` back.
+Each failure prints the sentence of the rule or choice that the test proves, and the goal of the file. The message says what broke in the program's own terms. Put `<=` back.
 
 ## Step 2: reading money
 
 People type `45.80`, not `4580`. The program needs a function from a typed text to cents, and one back for printing. Typed text can be wrong, so reading it can fail, and what counts as wrong is worth a rule.
 
-Add a rule under the goal and an error under `NobodyPays`:
+Add a rule under the module line and an error under `NobodyPays`:
 
 ```lidra
   rule whole_cents "An amount is in whole cents and is not negative."
@@ -170,11 +168,11 @@ Suppose you wrote the first lines of `read_cents` the way many languages allow:
 
 ```console
 $ lidra check bill.lid
-bill.lid:30:18: Decimal(typed) can fail with NotANumber, and read_cents does not list it
+bill.lid:28:18: Decimal(typed) can fail with NotANumber, and read_cents does not list it
     const amount = Decimal(typed) * 100
                    ^
   rule whole_cents: An amount is in whole cents and is not negative.
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 A call that can fail must be dealt with. You could add `try` and list `NotANumber` after `fails`. Here the `match` is better, because it turns the library's error into one that speaks about money.
@@ -183,7 +181,7 @@ And suppose you left out the two tests named `whole_cents`. `lidra check` passes
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 4 functions, 8 tests (8 run)
+OK: 1 module, 4 functions, 8 tests (8 run)
 Not proved yet:
   rule whole_cents: An amount is in whole cents and is not negative.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -196,7 +194,7 @@ $ lidra test bill.lid
 bill.lid:3:8: rule whole_cents has no test
     rule whole_cents "An amount is in whole cents and is not negative."
          ^
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 A rule can be written before its proof, and it cannot be finished without one.
@@ -281,10 +279,10 @@ The list after `fails` is exact. Leave `BadAmount` out of `main` and the checker
 
 ```console
 $ lidra check bill.lid
-bill.lid:74:44: read_cents(amount) can fail with BadAmount, and main does not list it
+bill.lid:72:44: read_cents(amount) can fail with BadAmount, and main does not list it
       [amount, ..names] => try report(cents: read_cents(amount), names)
                                              ^
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 ## Step 4: asking when given nothing
@@ -423,12 +421,12 @@ The first version of this function took the price with `line.words().last()`. Th
 
 ```console
 $ lidra check bill.lid
-bill.lid:92:1: test failed
+bill.lid:90:1: test failed
   test receipt_total("pizza 18.50\n\nwater 2\n") == 2050
   ^
   receipt_total("pizza 18.50\n\nwater 2\n") gave 5200
   expected 2050
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ...
 ```
 
@@ -525,7 +523,7 @@ test adds_up: for any cents in 0 to 100000, people in 1 to 12 {
 
 ```console
 $ lidra test bill.lid adds_up
-OK: 1 goal, 10 functions, 18 tests (2 run, 16 left out)
+OK: 1 module, 10 functions, 18 tests (2 run, 16 left out)
 ```
 
 Words after the file's name pick tests: here the two that prove `adds_up`.
@@ -538,14 +536,14 @@ To see it work, plant a mistake that the single example does not catch. Cap the 
 
 ```console
 $ lidra test bill.lid
-bill.lid:36:3: test failed
+bill.lid:34:3: test failed
     split(cents, people).sum() == cents
     ^
   with cents = 3, people = 4
   split(cents, people).sum() gave 2
   expected 3
   rule adds_up: The shares add up to the whole bill.
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 The example with 1000 cents and 3 people still passes, because its leftover is 1. The `for any` test found a failing bill and shrank it to the simplest one: 3 cents between 4 people. Take the mistake out again.
@@ -553,14 +551,12 @@ The example with 1000 cents and 3 people still passes, because its leftover is 1
 ## The finished program
 
 ```lidra
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   rule whole_cents "An amount is in whole cents and is not negative."
   rule receipt_or_nothing "A receipt with a line that cannot be read gives no shares at all."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
   choice asks_when_bare "With no words after its name the program asks. Printing help lost: at a table, people answer questions faster than they read."
-
-module Bill for Bill
 
 type Share {
   name: Text
@@ -712,22 +708,22 @@ fn main(terminal: Terminal, settings: Settings, files: Files)
 
 ```console
 $ lidra intent bill.lid
-goal Bill: Split a bill so that nobody feels cheated.
+module Bill: Split a bill so that nobody feels cheated.
   rule adds_up: The shares add up to the whole bill.
     kept by fn split
-    proved by the tests on lines 32 and 35
+    proved by the tests on lines 30 and 33
   rule whole_cents: An amount is in whole cents and is not negative.
     kept by fn read_cents
-    proved by the tests on lines 54 and 55
+    proved by the tests on lines 52 and 53
   rule receipt_or_nothing: A receipt with a line that cannot be read gives no shares at all.
     kept by fn receipt_total
-    proved by the test on line 93
+    proved by the test on line 91
   choice first_pay_more: Leftover cents go to the first people. Rounding up lost: the table would overpay.
     kept by fn split
-    proved by the test on line 33
+    proved by the test on line 31
   choice asks_when_bare: With no words after its name the program asks. Printing help lost: at a table, people answer questions faster than they read.
     kept by fn from_questions
-    proved by the test on line 110
+    proved by the test on line 108
 ```
 
 This is what a reviewer reads: five sentences, the code that keeps each, and the test that proves it. A change that touches one of them shows up as a failing test with that sentence in it.
@@ -741,14 +737,14 @@ Lines     85%    35 of 41
 Branches  62%    28 of 45
 
 Never run:
-  bill.lid:39 fn read_cents
+  bill.lid:37 fn read_cents
     rule whole_cents: An amount is in whole cents and is not negative.
-    line 49: TooBig => fail BadAmount(typed)
-  bill.lid:78 fn receipt_total
+    line 47: TooBig => fail BadAmount(typed)
+  bill.lid:76 fn receipt_total
     rule receipt_or_nothing: A receipt with a line that cannot be read gives no shares at all.
-    line 84, never the value after else: const price = line.trimmed().split(" ").last() else ""
+    line 82, never the value after else: const price = line.trimmed().split(" ").last() else ""
 ...
-  bill.lid:140 fn main
+  bill.lid:138 fn main
 ```
 
 The report lists code that keeps a rule first. No test gives `read_cents` a number too big for an `Int`, and `main` is never run by a test, because tests cannot call `main`. That is why `main` is fourteen lines that only choose a branch, and everything else lives in functions that take their access as parameters. [Coverage and broken lines](../testing/coverage.md) explains each kind of line in the report.

@@ -1,8 +1,6 @@
-goal Words "Change each word of a line."
+module Sorting "Change each word of a line."
 
-module Sorting for Words
-
-import sorted from rust "words.rs" for Words
+import sorted from rust "words.rs"
   together
 
 fn main(terminal: Terminal) fails RustError {

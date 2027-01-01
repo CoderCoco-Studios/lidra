@@ -1,6 +1,4 @@
-goal Probe "Count."
-
-module Probe for Probe
+module Probe "Count."
 
 error Odd "Odd."
 

@@ -1,8 +1,6 @@
-goal Invoices "Show who should be reminded to pay, longest waiting first."
+module Invoices "Show who should be reminded to pay, longest waiting first."
   rule reminded_once "Nobody is reminded again within a week."
   choice parts "What papers share is a part that each includes. One big Paper type lost: most of its fields would be empty."
-
-module Invoices for Invoices
 
 type Dated {
   made: Date

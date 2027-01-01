@@ -74,19 +74,19 @@ export fn counter() -> fn() -> Int {
 ```
 
 ```text
-probe.lid:8:10: count is a var, so a function value cannot use it. Give its value to a const first
+probe.lid:6:10: count is a var, so a function value cannot use it. Give its value to a const first
     fn() { count }
            ^
-  goal Probe: Count calls.
+  module Probe: Count calls.
 ```
 
 Write `const now = count` and use `now`. The function value then keeps a copy of a fixed value. In the same way, a function value cannot call itself:
 
 ```text
-self.lid:7:28: step cannot use itself. Make it a recursive fn with a name
+self.lid:5:28: step cannot use itself. Make it a recursive fn with a name
       if k <= 0 { 0 } else { step(k - 1) }
                              ^
-  goal Self: A function value that names itself.
+  module Self: A function value that names itself.
 ```
 
 A named `fn` is code, not a counted value, so a `recursive fn` is fine.
@@ -169,8 +169,8 @@ last step: 12502500
 not last step: 12502500
 $ lidra run deep.lid 1000000
 last step: 500000500000
-deep.lid:6:14: sum_to calls itself more than 10,000 calls deep. Use a loop
-  goal Deep: Add up the numbers from 1 to n in two ways.
+deep.lid:4:14: sum_to calls itself more than 10,000 calls deep. Use a loop
+  module Deep: Add up the numbers from 1 to n in two ways.
 ```
 
 `sum_from` calls itself as its last step, so it is compiled as a loop and adds nothing to the depth. It handles a million. `sum_to` still has an addition to do after each call returns, so each call nests, and it stops at the limit. The same holds for `recursive` functions that call each other as their last step.

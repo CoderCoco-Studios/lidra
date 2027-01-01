@@ -1,6 +1,4 @@
-goal Wrong "Show what the checker refuses."
-
-app Wrong for Wrong
+app Wrong "Show what the checker refuses."
   state title: Text = "Milk"
 
 const ours = standard_theme().copy(ink: Tint(light: 0x999999, dark: 0xFFFFFF))

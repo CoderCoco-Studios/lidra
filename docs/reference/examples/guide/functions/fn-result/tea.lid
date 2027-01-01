@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 fn adder(by: Int) -> fn(Int) -> Int {
   fn(n) { n + by }

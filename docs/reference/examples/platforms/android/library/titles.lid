@@ -1,9 +1,7 @@
-goal Titles "Show the web address that a title gets."
-
-app Titles for Titles on phone
+app Titles on phone "Show the web address that a title gets."
   state made: Text = ""
 
-import slugify from js "slugify" for Titles
+import slugify from js "slugify"
 
 action make() fails JSError { made = try slugify("Hello, World") }
 

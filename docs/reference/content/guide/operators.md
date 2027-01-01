@@ -25,9 +25,7 @@ Several operators from other languages are left out on purpose. Each has a spell
 ## Arithmetic
 
 ```lidra
-goal Sums "Show how Lidra works out a line."
-
-module Sums for Sums
+module Sums "Show how Lidra works out a line."
 
 fn main(terminal: Terminal) {
   const n = 7
@@ -97,7 +95,7 @@ Arithmetic works on numbers, with one family of exceptions: lengths of time and 
 `+` never joins text:
 
 ```text
-sums.lid:7:13: + adds numbers, but got a Text. To join texts, put them in braces
+sums.lid:5:13: + adds numbers, but got a Text. To join texts, put them in braces
     const b = a + " time"
               ^
   try: "{a} time"
@@ -126,7 +124,7 @@ $ lidra run sums.lid
 Both sides must have the same type:
 
 ```text
-sums.lid:6:21: == compares two of the same type, but this one compares an Int with a Text
+sums.lid:4:21: == compares two of the same type, but this one compares an Int with a Text
     terminal.print(if 1 == "1" { "same" } else { "not" })
                       ^
 ```
@@ -156,7 +154,7 @@ above
 `<`, `<=`, `>` and `>=` work on two numbers, two texts, two values of one named type made from a number or a text, and the time types. Text is ordered by Unicode code points: the first difference decides, and a shorter text comes before a longer one that starts with it.
 
 ```text
-sums.lid:6:21: < puts numbers or texts in order, but got a Bool
+sums.lid:4:21: < puts numbers or texts in order, but got a Bool
     terminal.print(if true < false { "same" } else { "not" })
                       ^
 ```
@@ -164,7 +162,7 @@ sums.lid:6:21: < puts numbers or texts in order, but got a Bool
 Comparisons do not chain:
 
 ```text
-sums.lid:7:27: comparisons do not chain
+sums.lid:5:27: comparisons do not chain
     terminal.print(if 0 < n < 10 { "in" } else { "out" })
                             ^
   try: 0 < n and n < 10
@@ -175,7 +173,7 @@ sums.lid:7:27: comparisons do not chain
 `and`, `or` and `not` take `Bool` values and give a `Bool`. Nothing else counts as true or false: there is no truthiness.
 
 ```text
-sums.lid:7:21: if needs a Bool, but got an Int
+sums.lid:5:21: if needs a Bool, but got an Int
     terminal.print(if count { "some" } else { "none" })
                       ^
 ```
@@ -185,7 +183,7 @@ sums.lid:7:21: if needs a Bool, but got an Int
 `and` and `or` have the same precedence, and they cannot stand at one level without parentheses:
 
 ```text
-sums.lid:7:38: and and or do not mix. Put parentheses around one of them
+sums.lid:5:38: and and or do not mix. Put parentheses around one of them
     terminal.print(if n > 0 and n < 10 or n == 0 { "in" } else { "out" })
                                        ^
 ```
@@ -276,13 +274,13 @@ The right side is either a value of the type inside the `Option`, or a way of le
 The left side must be an `Option`, and the fallback must fit it:
 
 ```text
-sums.lid:7:18: else gives what to use for None, but name is a Text, which is always there
+sums.lid:5:18: else gives what to use for None, but name is a Text, which is always there
     terminal.print(name else "guest")
                    ^
 ```
 
 ```text
-sums.lid:7:32: this else gives an Int, but the Option holds a Text
+sums.lid:5:32: this else gives an Int, but the Option holds a Text
     terminal.print(names[0] else 0)
                                  ^
 ```
@@ -322,7 +320,7 @@ a few
 A pattern after `is` can make names, such as `last4` and `second` above. Those names exist only where the pattern is known to have fit: after an `and` in the same condition, and in the block of that `if` or `while`. For that reason, a pattern that makes a name is allowed only in the condition of an `if` or `while`, alone or joined by `and`. Under `not`, beside `or`, or anywhere else, it is a problem:
 
 ```text
-sums.lid:9:16: payment is Card(last4) may not fit, so last4 could not be used here. Use it in the condition of an if or while, joined by and
+sums.lid:7:16: payment is Card(last4) may not fit, so last4 could not be used here. Use it in the condition of an if or while, joined by and
     const card = payment is Card(last4)
                  ^
 ```
@@ -352,7 +350,7 @@ $ lidra run sums.lid
 Assignment is a statement, on a line of its own. It gives no value:
 
 ```text
-sums.lid:7:16: = changes a value on a line of its own. To compare, use ==
+sums.lid:5:16: = changes a value on a line of its own. To compare, use ==
     const b = (a = 3)
                  ^
 ```
@@ -360,7 +358,7 @@ sums.lid:7:16: = changes a value on a line of its own. To compare, use ==
 `/=` cannot fail, so its divisor must be one that the checker can see is not zero:
 
 ```text
-sums.lid:8:12: settings.words.count may be 0 here, and /= cannot fail
+sums.lid:6:12: settings.words.count may be 0 here, and /= cannot fail
     total /= settings.words.count
              ^
   try: total = try total / settings.words.count
@@ -373,7 +371,7 @@ sums.lid:8:12: settings.words.count may be 0 here, and /= cannot fail
 `if`, `match`, `try`, `fail` and `bug` each take everything that follows them, so they stand at the start of an expression. In the middle of one they need parentheses:
 
 ```text
-sums.lid:7:19: try goes at the start of a value, or in parentheses
+sums.lid:5:19: try goes at the start of a value, or in parentheses
     const sum = 1 + try 10 / count
                     ^
 ```

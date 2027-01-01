@@ -1,6 +1,4 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn size(n: Int) -> Text {
   if n > 5 { "big" }

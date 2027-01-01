@@ -1,6 +1,4 @@
-goal Lidra "What every program can use without importing it."
-
-module Lidra for Lidra
+module Lidra "What every program can use without importing it."
 
 export type Option<T> = None | Some(value: T)
 export type List<T> native

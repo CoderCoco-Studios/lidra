@@ -109,7 +109,7 @@ work. Reading the clipboard at any other time is not offered.
 ## Drawn by another library
 
 ```
-import view Chart(points: List<Point>, label: Text) from file "chart.js" for Report
+import view Chart(points: List<Point>, label: Text) from file "chart.js"
 ```
 
 This names something that JavaScript draws in a place Lidra gives it. It counts as

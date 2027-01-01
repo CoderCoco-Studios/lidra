@@ -1,6 +1,4 @@
-goal Fees "Work out a late fee."
-
-module Fees for Fees
+module Fees "Work out a late fee."
 
 # the daily rate
 fn fee(days: Int) -> Int { days * 25 }

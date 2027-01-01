@@ -1,10 +1,8 @@
-goal Film "Watch one film with our own controls, and carry on tomorrow where it stopped."
+app Film "Watch one film with our own controls, and carry on tomorrow where it stopped."
   rule words_offered "Captions are on until the person turns them off."
   rule resumes "The film starts where it was last stopped."
   rule honest_button "The button says Pause only while the film is really playing."
   choice clock_in_player "The player keeps the time and the view copies it. The app's state lost: it would be saved several times a second."
-
-app Film for Film
   state left_off: Duration = 0.seconds
   state worded: Bool = true
 

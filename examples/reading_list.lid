@@ -1,8 +1,6 @@
-goal ReadingList "Remember which books to read, for a person and for their AI app."
+app ReadingList "Remember which books to read, for a person and for their AI app."
   rule once "A book is on the list once."
   rule asked_first "An agent cannot take a book off the list. A person does that."
-
-app ReadingList for ReadingList
   state books: List<Book> = []
 
 type Title: Text "The name of a book."

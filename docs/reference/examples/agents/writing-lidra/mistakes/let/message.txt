@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:6:7: expected a line break or }, but found a
+shop.lid:4:7: expected a line break or }, but found a
     let a = 1
         ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

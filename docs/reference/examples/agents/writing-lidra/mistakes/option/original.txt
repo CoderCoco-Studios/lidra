@@ -1,5 +1,3 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn first(names: List<Text>) -> Text { names[0] }

@@ -1,6 +1,4 @@
-goal Shapes "Show one of every shape a drawing can hold."
-
-app Shapes for Shapes
+app Shapes "Show one of every shape a drawing can hold."
   state pressed: Int = 0
 
 import leaf from file "leaf.png"

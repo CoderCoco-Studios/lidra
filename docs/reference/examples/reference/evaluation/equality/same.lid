@@ -1,6 +1,4 @@
-goal Same "Show when two values are equal."
-
-module Same for Same
+module Same "Show when two values are equal."
 
 type Point {
   x: Int

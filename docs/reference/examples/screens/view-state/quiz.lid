@@ -1,6 +1,4 @@
-goal Quiz "Ask one question at a time, with its answer hidden until asked for."
-
-app Quiz for Quiz
+app Quiz "Ask one question at a time, with its answer hidden until asked for."
   state at: Int = 0
   state cards: List<Card> = [
     Card(id: 1, question: "Capital of Norway?", answer: "Oslo"),

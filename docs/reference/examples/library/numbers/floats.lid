@@ -1,6 +1,4 @@
-goal Floats "Show how Float values behave and are written."
-
-module Floats for Floats
+module Floats "Show how Float values behave and are written."
 
 fn main(terminal: Terminal) {
   const zero = Float(0)

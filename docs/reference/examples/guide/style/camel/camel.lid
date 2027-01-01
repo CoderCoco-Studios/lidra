@@ -1,6 +1,4 @@
-goal Camel "Try a name with a capital inside."
-
-module Camel for Camel
+module Camel "Try a name with a capital inside."
 
 const maxFee = 5
 

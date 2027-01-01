@@ -125,16 +125,20 @@ struct Import<'t> {
     library: &'t Library,
     names: &'t [(tree::Name, Option<tree::Name>)],
     language: Span,
-    goal: &'t str,
+    /// The module or app that imports it.
+    by: &'t str,
     says: &'t [tree::Says],
     /// The Lidra package that it is in.
     package: usize,
 }
 
 fn imports(trees: &[tree::File]) -> Vec<Import<'_>> {
-    let all = trees.iter().flat_map(|tree| tree.imports.iter().map(|import| (tree.package, import)));
-    all.filter_map(|(package, import)| match &import.from {
-        From::Library { library, language, goal, says, .. } => Some(Import { span: import.span, library, names: &import.names, language: *language, goal: &goal.text, says, package }),
+    let all = trees.iter().flat_map(|tree| tree.imports.iter().map(move |import| (tree, import)));
+    all.filter_map(|(tree, import)| match &import.from {
+        From::Library { library, language, says, .. } => {
+            let by = tree.module.as_ref().map_or("", |module| module.name.text.as_str());
+            Some(Import { span: import.span, library, names: &import.names, language: *language, by, says, package: tree.package })
+        }
         _ => None,
     })
     .collect()

@@ -1,6 +1,4 @@
-goal Lengths "Measure several texts at once."
-
-module Lengths for Lengths
+module Lengths "Measure several texts at once."
 
 fn measure(text: Text) -> Int { text.words().count }
 

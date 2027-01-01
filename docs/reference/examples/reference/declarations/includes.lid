@@ -1,6 +1,4 @@
-goal Includes "Show includes that are refused."
-
-module Includes for Includes
+module Includes "Show includes that are refused."
 
 type Dated {
   made: Int

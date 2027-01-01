@@ -53,7 +53,7 @@ fn main(terminal: Terminal) {
 `main` may ask only for accesses. Anything else is refused:
 
 ```text
-two_mains.lid:5:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
+two_mains.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
 ```
 
 A `Terminal` is not data: it cannot be compared, written as JSON or kept in an app's state.
@@ -251,7 +251,7 @@ test total(Terminal.mock(typed: ["1", "two", "", "3"])) == 4
 
 ```console
 $ lidra test survey.lid
-OK: 1 goal, 3 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 ```
 
 A test can also type into the whole program. `test typing [lines] shows [lines]` runs `main` with those lines typed, with a mock of every access, and compares what is printed in answer to each line:

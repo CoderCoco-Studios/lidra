@@ -1,6 +1,4 @@
-goal Same "Count with two shortcuts."
-
-app Same for Same
+app Same "Count with two shortcuts."
   state count: Int = 0
 
 action more() { count += 1 }

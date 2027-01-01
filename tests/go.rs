@@ -163,7 +163,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     folder.write("thing/go.mod", "module example.com/thing\n\ngo 1.24\n");
     folder.write("thing/thing.go", THING);
     folder.write("project.lid", "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/thing\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/thing\"\n{says}\n{code}"));
     folder
 }
 
@@ -292,7 +292,7 @@ fn a_nil_is_an_error_unless_the_shape_says_it_may_come() {
     same_as_wasm(&folder, &ran);
     let typings = fs::read_to_string(folder.0.join(FILE)).unwrap();
     folder.write(FILE, typings.replace("major: UInt64) -> Version", "major: UInt64) -> Option<Version>\n  own \"There may be none.\""));
-    folder.write("try.lid", format!("{TOP}\nimport new_version, find_version from go \"example.com/thing\" for Try\n{NETWORK}\n{}", main_of("const one = try new_version(\"1.2\")\nterminal.print(if try find_version(among: [one], major: 5) is Some(_) { \"found\" } else { \"none\" })\nif try find_version(among: [one], major: 1) is Some(it) { terminal.print(try it.to_text()) }")));
+    folder.write("try.lid", format!("{TOP}\nimport new_version, find_version from go \"example.com/thing\"\n{NETWORK}\n{}", main_of("const one = try new_version(\"1.2\")\nterminal.print(if try find_version(among: [one], major: 5) is Some(_) { \"found\" } else { \"none\" })\nif try find_version(among: [one], major: 1) is Some(it) { terminal.print(try it.to_text()) }")));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "Wrote typings/example.com-thing.go.types.lid\nnone\n1.2\n", ""));
     same_as_wasm(&folder, &ran);
@@ -329,12 +329,12 @@ fn a_panic_aside_ends_the_helper_and_not_the_program() {
 #[test]
 fn what_cannot_be_called_is_said() {
     let said = problems("named", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try named(\"a\")) }\n");
-    has(&said, "try.lid:5:8: example.com/thing's named cannot be called directly: it takes a type with functions of its own");
+    has(&said, "try.lid:3:8: example.com/thing's named cannot be called directly: it takes a type with functions of its own");
     has(&said, "  try: a small Go file beside the program with a function that calls it");
     let said = problems("channel", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try channel()) }\n");
-    has(&said, "try.lid:5:8: example.com/thing's channel cannot be called directly: it gives a channel");
+    has(&said, "try.lid:3:8: example.com/thing's channel cannot be called directly: it gives a channel");
     let said = problems("slugfy", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try slugfy(\"a\")) }\n");
-    has(&said, "try.lid:5:8: example.com/thing has nothing called slugfy. Did you mean slugify?");
+    has(&said, "try.lid:3:8: example.com/thing has nothing called slugfy. Did you mean slugify?");
 }
 
 // @spec IMP-045
@@ -352,7 +352,7 @@ terminal.print(\"{made.count} {try read_from(made)} {whole.count}\")"));
 #[test]
 fn packages_share_one_bridge_and_go_brings_its_own_library() {
     let folder = Folder::new();
-    folder.write("try.lid", format!("{TOP}\nimport parse from go \"net/url\" for Try\n\nimport repeat from go \"strings\" for Try\n  access Network\n\n{}", main_of("const url = try parse(\"https://lidra.dev/a?b=c\")\nconst twice = try repeat(s: \"ab\", count: 2)\nterminal.print(\"{try url.host()} {twice}\")")));
+    folder.write("try.lid", format!("{TOP}\nimport parse from go \"net/url\"\n\nimport repeat from go \"strings\"\n  access Network\n\n{}", main_of("const url = try parse(\"https://lidra.dev/a?b=c\")\nconst twice = try repeat(s: \"ab\", count: 2)\nterminal.print(\"{try url.host()} {twice}\")")));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}", checked.err);
     has(&checked.out, "strings runs in a helper, since its import says access Network, and a sealed library has no way to the network. Nothing holds it to its access lines");
@@ -366,7 +366,7 @@ fn packages_share_one_bridge_and_go_brings_its_own_library() {
 fn a_file_beside_the_program_can_use_a_package() {
     let folder = folder("new_version", "", "");
     folder.write("more.go", "package more\n\nimport \"example.com/thing\"\n\n// Newest of them.\nfunc Newest(of []string) (string, error) {\n\tvar best *thing.Version\n\tfor _, one := range of {\n\t\tversion, err := thing.NewVersion(one)\n\t\tif err != nil {\n\t\t\treturn \"\", err\n\t\t}\n\t\tif best == nil || version.GreaterThan(best) {\n\t\t\tbest = version\n\t\t}\n\t}\n\treturn best.String(), nil\n}\n");
-    folder.write("try.lid", format!("{TOP}\nimport newest from go \"more.go\" for Try\n  access Network\n\n{}", main_of("terminal.print(try newest([\"1.2\", \"3.1\", \"2.9\"]))")));
+    folder.write("try.lid", format!("{TOP}\nimport newest from go \"more.go\"\n  access Network\n\n{}", main_of("terminal.print(try newest([\"1.2\", \"3.1\", \"2.9\"]))")));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert!(checked.out.contains("Wrote typings/more.go.go.types.lid"), "{}{}", checked.out, checked.err);
     let ran = folder.lidra(&["run", "try.lid"]);
@@ -380,7 +380,7 @@ fn a_module_is_added_and_read() {
     let folder = folder("slugify", NETWORK, &main_of("terminal.print(try slugify(\"A B\"))"));
     folder.write("project.lid", "project Try\n");
     let said = folder.lidra(&["check", "try.lid"]).err;
-    has(&said, "try.lid:5:1: example.com/thing is not in project.lid");
+    has(&said, "try.lid:3:1: example.com/thing is not in project.lid");
     let added = folder.lidra(&["add", "go", "example.com/thing", "from", "thing"]);
     assert_eq!((added.code, added.out.as_str()), (0, "Added example.com/thing 0.0.0.\n"), "{}", added.err);
     assert_eq!(fs::read_to_string(folder.0.join("project.lid")).unwrap(), "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
@@ -467,9 +467,9 @@ fn a_big_library_is_made_fast_only_for_lidra_build() {
 fn packages_give_each_other_their_values() {
     let folder = Folder::with("project.lid", "project Try\n");
     folder.write("try.lid", format!("{TOP}
-import rect, new_rgba from go \"image\" for Try
+import rect, new_rgba from go \"image\"
 {NETWORK}
-import encode, decode from go \"image/png\" for Try
+import encode, decode from go \"image/png\"
 {NETWORK}
 {}", main_of("\
 const place = try rect(x0: 0, y0: 0, x1: 3, y1: 2)

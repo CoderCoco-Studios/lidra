@@ -1,6 +1,4 @@
-goal Timer "Remind a person after a while, and look things up on the way."
-
-module Timer for Timer
+module Timer "Remind a person after a while, and look things up on the way."
 
 fn nap(clock: Clock) -> Duration {
   const before = clock.now()

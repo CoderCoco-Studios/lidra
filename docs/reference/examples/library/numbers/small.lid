@@ -1,6 +1,4 @@
-goal Small "Show how the small number types calculate and store."
-
-module Small for Small
+module Small "Show how the small number types calculate and store."
 
 fn brighter(level: UInt8, by: UInt8) -> UInt8 { (level + by).clamp() }
 test brighter(level: 200, by: 100) == 255

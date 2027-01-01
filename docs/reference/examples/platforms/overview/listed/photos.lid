@@ -1,6 +1,4 @@
-goal Photos "Count the photos that someone hands over."
-
-app Photos for Photos on native window, page
+app Photos on native window, page "Count the photos that someone hands over."
   state count: Int = 0
 
 action took(files: List<Given>) { count += files.count }

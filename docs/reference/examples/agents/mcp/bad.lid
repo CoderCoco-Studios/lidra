@@ -1,5 +1,3 @@
-goal Bad "Show what a problem looks like."
-
-module Bad for Bad
+module Bad "Show what a problem looks like."
 
 fn doubled(count: Int) -> Int { cuont * 2 }

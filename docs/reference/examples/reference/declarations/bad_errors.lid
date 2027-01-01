@@ -1,6 +1,4 @@
-goal BadErrors "Show errors that are refused."
-
-module BadErrors for BadErrors
+module BadErrors "Show errors that are refused."
 
 error Lost(message: Text) "Something was lost."
 

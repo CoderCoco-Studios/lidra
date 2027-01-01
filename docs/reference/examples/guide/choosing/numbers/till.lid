@@ -1,6 +1,4 @@
-goal Till "Take payment for tea."
-
-module Till for Till
+module Till "Take payment for tea."
 
 fn grade(score: Int) -> Text {
   match score {

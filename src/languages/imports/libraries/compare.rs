@@ -29,7 +29,7 @@ pub(super) fn share_types(trees: &mut [tree::File]) {
             trees[at].aside.extend::<Vec<tree::Item>>(aside);
             let none = Span::default();
             let named = |text: &str| tree::Name { text: text.into(), span: none };
-            trees[at].imports.push(tree::Import { span: none, names: vec![(named(&name), None)], from: From::Library { library, language: none, named: none, goal: named(""), says: vec![] } });
+            trees[at].imports.push(tree::Import { span: none, names: vec![(named(&name), None)], from: From::Library { library, language: none, named: none, says: vec![] } });
         }
     }
 }

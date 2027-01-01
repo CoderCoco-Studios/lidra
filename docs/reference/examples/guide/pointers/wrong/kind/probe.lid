@@ -1,6 +1,4 @@
-goal Probe "Use a Ref on the wrong pool."
-
-module Probe for Probe
+module Probe "Use a Ref on the wrong pool."
 
 type Station {
   name: Text

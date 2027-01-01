@@ -1,6 +1,4 @@
-goal Cases "Show a case of a type that is not imported."
-
-module Cases for Cases
+module Cases "Show a case of a type that is not imported."
 
 import Order from Orders
 

@@ -66,7 +66,7 @@ Nobody has to open `add_line` to learn that `mine` is different on the next line
 ```
 
 ```text
-probe.lid:15:13: add may change list, so the call says shared too
+probe.lid:13:13: add may change list, so the call says shared too
     add(list: mine, item: 2)
               ^
   try: list: shared mine
@@ -95,7 +95,7 @@ A `const` cannot be lent: `mine is a const, so it never changes`. A list positio
 A field of a record whose type has rules cannot be lent alone, since the change could break a rule with nobody checking:
 
 ```text
-probe.lid:23:21: a Trip has rules, so a part of it cannot be changed alone
+probe.lid:21:21: a Trip has rules, so a part of it cannot be changed alone
     swap(left: shared trip.from_day, right: shared trip.to_day)
                       ^
   try: lend a var of its own, and then trip = try trip.copy(from_day: ...)
@@ -106,13 +106,13 @@ probe.lid:23:21: a Trip has rules, so a part of it cannot be changed alone
 A call cannot lend the same place twice, lend a place and a part of it, or lend a place and read it for another argument. The checker names both uses:
 
 ```text
-probe.lid:16:31: swap is lent n twice
+probe.lid:14:31: swap is lent n twice
     swap(left: shared n, right: shared n)
                                 ^
-probe.lid:17:37: swap is lent mine[0] and mine[at], which may be the same place
+probe.lid:15:37: swap is lent mine[0] and mine[at], which may be the same place
     swap(left: shared mine[0], right: shared mine[at])
                                       ^
-probe.lid:18:32: add is lent mine, so nothing else in the call can use it
+probe.lid:16:32: add is lent mine, so nothing else in the call can use it
     add(list: shared mine, item: mine.count + n)
                                  ^
   try: give mine.count + n to a const first
@@ -127,7 +127,7 @@ So inside a function, a borrowed variable changes only where that function chang
 A borrowed variable cannot be kept. It cannot be stored in a value, given back, or used by a function value:
 
 ```text
-probe.lid:24:10: list is lent to this function, so a function value cannot use it. Give its value to a const first
+probe.lid:22:10: list is lent to this function, so a function value cannot use it. Give its value to a const first
     fn() { list.count }
            ^
 ```
@@ -164,11 +164,9 @@ A function that only borrows data can still reach nothing else. It has no access
 A value is built only from values that already exist, so two records cannot hold each other. When things must point at each other, they live in a `Pool`, and point with a `Ref`.
 
 ```lidra
-goal Family "Keep a family tree where children know their parents and parents their children."
+module Family "Keep a family tree where children know their parents and parents their children."
   rule both_ways "A child's parent lists that child."
   choice in_a_pool "People point at each other through a pool. Names as links lost: two people can share a name."
-
-module Family for Family
 
 type Person {
   name: Text
@@ -283,8 +281,8 @@ Four properties are worth knowing.
 
 ```console
 $ lidra run probe.lid
-probe.lid:13:3: stations[north] has nothing to change, because what this Ref points at was removed
-  goal Probe: Change a station that was removed.
+probe.lid:11:3: stations[north] has nothing to change, because what this Ref points at was removed
+  module Probe: Change a station that was removed.
 ```
 
 Read with `pool[ref]` first when an item may be gone.
@@ -294,10 +292,10 @@ Read with `pool[ref]` first when an item may be gone.
 The checker refuses a `Ref` to one type on a pool of another:
 
 ```text
-probe.lid:18:24: a Pool<Train> is looked up by a Ref<Train>, but this gives a Ref<Station>
+probe.lid:16:24: a Pool<Train> is looked up by a Ref<Train>, but this gives a Ref<Station>
     const found = trains[north] else Train("None")
                          ^
-  goal Probe: Use a Ref on the wrong pool.
+  module Probe: Use a Ref on the wrong pool.
 ```
 
 It does not catch a `Ref` used on a different pool of the same type. Such a lookup finds that pool's item at the same place, or `None`. Keep one pool for each kind of thing, and pass it along with its `Ref`s.

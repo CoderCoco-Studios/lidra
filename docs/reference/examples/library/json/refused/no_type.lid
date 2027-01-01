@@ -1,6 +1,4 @@
-goal NoType "Show JSON that the checker refuses."
-
-module NoType for NoType
+module NoType "Show JSON that the checker refuses."
 
 type Job {
   name: Text

@@ -1,6 +1,4 @@
-goal Long "Show how long things are split."
-
-module Long for Long
+module Long "Show how long things are split."
 
 type Parcel { name: Text, weight: Decimal, fragile: Bool }
 

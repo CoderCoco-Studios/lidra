@@ -1,6 +1,4 @@
-goal TwoMains "Show a second main."
-
-module TwoMains for TwoMains
+module TwoMains "Show a second main."
 
 import total from Receipts2
 

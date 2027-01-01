@@ -266,7 +266,7 @@ fn a_pool_frees_a_circle_and_changes_where_it_is() {
 #[test]
 fn an_action_copies_only_what_it_changes() {
     let of = |lines: usize| {
-        let code = "goal Try \"Try something.\"\napp Try for Try\n  state big: List<Text> = []\n  state count: Int = 0\n\naction grow() { for n in 1 to 1000 { big = big.add(\"item {n}\") } }\naction step() { count += 1 }\nfn read(line: Text) -> Action { if line == \"grow\" { grow() } else { step() } }\nfn show(it: Try) -> Text { \"{it.count} {it.big.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
+        let code = "app Try \"Try something.\"\n  state big: List<Text> = []\n  state count: Int = 0\n\naction grow() { for n in 1 to 1000 { big = big.add(\"item {n}\") } }\naction step() { count += 1 }\nfn read(line: Text) -> Action { if line == \"grow\" { grow() } else { step() } }\nfn show(it: Try) -> Text { \"{it.count} {it.big.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
         let folder = Folder::with("try.lid", code);
         folder.write("typed.txt", format!("grow\n{}", "step\n".repeat(lines)));
         let input = std::fs::File::open(folder.0.join("typed.txt")).unwrap();
@@ -295,16 +295,16 @@ fn calls_nested_too_deep_are_a_bug() {
 // @spec MEM-030, ERR-022
 #[test]
 fn an_action_that_calls_too_deep_changes_nothing() {
-    let code = format!("goal Try \"Try something.\"\napp Try for Try\n  state n: Int = 0\n\n{COUNT_DOWN}action set(count: Int) {{\n  n = 5\n  n = long(made(count))\n}}\nfn read(line: Text) -> Action fails NotANumber {{ set(try Int(line)) }}\nfn show(it: Try) -> Text {{ \"{{it.n}}\" }}\nfn main(t: Terminal) {{ t.run(read, show) }}\n");
+    let code = format!("app Try \"Try something.\"\n  state n: Int = 0\n\n{COUNT_DOWN}action set(count: Int) {{\n  n = 5\n  n = long(made(count))\n}}\nfn read(line: Text) -> Action fails NotANumber {{ set(try Int(line)) }}\nfn show(it: Try) -> Text {{ \"{{it.n}}\" }}\nfn main(t: Terminal) {{ t.run(read, show) }}\n");
     let ran = Folder::with("try.lid", code).typed("3\n20000\n9999\n");
     assert_eq!((ran.code, ran.out.as_str()), (0, "3\n9999\n"));
-    has(&plain(&ran.err), "6: long calls itself more than 10,000 calls deep. Use a loop");
+    has(&plain(&ran.err), "5: long calls itself more than 10,000 calls deep. Use a loop");
 }
 
 // @spec MEM-033
 #[test]
 fn running_out_of_memory_in_an_action_changes_nothing() {
-    let code = "goal Try \"Try something.\"\napp Try for Try\n  state text: Text = \"a\"\n\naction grow(count: Int) {\n  for _ in 1 to count { text = \"{text}{text}\" }\n}\nfn read(line: Text) -> Action fails NotANumber { grow(try Int(line)) }\nfn show(it: Try) -> Text { \"{it.text.bytes.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
+    let code = "app Try \"Try something.\"\n  state text: Text = \"a\"\n\naction grow(count: Int) {\n  for _ in 1 to count { text = \"{text}{text}\" }\n}\nfn read(line: Text) -> Action fails NotANumber { grow(try Int(line)) }\nfn show(it: Try) -> Text { \"{it.text.bytes.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
     let folder = Folder::with("try.lid", code);
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let ran = ran(Command::new("sh").current_dir(&folder.0).args(["-c", "printf '2\\n60\\n1\\n' | (ulimit -v 1500000; ./try)"]));

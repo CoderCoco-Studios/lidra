@@ -1,6 +1,4 @@
-goal Split "Show when a call is split."
-
-module Split for Split
+module Split "Show when a call is split."
 
 fn apply(items: List<Int>, work: fn(Int) -> Int, times: Int) -> List<Int> {
   var done = items

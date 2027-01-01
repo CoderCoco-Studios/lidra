@@ -1,10 +1,8 @@
-goal Receipts in Shop "Every customer can prove what they paid."
+module Receipts in Shop "Every customer can prove what they paid."
   rule adds_up "A receipt always shows the total that was charged."
 
-module Receipts for Receipts
-
 import Item, Line, Order, OrderId, Size, total from Orders
-import slugify from js "slugify" for Receipts
+import slugify from js "slugify"
   access none
   rule plain_address "A page address has only small letters, digits and dashes."
 

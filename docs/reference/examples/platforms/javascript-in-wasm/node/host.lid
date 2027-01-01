@@ -1,9 +1,7 @@
-goal Host "Say what this machine is called."
-
-app Host for Host on page
+app Host on page "Say what this machine is called."
   state name: Text = ""
 
-import hostname from js "node:os" for Host
+import hostname from js "node:os"
 
 action ask() fails JSError { name = try hostname() }
 

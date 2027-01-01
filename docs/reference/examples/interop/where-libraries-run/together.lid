@@ -1,8 +1,6 @@
-goal Shaky "Carry on when a library crashes."
+module Together "Carry on when a library crashes."
 
-module Together for Shaky
-
-import counted, fall from c "shaky.h" for Shaky
+import counted, fall from c "shaky.h"
   together
 
 fn main(terminal: Terminal) fails CError {

@@ -1,6 +1,4 @@
-goal Own "Show a name of the standard library declared again."
-
-module Own for Own
+module Own "Show a name of the standard library declared again."
 
 fn least(a: Int, b: Int) -> Int {
   if a < b { a } else { b }

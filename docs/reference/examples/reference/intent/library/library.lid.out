@@ -1,0 +1,11 @@
+$ lidra intent library.lid
+module Library: People can borrow books without a librarian.
+  rule one_reader: A book is lent to one reader at a time.
+    kept by fn can_lend
+    proved by the test on line 8 of shelf.lid
+  module Loans: Say when a book is due.
+    choice three_weeks: Two lost: slow readers brought books back unread.
+      no code says it keeps this
+      not proved yet
+  module Shelf
+[exit 0]

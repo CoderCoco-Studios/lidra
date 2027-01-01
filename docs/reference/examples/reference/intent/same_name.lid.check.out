@@ -1,6 +1,6 @@
 $ lidra check same_name.lid
-same_name.lid:7:10: there is already a rule called capped
+same_name.lid:5:10: there is already a rule called capped
     choice capped "Five is the top. Ten lost: readers stopped coming."
            ^
-  goal SameName: Show two reasons with one name.
+  module SameName: Show two reasons with one name.
 [exit 1]

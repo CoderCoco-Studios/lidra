@@ -14,7 +14,7 @@ design has what all languages share. Figures come from [trials](../../trials/lib
 ## An example
 
 ```
-import Version from rust "semver" for Releases
+import Version from rust "semver"
 
 fn major_of(version: Text) -> UInt64 fails RustError {
   const read = try Version.parse(version)

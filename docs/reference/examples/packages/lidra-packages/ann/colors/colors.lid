@@ -1,8 +1,6 @@
-goal Colors "Make every color easy to read."
+module Colors "Make every color easy to read."
   rule readable "Text can be read on every shade."
   choice two "There are two shades. More lost: a scale of shades, which nobody asked for."
-
-module Colors for Colors
 
 import half from Numbers
 

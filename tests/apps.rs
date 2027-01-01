@@ -3,7 +3,7 @@
 mod common;
 use common::*;
 
-const RULE: &str = "  rule safe_divide: Dividing by zero shows a message and keeps the total.\n  goal Calculator: Quick sums in the terminal, with a running total.\n";
+const RULE: &str = "  rule safe_divide: Dividing by zero shows a message and keeps the total.\n  app Calculator: Quick sums in the terminal, with a running total.\n";
 
 fn calculator(change: impl Fn(&str) -> String) -> Folder {
     let changed = change(CALCULATOR);
@@ -39,10 +39,10 @@ fn the_calculator_keeps_a_running_total() {
 #[test]
 fn the_calculators_tests_pass() {
     let folder = calculator(str::to_string);
-    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "OK: 1 goal, 4 functions, 6 actions, 3 tests (3 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
-    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "OK: 1 goal, 4 functions, 6 actions, 3 tests (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "OK: 1 app, 4 functions, 6 actions, 3 tests (3 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "OK: 1 app, 4 functions, 6 actions, 3 tests (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
     folder.write("calculator.lid", format!("\n\n{CALCULATOR}"));
-    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "Put calculator.lid in Lidra's layout: 2 lines changed.\nOK: 1 goal, 4 functions, 6 actions, 3 tests (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!(folder.lidra(&["check", "calculator.lid"]).out, "Put calculator.lid in Lidra's layout: 2 lines changed.\nOK: 1 app, 4 functions, 6 actions, 3 tests (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
 }
 
 // @spec APP-024
@@ -52,8 +52,8 @@ fn dropping_the_zero_check_shows_the_rule() {
     assert_eq!(
         plain(&ran.err),
         format!(
-            "16: divide lists CannotDivide, but never gives it back\n{RULE}\
-             19: total / n can fail with DivideByZero, and divide does not list it\n{RULE}"
+            "14: divide lists CannotDivide, but never gives it back\n{RULE}\
+             17: total / n can fail with DivideByZero, and divide does not list it\n{RULE}"
         )
     );
 }
@@ -67,7 +67,7 @@ fn hiding_the_message_fails_the_rules_test() {
     });
     let ran = folder.lidra(&["run", "calculator.lid"]);
     assert_eq!(ran.code, 1);
-    assert_eq!(plain(&ran.err), format!("46: test failed\n  after \"/ 0\" it showed \"0\"\n  expected \"Can't divide by 0. Still 8.\"\n{RULE}"));
+    assert_eq!(plain(&ran.err), format!("44: test failed\n  after \"/ 0\" it showed \"0\"\n  expected \"Can't divide by 0. Still 8.\"\n{RULE}"));
 }
 
 // @spec APP-023
@@ -78,7 +78,7 @@ fn deleting_the_test_lists_the_rule_as_not_proved() {
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert_eq!(
         ran.out,
-        "OK: 1 goal, 4 functions, 6 actions, 2 tests (2 run)\nNot proved yet:\n  rule safe_divide: Dividing by zero shows a message and keeps the total.\nnative: yes. page: no, it has no Screen. wasm: yes.\n"
+        "OK: 1 app, 4 functions, 6 actions, 2 tests (2 run)\nNot proved yet:\n  rule safe_divide: Dividing by zero shows a message and keeps the total.\nnative: yes. page: no, it has no Screen. wasm: yes.\n"
     );
     assert_eq!(folder.lidra(&["build", "calculator.lid"]).code, 0);
 }
@@ -90,16 +90,16 @@ fn intent_shows_what_keeps_and_proves_each_rule() {
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert_eq!(
         ran.out,
-        "goal Calculator: Quick sums in the terminal, with a running total.
+        "app Calculator: Quick sums in the terminal, with a running total.
   rule safe_divide: Dividing by zero shows a message and keeps the total.
     kept by action divide
-    proved by the test on line 47
+    proved by the test on line 45
   choice in_order: 2, then + 3, then * 4 gives 20. Math-class order (14) lost: people expect a running total.
     no code says it keeps this
-    proved by the test on line 46
+    proved by the test on line 44
   choice ten_places: Shows up to 10 decimal places. All 34 digits lost: too long to read. The total still keeps them.
     kept by fn shown
-    proved by the test on line 48
+    proved by the test on line 46
 app Calculator
   state total: Decimal
   action set(n: Decimal)
@@ -112,10 +112,10 @@ app Calculator
     );
     let broken = swap("total == 20", "total == 14").lidra(&["intent", "calculator.lid"]);
     assert_eq!((broken.code, broken.out.as_str()), (1, ""));
-    has(&plain(&broken.err), "46: test failed");
-    let two = "goal A \"One.\"\n  rule r \"Two.\"\nmodule A for A\ntest r: 1 == 1\ntest r: 2 == 2\n";
-    has(&Folder::with("a.lid", two).lidra(&["intent", "a.lid"]).out, "    proved by the tests on lines 4 and 5");
-    let none = "goal A \"One.\"\n  rule r \"Two.\"\nmodule A for A\n";
+    has(&plain(&broken.err), "44: test failed");
+    let two = "module A \"One.\"\n  rule r \"Two.\"\ntest r: 1 == 1\ntest r: 2 == 2\n";
+    has(&Folder::with("a.lid", two).lidra(&["intent", "a.lid"]).out, "    proved by the tests on lines 3 and 4");
+    let none = "module A \"One.\"\n  rule r \"Two.\"\nconst one = 1\n";
     has(&Folder::with("a.lid", none).lidra(&["intent", "a.lid"]).out, "    not proved yet");
 }
 
@@ -124,24 +124,24 @@ app Calculator
 // @spec APP-001
 #[test]
 fn a_file_has_one_app_or_module() {
-    has(&app_problems("module Try for Try"), "6: a file has only one module or app");
+    has(&app_problems("module Try \"Try.\""), "6: a file has only one module or app");
     has(&app_problems("fn a() -> Text { \"\" }\nstate late: Text = \"\""), "7: state lines come straight after the app line");
-    has(&whole_file_problems("goal A \"One.\"\nmodule A for A\n  state x: Text = \"\""), "3: state lines come straight after the app line");
-    has(&whole_file_problems("goal A \"One.\"\napp Text for A\n  state x: Text = \"\""), "2: there is already a type called Text");
-    has(&whole_file_problems("goal A \"One.\"\napp a for A\n  state x: Text = \"\""), "2: an app's name starts with a capital: a");
+    has(&whole_file_problems("module A \"One.\"\n  state x: Text = \"\""), "2: state lines come straight after the app line");
+    has(&whole_file_problems("app Text \"One.\"\n  state x: Text = \"\""), "1: there is already a type called Text");
+    has(&whole_file_problems("app a \"One.\"\n  state x: Text = \"\""), "1: an app's name starts with a capital: a");
 }
 
 // @spec APP-002, APP-005
 #[test]
 fn a_state_has_a_starting_value_of_its_type() {
-    let of = |state: &str| whole_file_problems(&format!("goal A \"One.\"\napp A for A\n{state}"));
-    has(&of("state x: Decimal"), "3: expected =, but found the end of the file");
-    has(&of("state x: Decimal = \"0\""), "3: x should start as a Decimal, but this gives a Text");
-    has(&of("state x: Terminal = 0"), "3: a state holds only data, and a Terminal is not data");
-    has(&of("state x: Decimal = 0\nstate x: Decimal = 0"), "4: there is already a state called x");
-    has(&of("state X: Decimal = 0"), "3: a state's name starts with a small letter: X");
-    has(&of("state x: Decimal = Decimal(\"a\")"), "3: Decimal(\"a\") can fail with NotANumber, and a starting value cannot");
-    has(&of(""), "2: an app remembers something, so it needs a state. Without one, use module");
+    let of = |state: &str| whole_file_problems(&format!("app A \"One.\"\n{state}"));
+    has(&of("state x: Decimal"), "2: expected =, but found the end of the file");
+    has(&of("state x: Decimal = \"0\""), "2: x should start as a Decimal, but this gives a Text");
+    has(&of("state x: Terminal = 0"), "2: a state holds only data, and a Terminal is not data");
+    has(&of("state x: Decimal = 0\nstate x: Decimal = 0"), "3: there is already a state called x");
+    has(&of("state X: Decimal = 0"), "2: a state's name starts with a small letter: X");
+    has(&of("state x: Decimal = Decimal(\"a\")"), "2: Decimal(\"a\") can fail with NotANumber, and a starting value cannot");
+    has(&of(""), "1: an app remembers something, so it needs a state. Without one, use module");
     app_passes("action a() { note = \"x\" }\ntest after [] total == 0\ntest after [] note == \"none\"");
 }
 
@@ -209,16 +209,16 @@ fn an_action_needs_an_app() {
 // @spec APP-020, APP-021, APP-022
 #[test]
 fn rules_and_choices_have_names_and_reasons() {
-    let of = |rules: &str, code: &str| whole_file_problems(&format!("goal A \"One.\"\n{rules}\nmodule A for A\n{code}"));
-    whole_file_passes("goal A \"One.\"\n  rule a \"Two.\"\n\n  choice b \"Three.\"\nmodule A for A\nfn x() -> Text\n  keeps a, b\n{ \"\" }\ntest a: x() == \"\"\ntest b: x() == \"\"");
-    has(&of("rule a", ""), "2: expected the rule's reason in quotes, but found the end of the line");
+    let of = |rules: &str, code: &str| whole_file_problems(&format!("module A \"One.\"\n{rules}\n\n{code}"));
+    whole_file_passes("module A \"One.\"\n  rule a \"Two.\"\n\n  choice b \"Three.\"\nfn x() -> Text\n  keeps a, b\n{ \"\" }\ntest a: x() == \"\"\ntest b: x() == \"\"");
+    has(&of("rule a", ""), "4: expected the rule's reason in quotes, but found the end of the file");
     has(&of("rule a \"\"", ""), "2: rule a does not say why");
     has(&of("choice a \"x\"\nrule a \"y\"", ""), "3: there is already a choice called a");
     has(&of("rule A \"x\"", ""), "2: a rule's name starts with a small letter: A");
     has(&of("rule tidy \"x\"", "fn x() -> Text\n  keeps tdy\n{ \"\" }"), "5: there is no rule or choice called tdy");
     has(&of("rule tidy \"x\"", "fn x() -> Text\n  keeps tdy\n{ \"\" }"), "  try: tidy");
     has(&of("rule tidy \"x\"", "test tdy: \"\" == \"\""), "4: there is no rule or choice called tdy");
-    has(&problems("rule a \"x\""), "3: rules and choices go under a goal");
+    has(&problems("fn x() -> Int { 1 }\nrule a \"x\""), "4: rules and choices go under the module or app line, or on what they are about");
 }
 
 // The terminal
@@ -259,7 +259,7 @@ fn run_needs_functions_of_the_right_shape() {
     has(&run(show, "read: red, show: show"), "6: nothing here is called red");
     has(&run(show, "read: \"x\", show: show"), "6: run needs a function that takes a Text and gives an Action for read, and \"x\" is not one");
     let missing = run(&format!("{}{show}", read.replace("x:", "_:")), "show");
-    assert_eq!(missing, format!("6: run needs a value for read\n{GOAL}"));
+    assert_eq!(missing, format!("6: run needs a value for read\n  app Try: Try something.\n"));
     has(&problems("fn main(t: Terminal) { t.run(a, b) }"), "3: run needs an app, and this file has a module");
     has(&app_problems(&format!("{read}{show}fn main(t: Terminal) {{ read(t) }}")), "8: read needs a Text for x, but got a Terminal");
 }
@@ -271,7 +271,7 @@ fn a_bug_in_an_action_keeps_the_state_and_the_app_carries_on() {
     let code = CALCULATOR.replace("action clear()", "action square() {\n  total = total * total\n}\naction clear()").replace("\"clear\" =>", "\"square\" => square()\n    \"clear\" =>");
     let ran = Folder::with("calculator.lid", code).typed(big);
     assert_eq!(ran.code, 0);
-    let bug = "calculator.lid:24:11: total * total is too big for a Decimal\n  goal Calculator: Quick sums in the terminal, with a running total.\n";
+    let bug = "calculator.lid:22:11: total * total is too big for a Decimal\n  app Calculator: Quick sums in the terminal, with a running total.\n";
     assert_eq!(ran.err, bug.repeat(2));
     let lines: Vec<&str> = ran.out.lines().collect();
     assert_eq!(lines.len(), 9);
@@ -317,11 +317,11 @@ fn typing_runs_a_whole_conversation() {
         Ran { err: plain(&ran.err), ..ran }
     };
     let shown = more("test typing [\"1\", \"+ 1\", \"+ 1\"] shows [\"1\", \"3\", \"4\"]").err;
-    has(&shown, "49: test failed");
+    has(&shown, "47: test failed");
     has(&shown, "  after \"+ 1\" it showed \"2\"");
     has(&shown, "  expected \"3\"");
-    has(&more("test typing [\"1\"] shows [\"1\", \"3\"]").err, "49: typing has 1 line, but shows has 2");
-    has(&more("test typing [1] shows [\"1\"]").err, "49: this list holds a Text, but this gives an Int");
+    has(&more("test typing [\"1\"] shows [\"1\", \"3\"]").err, "47: typing has 1 line, but shows has 2");
+    has(&more("test typing [1] shows [\"1\"]").err, "47: this list holds a Text, but this gives an Int");
     has(&app_problems("test typing [\"1\"] shows [\"1\"]"), "6: typing needs a main to run");
     assert_eq!(more("test typing [] shows []").code, 0);
 }

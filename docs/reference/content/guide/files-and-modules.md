@@ -5,21 +5,18 @@ summary: How a Lidra program is split into files, what a file shows to other fil
 
 A Lidra program is one file that holds `main`, plus every file it imports, directly or through others. All of them sit in one folder. Each file holds exactly one *module*, or the program's one [app](apps.md), and is named after it.
 
-This page shows how to split a program into files, how one file uses what another declares, and how goals join up across files. The design aim is that the first lines of any file say what it is for and what it uses.
+This page shows how to split a program into files, how one file uses what another declares, and how modules join up under a larger one. The design aim is that the first lines of any file say what it is for and what it uses.
 
 ## The shape of a file
 
-Every file has the same four parts, in this order:
+Every file has the same three parts, in this order:
 
-1. One or more goals, each with its rules and choices.
-2. The `module` line, or the `app` line with its states.
-3. The imports.
-4. Everything else, in any order: types, errors, constants, functions, actions, views and tests.
+1. The `module` line with the file's goal, and its rules and choices. Or the `app` line with the same, and the app's states.
+2. The imports.
+3. Everything else, in any order: types, errors, constants, functions, actions, views and tests.
 
 ```lidra
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 const vat = 0.2
 const prices = ["green": 2.50, "black": 2.00]
@@ -42,19 +39,19 @@ test price("mint") == None
 test dearest == 2.5
 ```
 
-`module Tea for Tea` names the module and, after `for`, the [goal](intent.md) it serves. Declarations after the imports can come in any order: `dearest` above uses `dear` before `dear` is written, and a function can call one that stands further down.
+The `module` line names the module and says what it is for, which is the file's [goal](intent.md). Declarations after the imports can come in any order: `dearest` above uses `dear` before `dear` is written, and a function can call one that stands further down.
 
-A file that does not start with a goal is refused with `a file starts with a goal`.
+A file that starts with anything else is refused with `a file starts with its module or app line`.
 
 ### The file is named after its module
 
 The module's name in lower case, with an underscore before each inner capital, is the file's name: `Tea` lives in `tea.lid` and `WordCount` in `word_count.lid`. The checker tells you the right name:
 
 ```text
-tea.lid:3:8: this file holds TeaPrices, so its name should be tea_prices.lid
-  module TeaPrices for Tea
+tea.lid:1:8: this file holds TeaPrices, so its name should be tea_prices.lid
+  module TeaPrices "Price tea."
          ^
-  goal Tea: Price tea.
+  module TeaPrices: Price tea.
 ```
 
 :::why
@@ -66,10 +63,8 @@ An import names a module, not a path. Because the file name follows from the mod
 The examples in this section are a small shop: `orders.lid` knows what an order costs, `receipts.lid` writes a receipt, and `shop.lid` holds `main`.
 
 ```lidra
-goal Orders in Shop "Know what each order costs."
+module Orders in Shop "Know what each order costs."
   rule never_negative "An order never costs less than nothing."
-
-module Orders for Orders
 
 export type Order {
   buyer: Text
@@ -110,10 +105,8 @@ fn with_vat(sum: Decimal) -> Decimal { sum * (1 + vat) }
 ```
 
 ```lidra
-goal Receipts in Shop "Every customer can prove what they paid."
+module Receipts in Shop "Every customer can prove what they paid."
   rule adds_up "A receipt always shows the total that was charged."
-
-module Receipts for Receipts
 
 import Order, Payment, total as order_total from Orders
 
@@ -133,10 +126,8 @@ test adds_up {
 ```
 
 ```lidra
-goal Shop "Sell tea, and give every customer a receipt."
+module Shop "Sell tea, and give every customer a receipt."
   rule every_sale "Every sale is charged with tax."
-
-module Shop for Shop
 
 import Order, Line, Payment, vat from Orders
 import receipt from Receipts
@@ -164,10 +155,10 @@ A function, view, type, error or `const` is private to its file unless `export` 
 Importing a private name fails, and the message says what to do:
 
 ```text
-a.lid:5:8: B keeps secret to itself. Put export before it there
+a.lid:3:8: B keeps secret to itself. Put export before it there
   import secret from B
          ^
-  goal A: A.
+  module A: A.
 ```
 
 Some things are never exported:
@@ -204,11 +195,11 @@ The rules:
 `total as order_total` brings in `total` under another name. In that file it is then known by the new name only. You need `as` when two imports, or an import and one of the file's own declarations, would share a name:
 
 ```text
-a.lid:6:8: total is already imported on line 5
+a.lid:4:8: total is already imported on line 3
   import total from C
          ^
   try: import total as another_name from C
-  goal A: A.
+  module A: A.
 ```
 
 ### Importing a type brings its fields and cases
@@ -218,12 +209,12 @@ When you import a record type, you can read and write its fields. When you impor
 A type that you only pass along does not need importing. A type whose cases you name does. `receipts.lid` first forgot `Payment`:
 
 ```text
-receipts.lid:12:5: this is a case of Payment, which this file does not import
+receipts.lid:10:5: this is a case of Payment, which this file does not import
       Cash => "cash"
       ^
   try: import Payment from Orders
   rule adds_up: A receipt always shows the total that was charged.
-  goal Receipts: Every customer can prove what they paid.
+  module Receipts: Every customer can prove what they paid.
 ```
 
 ### No circles
@@ -231,10 +222,10 @@ receipts.lid:12:5: this is a case of Payment, which this file does not import
 Files cannot import each other in a circle, directly or through other files. The checker names the files of the circle:
 
 ```text
-a.lid:5:1: files cannot import each other in a circle: A, B, A
+a.lid:3:1: files cannot import each other in a circle: A, B, A
   import b from B
   ^
-  goal A: A.
+  module A: A.
 ```
 
 When two modules need each other, move what both use into a third module that both import.
@@ -250,19 +241,19 @@ A `const` can stand outside a function. It holds only data, and it is worked out
 So that a build cannot hang, a constant that needs more than ten million loop turns and calls together is an error:
 
 ```text
-a.lid:5:7: big cannot be worked out: it takes more than ten million turns and calls
+a.lid:3:7: big cannot be worked out: it takes more than ten million turns and calls
   const big = slow()
         ^
-  goal A: A.
+  module A: A.
 ```
 
 There is no `var` outside a function, which means that Lidra has no global mutable state:
 
 ```text
-a.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+a.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var count = 0
   ^
-  goal A: A.
+  module A: A.
 ```
 
 ## One name, one meaning
@@ -276,53 +267,51 @@ Inside a file a name means one thing. A parameter, a `const` or `var` in a funct
 ```
 
 ```text
-tea.lid:11:10: price is already a function on line 17, and one name means one thing
+tea.lid:9:10: price is already a function on line 15, and one name means one thing
     for _, price in prices {
            ^
-  goal Tea: Tell people what their tea costs.
+  module Tea: Tell people what their tea costs.
 ```
 
 :::why
 A function's name alone is a value in Lidra, so an inner name that hid an outer one would change what a line means without changing how it looks. [Names and values](values.md) covers names in full.
 :::
 
-## Goals across files
+## Modules in a larger one
 
-Each file's goals say why it exists. `goal Orders in Shop` puts the goal `Orders` under the goal `Shop`, which here stands in another file. The goals of a program form one tree, and `lidra intent` prints it across files:
+Each file's goal says why it exists. `module Orders in Shop "..."` also says that `Orders` is a part of `Shop`, which here stands in another file, so its goal serves that of `Shop`. The modules of a program form a tree, and `lidra intent` prints it across files:
 
 ```console
 $ lidra intent shop.lid
-goal Shop: Sell tea, and give every customer a receipt.
+module Shop: Sell tea, and give every customer a receipt.
   rule every_sale: Every sale is charged with tax.
     kept by fn total
-    proved by the test on line 35 of orders.lid
-  goal Orders: Know what each order costs.
+    proved by the test on line 33 of orders.lid
+  module Orders: Know what each order costs.
     rule never_negative: An order never costs less than nothing.
       kept by fn total
-      proved by the test on line 30
-  goal Receipts: Every customer can prove what they paid.
+      proved by the test on line 28
+  module Receipts: Every customer can prove what they paid.
     rule adds_up: A receipt always shows the total that was charged.
       kept by fn receipt
-      proved by the test on line 17
+      proved by the test on line 15
 ```
 
 The rules:
 
-- **A goal has one name across the program.** A second goal of the same name gives `there is already a goal called A in a.lid`.
-- **The goal after `in` must exist** in a file of the folder: `there is no goal called Nowhere in this folder`.
-- **`keeps` and `test` name a rule or choice of the file's own goals**, by its bare name, or one of a goal above them, as `Shop.every_sale`. `total` in `orders.lid` does both. A goal that is not above the file's own is refused: `B is not a goal above this file's own, so its rules are not kept here`.
-- **A file can hold more than one goal.** Each must be the goal that the `module` or `app` line is `for`, or have another goal under it. Any other goal gives `no code uses goal Kindness`.
+- **The module or app after `in` must exist** in a file of the folder: `there is no module or app called Nowhere in this folder`.
+- **A module in a larger one can leave its own goal out.** `module Prices in Shop` serves the goal of `Shop`.
+- **`keeps` and `test` name a rule or choice of the file itself** by its bare name, or one of a module above it, as `Shop.every_sale`. `total` in `orders.lid` does both. A module that is not above the file's own is refused: `this file is not in B, so its rules are not kept here`.
+- **A goal that several files share can have a file of its own**, with its rules and choices and no code. Checking, testing or showing the intent of that file takes in every module under it. [Intent](intent.md#modules-inside-modules) shows one.
 
 An imported function brings its reasons along. When a call to it is wrong, the message shows the goal of that function and the rules it keeps, so the caller learns what it is about to break.
 
 ## The app's file
 
-A program has at most one app. Its file starts with `app Name for Goal` in place of the module line, its `state` lines follow, and then its imports:
+A program has at most one app. Its file starts with `app Name "Why it exists."` in place of the module line. Its rules and choices, its `state` lines and its imports follow:
 
 ```lidra
-goal Shop "Sell tea and cake from the terminal."
-
-app Shop for Shop
+app Shop "Sell tea and cake from the terminal."
   state basket: List<Line> = []
 
 import Line, BasketFull, with_line, total from Baskets
@@ -337,10 +326,10 @@ action add_line(line: Line) fails BasketFull {
 The app's file imports from modules. No file imports from the app:
 
 ```text
-counter.lid:6:1: Limits is an app, and nothing is imported from an app
+counter.lid:4:1: Limits is an app, and nothing is imported from an app
   import limit from Limits
   ^
-  goal Counter: Count.
+  module Counter: Count.
 ```
 
 So dependencies point one way, from the app down to modules. As an app grows, each part moves into a module that holds a type for the part's data and functions from the old value to the new, and the app keeps thin actions that call them.
@@ -350,9 +339,7 @@ So dependencies point one way, from the app down to modules. As an app grows, ea
 `import name from file "..."` packs a file that sits beside the code, such as a picture or a font, into the built program. The name is a value of type `PackedFile`, with a `name` and its `bytes`:
 
 ```lidra
-goal Letter "Say how large the shop's logo is."
-
-module Letter for Letter
+module Letter "Say how large the shop's logo is."
 
 import logo from file "logo.svg"
 
@@ -374,11 +361,11 @@ Three more forms of `import` are covered in their own chapters:
 
 | Form | Brings in | Chapter |
 | --- | --- | --- |
-| `import slugify from js "slugify" for Addresses` | A library in JavaScript, Python, Java, Rust, Go or C | [Using libraries from other languages](../interop/overview.md) |
-| `import shade from lidra "ann/colors" for Paint` | A package written in Lidra | [Packages written in Lidra](../packages/lidra-packages.md) |
-| `import view Map(...) from file "map.js" for Trips` | A view drawn by JavaScript | [Views drawn by JavaScript](../screens/javascript-views.md) |
+| `import slugify from js "slugify"` | A library in JavaScript, Python, Java, Rust, Go or C | [Using libraries from other languages](../interop/overview.md) |
+| `import shade from lidra "ann/colors"` | A package written in Lidra | [Packages written in Lidra](../packages/lidra-packages.md) |
+| `import view Map(...) from file "map.js"` | A view drawn by JavaScript | [Views drawn by JavaScript](../screens/javascript-views.md) |
 
-These imports name a goal after `for` and can carry indented lines, such as `access none`, that say what the library may reach.
+These imports can carry indented lines, such as `access none`, that say what the library may reach.
 
 ## Files that sit beside a program
 

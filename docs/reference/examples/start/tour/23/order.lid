@@ -1,6 +1,4 @@
-goal Order "Add up an order of tea."
-
-module Order for Order
+module Order "Add up an order of tea."
 
 import price from Prices
 

@@ -1,7 +1,5 @@
-goal Grow "Build a long list, and keep a copy of how it began."
+module Grow "Build a long list, and keep a copy of how it began."
   rule before_stays "A value that another name holds never changes."
-
-module Grow for Grow
 
 fn grown(start: List<Int>, more: Int) -> List<Int> {
   var list = start

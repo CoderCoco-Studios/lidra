@@ -1,6 +1,4 @@
-goal Crash "Show that a bug in an action leaves the state alone."
-
-app Crash for Crash
+app Crash "Show that a bug in an action leaves the state alone."
   state numbers: List<Int> = [1, 2, 3]
 
 error NotUnderstood "Type: drop or first."

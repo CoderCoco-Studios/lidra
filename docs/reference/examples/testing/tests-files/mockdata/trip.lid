@@ -1,6 +1,4 @@
-goal Trip "Describe a trip."
-
-module Trip for Trip
+module Trip "Describe a trip."
 
 type Kind = Walk | Ride(wheels: Int)
 

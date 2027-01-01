@@ -1,4 +1,4 @@
-//! What a program's libraries need on a machine, and the goals they serve.
+//! What a program's libraries need on a machine, and the modules they serve.
 
 use super::*;
 
@@ -124,7 +124,7 @@ impl Libraries {
         lines
     }
 
-    /// The packages, with the goals that their imports serve.
+    /// The packages, with the modules that import them.
     // @spec PKG-013, JS-024, TYPING-034
     pub fn intent(&self, checked: &Checked, files: &Files) -> String {
         if self.own.packages.is_empty() && self.all.is_empty() {
@@ -141,10 +141,17 @@ impl Libraries {
         // @spec PUB-023
         for package in self.own.packages.iter().filter(|package| package.language == LIDRA) {
             let trees = checked.world.trees;
-            let of_it: Vec<(&str, usize)> = trees.iter().filter(|tree| tree.package == 0).flat_map(|tree| &tree.imports).filter_map(|import| if let From::Package { name, goal, file: Some(file), .. } = &import.from { (*name == package.name).then_some((goal.text.as_str(), *file)) } else { None }).collect();
-            let mut goals: Vec<&str> = of_it.iter().map(|(goal, _)| *goal).collect();
-            goals.dedup();
-            lines += &format!("\n  {LIDRA} {} {} for {}", package.name, package.version, if goals.is_empty() { "another program".into() } else { goals.join(", ") });
+            let all = trees.iter().filter(|tree| tree.package == 0).flat_map(|tree| tree.imports.iter().map(move |import| (tree, import)));
+            let of_it: Vec<(&str, usize)> = all
+                .filter_map(|(tree, import)| {
+                    let From::Package { name, file: Some(file), .. } = &import.from else { return None };
+                    let by = tree.module.as_ref().map_or("", |module| module.name.text.as_str());
+                    (*name == package.name).then_some((by, *file))
+                })
+                .collect();
+            let mut modules: Vec<&str> = of_it.iter().map(|(by, _)| *by).collect();
+            modules.dedup();
+            lines += &format!("\n  {LIDRA} {} {} for {}", package.name, package.version, if modules.is_empty() { "another program".into() } else { modules.join(", ") });
             let mut brings: Vec<&Library> = of_it.iter().flat_map(|(_, file)| packs::brought(trees, *file)).filter_map(|import| if let From::Library { library, .. } = &import.from { Some(library) } else { None }).collect();
             brings.sort_by_key(|library| (&library.language, &library.name));
             brings.dedup();
@@ -157,10 +164,10 @@ impl Libraries {
             }
         }
         for package in self.own.packages.iter().filter(|package| package.language != LIDRA) {
-            let mut goals: Vec<&str> = imports.iter().filter(|import| import.library.language == package.language && packages::package_in(&self.packages, &package.language, &import.library.name) == package.name).map(|import| import.goal).collect();
-            goals.dedup();
-            let goals = if goals.is_empty() { "another program".into() } else { goals.join(", ") };
-            lines += &format!("\n  {} {} {} for {goals}", package.language, package.name, if package.system { "from system" } else { &package.version });
+            let mut modules: Vec<&str> = imports.iter().filter(|import| import.library.language == package.language && packages::package_in(&self.packages, &package.language, &import.library.name) == package.name).map(|import| import.by).collect();
+            modules.dedup();
+            let modules = if modules.is_empty() { "another program".into() } else { modules.join(", ") };
+            lines += &format!("\n  {} {} {} for {modules}", package.language, package.name, if package.system { "from system" } else { &package.version });
             lines += &unsafe_of(&package.language, &package.name);
             if let Some(why) = &package.scripts {
                 lines += &format!("\n    scripts: {why}");
@@ -174,9 +181,9 @@ impl Libraries {
             }
         }
         for (library, _) in self.all.iter().filter(|(library, _)| packages::is_beside(&library.language, &library.name) && imports.iter().any(|import| import.package == 0 && import.library == library)) {
-            let mut goals: Vec<&str> = imports.iter().filter(|import| import.library == library).map(|import| import.goal).collect();
-            goals.dedup();
-            lines += &format!("\n  {} {} for {}{}", library.language, library.name, goals.join(", "), unsafe_of(&library.language, &library.name));
+            let mut modules: Vec<&str> = imports.iter().filter(|import| import.library == library).map(|import| import.by).collect();
+            modules.dedup();
+            lines += &format!("\n  {} {} for {}{}", library.language, library.name, modules.join(", "), unsafe_of(&library.language, &library.name));
         }
         for engine in ENGINES.iter().filter(|engine| self.has_engine(engine.language)) {
             let access = self.access(engine.language);

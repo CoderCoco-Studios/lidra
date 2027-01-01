@@ -1,7 +1,5 @@
-goal Prices "Work out the price on the shelf."
+module Prices "Work out the price on the shelf."
   rule not_at_a_loss "Nothing is sold for less than it cost us, whatever is taken off. The law here forbids it."
-
-module Prices for Prices
 
 type Item {
   name: Text

@@ -1,5 +1,6 @@
 $ lidra check no_goal.lid
-no_goal.lid:1:1: a file starts with a goal
-  module NoGoal for NoGoal
+no_goal.lid:1:1: NoGoal says neither what it is for nor which module it is in
+  module NoGoal
   ^
+  try: module NoGoal "What it is for."
 [exit 1]

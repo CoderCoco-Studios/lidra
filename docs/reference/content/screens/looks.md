@@ -83,11 +83,11 @@ const loud = [Fill(Accent), Pad(Small), Fill(Alert)]
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:6:14: this look has Fill twice, and only the later one would count
+wrong.lid:4:14: this look has Fill twice, and only the later one would count
   const loud = [Fill(Accent), Pad(Small), Fill(Alert)]
                ^
   try: name the look to build on, and begin this one with Like(its_name)
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 `Like` and the variants may appear more than once.
@@ -228,10 +228,10 @@ The seven roles are valued by the [theme](#themes), each for light and for dark.
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:6:32: a color is from 0 to 0xFFFFFF, and 0x1FFFFFF is not
+wrong.lid:4:32: a color is from 0 to 0xFFFFFF, and 0x1FFFFFF is not
   const pink = [Fill(Tint(light: 0x1FFFFFF, dark: 0))]
                                  ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 `stands_out` tells whether one paint can be read on another, with a contrast of at least 4.5 to 1 in light and in dark, by the standard theme:
@@ -331,10 +331,10 @@ view Front(wrong: Wrong) { Words(wrong.title, look: faint) }
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:6:15: words in this look cannot be read well in light: 0xBBBBBB on 0xFFFFFF is 1.91 to 1, and they need 4.5
+wrong.lid:4:15: words in this look cannot be read well in light: 0xBBBBBB on 0xFFFFFF is 1.91 to 1, and they need 4.5
   const faint = [Fill(Paper), Inked(Tint(light: 0xBBBBBB, dark: 0x444444))]
                 ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 A role can fail too. `Paper` is white in light and nearly black in dark, so as an ink on a fill that is dark in both modes it reads in light only:
@@ -358,10 +358,10 @@ const title = [
 
 ```console
 $ lidra check badge.lid
-badge.lid:12:15: words in this look cannot be read well in dark: 0x121316 on 0x4A148C is 1.56 to 1, and they need 3
+badge.lid:10:15: words in this look cannot be read well in dark: 0x121316 on 0x4A148C is 1.56 to 1, and they need 3
   const title = [
                 ^
-  goal Badge: Show a badge in several looks.
+  app Badge: Show a badge in several looks.
 ...
 ```
 
@@ -380,20 +380,20 @@ test doing [] shows ["Milk"]
 
 ```console
 $ lidra test wrong.lid
-wrong.lid:11:1: this test stopped before it finished
+wrong.lid:9:1: this test stopped before it finished
   test doing [] shows ["Milk"]
   ^
   the words "Milk" cannot be read well in light: 0x17181A on 0x202020 is 1.09 to 1, and they need 4.5
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 **Over a picture or a blur** nothing can be worked out. `lidra check` lists such words as not proved, and a `Fill` between the words and the picture settles it:
 
 ```console
 $ lidra check cover.lid
-OK: 1 goal, 1 function, 0 actions, 1 view, 0 tests
+OK: 1 app, 1 function, 0 actions, 1 view, 0 tests
 Not proved readable, over a picture or a blur:
-  Words (cover.lid:12)
+  Words (cover.lid:10)
 ...
 ```
 
@@ -473,10 +473,10 @@ const ours = standard_theme().copy(ink: Tint(light: 0x999999, dark: 0xFFFFFF))
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:6:7: ours cannot be worked out: Ink must stand out on Paper, Panel and Well.
+wrong.lid:4:7: ours cannot be worked out: Ink must stand out on Paper, Panel and Well.
   const ours = standard_theme().copy(ink: Tint(light: 0x999999, dark: 0xFFFFFF))
         ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 Because of those rules, `copy` on a theme can fail. Writing it in a `const` has the build check it once. Where a program gives its screen a theme of its own, a look made only of roles is checked on the mock screen of each test, with that theme's colors.
@@ -499,11 +499,11 @@ Some traits are finish: a place that lacks one draws the nearest plain thing, an
 
 ```console
 $ lidra check plans.lid
-OK: 1 goal, 2 functions, 1 action, 1 view, 3 tests (3 run)
+OK: 1 app, 2 functions, 1 action, 1 view, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-Finish dropped on terminal: Shade (plans.lid:8), Hovered (plans.lid:13), Shade (plans.lid:13), Scale (plans.lid:14), Letter (plans.lid:23), Letter (plans.lid:36).
-Finish dropped on phone: Hovered (plans.lid:13).
-Finish dropped on native window: Hovered (plans.lid:13).
+Finish dropped on terminal: Shade (plans.lid:6), Hovered (plans.lid:11), Shade (plans.lid:11), Scale (plans.lid:12), Letter (plans.lid:21), Letter (plans.lid:34).
+Finish dropped on phone: Hovered (plans.lid:11).
+Finish dropped on native window: Hovered (plans.lid:11).
 ...
 ```
 

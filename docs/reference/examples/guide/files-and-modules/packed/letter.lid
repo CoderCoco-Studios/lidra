@@ -1,6 +1,4 @@
-goal Letter "Say how large the shop's logo is."
-
-module Letter for Letter
+module Letter "Say how large the shop's logo is."
 
 import logo from file "logo.svg"
 

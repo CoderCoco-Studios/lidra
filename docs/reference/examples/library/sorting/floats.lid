@@ -1,6 +1,4 @@
-goal Floats "Sort Float values by a key that has an order."
-
-module Floats for Floats
+module Floats "Sort Float values by a key that has an order."
 
 fn in_order(sizes: List<Float>) -> List<Float> fails TooBig {
   try sizes.sorted_by(fn(size) { try (size * 1000).whole() })

@@ -12,10 +12,8 @@ This page teaches the model with one small app. The other pages of this section 
 The file `counter.lid` is a complete program with a screen:
 
 ```lidra
-goal Counter "Count things, one press at a time."
+app Counter "Count things, one press at a time."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
 
 error AtZero "It is already zero."
@@ -51,14 +49,14 @@ Check it. `lidra check` also runs the tests, so `lidra test` straight after it r
 
 ```console
 $ lidra check counter.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 3 tests (3 run)
+OK: 1 app, 1 function, 2 actions, 1 view, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:4).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:1).
 ```
 
 ```console
 $ lidra test counter.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 3 tests (unchanged)
+OK: 1 app, 1 function, 2 actions, 1 view, 3 tests (unchanged)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
 ```
 
@@ -83,7 +81,7 @@ $ lidra draw counter.lid --rows 7 --columns 40
 | Views | `view` | What to show for the state it is given. A view changes nothing |
 | The loop | `screen.run(Front)` in `main` | Shows the view, waits for an event, runs its action, shows the view again |
 
-`app Counter for Counter` declares the app and ties it to the goal `Counter`. Its `state` lines become the fields of a record type also called `Counter`, and `Counter()` is that record with its starting values. [Apps: state and actions](../guide/apps.md) covers apps and actions in full.
+The `app` line names the app and says what it is for. Its `state` lines become the fields of a record type also called `Counter`, and `Counter()` is that record with its starting values. [Apps: state and actions](../guide/apps.md) covers apps and actions in full.
 
 A view is a function of the state. `Front` takes the whole app as `counter: Counter` and lists what the screen holds: a `Page` with a `Column`, a `Readout` and two `Button`s. `Page`, `Column`, `Readout` and `Button` are [elements](elements.md), views that the standard library declares.
 
@@ -163,7 +161,7 @@ A view never names what draws it. The place an app runs in draws the elements it
 The app line lists the places an app runs in, and it opens in the first:
 
 ```lidra
-app Counter for Counter on terminal, page
+app Counter on terminal, page "Count things, one press at a time."
   state count: Int = 0
 ```
 
@@ -190,9 +188,9 @@ Not every place can show everything. `lidra check` compares the elements and loo
 
 ```console
 $ lidra check media.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 2 tests (2 run)
-Layers: page yes. terminal no: Video (media.lid:26), Sound (media.lid:35). window yes. phone no: Video (media.lid:26), Sound (media.lid:35). native window no: Video (media.lid:26), Sound (media.lid:35).
-native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (media.lid:3).
+OK: 1 app, 1 function, 2 actions, 1 view, 2 tests (2 run)
+Layers: page yes. terminal no: Video (media.lid:24), Sound (media.lid:33). window yes. phone no: Video (media.lid:24), Sound (media.lid:33). native window no: Video (media.lid:24), Sound (media.lid:33).
+native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (media.lid:1).
 ```
 
 There are two kinds of gap.

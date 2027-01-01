@@ -1,6 +1,4 @@
-goal Asker "Ask a service, and show what it says."
-
-module Asker for Asker
+module Asker "Ask a service, and show what it says."
 
 const home = "http://localhost:8080"
 

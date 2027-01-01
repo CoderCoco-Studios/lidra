@@ -1,8 +1,6 @@
-goal Stock "Show what is in stock."
+module Stock "Show what is in stock."
 
-module Stock for Stock
-
-import read_stock from python "stock.py" for Stock
+import read_stock from python "stock.py"
   access Files
 
 fn main(terminal: Terminal) {

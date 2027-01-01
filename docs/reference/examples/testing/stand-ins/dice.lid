@@ -1,7 +1,5 @@
-goal Dice "Roll for a turn, and greet the player by name."
+module Dice "Roll for a turn, and greet the player by name."
   rule in_range "A roll is from 1 to 6."
-
-module Dice for Dice
 
 fn roll(random: Random) -> Int
   keeps in_range

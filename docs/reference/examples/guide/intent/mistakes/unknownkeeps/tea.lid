@@ -1,7 +1,5 @@
-goal Tea "Price tea."
+module Tea "Price tea."
   rule fair "Fair."
-
-module Tea for Tea
 
 fn price() -> Int
   keeps fare

@@ -1,5 +1,3 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn nothing() -> Option<Text> { null }

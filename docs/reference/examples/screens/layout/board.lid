@@ -1,6 +1,4 @@
-goal Board "Show two lists side by side where there is room, and one under the other where there is not."
-
-app Board for Board
+app Board "Show two lists side by side where there is room, and one under the other where there is not."
   state todo: List<Text> = ["Write", "Review"]
   state done: List<Text> = ["Plan"]
 

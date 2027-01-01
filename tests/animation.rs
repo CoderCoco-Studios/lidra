@@ -11,13 +11,11 @@ use std::{fs, path::Path};
 const SLIDE: &str = r#"{"v":"5.7.0","fr":30,"ip":0,"op":16,"w":200,"h":100,"nm":"slide","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"square","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[20,50,0],"i":{"x":1,"y":1},"o":{"x":0,"y":0}},{"t":15,"s":[180,50,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"ao":0,"shapes":[{"ty":"gr","it":[{"ty":"rc","d":1,"s":{"a":0,"k":[40,40]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":4}},{"ty":"fl","c":{"a":0,"k":[0.2,0.4,0.9,1]},"o":{"a":0,"k":100},"r":1},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}],"ip":0,"op":16,"st":0,"bm":0}]}"#;
 
 fn sliding(again: bool, slide: impl AsRef<[u8]>) -> Folder {
-    let folder = Folder::with("try.lid", format!("goal Try \"Try something.\"
-
-app Try for Try
+    let folder = Folder::with("try.lid", format!("app Try \"Try something.\"
   state plays: Bool = true
   state count: Int = 0
 
-import Animation from lidra \"codercoco-studios/animation\" for Try
+import Animation from lidra \"codercoco-studios/animation\"
 import slide from file \"slide.lottie\"
 
 action turn() {{ plays = not plays }}

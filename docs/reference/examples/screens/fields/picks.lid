@@ -1,6 +1,4 @@
-goal Picks "Pick how often a task repeats, and when it is due."
-
-app Picks for Picks
+app Picks "Pick how often a task repeats, and when it is due."
   state repeat: Text = "Never"
   state due: Option<Date> = None
   state both: Bool = false

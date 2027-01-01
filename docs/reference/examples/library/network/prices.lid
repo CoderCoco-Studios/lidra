@@ -1,6 +1,4 @@
-goal Prices "Show a Network that stands in for the real one in tests."
-
-module Prices for Prices
+module Prices "Show a Network that stands in for the real one in tests."
 
 const shop = "https://shop.example.com"
 

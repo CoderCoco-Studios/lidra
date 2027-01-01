@@ -1,6 +1,4 @@
-goal Lost "Count the umbrellas handed in."
-
-app Lost for Lost
+app Lost "Count the umbrellas handed in."
   state count: Int = 0
 
 action more() { count += 1 }

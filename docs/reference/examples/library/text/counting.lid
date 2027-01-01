@@ -1,6 +1,4 @@
-goal Counting "Show the two ways to count a text."
-
-module Counting for Counting
+module Counting "Show the two ways to count a text."
 
 fn main(terminal: Terminal) {
   for word in ["tea", "naïve", "👍🏽", "🇫🇷"] {

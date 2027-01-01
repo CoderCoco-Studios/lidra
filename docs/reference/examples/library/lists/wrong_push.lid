@@ -1,6 +1,4 @@
-goal WrongPush "Show a mistake that the checker refuses."
-
-module WrongPush for WrongPush
+module WrongPush "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   var basket = ["tea"]

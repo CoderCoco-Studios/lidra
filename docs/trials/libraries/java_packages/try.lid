@@ -1,20 +1,19 @@
-goal Try "Call well-known Java libraries as they are published."
-module Try for Try
+module Try "Call well-known Java libraries as they are published."
 
-import Jsoup from java "org.jsoup:jsoup" for Try
-import Gson, JsonParser from java "com.google.code.gson:gson" for Try
-import StringUtils from java "org.apache.commons:commons-lang3" for Try
-import Splitter, Lists from java "com.google.guava:guava" for Try
-import Parser, HtmlRenderer from java "org.commonmark:commonmark" for Try
-import ObjectMapper from java "com.fasterxml.jackson.core:jackson-databind" for Try
-import Yaml from java "org.yaml:snakeyaml" for Try
-import Caffeine from java "com.github.ben-manes.caffeine:caffeine" for Try
-import ByteString from java "com.squareup.okio:okio" for Try
-import DriverManager from java "java.sql" for Try
-import OkHttpClient, RequestBuilder from java "com.squareup.okhttp3:okhttp-jvm" for Try
-import XSSFWorkbook from java "org.apache.poi:poi-ooxml" for Try
-import QRCodeWriter, BarcodeFormat from java "com.google.zxing:core" for Try
-import ByteArrayOutputStream from java "java.io" for Try
+import Jsoup from java "org.jsoup:jsoup"
+import Gson, JsonParser from java "com.google.code.gson:gson"
+import StringUtils from java "org.apache.commons:commons-lang3"
+import Splitter, Lists from java "com.google.guava:guava"
+import Parser, HtmlRenderer from java "org.commonmark:commonmark"
+import ObjectMapper from java "com.fasterxml.jackson.core:jackson-databind"
+import Yaml from java "org.yaml:snakeyaml"
+import Caffeine from java "com.github.ben-manes.caffeine:caffeine"
+import ByteString from java "com.squareup.okio:okio"
+import DriverManager from java "java.sql"
+import OkHttpClient, RequestBuilder from java "com.squareup.okhttp3:okhttp-jvm"
+import XSSFWorkbook from java "org.apache.poi:poi-ooxml"
+import QRCodeWriter, BarcodeFormat from java "com.google.zxing:core"
+import ByteArrayOutputStream from java "java.io"
 
 fn web_pages_and_json(terminal: Terminal) fails JavaError {
   const page = try Jsoup.parse(

@@ -28,9 +28,7 @@ The [standard library](../library/index.md) adds types such as `Date`, `Duration
 ## Numbers
 
 ```lidra
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 fn main(terminal: Terminal, settings: Settings) fails DivideByZero, TooBig {
   const people = settings.words.count + 2
@@ -72,8 +70,8 @@ The output shows the main facts about numbers.
 
 ```console
 $ lidra run shop.lid
-shop.lid:7:3: big += big is too big for an Int
-  goal Shop: Take orders for tea.
+shop.lid:5:3: big += big is too big for an Int
+  module Shop: Take orders for tea.
 ```
 
 Where overflow is a real possibility that you want to handle, `a.plus(b)`, `a.minus(b)` and `a.times(b)` give back the error `TooBig` instead.
@@ -81,7 +79,7 @@ Where overflow is a real possibility that you want to handle, `a.plus(b)`, `a.mi
 **Number types mix only where nothing is lost.** A small whole number widens to `Int`, any whole number widens to `Decimal`, and `Float32` widens to `Float`. So `whole + 0.5` is a `Decimal`. Every other mix needs an explicit conversion:
 
 ```text
-shop.lid:8:20: + cannot mix a Float and a Decimal. Convert one, such as Float(b)
+shop.lid:6:20: + cannot mix a Float and a Decimal. Convert one, such as Float(b)
     terminal.print("{a + b}")
                      ^
 ```
@@ -93,7 +91,7 @@ The fixed-size types exist to save space in large lists and to match the types o
 Arithmetic on the types smaller than 64 bits gives an `Int`, so `small + small` above is `200` and does not overflow an `Int8`. Storing a number in a smaller type is always visible:
 
 ```text
-shop.lid:7:24: small holds a UInt8, but this gives an Int
+shop.lid:5:24: small holds a UInt8, but this gives an Int
     const small: UInt8 = count
                          ^
   try: try UInt8(count)
@@ -115,7 +113,7 @@ Adding two bytes is a common way to overflow by accident, so small-number arithm
 `==` and `!=` do not accept a `Float`, or a value that holds one:
 
 ```text
-shop.lid:8:21: == cannot compare a Float, because two sums that should be equal rarely are. Use near
+shop.lid:6:21: == cannot compare a Float, because two sums that should be equal rarely are. Use near
     terminal.print(if a + b == 0.3 { "same" } else { "different" })
                       ^
   try: a.near(other: b, within: 0.001)
@@ -142,7 +140,7 @@ $ lidra run shop.lid
 `characters` counts what a reader sees (grapheme clusters, so the thumbs-up with a skin tone is one), and `bytes` counts UTF-8 bytes. There is no plain `length`:
 
 ```text
-shop.lid:7:25: a Text has no length, because languages count it differently. Use characters.count for what a reader sees, or bytes.count
+shop.lid:5:25: a Text has no length, because languages count it differently. Use characters.count for what a reader sees, or bytes.count
     terminal.print("{word.length}")
                           ^
 ```
@@ -259,7 +257,7 @@ You make a record by calling its type's name with a value for every field, named
 Every field must be given:
 
 ```text
-shop.lid:11:17: Order needs a value for note
+shop.lid:9:17: Order needs a value for note
     const first = Order(buyer: "Ann")
                   ^
 ```
@@ -267,7 +265,7 @@ shop.lid:11:17: Order needs a value for note
 A field cannot declare a default value:
 
 ```text
-shop.lid:7:16: a field has no value of its own, so that every place that makes a record decides
+shop.lid:5:16: a field has no value of its own, so that every place that makes a record decides
     count: Int = 1
                  ^
 ```
@@ -309,7 +307,7 @@ fn main(terminal: Terminal) {
 ```
 
 ```text
-shop.lid:9:16: Cash is a case of Payment and of Drawer
+shop.lid:7:16: Cash is a case of Payment and of Drawer
     const paid = Cash
                  ^
   try: Payment.Cash or Drawer.Cash
@@ -326,7 +324,7 @@ type Tree<T> = Leaf | Branch(left: Tree<T>, item: T, right: Tree<T>)
 A type may contain itself through a case, an `Option` or a collection, and it needs at least one case that does not, so that a value can end. A record that directly holds itself could never be made:
 
 ```text
-shop.lid:5:6: a Station would hold another Station without end. Let it end with an Option, a list or a case
+shop.lid:3:6: a Station would hold another Station without end. Let it end with an Option, a list or a case
   type Station {
        ^
 ```
@@ -349,7 +347,7 @@ The sentence in quotes is the type's goal. You make a value with `Cents(250)` an
 A named type is a different type from the one it wraps and from every other named type. That is its purpose: the checker stops a weight from being used as a price, and prints what each type was declared to mean.
 
 ```text
-shop.lid:12:33: total needs a Cents for price, but got a Grams
+shop.lid:10:33: total needs a Cents for price, but got a Grams
     terminal.print("{total(price: bag, count: 2).value}")
                                   ^
   Cents: Money, in whole cents.
@@ -359,7 +357,7 @@ shop.lid:12:33: total needs a Cents for price, but got a Grams
 A plain number is not accepted either, even a literal:
 
 ```text
-shop.lid:10:33: total needs a Cents for price, but got an Int
+shop.lid:8:33: total needs a Cents for price, but got an Int
     terminal.print("{total(price: 250, count: 2).value}")
                                   ^
   try: Cents(250)
@@ -418,7 +416,7 @@ Ignoring the possibility is a problem: `Percent(settings.words.count) can fail w
 When every value given is written in the code, or is a `const` worked out during the build, the checker runs the rules itself. A value that passes cannot fail and needs no `try`: `Percent(50)` is an ordinary expression. A value that breaks a rule never reaches a running program:
 
 ```text
-shop.lid:9:17: this breaks rule in_range of Percent: From 0 to 100.
+shop.lid:7:17: this breaks rule in_range of Percent: From 0 to 100.
     const share = Percent(150)
                   ^
 ```

@@ -1,8 +1,6 @@
-goal Library "Keep books with a Rust file of our own."
+module PlaceAccess "Keep books with a Rust file of our own."
 
-module PlaceAccess for Library
-
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
   access Network
 
 fn main(terminal: Terminal) fails RustError {

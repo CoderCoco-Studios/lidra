@@ -1,6 +1,4 @@
-goal WrongKinds "Show a mistake that the checker refuses."
-
-module WrongKinds for WrongKinds
+module WrongKinds "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const typed = "5"

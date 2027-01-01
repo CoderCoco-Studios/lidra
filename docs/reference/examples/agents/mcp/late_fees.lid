@@ -1,8 +1,6 @@
-goal LateFees "Tell a library what each reader owes for late books."
+module LateFees "Tell a library what each reader owes for late books."
   rule never_negative "A book brought back early costs nothing."
   rule top_fee "One book never costs more than 5."
-
-module LateFees for LateFees
 
 type Loan {
   reader: Text

@@ -67,8 +67,8 @@ fn holds_all(answer: &str, parts: &[&str]) {
 
 // The tool
 
-const FAILS: &str = "goal Bad \"Try something.\"\n\nmodule Bad for Bad\n\nfn a() -> Int { b }\n";
-const TALKS: &str = "goal Talk \"Try something.\"\n\nmodule Talk for Talk\n\nfn main(terminal: Terminal, settings: Settings) {\n  for line in terminal.lines() { terminal.print(\"heard {line}\") }\n  for word in settings.words { terminal.print(\"word {word}\") }\n  terminal.complain(\"done\")\n}\n";
+const FAILS: &str = "module Bad \"Try something.\"\n\nfn a() -> Int { b }\n";
+const TALKS: &str = "module Talk \"Try something.\"\n\nfn main(terminal: Terminal, settings: Settings) {\n  for line in terminal.lines() { terminal.print(\"heard {line}\") }\n  for word in settings.words { terminal.print(\"word {word}\") }\n  terminal.complain(\"done\")\n}\n";
 
 // @spec AGENT-001, AGENT-002, AGENT-008, AGENT-040
 #[test]
@@ -105,7 +105,7 @@ fn the_tool_gives_what_its_commands_print() {
         holds_all(&client.call(word, r#""file":"hello.lid""#), &[&printed(word), r#""isError":false"#]);
     }
     for word in ["check", "test", "run"] {
-        holds_all(&client.call(word, r#""file":"bad.lid""#), &["bad.lid:5:17: nothing here is called b", r#""isError":true"#]);
+        holds_all(&client.call(word, r#""file":"bad.lid""#), &["bad.lid:3:17: nothing here is called b", r#""isError":true"#]);
     }
     holds_all(&client.call("check", ""), &["check needs file", r#""isError":true"#]);
     holds_all(&client.call("check", r#""file":7"#), &["file is a text", r#""isError":true"#]);
@@ -117,8 +117,8 @@ fn the_tool_gives_what_its_commands_print() {
 #[test]
 fn the_tool_runs_a_program() {
     let folder = Folder::with("talk.lid", TALKS);
-    folder.write("forever.lid", "goal Forever \"Try something.\"\n\nmodule Forever for Forever\n\nfn main(terminal: Terminal) {\n  terminal.print(\"started\")\n  var n = 0\n  while true { n = 1 - n }\n}\n");
-    folder.write("fails.lid", "goal Fails \"Try something.\"\n\nmodule Fails for Fails\n\nerror Broken \"It broke.\"\n\nfn main(terminal: Terminal) fails Broken {\n  terminal.print(\"before\")\n  fail Broken\n}\n");
+    folder.write("forever.lid", "module Forever \"Try something.\"\n\nfn main(terminal: Terminal) {\n  terminal.print(\"started\")\n  var n = 0\n  while true { n = 1 - n }\n}\n");
+    folder.write("fails.lid", "module Fails \"Try something.\"\n\nerror Broken \"It broke.\"\n\nfn main(terminal: Terminal) fails Broken {\n  terminal.print(\"before\")\n  fail Broken\n}\n");
     let mut client = Client::tool(&folder);
     let ran = client.call("run", r#""file":"talk.lid","words":["x y","--z"],"input":"one\ntwo\n""#);
     holds_all(&ran, &[r#"{"type":"text","text":"heard one\nheard two\nword x y\nword --z"}"#, r#""Standard error:\ndone""#, r#""Exit code 0""#, r#""isError":false"#]);
@@ -206,7 +206,7 @@ fn the_older_start_works() {
 // @spec AGENT-009
 #[test]
 fn a_call_can_be_cancelled() {
-    let folder = Folder::with("forever.lid", "goal Forever \"Try something.\"\n\nmodule Forever for Forever\n\nfn main() {\n  var n = 0\n  while true { n = 1 - n }\n}\n");
+    let folder = Folder::with("forever.lid", "module Forever \"Try something.\"\n\nfn main() {\n  var n = 0\n  while true { n = 1 - n }\n}\n");
     let mut client = Client::tool(&folder);
     client.say(&format!(r#"{{"jsonrpc":"2.0","id":"long","method":"tools/call","params":{{{META},"name":"run","arguments":{{"file":"forever.lid"}}}}}}"#));
     // Another request is answered meanwhile.
@@ -221,10 +221,8 @@ fn a_call_can_be_cancelled() {
 
 // A program's own tools
 
-const SHOPPING: &str = r#"goal Shopping "Keep a list that an agent can help with."
+const SHOPPING: &str = r#"app Shopping "Keep a list that an agent can help with."
   rule once "The same thing is on the list once."
-
-app Shopping for Shopping
   state things: List<Thing> = []
 
 type Name: Text "What a thing is called."
@@ -402,7 +400,7 @@ fn a_program_speaks_both_kinds_of_the_protocol() {
 // @spec AGENT-020, AGENT-030
 #[test]
 fn a_program_without_an_app_offers_tools() {
-    let code = "goal Notes \"Find things.\"\n\nmodule Notes for Notes\n\ntype Tree { name: Text  under: List<Tree> }\n\nfn grown(name: Text, extra: Json) -> Tree { Tree(name, under: [Tree(name: Json.write(extra), under: [])]) }\n\nfn main(agents: Agents) {\n  const known = \"milk\"\n  agents.serve(tools: [\n    Tool(do: grown, why: \"Grow.\"),\n    Tool(do: fn(word: Text) { word == known }, name: \"knows\", why: \"Look a word up.\"),\n  ])\n}\n";
+    let code = "module Notes \"Find things.\"\n\ntype Tree { name: Text  under: List<Tree> }\n\nfn grown(name: Text, extra: Json) -> Tree { Tree(name, under: [Tree(name: Json.write(extra), under: [])]) }\n\nfn main(agents: Agents) {\n  const known = \"milk\"\n  agents.serve(tools: [\n    Tool(do: grown, why: \"Grow.\"),\n    Tool(do: fn(word: Text) { word == known }, name: \"knows\", why: \"Look a word up.\"),\n  ])\n}\n";
     let folder = Folder::with("notes.lid", code.replace("name: Text  under", "name: Text\n  under"));
     let mut client = Client::of(folder.command().args(["run", "notes.lid"]));
     holds_all(&client.ask("tools/list", ""), &[r##""outputSchema":{"$ref":"#/$defs/Tree","$defs":{"Tree":{"type":"object""##, r#""extra":{}"#]);

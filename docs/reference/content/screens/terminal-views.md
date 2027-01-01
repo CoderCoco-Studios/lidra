@@ -12,7 +12,7 @@ Use it for tools that live beside a command line: a chat with an agent, a log vi
 The app line lists the places an app runs in, and it opens in the first. The file `notes.lid` is a small journal that opens in a terminal and can also open as a page:
 
 ```lidra
-app Notes for Notes on terminal, page
+app Notes on terminal, page "Write down what happens, without leaving the terminal."
   state notes: List<Text> = []
   state loud: Bool = false
 ```
@@ -275,10 +275,10 @@ The bottom line shows the hint of what has the keyboard, or else the shortcuts o
 
 ```console
 $ lidra check cup.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 3 tests (3 run)
+OK: 1 app, 1 function, 2 actions, 1 view, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-Finish dropped on terminal: Letter (cup.lid:21).
-native: yes. page: no, it draws in the terminal alone (cup.lid:3). wasm: no, it has a Screen. phone: no, it does not list phone (cup.lid:3).
+Finish dropped on terminal: Letter (cup.lid:19).
+native: yes. page: no, it draws in the terminal alone (cup.lid:1). wasm: no, it has a Screen. phone: no, it does not list phone (cup.lid:1).
 ```
 
 ## Kept safe

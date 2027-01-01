@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 fn main(terminal: Terminal) {
   const all = for n in 1 to 3 { n * 2 }

@@ -1,6 +1,4 @@
-goal Commands "Understand what somebody typed."
-
-module Commands for Commands
+module Commands "Understand what somebody typed."
 
 fn answer(line: Text) -> Text {
   match line {

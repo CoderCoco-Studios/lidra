@@ -1,7 +1,5 @@
-goal Receipts in Shop "Print what the customer paid."
+module Receipts in Shop "Print what the customer paid."
   rule shows_total "A receipt always shows the total."
-
-module Receipts for Receipts
 
 export fn receipt(cents: Int) -> Text
   keeps shows_total, Shop.cents

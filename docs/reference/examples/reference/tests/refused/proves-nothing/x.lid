@@ -1,5 +1,3 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 test { const sum = 1 + 1 }

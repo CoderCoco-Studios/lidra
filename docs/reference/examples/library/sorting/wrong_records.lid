@@ -1,6 +1,4 @@
-goal WrongRecords "Show a mistake that the checker refuses."
-
-module WrongRecords for WrongRecords
+module WrongRecords "Show a mistake that the checker refuses."
 
 type Player {
   name: Text

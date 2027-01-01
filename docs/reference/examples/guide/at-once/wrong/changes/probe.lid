@@ -1,6 +1,4 @@
-goal Probe "Sum."
-
-module Probe for Probe
+module Probe "Sum."
 
 fn bump(shared seen: Int, by: Int) { seen += by }
 

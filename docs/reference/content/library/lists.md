@@ -38,20 +38,20 @@ An empty list is written `[]`. It does not say what it holds, so its place must:
 
 ```console
 $ lidra check wrong_empty.lid
-wrong_empty.lid:6:15: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
+wrong_empty.lid:4:15: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
     var names = []
                 ^
-  goal WrongEmpty: Show a mistake that the checker refuses.
+  module WrongEmpty: Show a mistake that the checker refuses.
 ```
 
 A list cannot mix types. Where items differ in kind, declare a choice type whose cases are the kinds, and make a list of that.
 
 ```console
 $ lidra check wrong_mixed.lid
-wrong_mixed.lid:6:22: this list holds an Int, but this gives a Text
+wrong_mixed.lid:4:22: this list holds an Int, but this gives a Text
     const things = [1, "two"]
                        ^
-  goal WrongMixed: Show a mistake that the checker refuses.
+  module WrongMixed: Show a mistake that the checker refuses.
 ```
 
 A list of a small number type, such as `List<UInt8>`, keeps each item at exactly that type's size with no gaps (`TYPE-013`).
@@ -73,9 +73,7 @@ test [[1, 2], [3]][1] == Some([3])
 Nothing in a list ever changes. A `var` is given a new list:
 
 ```lidra
-goal Basket "Show that a list is a value, changed by giving its name a new one."
-
-module Basket for Basket
+module Basket "Show that a list is a value, changed by giving its name a new one."
 
 fn main(terminal: Terminal) {
   var basket = ["tea", "milk"]
@@ -106,8 +104,8 @@ Writing to a position that the list does not have is a bug, which ends the progr
 
 ```console
 $ lidra run table.lid
-table.lid:8:3: scores[place] has nothing to change, because the list has 3 items
-  goal Table: Show the bug of writing to a list position that does not exist.
+table.lid:6:3: scores[place] has nothing to change, because the list has 3 items
+  module Table: Show the bug of writing to a list position that does not exist.
 ```
 
 Where the position comes from input and may be wrong, use [`replace`](#replace), which fails with `NoSuchItem` instead, an error the code can handle.
@@ -116,10 +114,10 @@ Because every function gives a new list, calling one without keeping its result 
 
 ```console
 $ lidra check wrong_lost.lid
-wrong_lost.lid:7:3: basket.add("milk") gives a new List<Text>, and nothing keeps it
+wrong_lost.lid:5:3: basket.add("milk") gives a new List<Text>, and nothing keeps it
     basket.add("milk")
     ^
-  goal WrongLost: Show a mistake that the checker refuses.
+  module WrongLost: Show a mistake that the checker refuses.
 ```
 
 :::why
@@ -131,9 +129,7 @@ In languages where some functions change a list and others give a new one, forge
 `for` takes one name for each item, or two names for the position and the item.
 
 ```lidra
-goal Counting "Show the ways to go through a list and a range."
-
-module Counting for Counting
+module Counting "Show the ways to go through a list and a range."
 
 fn main(terminal: Terminal) {
   const names = ["Ann", "Bo", "Mira"]
@@ -210,11 +206,11 @@ Asking a range for a list function is refused, with the way to do it:
 
 ```console
 $ lidra check wrong_range.lid
-wrong_range.lid:6:19: a range cannot map
+wrong_range.lid:4:19: a range cannot map
     const numbers = (1 to 5).map(fn(n) { n * 2 })
                     ^
   try: a for over the range, which adds to a var
-  goal WrongRange: Show a mistake that the checker refuses.
+  module WrongRange: Show a mistake that the checker refuses.
 ```
 
 Two range operators do not follow one another: `1 to 2 to 3` is refused with `a range has one start and one end`. A range between anything but whole numbers is refused with `a range goes between whole numbers, but this gives a Decimal`.
@@ -226,9 +222,7 @@ Two range operators do not follow one another: `1 to 2 to 3` is refused with `a 
 Their signatures name the errors of the given function with `E`: `fn List<T>.map<R, E>(do: fn(T) -> R fails E) -> List<R> fails E`. `E` stands for whatever errors that function lists, perhaps none. So `numbers.map(double)` needs no `try`, and mapping with a function that can fail can fail with exactly its errors (`DATA-041`). A `try` inside a function value counts toward that value's errors, and the call around it then needs its own `try` or `match`:
 
 ```lidra
-goal Parsed "Pass on the error of a function given to map."
-
-module Parsed for Parsed
+module Parsed "Pass on the error of a function given to map."
 
 fn numbers(typed: List<Text>) -> List<Int> fails NotANumber {
   try typed.map(fn(text) { try Int(text) })
@@ -258,9 +252,7 @@ These functions go through the list in order and stop at the first error.
 A larger example, using several of them together:
 
 ```lidra
-goal Sales "Report the sales of a day by product."
-
-module Sales for Sales
+module Sales "Report the sales of a day by product."
 
 type Sale {
   product: Text
@@ -704,8 +696,8 @@ An empty list gives no pieces. A size below 1 is a bug, reported from inside the
 
 ```console
 $ lidra run groups.lid
-core.lid:1718:15: Pieces hold at least 1 item.
-  goal Lidra: What every program can use without importing it.
+core.lid:1716:15: Pieces hold at least 1 item.
+  module Lidra: What every program can use without importing it.
 ```
 
 ```lidra
@@ -884,9 +876,7 @@ test [4, -9, -1].map_together(root) fails Negative(-9)
 It pays where each item takes time: reading files, asking a service, heavy computing.
 
 ```lidra
-goal Pages "Count the words of several files at once."
-
-module Pages for Pages
+module Pages "Count the words of several files at once."
 
 fn words(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)
@@ -942,9 +932,7 @@ It ends when every task has ended. `limit` works as in [`map_together`](#map_tog
 Fails: whatever the given function fails with, as `map_together` does.
 
 ```lidra
-goal Loud "Do the same work for every item of a list at once."
-
-module Loud for Loud
+module Loud "Do the same work for every item of a list at once."
 
 fn main(terminal: Terminal) {
   const names = ["Ann", "Bo", "Mira"]
@@ -1020,16 +1008,16 @@ When code calls a name that a list does not have and another language uses that 
 
 ```console
 $ lidra check wrong_push.lid
-wrong_push.lid:7:12: a List<Text> cannot push
+wrong_push.lid:5:12: a List<Text> cannot push
     basket = basket.push("milk")
              ^
   try: add
-  goal WrongPush: Show a mistake that the checker refuses.
-wrong_push.lid:8:27: a List<Text> has no length
+  module WrongPush: Show a mistake that the checker refuses.
+wrong_push.lid:6:27: a List<Text> has no length
     terminal.print("{basket.length}")
                             ^
   try: count
-  goal WrongPush: Show a mistake that the checker refuses.
+  module WrongPush: Show a mistake that the checker refuses.
 ```
 
 | Elsewhere | In Lidra |

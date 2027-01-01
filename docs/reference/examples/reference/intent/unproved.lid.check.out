@@ -1,5 +1,5 @@
 $ lidra check unproved.lid
-OK: 1 goal, 1 function, 1 test (1 run)
+OK: 1 module, 1 function, 1 test (1 run)
 Not proved yet:
   rule never_negative: A fee is never below zero.
   choice whole_days: Counts whole days. Hours lost: the desk writes only dates.

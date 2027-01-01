@@ -1,7 +1,5 @@
-goal Prices "Work out what an order costs."
+module Prices "Work out what an order costs."
   rule never_negative "A total is never below zero."
-
-module Prices for Prices
 
 export type Line {
   name: Text

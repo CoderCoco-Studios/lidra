@@ -1,9 +1,7 @@
-goal Sums "Work out a sum typed after the program's name, in math-class order."
+module Sums "Work out a sum typed after the program's name, in math-class order."
   rule times_first "Multiplying and dividing happen before adding and taking away."
   rule brackets_first "What is in brackets is worked out first."
   rule says_what "A sum that cannot be read names the part that is wrong."
-
-module Sums for Sums
 
 type Sign = Plus | Minus | Times | Over
 

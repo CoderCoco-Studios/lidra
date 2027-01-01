@@ -1,6 +1,4 @@
-goal Noprint "Greet someone. The smallest useful program."
-
-module Noprint for Noprint
+module Noprint "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text {
   print("making a greeting")

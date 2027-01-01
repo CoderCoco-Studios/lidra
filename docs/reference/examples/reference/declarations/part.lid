@@ -1,6 +1,4 @@
-goal Part "Show a change to a part of a record that has rules."
-
-module Part for Part
+module Part "Show a change to a part of a record that has rules."
 
 type Trip {
   from_day: Int

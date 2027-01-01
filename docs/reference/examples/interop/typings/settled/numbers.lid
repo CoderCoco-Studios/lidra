@@ -1,9 +1,7 @@
-goal Numbers "Write a number in Chinese words."
+module Numbers "Write a number in Chinese words."
   rule third "3 is written 三."
 
-module Numbers for Numbers
-
-import to_words, to_ordinal from js "number-to-chinese-words" for Numbers
+import to_words, to_ordinal from js "number-to-chinese-words"
 
 fn written(number: Int) -> Text fails JSError { try to_words(Float(number)) }
 

@@ -1,6 +1,4 @@
-goal Words "Show what a text can do."
-
-module Words for Words
+module Words "Show what a text can do."
 
 fn main(terminal: Terminal) {
   const name = "Ada Lovelace"

@@ -1,6 +1,4 @@
-goal Parts "Show ranges of days and the parts of a date."
-
-module Parts for Parts
+module Parts "Show ranges of days and the parts of a date."
 
 fn made(year: Int, month: Int, day: Int) -> Text {
   match Date(year, month, day) {

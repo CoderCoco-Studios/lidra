@@ -1,10 +1,8 @@
-goal Links "Take a web address apart."
+module Links "Take a web address apart."
   rule host "The host of https://tea.example/green?cup=2 is tea.example."
 
-module Links for Links
-
-import parse from go "net/url" for Links
-import fields from go "strings" for Links
+import parse from go "net/url"
+import fields from go "strings"
 
 fn host_of(address: Text) -> Text fails GoError {
   const read = try parse(address)

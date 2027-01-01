@@ -1,6 +1,4 @@
-goal WrongStore "Show a mistake that the checker refuses."
-
-module WrongStore for WrongStore
+module WrongStore "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const level: UInt8 = 200

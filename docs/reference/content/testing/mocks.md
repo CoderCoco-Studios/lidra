@@ -34,11 +34,9 @@ and gives an `Answer`.
 The program orders a kettle from its maker over HTTP. This is `kettle.lid`:
 
 ```lidra
-goal Kettle "Order a kettle from the maker."
+module Kettle "Order a kettle from the maker."
   rule once "However often an order is sent, one kettle comes."
   rule says_so "When the maker does not answer, the buyer is told."
-
-module Kettle for Kettle
 
 error NoAnswer "The maker did not answer. Try again later."
 
@@ -130,7 +128,7 @@ test says_so {
 
 ```console
 $ lidra check kettle.lid
-OK: 1 goal, 3 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -160,7 +158,7 @@ $ lidra check kettle.lid
 kettle.tests.lid:15:3: only an action of Maker changes orders
     maker.orders = []
     ^
-  goal Kettle: Order a kettle from the maker.
+  module Kettle: Order a kettle from the maker.
 ```
 
 ### An error in a mock fails the test
@@ -177,7 +175,7 @@ kettle.tests.lid:13:1: test failed
   Json.read(request.body.to_text()) gave back BadJson: the top: the text ends too soon
   Maker was asked:
     GET /orders  failed
-  goal Kettle: Order a kettle from the maker.
+  module Kettle: Order a kettle from the maker.
 ```
 
 The checker requires the shape of a service:
@@ -187,11 +185,11 @@ $ lidra check kettle.lid
 kettle.tests.lid:3:6: Maker needs action answer(request: Request) -> Answer
   mock Maker at "maker.example.com" {
        ^
-  goal Kettle: Order a kettle from the maker.
+  module Kettle: Order a kettle from the maker.
 kettle.tests.lid:3:15: a service's address starts with https:// or http://
   mock Maker at "maker.example.com" {
                 ^
-  goal Kettle: Order a kettle from the maker.
+  module Kettle: Order a kettle from the maker.
 ```
 
 ## Trouble
@@ -245,7 +243,7 @@ kettle.tests.lid:37:5: test failed
       POST /orders  {"id":"A-1-946728000","count":1}  200, after 1 seconds
       POST /orders  {"id":"A-1-946728001","count":1}  200
   rule once: However often an order is sent, one kettle comes.
-  goal Kettle: Order a kettle from the maker.
+  module Kettle: Order a kettle from the maker.
 ```
 
 The message gives the trouble that failed, the steps, the check, and every request the mock
@@ -262,13 +260,11 @@ and gives it access to the network. (How a library is added, and its typings fil
 [The project file](../packages/project-file.md).)
 
 ```lidra
-goal Receipts "A person who paid can prove it."
+module Receipts "A person who paid can prove it."
   rule one_each "Each payment gets one receipt."
   rule owns_up "When the post is down, the buyer is told that no receipt was sent."
 
-module Receipts for Receipts
-
-import Mail, connect from js "postbox" for Receipts
+import Mail, connect from js "postbox"
   access Network
 
 fn price_today() -> Decimal { 4.50 }
@@ -362,7 +358,7 @@ receipts.tests.lid:7:22: Transporter.count is not as postbox has it
     action Transporter.count() -> Text { "1" }
                        ^
   its shape: fn Transporter.count() -> Int
-  goal Receipts: A person who paid can prove it.
+  module Receipts: A person who paid can prove it.
 ```
 
 A mock needs only the actions that its tests reach. If the program calls a function that
@@ -379,14 +375,14 @@ receipts.tests.lid:10:1: this test can reach postbox, which may reach the networ
   test one_each: receipt("ann@example.com") == "1 sent"
   ^
   try: swap js "postbox" with a mock of it, or test real "why" under its import
-  goal Receipts: A person who paid can prove it.
+  module Receipts: A person who paid can prove it.
 ```
 
 When calling the real library in tests is safe, say why under its import, with `test
 real`:
 
 ```lidra
-import Mail, connect from js "postbox" for Receipts
+import Mail, connect from js "postbox"
   access Network
   test real "This copy of postbox only counts, and sends nothing."
 ```
@@ -423,7 +419,7 @@ $ lidra check receipts.lid
 receipts.tests.lid:28:38: expected the reason in quotes, but found the end of the line
     swap price_today with fn() { 3.00 }
                                        ^
-  goal Receipts: A person who paid can prove it.
+  module Receipts: A person who paid can prove it.
 ```
 
 This is the last choice. Before swapping a function, consider handing the code a stand-in
@@ -443,7 +439,7 @@ $ lidra check receipts.lid
 receipts.tests.lid:28:8: told keeps owns_up, so a test of that rule cannot swap it
     swap told with fn(_) { "1 sent" } "Shorter."
          ^
-  goal Receipts: A person who paid can prove it.
+  module Receipts: A person who paid can prove it.
 ```
 
 ## What is listed
@@ -453,7 +449,7 @@ reason, and each recording with its date.
 
 ```console
 $ lidra intent kettle.lid
-goal Kettle: Order a kettle from the maker.
+module Kettle: Order a kettle from the maker.
   rule once: However often an order is sent, one kettle comes.
     kept by fn send
     proved by the test on line 21 of kettle.tests.lid
@@ -466,7 +462,7 @@ goal Kettle: Order a kettle from the maker.
 
 ```console
 $ lidra intent receipts.lid
-goal Receipts: A person who paid can prove it.
+module Receipts: A person who paid can prove it.
   rule one_each: Each payment gets one receipt.
     kept by fn receipt
     proved by the tests on lines 10 of receipts.tests.lid and 25 of receipts.tests.lid

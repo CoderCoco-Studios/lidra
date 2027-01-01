@@ -32,12 +32,10 @@ long highest(int sides, int dice);
 `dice.c` holds the three functions. The program imports from the header:
 
 ```lidra
-goal Game "Say how two dice can fall."
+module Game "Say how two dice can fall."
   rule pairs "Two dice of six sides fall in 36 ways."
 
-module Game for Game
-
-import ways, die_name, highest from c "dice.h" for Game
+import ways, die_name, highest from c "dice.h"
 
 fn pairs(sides: Int32) -> Int32 fails CError { try ways(sides, dice: 2) }
 
@@ -61,13 +59,13 @@ The first check stops with a question. The header says that `ways` gives an `int
 
 ```console
 $ lidra check game.lid
-game.lid:6:8: dice.h leaves open what ways's results mean
-  import ways, die_name, highest from c "dice.h" for Game
+game.lid:4:8: dice.h leaves open what ways's results mean
+  import ways, die_name, highest from c "dice.h"
          ^
   in C: int ways(int sides, int dice)
   try in typings/dice.h.c.types.lid, if every result is good: fn ways(sides: Int32, dice: Int32) -> Int32
   or, if others than 0 are errors: fn ways(sides: Int32, dice: Int32) fails unless 0
-  goal Game: Say how two dice can fall.
+  module Game: Say how two dice can fall.
 ```
 
 Read the library's documentation before you choose. Here the comment in the header says that -1 is the error, which is neither of the two suggestions, so the line to write is a third. Create `typings/dice.h.c.types.lid`:
@@ -83,7 +81,7 @@ The next check adds the lines that leave nothing open, builds the library, and r
 ```console
 $ lidra check game.lid
 Wrote typings/dice.h.c.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 dice.h is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run game.lid
@@ -136,12 +134,10 @@ project Sums
 Lidra builds every `.c` file at the top of the source folder and in its `src` folder, apart from any with a `main`. For a library that is all in its header, such as those of `stb`, it defines the name that the header asks for, such as `STB_IMAGE_RESIZE_IMPLEMENTATION`.
 
 ```lidra
-goal Sums "Tell whether two files hold the same bytes."
+module Sums "Tell whether two files hold the same bytes."
   rule crc "The CRC-32 of the text 123456789 is cbf43926."
 
-module Sums for Sums
-
-import mz_crc32, mz_version from c "miniz" for Sums
+import mz_crc32, mz_version from c "miniz"
 
 fn crc_of(data: Bytes) -> Int fails CError {
   try mz_crc32(crc: 0, data)
@@ -159,8 +155,8 @@ test crc: crc_of("123456789".bytes) == 3421780262
 The header leaves one thing open, and the check shows the line to start from:
 
 ```text
-sums.lid:6:8: miniz leaves open how long ptr is
-  import mz_crc32, mz_version from c "miniz" for Sums
+sums.lid:4:8: miniz leaves open how long ptr is
+  import mz_crc32, mz_version from c "miniz"
          ^
   in C: mz_ulong mz_crc32(mz_ulong crc, const unsigned char *ptr, size_t buf_len)
   try in typings/miniz.c.types.lid: fn mz_crc32(crc: Int, ptr: Bytes, buf_len = ptr.count) -> Int
@@ -177,7 +173,7 @@ fn mz_crc32(crc: Int, data: Bytes, size = data.count) -> Int
 ```console
 $ lidra check sums.lid
 Wrote typings/miniz.c.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 miniz is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run sums.lid
@@ -209,7 +205,7 @@ A system library has no source to seal, so it runs in a helper, and a machine th
 
 ```text
 sqlite3 runs in a helper, since it is the system's own and there is no source to seal. Nothing holds it to its access lines
-native: linux, mac. not windows: c "sqlite3" is not there (notes.lid:6). page: no, it has no Screen and 1 more. wasm: no, sqlite3 cannot be sealed (notes.lid:6).
+native: linux, mac. not windows: c "sqlite3" is not there (notes.lid:4). page: no, it has no Screen and 1 more. wasm: no, sqlite3 cannot be sealed (notes.lid:4).
 ```
 
 ## What the header leaves open
@@ -252,12 +248,12 @@ Habit is not good enough to guess from. Most C functions give 0 for success, but
 SQLite shows all of it together. The header has two opaque structs, `sqlite3` and `sqlite3_stmt`. Each becomes a held `type`: your program holds a value and gives it back to the library's functions, and never sees inside. The checker asks about each:
 
 ```text
-notes.lid:6:8: sqlite3 leaves open what sqlite3_open's results mean, and whether pp_db is filled in
+notes.lid:4:8: sqlite3 leaves open what sqlite3_open's results mean, and whether pp_db is filled in
   import sqlite3_open,
          ^
   in C: int sqlite3_open(const char *filename, sqlite3 **ppDb)
   try in typings/sqlite3.c.types.lid: fn sqlite3_open(filename: Text, out pp_db: Sqlite3) fails unless 0
-notes.lid:6:8: sqlite3 leaves open what frees a Sqlite3
+notes.lid:4:8: sqlite3 leaves open what frees a Sqlite3
   import sqlite3_open,
          ^
   try in typings/sqlite3.c.types.lid: type Sqlite3 freed by sqlite3_close
@@ -298,17 +294,15 @@ fn sqlite3_libversion() -> Option<Text>
 ```
 
 ```lidra
-goal Notes "Keep notes in a database."
+module Notes "Keep notes in a database."
   rule first "The first title that was put in is the first that comes out."
-
-module Notes for Notes
 
 import sqlite3_open,
   sqlite3_exec,
   sqlite3_prepare_v2,
   sqlite3_step,
   sqlite3_column_text,
-  sqlite3_libversion from c "sqlite3" for Notes
+  sqlite3_libversion from c "sqlite3"
   access Files
 
 fn first_title(path: Text) -> Option<Text> fails CError {
@@ -370,7 +364,7 @@ With that line, a query that SQLite cannot read fails with code `1` and SQLite's
 `fails` and an import's `error` line take names from the header too, so `fails unless SQLITE_ROW, SQLITE_DONE` reads like the documentation. An `error` line gives one code a name of your program's own:
 
 ```lidra
-import sqlite3_open, sqlite3_exec from c "sqlite3" for Notes
+import sqlite3_open, sqlite3_exec from c "sqlite3"
   error SQLITE_ERROR as BadQuestion
 
 error BadQuestion "the question makes no sense"
@@ -445,18 +439,18 @@ int total(int count, ...);
 The check asks three questions about it:
 
 ```text
-buffers.lid:5:8: text.h leaves open who frees shout's result
+buffers.lid:3:8: text.h leaves open who frees shout's result
   import shout,
          ^
   in C: char *shout(const char *text)
   try in typings/text.h.c.types.lid, if the program does: fn shout(text: Text) -> Text freed by free
   or, if the library keeps it: fn shout(text: Text) -> Text freed by nobody
-buffers.lid:6:3: text.h leaves open how long data is
+buffers.lid:4:3: text.h leaves open how long data is
     checksum,
     ^
   in C: unsigned int checksum(const unsigned char *data, size_t size)
   try in typings/text.h.c.types.lid: fn checksum(data: Bytes, size = data.count) -> UInt32
-buffers.lid:7:3: text.h leaves open whether into is filled in
+buffers.lid:5:3: text.h leaves open whether into is filled in
     greeting,
     ^
   in C: size_t greeting(unsigned char *into, size_t room)
@@ -485,16 +479,14 @@ fn raised(from: Int32) -> Int32
 ```
 
 ```lidra
-goal Buffers "Hand texts and bytes to C."
-
-module Buffers for Buffers
+module Buffers "Hand texts and bytes to C."
 
 import shout,
   checksum,
   greeting,
   mirrored,
   raised,
-  Point from c "text.h" for Buffers
+  Point from c "text.h"
 
 fn main(terminal: Terminal) fails CError {
   terminal.print(try shout("tea"))
@@ -542,8 +534,8 @@ A sealed library is compiled to WebAssembly and built into the program, with mem
 The lock keeps the word `sealed` for a library that was sealed. If it can no longer be, for example on a machine without the tools, the check stops, so that a library never moves to a weaker place quietly:
 
 ```text
-sums.lid:6:36: miniz was sealed into the program, and now cannot be, since the tools that seal a library are not all here
-  import mz_crc32, mz_version from c "miniz" for Sums
+sums.lid:4:36: miniz was sealed into the program, and now cannot be, since the tools that seal a library are not all here
+  import mz_crc32, mz_version from c "miniz"
                                      ^
   try: sudo apt install wabt lld wasi-libc libclang-rt-dev-wasm32
   or, to run it in a helper: take the word sealed out of its line in packages.lock
@@ -562,7 +554,7 @@ A program makes one call at a time to a C library, since a header does not say w
 If sealing costs too much speed, `unsafe` with a reason calls the library directly. A crash then ends the program. In one trial, a million database rows took 1.0 seconds directly and 1.6 seconds sealed.
 
 ```lidra
-import ways from c "dice.h" for Game
+import ways from c "dice.h"
   unsafe "Runs for every frame."
 
 fn main(terminal: Terminal) fails CError {
@@ -572,7 +564,7 @@ fn main(terminal: Terminal) fails CError {
 
 ```console
 $ lidra check fast.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 dice.h runs directly in the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run fast.lid

@@ -10,9 +10,7 @@ Lidra separates two things that other languages mix. An **error** is an outcome 
 ## Declaring and giving back an error
 
 ```lidra
-goal Loans "Tell a library what each reader owes."
-
-module Loans for Loans
+module Loans "Tell a library what each reader owes."
 
 error BadLine(line: Text) "Cannot read \"{line}\"."
 error TooLate(days: Int, most: Int) "{days} days is more than {most}."
@@ -114,7 +112,7 @@ This is also why `fail` works on the right of `else`: `names[at] else fail NoNam
 A function's `fails` list is checked against its body in both directions. An error that can leave the function and is not listed is a problem:
 
 ```text
-loans.lid:10:19: read_days gives back BadLine, but does not list it
+loans.lid:8:19: read_days gives back BadLine, but does not list it
       NotANumber => fail BadLine(line)
                     ^
 ```
@@ -122,7 +120,7 @@ loans.lid:10:19: read_days gives back BadLine, but does not list it
 So is a listed error that the function can never give back:
 
 ```text
-loans.lid:7:35: double lists BadLine, but never gives it back
+loans.lid:5:35: double lists BadLine, but never gives it back
   fn double(days: Int) -> Int fails BadLine { days * 2 }
                                     ^
 ```
@@ -138,7 +136,7 @@ A thrown exception is invisible at the place it is called, so a reader, or an ag
 Outside a test, a call that can fail needs `try` or `match`. Ignoring it is a problem that names the errors:
 
 ```text
-loans.lid:15:16: read_days("3") can fail with BadLine, and main does not list it
+loans.lid:13:16: read_days("3") can fail with BadLine, and main does not list it
     const days = read_days("3")
                  ^
 ```
@@ -195,7 +193,7 @@ In `total`, one `try` covers both calls. In `all`, `map` fails with whatever the
 A `try` does not reach into braces. Code inside a block or a function value may run later, or not at all, so it needs its own `try` or `match`:
 
 ```text
-loans.lid:15:28: read_days(lines[0] else "") can fail with BadLine, so it needs try or match
+loans.lid:13:28: read_days(lines[0] else "") can fail with BadLine, so it needs try or match
     try if lines.count > 0 { read_days(lines[0] else "") } else { 0 }
                              ^
 ```
@@ -209,7 +207,7 @@ Inside a function value, a `try` counts toward the errors of the function value 
 A `try` with nothing to pass on is a problem, so that a `try` in the code always marks a real exit:
 
 ```text
-loans.lid:8:13: nothing after this try can fail
+loans.lid:6:13: nothing after this try can fail
     const d = try double(1)
               ^
 ```
@@ -239,7 +237,7 @@ An error in a pattern is written like a [case](choosing.md#fields-of-a-case): it
 Every listed error needs a branch, by the same coverage check as any `match`:
 
 ```text
-loans.lid:16:3: this match has no branch for TooLate
+loans.lid:14:3: this match has no branch for TooLate
     match checked("3") {
     ^
 ```
@@ -332,7 +330,7 @@ Three uses of `Error` appear here:
 `Error` cannot stand after `fails`, and `fail` cannot be given an `Error` that came from anywhere but an `as`:
 
 ```text
-loans.lid:5:37: fails lists exactly which errors, and Error could be any
+loans.lid:3:37: fails lists exactly which errors, and Error could be any
   fn bad(problem: Error) -> Int fails Error { fail problem }
                                       ^
 ```
@@ -398,7 +396,7 @@ This is how the standard library's `map`, `filter`, `find` and `sorted_by` are d
 A function type without `fails` accepts only functions that cannot fail:
 
 ```text
-loans.lid:17:40: strict takes a function that cannot fail, but this one can fail with BadLine
+loans.lid:15:40: strict takes a function that cannot fail, but this one can fail with BadLine
     const days = strict(line: "3", read: read_days)
                                          ^
 ```
@@ -451,11 +449,11 @@ test read_days("never") == 0
 
 ```console
 $ lidra test loans.lid
-loans.lid:16:1: test failed
+loans.lid:14:1: test failed
   test read_days("never") == 0
   ^
   read_days("never") gave back BadLine: Cannot read "never".
-  goal Loans: Tell a library what each reader owes.
+  module Loans: Tell a library what each reader owes.
 ```
 
 [Tests beside the code](../testing/short-tests.md) covers the forms of `test`.
@@ -479,8 +477,8 @@ fn main(terminal: Terminal) {
 ```console
 $ lidra run loans.lid
 tea
-loans.lid:6:22: Checkout never sends an empty list.
-  goal Loans: Tell a library what each reader owes.
+loans.lid:4:22: Checkout never sends an empty list.
+  module Loans: Tell a library what each reader owes.
 ```
 
 Like `fail`, `bug` can stand wherever a value of any type is expected. Unlike `fail`, it is not listed anywhere and cannot be handled: if it runs, the belief in its sentence was wrong, and the program reports the line, the sentence and the goal, and ends with a non-zero exit code. The sentence is required: `this bug does not say why it should be impossible`.
@@ -493,8 +491,8 @@ Inside an [action](apps.md) of an app, a bug does less damage. The action is aba
 
 ```console
 $ lidra intent loans.lid
-goal Loans: Tell a library what each reader owes.
-bug on line 6: Checkout never sends an empty list.
+module Loans: Tell a library what each reader owes.
+bug on line 4: Checkout never sends an empty list.
 ```
 
 ### Error or bug

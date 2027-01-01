@@ -1,8 +1,6 @@
-goal Prices "Ask a supplier what things cost."
+module Prices "Ask a supplier what things cost."
 
-module Prices for Prices
-
-import price_of, each from js "./supplier.js" for Prices
+import price_of, each from js "./supplier.js"
 
 fn main(terminal: Terminal, clock: Clock) fails JSError {
   const start = clock.now()

@@ -17,7 +17,7 @@ library and the program, which are called glue here. Lidra writes them, and only
 ## An example
 
 ```
-import must_compile from go "regexp" for Letters
+import must_compile from go "regexp"
 
 fn shout(line: Text) -> Text fails GoError {
   const names = try must_compile("@[a-z]+")

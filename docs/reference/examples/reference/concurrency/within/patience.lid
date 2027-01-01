@@ -1,6 +1,4 @@
-goal Patience "Show work that is given a time limit."
-
-module Patience for Patience
+module Patience "Show work that is given a time limit."
 
 fn answer(clock: Clock, takes: Duration) -> Text {
   const work = fn() {

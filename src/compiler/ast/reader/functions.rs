@@ -48,8 +48,8 @@ impl Reader<'_> {
                     ItemKind::Test(Test { proves: None, skipped: None, claim: Claim::Speed { words, body: self.block()? } })
                 }
                 "var" => return Err(Problem::new(start, "a var lives inside one function. Outside, use const, or a state in an app")),
-                "goal" => return Err(Problem::new(start, "goals come before the module or app line")),
-                "rule" | "choice" => return Err(Problem::new(start, "rules and choices go under a goal")),
+                "goal" => return Err(Problem::new(start, "a goal stands on a function or type, and the file's own on its first line")),
+                "rule" | "choice" => return Err(Problem::new(start, "rules and choices go under the module or app line, or on what they are about")),
                 "module" | "app" => return Err(Problem::new(start, "a file has only one module or app")),
                 "state" => return Err(Problem::new(start, "state lines come straight after the app line")),
                 "import" if export.is_some() => return Err(Problem::new(start, "an import is not exported. Other files import it from where it is declared")),

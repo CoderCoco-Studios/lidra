@@ -59,9 +59,9 @@ Specified in [Source files](../reference/source-files.md).
 
 ```grammar
 SourceFile  = ProgramFile | TestsFile | TypingsFile .
-ProgramFile = GoalDecl { GoalDecl } ( ModuleLine | AppLine ) { ImportDecl } { Declaration } .
+ProgramFile = ( ModuleLine | AppLine ) { ImportDecl } { Declaration } .
 
-ModuleLine = "module" upper_name "for" upper_name newline .
+ModuleLine = "module" upper_name [ "in" upper_name ] [ plain_text ] newline { Reason } .
 
 ImportDecl   = "import" ImportedName { "," ImportedName } "from" ImportSource newline .
 ImportedName = name [ "as" name ] .
@@ -70,7 +70,7 @@ ImportSource = upper_name
              | "tests" upper_name
              | LibraryImport .
 
-LibraryImport = lower_name plain_text [ "module" plain_text ] "for" upper_name .
+LibraryImport = lower_name plain_text [ "module" plain_text ] .
 
 LibraryClause = "access" AccessList
               | "unsafe" plain_text
@@ -91,8 +91,7 @@ which [Typings files](../interop/typings.md) gives.
 Specified in [Intent declarations](../reference/intent.md).
 
 ```grammar
-GoalDecl = "goal" upper_name [ "in" upper_name ] plain_text newline { Reason } .
-Reason   = ( "rule" | "choice" ) lower_name plain_text newline .
+Reason = ( "rule" | "choice" ) lower_name plain_text newline .
 
 Reasons = [ "goal" plain_text newline ] { Reason } .
 
@@ -164,7 +163,8 @@ ConstDecl = "const" lower_name [ ":" Type ] "=" Expression newline Choices .
 Specified in [Apps, actions and views](../reference/apps-and-views.md).
 
 ```grammar
-AppLine = "app" upper_name "for" upper_name [ "on" Places ] newline { StateDecl } .
+AppLine = "app" upper_name [ "in" upper_name ] [ "on" Places ] [ plain_text ] newline
+          { Reason } { StateDecl } .
 Places  = Place { "," Place } .
 Place   = "page" | "window" | "native" "window" | "terminal" | "phone" .
 
@@ -337,10 +337,10 @@ are the ones that most often matter when you read a production.
   chained ([Expressions](../reference/expressions.md#operator-precedence)).
 - What a statement may be. An expression statement gives nothing, or is the last line of
   its block ([Statements](../reference/statements.md#expression-statements)).
-- The case of names. Types, goals, modules, cases and views start with a capital, and
+- The case of names. Types, modules, cases and views start with a capital, and
   everything else does not ([Names and scopes](../reference/names-and-scopes.md#the-case-of-a-name)).
 - Where a declaration may stand. Actions stand in an app, a view or a mock, state stands
-  under the app line or at the start of a view, and a tests file holds no goals
+  under the app line or at the start of a view, and a tests file holds no reasons
   ([Apps, actions and views](../reference/apps-and-views.md),
   [Test declarations](../reference/tests.md#tests-files)).
 

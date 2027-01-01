@@ -14,6 +14,7 @@ prefix: IMP
 - [x] **IMP-007**: When the version of a library or a shape has changed, `lidra check` shall compare them and reject a shape that the library's types contradict, unless it says `own` with a reason.
 - [x] **IMP-008**: `lidra guide` with a language and a library's name shall print what the library offers as shapes, and with a function's name as well, that function's whole shape.
 - [x] **IMP-009**: The tool shall put the lines of an import in the order `access` or `unsafe`, `error`, `rule`.
+- [x] **IMP-049**: If an import is followed by `for` and a name, then the reader shall reject it with a message saying that an import serves the goal of its file.
 - [x] **IMP-010**: The checker shall find a library's name for a Lidra name by the library's way of spelling, and shall use the text after a shape's name where one is given.
 - [x] **IMP-011**: When a rule of an import has no passing test, the tool shall report it as it does any rule.
 - [x] **IMP-012**: The tool shall look for a library's typings in `typings/<name>.<language>.types.lid` beside the program, and use that one file for every import of the library.

@@ -1,7 +1,5 @@
-goal Orders in Shop "Know what was bought and for how much."
+module Orders in Shop "Know what was bought and for how much."
   choice tax_last "Tax is worked out on the whole order. Per line lost: the rounding differs by cents."
-
-module Orders for Orders
 
 const tax = 0.20
 

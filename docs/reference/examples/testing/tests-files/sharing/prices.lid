@@ -1,7 +1,5 @@
-goal Prices "Say what things cost, in whole cents."
+module Prices "Say what things cost, in whole cents."
   rule never_free "Nothing costs less than one cent."
-
-module Prices for Prices
 
 export type Item {
   name: Text

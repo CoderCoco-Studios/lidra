@@ -1,7 +1,5 @@
-goal Labels "Say how many items a list holds."
+module Labels "Say how many items a list holds."
   rule one_item "One item is called an item, not items."
-
-module Labels for Labels
 
 fn label(count: Int) -> Text
   keeps one_item

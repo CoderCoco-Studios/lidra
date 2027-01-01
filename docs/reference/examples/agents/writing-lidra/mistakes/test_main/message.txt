@@ -1,7 +1,7 @@
 $ lidra check shop.lid
-shop.lid:6:6: only Lidra itself calls main
+shop.lid:4:6: only Lidra itself calls main
   test main(Terminal.mock()) == 0
        ^
   try: move what main does to a function that both can call
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

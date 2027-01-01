@@ -1,9 +1,7 @@
-goal Door "Show who is at the door."
-
-app Door for Door
+app Door "Show who is at the door."
   state note: Text = ""
 
-import CameraView, Which, Seen from lidra "codercoco-studios/camera" for Door
+import CameraView, Which, Seen from lidra "codercoco-studios/camera"
 
 action heard(seen: Seen) {
   note = if seen is Started { "Ready" } else { "" }

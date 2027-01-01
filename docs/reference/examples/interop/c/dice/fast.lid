@@ -1,8 +1,6 @@
-goal Game "Say how two dice can fall."
+module Fast "Say how two dice can fall."
 
-module Fast for Game
-
-import ways from c "dice.h" for Game
+import ways from c "dice.h"
   unsafe "Runs for every frame."
 
 fn main(terminal: Terminal) fails CError {

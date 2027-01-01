@@ -1,7 +1,5 @@
-goal Tally "Count how often each word appears, with several tasks counting."
+module Tally "Count how often each word appears, with several tasks counting."
   rule nothing_missed "Every word is counted exactly once."
-
-module Tally for Tally
 
 fn tally(lines: List<Text>) -> Map<Text, Int>
   keeps nothing_missed

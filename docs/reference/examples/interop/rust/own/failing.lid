@@ -1,8 +1,6 @@
-goal Library "Keep books with a Rust file of our own."
+module Failing "Keep books with a Rust file of our own."
 
-module Failing for Library
-
-import Book, give_up from rust "shelf.rs" for Library
+import Book, give_up from rust "shelf.rs"
   error Empty as NoTitle
 
 error NoTitle "a book needs a title"

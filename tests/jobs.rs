@@ -6,8 +6,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
 /// An app that asks for something slow. What follows starts on line 43.
-const ASKER: &str = "goal Try \"Try something.\"
-app Try for Try
+const ASKER: &str = "app Try \"Try something.\"
   state wanted: List<Text> = []
   state got: List<Text> = []
 
@@ -150,13 +149,13 @@ test {
 #[test]
 fn jobs_and_work_fit_the_app() {
     let run = |given: &str| asker_problems(&format!("\nfn main(screen: Screen) {{\n  screen.run(Front, {given})\n}}\nfn show_size(now: Try) -> Int {{ now.got.count }}\nfn sizes(_: Try) -> List<Float> {{ [1.5] }}\n"));
-    has(&run("jobs"), "36: jobs and work go together, and this run is given no work");
-    has(&run("work: fn(_) { leave() }"), "36: jobs and work go together, and this run is given no jobs");
-    has(&run("jobs: show_size, work: fn(_) { leave() }"), "36: run needs a function that takes the app and gives a List of what to do now for jobs, and show_size is not one");
-    has(&run("jobs, work: show_size"), "36: run needs a function that takes an item of jobs and gives an Action for work, and show_size is not one");
-    has(&run("jobs: sizes, work: fn(_) { leave() }"), "36: jobs tells its items apart, so they need ==, and a Float has none");
+    has(&run("jobs"), "35: jobs and work go together, and this run is given no work");
+    has(&run("work: fn(_) { leave() }"), "35: jobs and work go together, and this run is given no jobs");
+    has(&run("jobs: show_size, work: fn(_) { leave() }"), "35: run needs a function that takes the app and gives a List of what to do now for jobs, and show_size is not one");
+    has(&run("jobs, work: show_size"), "35: run needs a function that takes an item of jobs and gives an Action for work, and show_size is not one");
+    has(&run("jobs: sizes, work: fn(_) { leave() }"), "35: jobs tells its items apart, so they need ==, and a Float has none");
     let fails = "\nfn odd(_: Text) -> Action fails Refused { fail Refused }\nfn main(screen: Screen) {\n  screen.run(Front, jobs, work: odd)\n}\n";
-    has(&asker_problems(fails), "37: run needs a function that takes an item of jobs and gives an Action for work, and odd is not one");
+    has(&asker_problems(fails), "36: run needs a function that takes an item of jobs and gives an Action for work, and odd is not one");
 }
 
 const SPOKEN: &str = "

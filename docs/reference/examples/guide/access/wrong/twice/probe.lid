@@ -1,6 +1,4 @@
-goal Probe "Greet."
-
-module Probe for Probe
+module Probe "Greet."
 
 fn main(terminal: Terminal, other: Terminal) {
   terminal.print("a")

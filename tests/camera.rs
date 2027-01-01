@@ -12,14 +12,12 @@ const ALLOWED: &str = "  device \"camera\" \"The picture goes beside the plan.\"
 /// A program with the package's folder beside it.
 fn door(allows: &str, rest: &str) -> Folder {
     let steps = if rest.is_empty() { "" } else { ", starts, takes, fails_to_show" };
-    let folder = Folder::with("try.lid", format!("goal Try \"Try something.\"
-
-app Try for Try
+    let folder = Folder::with("try.lid", format!("app Try \"Try something.\"
   state shown: Bool = false
   state which: Which = BackCamera
   state log: List<Text> = []
 
-import CameraView, Which, Seen{steps} from lidra \"codercoco-studios/camera\" for Try
+import CameraView, Which, Seen{steps} from lidra \"codercoco-studios/camera\"
 {allows}
 action show(now: Bool) {{ shown = now }}
 
@@ -183,7 +181,7 @@ fn it_says_why_it_cannot_show() {
 // @spec BRING-040
 #[test]
 fn lidra_itself_has_none() {
-    let lone = Folder::with("try.lid", "goal Try \"Try something.\"\n\napp Try for Try\n  state count: Int = 1\n\nview Front(app_now: Try) { Words(\"{app_now.count}\") }\n\nfn main(screen: Screen, camera: Camera) { screen.run(Front) }\n");
+    let lone = Folder::with("try.lid", "app Try \"Try something.\"\n  state count: Int = 1\n\nview Front(app_now: Try) { Words(\"{app_now.count}\") }\n\nfn main(screen: Screen, camera: Camera) { screen.run(Front) }\n");
     let ran = lone.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
     assert!(ran.err.contains("Camera"), "{}", ran.err);

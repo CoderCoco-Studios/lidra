@@ -1,6 +1,4 @@
-goal Self "A function value that names itself."
-
-module Self for Self
+module Self "A function value that names itself."
 
 export fn down(n: Int) -> Int {
   const step = fn(k: Int) {

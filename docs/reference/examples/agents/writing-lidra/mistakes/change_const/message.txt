@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:7:18: total is a const, so it never changes
+shop.lid:5:18: total is a const, so it never changes
     for n in all { total += n }
                    ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

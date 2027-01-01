@@ -1,6 +1,4 @@
-goal Slow "Show a const that takes too long to work out."
-
-module Slow for Slow
+module Slow "Show a const that takes too long to work out."
 
 fn count_to(limit: Int) -> Int {
   var count = 0

@@ -1,6 +1,4 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn sum(all: List<Int>) -> Int {
   const total = 0

@@ -1,5 +1,3 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn move(from: Int, to: Int) -> Int { to - from }

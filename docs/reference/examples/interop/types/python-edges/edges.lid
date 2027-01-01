@@ -1,8 +1,6 @@
-goal Edges "Show values that do not cross as they are."
+module Edges "Show values that do not cross as they are."
 
-module Edges for Edges
-
-import big, now_here, describe from python "values.py" for Edges
+import big, now_here, describe from python "values.py"
 
 fn main(terminal: Terminal) {
   const ratio: Float = 2.5

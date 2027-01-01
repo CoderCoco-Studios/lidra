@@ -169,11 +169,9 @@ js "slugify" 1.6.9 "sha512-vZ7rfeehZui7wQs438JXBckYLkIIdfHOXsaVEUMyS5fHo1483l1bM
 The program imports it:
 
 ```lidra
-goal Blog "Turn the title of a post into its web address."
+module Blog "Turn the title of a post into its web address."
 
-module Blog for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   const slug = try slugify(title)
@@ -189,7 +187,7 @@ fn main(terminal: Terminal) fails JSError {
 ```console
 $ lidra check blog.lid
 Wrote typings/slugify.js.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -281,9 +279,9 @@ Added ann/colors 0.1.0.
 $ lidra guide lidra ann/colors
 ann/colors 0.1.0
 
-import ... from lidra "ann/colors" for YourGoal
+import ... from lidra "ann/colors"
 
-goal Colors: Name colors for people who paint walls.
+module Colors: Name colors for people who paint walls.
   rule known: Every shade that is named has a color of the wheel under it.
 
 fn shade(name: Text) -> Text

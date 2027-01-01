@@ -1,6 +1,4 @@
-goal Plain "Show a drawing that takes no frames."
-
-app Plain for Plain
+app Plain "Show a drawing that takes no frames."
   state count: Int = 0
 
 action more() { count += 1 }

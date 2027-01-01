@@ -1,6 +1,4 @@
-goal OwnName "Use a name of the library for a type of the program."
-
-module OwnName for OwnName
+module OwnName "Use a name of the library for a type of the program."
 
 type Request {
   book: Text

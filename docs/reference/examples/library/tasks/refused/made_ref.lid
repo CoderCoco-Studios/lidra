@@ -1,6 +1,4 @@
-goal MadeRef "Show uses of Ref and Pool that the checker refuses."
-
-module MadeRef for MadeRef
+module MadeRef "Show uses of Ref and Pool that the checker refuses."
 
 type Station {
   name: Text

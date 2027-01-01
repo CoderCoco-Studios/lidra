@@ -18,9 +18,7 @@ fn packed(code: &str) -> Folder {
 #[test]
 fn looks_are_drawn() {
     let folder = packed(
-        "goal Try \"Try something.\"
-
-app Try for Try
+        "app Try \"Try something.\"
   state on: Bool = false
 
 import block from file \"block.ttf\"
@@ -162,9 +160,7 @@ fn main(screen: Screen) { screen.run(Front, theme: colors) }
 #[test]
 fn rows_grids_and_scrolls_are_laid_out() {
     driven(
-        "goal Try \"Try something.\"
-
-app Try for Try
+        "app Try \"Try something.\"
   state asks: Bool = false
   state said: Text = \"\"
 

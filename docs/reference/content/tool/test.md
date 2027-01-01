@@ -100,41 +100,41 @@ The examples use `bill.lid`, which has two rules, `adds_up` and `fair`, and six 
 
 ```console
 $ lidra test bill.lid
-OK: 1 goal, 3 functions, 6 tests (6 run)
+OK: 1 module, 3 functions, 6 tests (6 run)
 $ lidra test bill.lid
-OK: 1 goal, 3 functions, 6 tests (unchanged)
+OK: 1 module, 3 functions, 6 tests (unchanged)
 $ lidra test bill.lid --all
-OK: 1 goal, 3 functions, 6 tests (6 run)
+OK: 1 module, 3 functions, 6 tests (6 run)
 ```
 
 ### A failing test
 
-Each failing test is reported with the value it gave and the value expected. The lines `rule` and `goal` say what the tested code is for:
+Each failing test is reported with the value it gave and the value expected. The lines `rule` and `module` say what the tested code is for:
 
 ```console
 $ lidra test bill.lid
-bill.lid:21:1: test failed
+bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3).sum() == 1000
   ^
   split(cents: 1000, people: 3).sum() gave 999
   expected 1000
   rule adds_up: The shares add up to the bill, to the cent.
-  goal Bill: Split a dinner bill so that nobody argues.
-bill.lid:22:1: test failed
+  module Bill: Split a dinner bill so that nobody argues.
+bill.lid:20:1: test failed
   test fair: split(cents: 1000, people: 3) == [334, 333, 333]
   ^
   split(cents: 1000, people: 3) gave [333, 333, 333]
   expected [334, 333, 333]
   rule fair: No two people pay more than one cent apart.
-  goal Bill: Split a dinner bill so that nobody argues.
-bill.lid:25:3: test failed
+  module Bill: Split a dinner bill so that nobody argues.
+bill.lid:23:3: test failed
     split(cents, people).sum() == cents
     ^
   with cents = 1, people = 2
   split(cents, people).sum() gave 0
   expected 1
   rule adds_up: The shares add up to the bill, to the cent.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 ```
 
 ### A rule without a test
@@ -144,7 +144,7 @@ $ lidra test bill.lid
 bill.lid:3:8: rule no_one_free has no test
     rule no_one_free "Nobody pays nothing while another pays more than a cent."
          ^
-  goal Bill: Split a restaurant bill fairly.
+  module Bill: Split a restaurant bill fairly.
 ```
 
 ### Only some tests
@@ -153,11 +153,11 @@ Words after the file choose the tests of a rule, or tests by their first line:
 
 ```console
 $ lidra test bill.lid fair
-OK: 1 goal, 3 functions, 6 tests (1 run, 5 left out)
+OK: 1 module, 3 functions, 6 tests (1 run, 5 left out)
 $ lidra test bill.lid adds_up
-OK: 1 goal, 3 functions, 6 tests (2 run, 4 left out)
+OK: 1 module, 3 functions, 6 tests (2 run, 4 left out)
 $ lidra test bill.lid shown
-OK: 1 goal, 3 functions, 6 tests (2 run, 4 left out)
+OK: 1 module, 3 functions, 6 tests (2 run, 4 left out)
 $ lidra test bill.lid nothing here
 no test of bill.lid is of a rule called nothing here, or has that on its first line.
 ```
@@ -168,9 +168,9 @@ no test of bill.lid is of a rule called nothing here, or has that on its first l
 
 ```console
 $ lidra test bill.lid --tries 20000
-OK: 1 goal, 3 functions, 6 tests (1 run, 5 unchanged)
+OK: 1 module, 3 functions, 6 tests (1 run, 5 unchanged)
 $ lidra test bill.lid --tries 2000 --seed 7
-OK: 1 goal, 3 functions, 6 tests (1 run, 5 unchanged)
+OK: 1 module, 3 functions, 6 tests (1 run, 5 unchanged)
 ```
 
 Only the test with `for any` runs: the option changes nothing about the others.
@@ -179,34 +179,34 @@ Only the test with `for any` runs: the option changes nothing about the others.
 
 ```console
 $ lidra test tickets.lid --race
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 $ lidra test tickets.lid --race --orders 500
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 ```
 
 A test that fails in one order prints the steps of that order and the command that repeats it:
 
 ```console
 $ lidra test tickets.lid never_oversold --order 2
-tickets.lid:26:3: test failed in one order of its tasks
+tickets.lid:24:3: test failed in one order of its tasks
     sold.value.count == 1
     ^
   sold.value.count gave 2
   expected 1
-  1  buy(sold, name: "Ana")  line 11  looks at sold
-  2  buy(sold, name: "Ben")  line 11  looks at sold
-  3  buy(sold, name: "Ben")  line 12  changes sold
-  4  buy(sold, name: "Ana")  line 12  changes sold
+  1  buy(sold, name: "Ana")  line 9  looks at sold
+  2  buy(sold, name: "Ben")  line 9  looks at sold
+  3  buy(sold, name: "Ben")  line 10  changes sold
+  4  buy(sold, name: "Ana")  line 10  changes sold
   repeat it: lidra test tickets.lid never_oversold --order 2
   rule never_oversold: No more tickets are sold than there are seats.
-  goal Tickets: Sell the seats of a show, and never one seat twice.
+  module Tickets: Sell the seats of a show, and never one seat twice.
 ```
 
 ### A longer limit
 
 ```console
 $ lidra test bill.lid --limit 2.minutes
-OK: 1 goal, 3 functions, 6 tests (unchanged)
+OK: 1 module, 3 functions, 6 tests (unchanged)
 $ lidra test bill.lid --limit 2.hours
 --limit takes a time such as 60.seconds, and this is 2.hours.
 ```
@@ -224,15 +224,15 @@ no test of receipt.lid uses a saved result called nothing.
 
 ```console
 $ lidra test bill.lid --junit report.xml
-OK: 1 goal, 3 functions, 6 tests (unchanged)
+OK: 1 module, 3 functions, 6 tests (unchanged)
 ```
 
 ```text
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
 <testsuite name="bill.lid" tests="6" failures="0" errors="0" skipped="0">
-<testcase name="test adds_up: split(cents: 1000, people: 3).sum() == 1000" classname="Bill" file="bill.lid" line="21"/>
-<testcase name="test fair: split(cents: 1000, people: 3) == [334, 333, 333]" classname="Bill" file="bill.lid" line="22"/>
+<testcase name="test adds_up: split(cents: 1000, people: 3).sum() == 1000" classname="Bill" file="bill.lid" line="19"/>
+<testcase name="test fair: split(cents: 1000, people: 3) == [334, 333, 333]" classname="Bill" file="bill.lid" line="20"/>
 ...
 </testsuite>
 </testsuites>
@@ -248,7 +248,7 @@ Tests run 83% of the lines (10 of 12), and 90% was asked for.
 Tests run 75% of the branches (6 of 8), and 100% was asked for.
 
 Never run:
-  bill.lid:36 fn main
+  bill.lid:34 fn main
     Nothing here gives it a reason. Test it, or remove it.
 ```
 
@@ -258,7 +258,7 @@ That run ends with exit status 1.
 
 ```console
 $ lidra test bill.lid --watch
-OK: 1 goal, 3 functions, 6 tests (unchanged)
+OK: 1 module, 3 functions, 6 tests (unchanged)
 Watching for changes. Ctrl+C stops it.
 ```
 

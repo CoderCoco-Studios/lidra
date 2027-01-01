@@ -1,6 +1,6 @@
 $ lidra check written.lid
-written.lid:6:11: a call does not write its types. Give the name that holds the result a type, such as const found: List<Text> = ...
+written.lid:4:11: a call does not write its types. Give the name that holds the result a type, such as const found: List<Text> = ...
   test first<Int>([1]) == Some(1)
             ^
-  goal Written: Show a call that writes its types.
+  module Written: Show a call that writes its types.
 [exit 1]

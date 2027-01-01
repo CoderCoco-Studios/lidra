@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:1: Lidra has no comments. Put the reason in a goal, where it is checked
+shop.lid:3:1: Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked
   // the price of tea
   ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

@@ -6,11 +6,9 @@ outside, live in a second file. `lidra check` finds it by its name.
 File `kettle.lid`:
 
 ```
-goal Kettle "Order a kettle from the maker."
+module Kettle "Order a kettle from the maker."
   rule once "However often an order is sent, one kettle comes."
   rule says_so "When the maker does not answer, the buyer is told."
-
-module Kettle for Kettle
 
 error NoAnswer "The maker did not answer. Try again later."
 

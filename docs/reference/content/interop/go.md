@@ -12,12 +12,10 @@ This page covers what is particular to Go. The model that every language shares 
 The program below uses [Masterminds/semver](https://github.com/Masterminds/semver) to compare version numbers.
 
 ```lidra
-goal Releases "Compare version numbers the way Go modules do."
+module Releases "Compare version numbers the way Go modules do."
   rule newer "2.10.0 is newer than 2.9.0."
 
-module Releases for Releases
-
-import new_version from go "github.com/Masterminds/semver/v3" for Releases
+import new_version from go "github.com/Masterminds/semver/v3"
 
 fn is_newer(left: Text, right: Text) -> Bool fails GoError {
   const old = try new_version(right)
@@ -60,7 +58,7 @@ $ lidra check releases.lid
 Reading github.com/Masterminds/semver/v3
 Wrote typings/github.com-Masterminds-semver-v3.go.types.lid
 Building github.com/Masterminds/semver/v3
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 github.com/Masterminds/semver/v3 is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run releases.lid
@@ -103,8 +101,8 @@ Two things need no line in the project file:
 - **A `.go` file beside the program.** Import it by its file name: `from go "stock.go"`. It starts with `package` and any name, and can use every module in the project file.
 
 ```lidra
-import parse from go "net/url" for Links
-import fields from go "strings" for Links
+import parse from go "net/url"
+import fields from go "strings"
 
 fn host_of(address: Text) -> Text fails GoError {
   const read = try parse(address)
@@ -208,11 +206,9 @@ func GiveUp(why string) int                      { panic("it is " + why) }
 ```
 
 ```lidra
-goal Shop "Keep count of what is on a shelf."
+module Shop "Keep count of what is on a shelf."
 
-module Shop for Shop
-
-import new_shelf, Item, joined, split from go "stock.go" for Shop
+import new_shelf, Item, joined, split from go "stock.go"
 
 fn main(terminal: Terminal) fails GoError {
   const shelf = try new_shelf("Teas")
@@ -295,7 +291,7 @@ An interface is a held type. A value of a held type that fits an interface of it
 You cannot fill a Go interface with Lidra functions. A function that takes one, such as `http.Handle`, accepts only a value that Go made:
 
 ```text
-refused_interface.lid:11:14: handle needs a Handler for handler, but got fn(request: something unknown) -> Text
+refused_interface.lid:9:14: handle needs a Handler for handler, but got fn(request: something unknown) -> Text
       handler: fn(request) { "hello" },
                ^
   its shape: fn handle(pattern: Text, handler: Handler)
@@ -308,13 +304,11 @@ Where Go offers a form that takes a plain function, such as `http.HandleFunc`, u
 All Go packages of a program share their values. A type that belongs to another package says whose it is in the typings, `type Image from "image"`, and every package that names it means the same type. A picture that `image/png` decoded can therefore be given to `image/jpeg`:
 
 ```lidra
-goal Pictures "Turn one kind of picture into another."
+module Pictures "Turn one kind of picture into another."
 
-module Pictures for Pictures
-
-import new_gray, rect from go "image" for Pictures
-import decode, encode as to_png from go "image/png" for Pictures
-import encode, Options from go "image/jpeg" for Pictures
+import new_gray, rect from go "image"
+import decode, encode as to_png from go "image/png"
+import encode, Options from go "image/jpeg"
 
 fn to_jpeg(png: Bytes) -> Bytes fails GoError {
   const picture = try decode(png)
@@ -369,7 +363,7 @@ A panic during a call does not end your program. The call fails with a `GoError`
 To handle one error by a name of your own, add an `error` line under the import. It goes by `name`, and it finds a wrapped error too: `Take` above wraps `ErrSoldOut` with `%w`.
 
 ```lidra
-import new_shelf, give_up from go "stock.go" for Shop
+import new_shelf, give_up from go "stock.go"
   error ErrSoldOut as NothingLeft
 
 error NothingLeft "nothing is left"
@@ -441,13 +435,11 @@ Marking every pointer as `Option` would make nearly every result need unwrapping
 Go's generic functions work for any type the call names, like those in the standard `slices`, `maps` and `cmp` packages, or in the popular [`lo`](https://github.com/samber/lo).
 
 ```lidra
-goal Guests "Invite each guest once."
+module Guests "Invite each guest once."
   rule once "Two guests with the same email are one guest."
 
-module Guests for Guests
-
-import uniq_by from go "github.com/samber/lo" for Guests
-import max, sorted from go "slices" for Guests
+import uniq_by from go "github.com/samber/lo"
+import max, sorted from go "slices"
 
 type Guest {
   name: Text
@@ -484,7 +476,7 @@ $ lidra check guests.lid
 Writing glue for github.com/samber/lo: uniq_by<closed, Text>
 Writing glue for slices: max<Int>, sorted<Text>
 Building github.com/samber/lo, slices
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 github.com/samber/lo is sealed into the program
 slices is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -513,7 +505,7 @@ Go compiles a generic function only for types that are named. Your call names th
 A type parameter that needs arithmetic takes only numbers that Go knows. `Decimal` is not one:
 
 ```text
-money.lid:9:24: sum takes Int, Int8, Int16, Int32, UInt8, UInt16, UInt32, UInt64, Float or Float32 here, and T is Decimal
+money.lid:7:24: sum takes Int, Int8, Int16, Int32, UInt8, UInt16, UInt32, UInt64, Float or Float32 here, and T is Decimal
     terminal.print("{try sum(prices)}")
                          ^
   try: a Float, such as const size: Float = 1.5
@@ -536,8 +528,8 @@ Lidra has no `async` to map: a Go function that blocks makes the call wait. What
 A function that takes or gives a channel cannot be called:
 
 ```text
-refused.lid:5:8: time's after cannot be called directly: it gives a channel
-  import after from go "time" for Links
+refused.lid:3:8: time's after cannot be called directly: it gives a channel
+  import after from go "time"
          ^
   try: a small Go file beside the program with a function that calls it
 ```

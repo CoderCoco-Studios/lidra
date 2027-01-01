@@ -1,6 +1,4 @@
-goal Notes "Count the lines of a note."
-
-module Notes for Notes
+module Notes "Count the lines of a note."
 
 fn lines_in(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)

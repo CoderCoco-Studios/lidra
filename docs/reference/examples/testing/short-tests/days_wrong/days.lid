@@ -1,7 +1,5 @@
-goal Days "Read how long a task takes, as a person types it."
+module Days "Read how long a task takes, as a person types it."
   rule says_what "A line that is not understood is given back, so the person sees what was wrong."
-
-module Days for Days
 
 error BadLine(line: Text) "Not a number of days: {line}"
 error TooLong "A task takes at most 365 days."

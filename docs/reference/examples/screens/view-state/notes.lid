@@ -1,6 +1,4 @@
-goal Notes "Keep short notes that can be reworded."
-
-app Notes for Notes
+app Notes "Keep short notes that can be reworded."
   state notes: List<Note> = [Note(id: 1, words: "Water the plants")]
 
 type Note {

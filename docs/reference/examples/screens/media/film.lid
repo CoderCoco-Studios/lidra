@@ -1,8 +1,6 @@
-goal Film "Play one film with our own controls, and remember where it stopped."
+app Film "Play one film with our own controls, and remember where it stopped."
   rule button_true "The button says what the player is doing, whoever started or stopped it."
   rule resumes "The app remembers the place where the film last stopped."
-
-app Film for Film
   state resume: Duration = 0.seconds
 
 import words from file "rain.vtt"

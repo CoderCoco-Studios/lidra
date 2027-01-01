@@ -93,7 +93,7 @@ An import never names a file such as `libssl.so`. It names the library, and Lidr
 ## Direct
 
 ```
-import resize from c "stb_image_resize2" for Photos
+import resize from c "stb_image_resize2"
   unsafe "Runs for every frame, and sealed is too slow."
 ```
 

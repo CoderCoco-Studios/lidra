@@ -1,6 +1,4 @@
-goal Idioms "Show the forms that a newcomer gets wrong first."
-
-module Idioms for Idioms
+module Idioms "Show the forms that a newcomer gets wrong first."
 
 type Size = Small | Large(extra: Int)
 

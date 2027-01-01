@@ -1,8 +1,6 @@
-goal Kitchen "Make tea with a Java class of our own."
+module Direct "Make tea with a Java class of our own."
 
-module Direct for Kitchen
-
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
   unsafe "It is quick."
 
 fn main(terminal: Terminal) fails JavaError {

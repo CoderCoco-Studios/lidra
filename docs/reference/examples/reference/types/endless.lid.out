@@ -1,6 +1,6 @@
 $ lidra check endless.lid
-endless.lid:5:6: a Folder would hold another Folder without end. Let it end with an Option, a list or a case
+endless.lid:3:6: a Folder would hold another Folder without end. Let it end with an Option, a list or a case
   type Folder {
        ^
-  goal Endless: Show a type that would never end.
+  module Endless: Show a type that would never end.
 [exit 1]

@@ -1,6 +1,4 @@
-goal Literal "Show literals that their type cannot hold."
-
-module Literal for Literal
+module Literal "Show literals that their type cannot hold."
 
 fn level() -> UInt8 { 300 }
 

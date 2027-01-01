@@ -1,10 +1,10 @@
 $ lidra intent receipts.lid
-goal Shop: Sell tea.
+module Shop: Sell tea.
   rule fair: Every customer pays the same price.
     kept by fn total
-    proved by the tests on lines 13 of receipts.lid and 7
-  goal Receipts: Print what was paid.
+    proved by the tests on lines 11 of receipts.lid and 5
+  module Receipts: Print what was paid.
     rule adds_up: Lines add up to the total.
       kept by fn total
-      proved by the test on line 14
+      proved by the test on line 12
 [exit 0]

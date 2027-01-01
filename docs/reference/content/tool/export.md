@@ -89,10 +89,8 @@ The command needs the tools of the language it exports to, to build the package 
 The examples use `prices.lid`:
 
 ```lidra
-goal Prices "Work out what an order costs."
+module Prices "Work out what an order costs."
   rule never_negative "A total is never below zero."
-
-module Prices for Prices
 
 export type Line {
   name: Text
@@ -171,7 +169,7 @@ With the project file shown above, the check says what each language named there
 
 ```console
 $ lidra check prices.lid
-OK: 1 goal, 1 function, 3 tests (unchanged)
+OK: 1 module, 1 function, 3 tests (unchanged)
 exports java: yes.
 exports python: yes.
 $ lidra export prices.lid python

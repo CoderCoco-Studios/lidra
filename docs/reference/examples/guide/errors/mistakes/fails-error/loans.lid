@@ -1,6 +1,4 @@
-goal Loans "Tell a library what each reader owes."
-
-module Loans for Loans
+module Loans "Tell a library what each reader owes."
 
 fn bad(problem: Error) -> Int fails Error { fail problem }
 

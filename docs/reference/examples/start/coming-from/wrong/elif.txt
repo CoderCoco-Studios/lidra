@@ -1,6 +1,4 @@
-goal Habit "Show a habit from another language."
-
-module Habit for Habit
+module Habit "Show a habit from another language."
 
 fn sign(n: Int) -> Text {
   if n < 0 { "minus" } else if n == 0 { "zero" } else { "plus" }

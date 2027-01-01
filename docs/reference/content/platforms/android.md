@@ -10,7 +10,7 @@ Use it for an app that people carry. A page built with [`--page`](webassembly.md
 ## Naming the place
 
 ```lidra
-app Todo for Todo on phone, window
+app Todo on phone, window "Keep a short list of things to do."
   state tasks: List<Text> = []
 ```
 
@@ -27,11 +27,11 @@ An app that does not list `phone` is refused:
 
 ```console
 $ lidra run counter.lid --on phone
-counter.lid:3:1: this app does not say that it runs on a phone
-  app Counter for Counter
+counter.lid:1:1: this app does not say that it runs on a phone
+  app Counter "Count things, one press at a time."
   ^
   try: add phone to its layers, after on
-  goal Counter: Count things, one press at a time.
+  app Counter: Count things, one press at a time.
 ```
 
 ## What the machine needs
@@ -137,19 +137,19 @@ For an app that lists `phone`, each of these is an error that names the line:
 
 ```console
 $ lidra check titles.lid
-titles.lid:6:1: slugify is a JavaScript library, and an app on a phone has nothing to run it
-  import slugify from js "slugify" for Titles
+titles.lid:4:1: slugify is a JavaScript library, and an app on a phone has nothing to run it
+  import slugify from js "slugify"
   ^
-  goal Titles: Show the web address that a title gets.
+  app Titles: Show the web address that a title gets.
 ```
 
 For every program with a `Screen`, the last line of `lidra check` says whether it could be built for a phone:
 
 ```console
 $ lidra check todo.lid
-OK: 1 goal, 1 function, 3 actions, 2 views, 2 tests (2 run)
+OK: 1 app, 1 function, 3 actions, 2 views, 2 tests (2 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: no, it does not list page (todo.lid:4). wasm: no, it has a Screen. phone: yes.
+native: yes. page: no, it does not list page (todo.lid:1). wasm: no, it has a Screen. phone: yes.
 ```
 
 :::planned

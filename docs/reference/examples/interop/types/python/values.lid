@@ -1,6 +1,4 @@
-goal Values "Show what each Lidra type becomes in Python."
-
-module Values for Values
+module Values "Show what each Lidra type becomes in Python."
 
 import describe,
   show,
@@ -14,7 +12,7 @@ import describe,
   twice,
   next_day,
   by_size,
-  odd from python "values.py" for Values
+  odd from python "values.py"
 
 fn main(terminal: Terminal) fails PythonError {
   const nothing: Option<Text> = None

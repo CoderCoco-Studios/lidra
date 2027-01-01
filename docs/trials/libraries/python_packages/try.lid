@@ -1,16 +1,14 @@
-goal Try "Try something."
+module Try "Try something."
 
-module Try for Try
-
-import open, new as new_image from python "Pillow" module "PIL.Image" for Try
+import open, new as new_image from python "Pillow" module "PIL.Image"
   access Files
-import array, zeros from python "numpy" for Try
-import BeautifulSoup from python "beautifulsoup4" for Try
-import Template from python "Jinja2" for Try
-import slugify from python "python-slugify" for Try
-import markdown from python "Markdown" for Try
-import parse from python "python-dateutil" for Try
-import safe_load, dump from python "PyYAML" for Try
+import array, zeros from python "numpy"
+import BeautifulSoup from python "beautifulsoup4"
+import Template from python "Jinja2"
+import slugify from python "python-slugify"
+import markdown from python "Markdown"
+import parse from python "python-dateutil"
+import safe_load, dump from python "PyYAML"
 
 fn main(terminal: Terminal) fails PythonError, WrongKind {
   const made = try new_image(mode: "RGB", size: [640, 480], color: "red")

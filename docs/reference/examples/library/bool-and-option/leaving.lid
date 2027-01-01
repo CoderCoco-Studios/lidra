@@ -1,6 +1,4 @@
-goal Leaving "Show what else can do when there is nothing."
-
-module Leaving for Leaving
+module Leaving "Show what else can do when there is nothing."
 
 fn doubled(found: Option<Int>) -> Option<Int> {
   if found is Some(n) { Some(n * 2) } else { None }

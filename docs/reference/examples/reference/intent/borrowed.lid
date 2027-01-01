@@ -1,6 +1,4 @@
-goal Borrowed "Show keeps of a reason that stands on another function."
-
-module Borrowed for Borrowed
+module Borrowed "Show keeps of a reason that stands on another function."
 
 fn fee(days: Int) -> Int
   rule top_fee "One book never costs more than 5."

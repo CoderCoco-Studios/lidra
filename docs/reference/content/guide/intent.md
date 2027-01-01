@@ -3,7 +3,7 @@ title: "Intent: goals, rules and choices"
 summary: How a Lidra program states what it is for, what must always hold and what was decided, and how the checker ties those reasons to code and tests.
 ---
 
-Every Lidra file says why it exists before it says what it does. A `goal` states what a part of the program is for. A `rule` states something that must always hold. A `choice` states what was decided, and what lost. Together they are the program's intent, and they are part of the language: the checker reads them, links them to code and tests, and prints them in its messages.
+Every Lidra file says why it exists before it says what it does. A goal states what a part of the program is for. A `rule` states something that must always hold. A `choice` states what was decided, and what lost. Together they are the program's intent, and they are part of the language: the checker reads them, links them to code and tests, and prints them in its messages.
 
 Other languages keep this information in comments, commit messages and design documents. Nothing checks those, so they drift away from the code. Lidra has no comments. The only place to write a reason is a place where the checker can hold you to it.
 
@@ -11,14 +11,12 @@ This page builds one small program and shows each part of intent on it: where re
 
 ## A goal starts every file
 
-The smallest Lidra file is a goal, a module that serves it, and some code.
+A Lidra file starts with the name of its module and the module's goal. Rules, choices and code follow.
 
 ```lidra
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
-
-module Bill for Bill
 
 fn shares(cents: Int, people: Int) -> List<Int> fails DivideByZero
   keeps adds_up, first_pay_more
@@ -41,18 +39,19 @@ The first three lines are the intent:
 
 | Line | Form | Meaning |
 | --- | --- | --- |
-| `goal Bill "..."` | `goal`, a capitalized name, one sentence | What this part of the program is for |
+| `module Bill "..."` | `module`, a capitalized name, one sentence | The module's name, and its goal: what this part of the program is for |
 | `rule adds_up "..."` | `rule`, a lower-case name, one sentence | Something that must hold after every change to the code. It needs a test |
 | `choice first_pay_more "..."` | `choice`, a lower-case name, one or two sentences | What was picked, and the alternative that lost with the reason it lost |
 
-Rules and choices stand under their goal, two spaces in. `module Bill for Bill` then says that the module `Bill` serves the goal `Bill`. The two names are often the same, and do not have to be.
+Rules and choices stand under the module line, two spaces in. They belong to the module and its goal, and other files know them by the module's name. An [app](apps.md) has the same form with `app` in place of `module`.
 
-A file without a goal is not a Lidra file:
+A module that does not say what it is for is refused:
 
 ```text
-tea.lid:1:1: a file starts with a goal
-  module Tea for Tea
+tea.lid:1:1: Tea says neither what it is for nor which module it is in
+  module Tea
   ^
+  try: module Tea "What it is for."
 ```
 
 :::why
@@ -75,16 +74,16 @@ fn shares(cents: Int, people: Int) -> List<Int> fails DivideByZero
 {
 ```
 
-The link works in both directions. A reader of `shares` sees which promises depend on it. A reader of the goal can ask the tool which code stands behind each promise.
+The link works in both directions. A reader of `shares` sees which promises depend on it. A reader of the module line can ask the tool which code stands behind each promise.
 
 `keeps` must name a rule or choice that exists:
 
 ```text
-tea.lid:7:9: there is no rule or choice called fare
+tea.lid:5:9: there is no rule or choice called fare
     keeps fare
           ^
   try: fair
-  goal Tea: Price tea.
+  module Tea: Price tea.
 ```
 
 `keeps` can stand on a function, an action, a view and a type. On a type it goes on the first line, before the brace: `type Loan keeps named { ... }`.
@@ -98,7 +97,7 @@ $ lidra run bill.lid
 bill.lid:2:8: warning: rule adds_up has no test
     rule adds_up "The shares add up to the whole bill."
          ^
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 334
 333
 333
@@ -111,7 +110,7 @@ $ lidra test bill.lid
 bill.lid:2:8: rule adds_up has no test
     rule adds_up "The shares add up to the whole bill."
          ^
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 A test proves a rule or a choice by naming it before a colon. Tests stand right after the code they test:
@@ -128,7 +127,7 @@ The first two tests each prove one reason. The third has no name before a colon:
 
 ```console
 $ lidra test bill.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 ```
 
 The difference between the two kinds of reason is how hard the tool presses:
@@ -157,10 +156,10 @@ test top_fee: other() == 5
 
 ```console
 $ lidra test fees.lid
-fees.lid:6:4: no test of rule top_fee runs fn fee, which keeps it
+fees.lid:4:4: no test of rule top_fee runs fn fee, which keeps it
   fn fee(days: Int) -> Decimal
      ^
-  goal Fees: Tell a library what each reader owes for late books.
+  module Fees: Tell a library what each reader owes for late books.
 ```
 
 The checker also refuses the escape hatch `untested` on such a function: `fee keeps the rule top_fee, so a test has to run it`.
@@ -179,20 +178,20 @@ The tests that prove the reasons fail, and each failure prints the reason it was
 
 ```console
 $ lidra test bill.lid
-bill.lid:18:1: test failed
+bill.lid:16:1: test failed
   test adds_up: shares(cents: 1000, people: 3).sum() == 1000
   ^
   shares(cents: 1000, people: 3).sum() gave 1002
   expected 1000
   rule adds_up: The shares add up to the whole bill.
-  goal Bill: Split a bill so that nobody feels cheated.
-bill.lid:19:1: test failed
+  module Bill: Split a bill so that nobody feels cheated.
+bill.lid:17:1: test failed
   test first_pay_more: shares(cents: 1000, people: 3) == [334, 333, 333]
   ^
   shares(cents: 1000, people: 3) gave [334, 334, 334]
   expected [334, 333, 333]
   choice first_pay_more: Leftover cents go to the first people. Rounding up lost: the table would overpay.
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ```
 
 Read the message from the top down: the line, what the code gave, what was expected, the rule or choice that the test proves, and the goal above it. The last two lines are the point of the design. The message does not only say that a number is wrong. It says which promise the change broke, and the choice's text says that this exact alternative already lost.
@@ -209,12 +208,12 @@ Intent appears in problems of every kind, not only in failed tests. A problem in
 
 ```console
 $ lidra check fees.lid
-fees.lid:9:38: within needs a Decimal for high, but got a Text
+fees.lid:7:38: within needs a Decimal for high, but got a Text
     (0.25 * days).within(low: 0, high: "5")
                                        ^
   its goal: What one late book costs its reader.
   rule top_fee: One book never costs more than 5.
-  goal Fees: Tell a library what each reader owes for late books.
+  module Fees: Tell a library what each reader owes for late books.
 ```
 
 The same lines appear when the problem is in a call to an imported function that has a goal or keeps a rule.
@@ -225,8 +224,8 @@ Reasons stand at the top of a file, or directly on the code they are about.
 
 | Place | What it takes |
 | --- | --- |
-| The top of a file | `goal` with a name, and under it `rule` and `choice`, each with a name |
-| An `fn`, `action`, `view` or `type` | One `goal` without a name, then `rule` and `choice` lines. Also `keeps`, which points at the top of the file |
+| The `module` or `app` line | The goal, as the sentence that ends the line, and under it `rule` and `choice`, each with a name |
+| An `fn`, `action`, `view` or `type` | One `goal`, then `rule` and `choice` lines. Also `keeps`, which points at the top of the file |
 | Inside a type | A `rule` with code in braces. The program runs it each time a value is made |
 | A named type, such as `type Days: Int "..."` | The sentence in quotes is its goal. Then `choice` lines, and rules with code |
 | A `const`, `var` or `state` | `choice` only |
@@ -238,9 +237,7 @@ Reasons stand at the top of a file, or directly on the code they are about.
 A reason that concerns one function belongs on that function, where a reader who opens only that function sees it.
 
 ```lidra
-goal Fees "Tell a library what each reader owes for late books."
-
-module Fees for Fees
+module Fees "Tell a library what each reader owes for late books."
 
 const most_per_book = 5
   choice five "The fee readers accepted. Ten lost: people stopped coming."
@@ -286,11 +283,11 @@ That last point has its own message:
 
 ```console
 $ lidra check fees.lid
-fees.lid:14:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
+fees.lid:12:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
     keeps top_fee
           ^
   rule top_fee: One book never costs more than 5.
-  goal Fees: Tell a library what each reader owes for late books.
+  module Fees: Tell a library what each reader owes for late books.
 ```
 
 :::why
@@ -302,13 +299,13 @@ A reason that two functions share goes at the top of the file because a reader o
 A `const`, `var` or `state` accepts `choice` and nothing else. The checker explains each refusal:
 
 ```text
-tea.lid:6:3: a const takes only a choice. Its name says what it is for
+tea.lid:4:3: a const takes only a choice. Its name says what it is for
     goal "The tax."
     ^
 ```
 
 ```text
-tea.lid:6:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used
+tea.lid:4:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used
     rule low "The tax is low."
     ^
 ```
@@ -326,15 +323,13 @@ type Days: Int "How many days late a book is."
 
 Making a `Days` from a number that breaks the rule gives back the error `Days.not_negative`, whose message is the rule's sentence. Because the program checks such a rule on every value, it needs no proving test and `lidra intent` does not list it as unproved.
 
-## Goals inside goals
+## Modules inside modules
 
-A program with several files has several goals. `goal A in B` places one goal under another, so that the goals of a program form a tree.
+A program with several files has several modules, each with its goal. `module A in B` says that `A` is a part of `B`, so that the modules of a program form a tree.
 
 ```lidra
-goal Shop "Sell tea over a counter."
+module Shop "Sell tea over a counter."
   choice cents "Money is whole cents. Decimal lost: the till counts coins."
-
-module Shop for Shop
 
 import receipt from Receipts
 
@@ -342,10 +337,8 @@ fn main(terminal: Terminal) { terminal.print(receipt(250)) }
 ```
 
 ```lidra
-goal Receipts in Shop "Print what the customer paid."
+module Receipts in Shop "Print what the customer paid."
   rule shows_total "A receipt always shows the total."
-
-module Receipts for Receipts
 
 export fn receipt(cents: Int) -> Text
   keeps shows_total, Shop.cents
@@ -356,31 +349,39 @@ test shows_total: receipt(250) == "Total: 250 cents"
 test Shop.cents: receipt(1) == "Total: 1 cents"
 ```
 
-Code can keep, and tests can prove, a reason of any goal above the file's own goal. It is written `Goal.name`, as in `keeps Shop.cents` and `test Shop.cents:`. The checker finds the goal `Shop` in another file of the same folder.
+Code can keep, and tests can prove, a reason of any module above its own. It is written `Module.name`, as in `keeps Shop.cents` and `test Shop.cents:`. The checker finds the module `Shop` in another file of the same folder.
+
+A module that only does a part of the larger one's work, and has no goal of its own to add, leaves the sentence out. `module Prices in Shop` serves the goal of `Shop`.
 
 The rules for the tree:
 
-- The goal after `in` must exist in a file of the same folder: `there is no goal called Shop in this folder`.
-- Goals joined by `in` cannot form a circle, and two goals of one program cannot share a name.
-- `Goal.name` reaches only goals above your own. For any other goal the checker says `Shop is not a goal above this file's own, so its rules are not kept here`.
-- Every goal must be used, by a `module` or `app` line or as the parent of a goal that is. An unused goal is stale intent or forgotten code, and it is a problem: `no code uses goal Other`.
+- The module or app after `in` must exist in a file of the same folder: `there is no module or app called Shop in this folder`.
+- Modules joined by `in` cannot form a circle.
+- `Module.name` reaches only modules above your own. For any other the checker says `this file is not in Shop, so its rules are not kept here`.
 
-A file may hold more than one goal, for example a goal and the goal above it, as long as each is used.
+When no single file carries out a goal that several share, the goal gets a file of its own, with its rules and choices and no code:
+
+```lidra
+module Library "Lend books, and get them back."
+  rule fair "Nobody pays for the library's own mistakes."
+```
+
+`lidra check library.lid`, `lidra test library.lid` and `lidra intent library.lid` then take in every module in `Library`. A file without code that no module is in is stale intent, and it is a problem: `Library holds no code, and no other module is in it`.
 
 ## Seeing all of it: lidra intent
 
-`lidra intent` checks the program, runs its tests, and prints the tree of goals with the code and tests behind each reason.
+`lidra intent` checks the program, runs its tests, and prints the tree of modules with their goals and the code and tests behind each reason.
 
 ```console
 $ lidra intent shop.lid
-goal Shop: Sell tea over a counter.
+module Shop: Sell tea over a counter.
   choice cents: Money is whole cents. Decimal lost: the till counts coins.
     kept by fn receipt
-    proved by the test on line 12 of receipts.lid
-  goal Receipts: Print what the customer paid.
+    proved by the test on line 10 of receipts.lid
+  module Receipts: Print what the customer paid.
     rule shows_total: A receipt always shows the total.
       kept by fn receipt
-      proved by the test on line 11
+      proved by the test on line 9
 ```
 
 Under each rule and choice there are two lines: who keeps it, and what proves it.
@@ -393,11 +394,11 @@ Under each rule and choice there are two lines: who keeps it, and what proves it
 | `not proved yet` | No test names it, or the only one is skipped |
 | `not proved: no test of it runs fn fee` | A test names it and never runs the code that keeps it |
 
-Reasons that stand on code are printed under the goal of their file, each with the thing it stands on:
+Reasons that stand on code are printed under the module of their file, each with the thing it stands on:
 
 ```console
 $ lidra intent fees.lid
-goal Fees: Tell a library what each reader owes for late books.
+module Fees: Tell a library what each reader owes for late books.
   const most_per_book
     choice five: The fee readers accepted. Ten lost: people stopped coming.
   type Days
@@ -405,10 +406,10 @@ goal Fees: Tell a library what each reader owes for late books.
       not proved yet
   type Loan: One book that one reader took home.
     rule has_reader: Every loan names its reader.
-      proved by the test on line 30
+      proved by the test on line 28
   fn fee: What one late book costs its reader.
     rule top_fee: One book never costs more than the most.
-      proved by the test on line 29
+      proved by the test on line 27
     const each
       choice by_day: Counts whole days. Hours lost: the desk writes only dates.
 ```
@@ -423,17 +424,18 @@ Lidra has no comment syntax. `//` and `#` outside a text are problems:
 
 ```console
 $ lidra check tea.lid
-tea.lid:5:1: Lidra has no comments. Put the reason in a goal, where it is checked
+tea.lid:3:1: Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked
   // the price
   ^
-  goal Tea: Price tea.
+  module Tea: Price tea.
 ```
 
 What a comment would have said has a checked home:
 
 | A comment that says | Becomes |
 | --- | --- |
-| What this file or function is for | `goal` |
+| What this file is for | The sentence on the `module` or `app` line |
+| What this function or type is for | `goal` |
 | "This must stay true" | `rule`, with a test |
 | "This looks odd, and is deliberate" | `choice`, naming what lost |
 | "This cannot happen" | [`bug "why"`](errors.md#bugs-what-should-never-happen) |
@@ -443,10 +445,10 @@ What a comment would have said has a checked home:
 
 | Requirement | What happens otherwise |
 | --- | --- |
-| A file starts with a goal | `a file starts with a goal` |
-| A goal says why | `goal Tea does not say why` |
-| A `module` or `app` names a goal of the file | `there is no goal called Coffee` |
-| Every goal is used | `no code uses goal Other` |
+| A file starts with its module or app line | `a file starts with its module or app line` |
+| The line has a goal, or a larger module that it is in | `Tea says neither what it is for nor which module it is in` |
+| A goal says why | `module Tea does not say why` |
+| A module holds code, or another module is in it | `Library holds no code, and no other module is in it` |
 | `keeps` and `test name:` name a real rule or choice | `there is no rule or choice called fare` |
 | Reasons have unique names in a file | `there is already a rule called fair` |
 | Every rule has a test | Listed by `check`, a warning from `run`, a failure from `test` |

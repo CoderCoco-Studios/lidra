@@ -1,6 +1,4 @@
-goal Scopes "Show where each name can be used."
-
-module Scopes for Scopes
+module Scopes "Show where each name can be used."
 
 const limit = 3
 

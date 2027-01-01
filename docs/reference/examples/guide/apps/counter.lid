@@ -1,7 +1,5 @@
-goal Counter "Count the people who come through a door."
+app Counter "Count the people who come through a door."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
 
 error AtZero "It is already zero."

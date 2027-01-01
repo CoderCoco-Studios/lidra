@@ -1,8 +1,6 @@
-goal Shop "Keep count of what is on a shelf."
+module Failing "Keep count of what is on a shelf."
 
-module Failing for Shop
-
-import new_shelf, give_up from go "stock.go" for Shop
+import new_shelf, give_up from go "stock.go"
   error ErrSoldOut as NothingLeft
 
 error NothingLeft "nothing is left"

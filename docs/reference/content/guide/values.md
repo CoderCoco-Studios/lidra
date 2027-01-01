@@ -8,9 +8,7 @@ A Lidra program gives names to values. `const` names a value that never changes,
 ## const and var
 
 ```lidra
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 const vat = 0.2
 
@@ -38,7 +36,7 @@ $ lidra run tea.lid
 Use `const` by default. The checker enforces the difference in both directions. Giving a `const` a new value is a problem:
 
 ```text
-tea.lid:7:3: tea is a const, so it never changes
+tea.lid:5:3: tea is a const, so it never changes
     tea = 3
     ^
 ```
@@ -46,7 +44,7 @@ tea.lid:7:3: tea is a const, so it never changes
 So is a `var` that nothing ever changes:
 
 ```text
-tea.lid:6:7: tea never changes, so it is a const
+tea.lid:4:7: tea never changes, so it is a const
     var tea = 2.50
         ^
 ```
@@ -68,7 +66,7 @@ const price: Decimal = tea * total * (1 + vat)
 ```
 
 ```text
-tea.lid:6:22: count holds an Int, but this gives a Text
+tea.lid:4:22: count holds an Int, but this gives a Text
     const count: Int = "three"
                        ^
 ```
@@ -76,7 +74,7 @@ tea.lid:6:22: count holds an Int, but this gives a Text
 The written type is required in one situation: when the value alone does not say what it is. An empty list, an empty map and `None` carry no type of their own.
 
 ```text
-tea.lid:6:17: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
+tea.lid:4:17: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
     const names = []
                   ^
 ```
@@ -88,7 +86,7 @@ The type also decides what a number literal is. `const f: Float = 0.1` is a `Flo
 There are no global variables. A `var` at the top level of a file is a problem, and the message names the two things you might have wanted:
 
 ```text
-tea.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+tea.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var count = 0
   ^
 ```
@@ -121,7 +119,7 @@ $ lidra run tea.lid
 Because the value is worked out during the build, an error in it stops the build and never reaches a running program:
 
 ```text
-tea.lid:6:7: share cannot be worked out: Can't divide by 0.
+tea.lid:4:7: share cannot be worked out: Can't divide by 0.
   const share = try 10 / zero
         ^
 ```
@@ -164,7 +162,7 @@ This holds for every type, including large lists and records. The program does n
 Lidra does not allow a name to hide another name. An inner block cannot reuse a name from the block around it:
 
 ```text
-tea.lid:8:11: tea is already a const on line 6, and one name means one thing
+tea.lid:6:11: tea is already a const on line 4, and one name means one thing
       const tea = 3
             ^
 ```
@@ -172,7 +170,7 @@ tea.lid:8:11: tea is already a const on line 6, and one name means one thing
 The rule covers everything visible at that place: parameters, names made by `const`, `var`, patterns and loops, the file's functions and constants, imported names, and the state of an app.
 
 ```text
-tea.lid:8:9: price is already a function on line 5, and one name means one thing
+tea.lid:6:9: price is already a function on line 3, and one name means one thing
     const price = 3
           ^
 ```
@@ -186,7 +184,7 @@ A function's name alone is a value in Lidra, so a local name that hides it would
 A name that nothing reads is a problem, not a warning:
 
 ```text
-tea.lid:6:9: tea is never used
+tea.lid:4:9: tea is never used
     const tea = 2.50
           ^
   try: _ in its place, or take it out
@@ -199,7 +197,7 @@ The same holds for parameters and for names made by patterns and loops.
 `_` stands in the place of a name for a value you do not need. It can appear any number of times, and it cannot be read:
 
 ```text
-tea.lid:7:20: _ stands for a value that is not needed, so there is nothing to use
+tea.lid:5:20: _ stands for a value that is not needed, so there is nothing to use
     terminal.print("{_}")
                      ^
 ```
@@ -207,7 +205,7 @@ tea.lid:7:20: _ stands for a value that is not needed, so there is nothing to us
 An expression that gives a value cannot stand on a line by itself, because dropping a result is nearly always a mistake:
 
 ```text
-tea.lid:8:3: this gives an Int that nothing uses
+tea.lid:6:3: this gives an Int that nothing uses
     loud()
     ^
 ```
@@ -237,12 +235,12 @@ done
 | Kind of name | Spelling | Examples |
 | --- | --- | --- |
 | Values, functions, parameters, fields, rules, choices | Starts with a small letter | `total`, `first_day`, `tea2` |
-| Goals, modules, apps, types, cases, errors, views | Starts with a capital | `Order`, `LateFees`, `NotEnough` |
+| Modules, apps, types, cases, errors, views | Starts with a capital | `Order`, `LateFees`, `NotEnough` |
 
 After the first letter a name holds the letters a to z in either case, digits and `_`. The first letter carries meaning: in a [pattern](choosing.md#patterns), a small first letter makes a new name and a capital names a case. For that reason the checker fixes the spelling instead of leaving it to convention.
 
 ```text
-tea.lid:6:9: a const's name starts with a small letter: Tea
+tea.lid:4:9: a const's name starts with a small letter: Tea
     const Tea = 3
           ^
 ```
@@ -250,7 +248,7 @@ tea.lid:6:9: a const's name starts with a small letter: Tea
 Names use the unaccented Latin alphabet only:
 
 ```text
-tea.lid:6:11: names use only the letters a to z, digits and _, not é
+tea.lid:4:11: names use only the letters a to z, digits and _, not é
     const thé = 3
             ^
 ```
@@ -264,7 +262,7 @@ Letters from different alphabets can look identical, and some alphabets have no 
 The words of the language cannot be names:
 
 ```text
-tea.lid:6:9: goal is a Lidra word, so it cannot be a name. Reasons stand above the { of what they are about, or at the top of the file
+tea.lid:4:9: goal is a Lidra word, so it cannot be a name. Reasons stand above the { of what they are about, or at the top of the file
     const goal = 3
           ^
 ```
@@ -346,7 +344,7 @@ The expression in braces must give a `Text` or a number. It can be a name, a cal
 A value of another type:
 
 ```text
-tea.lid:7:27: only a Text or a number can go in braces, and ready is a Bool
+tea.lid:5:27: only a Text or a number can go in braces, and ready is a Bool
     terminal.print("Ready: {ready}")
                             ^
 ```
@@ -354,7 +352,7 @@ tea.lid:7:27: only a Text or a number can go in braces, and ready is a Bool
 A quote or a brace, which means no text literal and no block inside the braces:
 
 ```text
-tea.lid:7:25: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
+tea.lid:5:25: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
     terminal.print("Teas: {teas.join(", ")}")
                           ^
 ```
@@ -362,7 +360,7 @@ tea.lid:7:25: braces in a text hold a value, without quotes. For a plain brace, 
 An expression that can fail:
 
 ```text
-tea.lid:7:26: 10 / n can fail with DivideByZero, and braces cannot. Work it out on a line before
+tea.lid:5:26: 10 / n can fail with DivideByZero, and braces cannot. Work it out on a line before
     terminal.print("Teas: {10 / n}")
                            ^
 ```

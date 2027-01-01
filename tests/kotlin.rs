@@ -6,7 +6,7 @@ use common::*;
 use std::fs;
 use std::process::Command;
 
-const START: &str = "goal Try \"Try something.\"\nmodule Try for Try\n";
+const START: &str = "module Try \"Try something.\"\n";
 
 /// Some machines give every JVM settings, which it then speaks of.
 fn quiet(command: &mut Command) -> Ran {
@@ -21,7 +21,7 @@ fn lidra(folder: &Folder, words: &[&str]) -> Ran {
 }
 
 fn write(folder: &Folder, names: &str, code: &str) {
-    folder.write("try.lid", format!("{START}\nimport {names} from java \"org.shop:shop\" for Try\n\nfn main(terminal: Terminal) fails JavaError {{\n{code}}}\n"));
+    folder.write("try.lid", format!("{START}\nimport {names} from java \"org.shop:shop\"\n\nfn main(terminal: Terminal) fails JavaError {{\n{code}}}\n"));
 }
 
 fn add(folder: &Folder) {

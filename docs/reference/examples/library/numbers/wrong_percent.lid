@@ -1,6 +1,4 @@
-goal WrongPercent "Show a mistake that the checker refuses."
-
-module WrongPercent for WrongPercent
+module WrongPercent "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const left = 7 % 2

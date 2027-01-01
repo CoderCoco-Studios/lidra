@@ -1,6 +1,4 @@
-goal Narrow "Show that a narrowed access can be narrowed again."
-
-module Narrow for Narrow
+module Narrow "Show that a narrowed access can be narrowed again."
 
 fn read(files: Files, name: Text) -> Text {
   match files.read_text(name) {

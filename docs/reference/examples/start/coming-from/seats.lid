@@ -1,7 +1,5 @@
-goal Seats "Tell a guest where they sit."
+module Seats "Tell a guest where they sit."
   rule only_guests "Somebody who is not on the list gets no seat."
-
-module Seats for Seats
 
 type Seat: Int "The number on a chair."
 

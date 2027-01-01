@@ -1,6 +1,6 @@
 $ lidra check brace.lid
-brace.lid:5:23: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
+brace.lid:3:23: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
   fn set() -> Text { "a } b" }
                         ^
-  goal Brace: Show a brace that holds no value.
+  module Brace: Show a brace that holds no value.
 [exit 1]

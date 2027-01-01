@@ -1,6 +1,4 @@
-goal Kinds "Show two declarations with one name."
-
-module Kinds for Kinds
+module Kinds "Show two declarations with one name."
 
 type Fee {
   amount: Int

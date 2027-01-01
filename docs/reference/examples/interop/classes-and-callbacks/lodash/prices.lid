@@ -1,9 +1,7 @@
-goal Prices "Show the prices a shop cares about."
+module Prices "Show the prices a shop cares about."
   rule cheap_first "Prices under 10 at the start of the list are dropped."
 
-module Prices for Prices
-
-import drop_while, chunk, sort_by_size from js "lodash" for Prices
+import drop_while, chunk, sort_by_size from js "lodash"
 
 fn dear(prices: List<Int>) -> List<Int> fails JSError {
   try drop_while(

@@ -10,9 +10,7 @@ This removes a whole class of surprises: a function you call cannot alter a list
 ## A change gives a new value
 
 ```lidra
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 type Payment = Cash | Card(last4: Text)
 
@@ -74,7 +72,7 @@ After the assignment, the variable holds a value equal to the old one except for
 The path must start at something that can change: a `var`, or the `state` of an [app](apps.md) inside an action. Assigning to a part of a `const` or a parameter is refused like assigning to the whole:
 
 ```text
-shop.lid:12:3: line is a const, so it never changes
+shop.lid:10:3: line is a const, so it never changes
     line.count = 2
     ^
 ```
@@ -122,7 +120,7 @@ There are two ways to change a list held by a `var`.
 Forgetting to store the result is the classic mistake when coming from a language where `add` changes the list. The checker catches it:
 
 ```text
-shop.lid:7:3: names.add("Cy") gives a new List<Text>, and nothing keeps it
+shop.lid:5:3: names.add("Cy") gives a new List<Text>, and nothing keeps it
     names.add("Cy")
     ^
 ```
@@ -133,8 +131,8 @@ Reading `names[5]` gives an `Option`, so a missing position is a `None` that you
 
 ```console
 $ lidra run shop.lid
-shop.lid:7:3: names[5] has nothing to change, because the list has 2 items
-  goal Shop: Take orders for tea.
+shop.lid:5:3: names[5] has nothing to change, because the list has 2 items
+  module Shop: Take orders for tea.
 ```
 
 Use the assignment form where the position is known to exist, such as inside a loop over the list's own positions. Where a position comes from input, use `names.replace(at: n, by: "Cy")`, which gives back the error `NoSuchItem` for you to handle.
@@ -161,7 +159,7 @@ stock["tea"] = (stock["tea"] else 0) + 1
 For the same reason, a compound operator cannot stand directly on a map key:
 
 ```text
-shop.lid:7:3: totals["tea"] may not be there to change
+shop.lid:5:3: totals["tea"] may not be there to change
     totals["tea"] += 1
     ^
   try: totals["tea"] = (totals["tea"] else 0) + 1
@@ -171,8 +169,8 @@ A missing key is only allowed as the last step of a path. Going through a key th
 
 ```console
 $ lidra run shop.lid
-shop.lid:11:3: shelves["cake"].count has nothing to change, because the map has no such key
-  goal Shop: Take orders for tea.
+shop.lid:9:3: shelves["cake"].count has nothing to change, because the map has no such key
+  module Shop: Take orders for tea.
 ```
 
 `stock.remove("tea")` gives the map without that key. Sets work the same way with `add` and `remove`. [List](../library/lists.md) and [Map and Set](../library/maps-and-sets.md) list every function.
@@ -192,7 +190,7 @@ Unlike assignment, `copy` is an expression. It works on any record, including a 
 A record with [rules](types.md#types-with-rules) must keep them through every change. Assigning to one field cannot guarantee that, so it is refused, and the message shows the form to use:
 
 ```text
-shop.lid:13:3: a Trip has rules, so a part of it cannot be changed alone
+shop.lid:11:3: a Trip has rules, so a part of it cannot be changed alone
     trip.to_day = 0
     ^
   try: trip = try trip.copy(to_day: 0)

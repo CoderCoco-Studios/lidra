@@ -15,10 +15,8 @@ Two properties make tasks safe to use without much thought:
 ## Different things at once: `together`
 
 ```lidra
-goal Stats "Sum up a table of numbers, using every processor."
+module Stats "Sum up a table of numbers, using every processor."
   rule same_answer "Working side by side gives the same answer as working in order."
-
-module Stats for Stats
 
 type Summary {
   sum: Int
@@ -56,10 +54,10 @@ The rules of the block follow from the fact that its lines run side by side.
 **Each line is a `const`, or a call that gives nothing.** Nothing else can stand there:
 
 ```text
-probe.lid:10:5: each line of a together is a const, or a call that gives nothing
+probe.lid:8:5: each line of a together is a const, or a call that gives nothing
       seen = cells.count
       ^
-  goal Probe: Sum.
+  module Probe: Sum.
 ```
 
 **A line cannot use a name that another line makes.** That would mean waiting for the other line, and then the two are not side by side:
@@ -72,28 +70,28 @@ probe.lid:10:5: each line of a together is a const, or a call that gives nothing
 ```
 
 ```text
-probe.lid:8:19: sum is made by another line of this together, so it may not be there yet. Put this line after the block
+probe.lid:6:19: sum is made by another line of this together, so it may not be there yet. Put this line after the block
       const share = sum / cells.count
                     ^
-  goal Probe: Sum.
+  module Probe: Sum.
 ```
 
 **A line cannot change a `var` from outside the block.** It sees such a `var` as it was when the block began. Lending one with `shared` is refused too:
 
 ```text
-probe.lid:11:17: seen is outside this together, and its lines cannot change it
+probe.lid:9:17: seen is outside this together, and its lines cannot change it
       bump(shared seen, by: cells.count)
                   ^
-  goal Probe: Sum.
+  module Probe: Sum.
 ```
 
 **`return`, `break` and `continue` cannot leave the block.** `fail` and `try` can, as the next sections show.
 
 ```text
-probe.lid:8:38: return cannot leave a together. A line gives its value, or an error
+probe.lid:6:38: return cannot leave a together. A line gives its value, or an error
       const top = cells.largest() else return 0
                                        ^
-  goal Probe: Sum.
+  module Probe: Sum.
 ```
 
 :::why
@@ -123,10 +121,8 @@ fn load(net: Network, id: Int) -> Page fails NetworkError
 ## The same thing to many: `map_together`
 
 ```lidra
-goal Squares "Square numbers, several at a time."
+module Squares "Square numbers, several at a time."
   rule in_order "Results come in the order of the list."
-
-module Squares for Squares
 
 error TooLarge(n: Int) "{n} is too large to square here."
 
@@ -223,11 +219,9 @@ The test needs no real waiting. A mock clock moves only when no task can go on w
 A `Queue<T>` hands items from one task to another while both run.
 
 ```lidra
-goal Pipeline "Count the words of many lines while they are still being read."
+module Pipeline "Count the words of many lines while they are still being read."
   rule all_counted "Every line that is read is counted exactly once."
   choice one_reader "One task reads and one counts, joined by a queue. A list of all lines lost: it would hold the whole input in memory."
-
-module Pipeline for Pipeline
 
 fn feed(lines: List<Text>, into: Queue<Text>) {
   for line in lines { into.put(line) }
@@ -282,9 +276,9 @@ fn main(terminal: Terminal) {
 
 ```console
 $ lidra run probe.lid
-probe.lid:7:15: every task is waiting on a queue, so none can go on
-  waiting at probe.lid:7:15: lines
-  goal Probe: Wait for ever.
+probe.lid:5:15: every task is waiting on a queue, so none can go on
+  waiting at probe.lid:5:15: lines
+  module Probe: Wait for ever.
 ```
 
 ## Data that several tasks change: `Locked`
@@ -326,28 +320,28 @@ The data can be reached only through the `Locked`, so forgetting the lock is imp
 The function given to `change` or `change_at` runs while the lock is held, so it must be short and sure. It cannot fail, take an access, or use a queue or another `Locked`. Tasks can therefore never block each other for ever:
 
 ```text
-probe.lid:15:17: change takes a function that cannot fail, but this one can fail with Odd
+probe.lid:13:17: change takes a function that cannot fail, but this one can fail with Odd
       seen.change(fn(n) { try next(n) })
                   ^
-  goal Probe: Count.
+  module Probe: Count.
 ```
 
 A `Locked` without a reason is refused, and `lidra intent` lists each one with its line and reason, so that a reviewer sees every place where tasks share changing data:
 
 ```text
-probe.lid:6:16: this Locked does not say why its data must be shared
+probe.lid:4:16: this Locked does not say why its data must be shared
     const seen = Locked(start: 0, why: "")
                  ^
-  goal Probe: Count.
+  module Probe: Count.
 ```
 
 ```console
 $ lidra intent tally.lid
-goal Tally: Count how often each word appears, with several tasks counting.
+module Tally: Count how often each word appears, with several tasks counting.
   rule nothing_missed: Every word is counted exactly once.
     kept by fn tally
-    proved by the test on line 20, in every order
-shared on line 9: Any task may meet any word, so the tasks cannot each take a part.
+    proved by the test on line 18, in every order
+shared on line 7: Any task may meet any word, so the tasks cannot each take a part.
 ```
 
 :::note
@@ -383,18 +377,18 @@ Looking and changing are two steps here, and two buyers can both look before eit
 
 ```console
 $ lidra test tickets.lid
-tickets.lid:24:3: test failed in one order of its tasks
+tickets.lid:22:3: test failed in one order of its tasks
     sold.value.count == 1
     ^
   sold.value.count gave 2
   expected 1
-  1  buy(sold, name: "Ana")  line 11  looks at sold
-  2  buy(sold, name: "Ben")  line 11  looks at sold
-  3  buy(sold, name: "Ben")  line 12  changes sold
-  4  buy(sold, name: "Ana")  line 12  changes sold
+  1  buy(sold, name: "Ana")  line 9  looks at sold
+  2  buy(sold, name: "Ben")  line 9  looks at sold
+  3  buy(sold, name: "Ben")  line 10  changes sold
+  4  buy(sold, name: "Ana")  line 10  changes sold
   repeat it: lidra test tickets.lid never_oversold --order 2
   rule never_oversold: No more tickets are sold than there are seats.
-  goal Tickets: Sell the seats of a small hall.
+  module Tickets: Sell the seats of a small hall.
 ```
 
 The fix is to look and change in one step, inside the function given to `change`:
@@ -433,10 +427,10 @@ In a web page, tasks take turns: the browser suspends a task that waits, and ano
 
 ```console
 $ lidra build pipeline.lid --wasm
-pipeline.lid:23:32: in a .wasm file for the command line, tasks run one after another, so a Queue would never be read
+pipeline.lid:21:32: in a .wasm file for the command line, tasks run one after another, so a Queue would never be read
     const waiting: Queue<Text> = Queue(limit: 2)
                                  ^
-  goal Pipeline: Count the words of many lines while they are still being read.
+  module Pipeline: Count the words of many lines while they are still being read.
 ```
 
 [WebAssembly](../platforms/webassembly.md) has the details.

@@ -75,7 +75,7 @@ message shows the form with `T: Dated`.
 
 `lidra check` warns when two records in a program share three or more fields of the same names and types:
 `Invoice and Letter both have made, changed and city. Put them in a type and include it`. A
-`choice` under the goal, named by `keeps` on one of the types, answers it where the likeness is an
+`choice` under the module line, named by `keeps` on one of the types, answers it where the likeness is an
 accident. `lidra guide Dated` lists what a part offers: its fields, its rules, and each function
 that takes `T: Dated`.
 

@@ -1,7 +1,5 @@
-goal Notes "Keep short notes in one folder, and never touch anything else."
+module Notes "Keep short notes in one folder, and never touch anything else."
   rule stays_inside "A note is never read or written outside the notes folder."
-
-module Notes for Notes
 
 error NoNote(name: Text) "There is no note called {name}."
 

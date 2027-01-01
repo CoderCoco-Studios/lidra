@@ -1,6 +1,4 @@
-goal Roots "Show a bug in a call to the library."
-
-module Roots for Roots
+module Roots "Show a bug in a call to the library."
 
 fn main(terminal: Terminal, settings: Settings) {
   const given = settings.words.count - 4.0

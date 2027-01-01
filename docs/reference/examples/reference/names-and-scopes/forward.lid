@@ -1,6 +1,4 @@
-goal Forward "Show that declarations may stand in any order."
-
-module Forward for Forward
+module Forward "Show that declarations may stand in any order."
 
 fn area() -> Int { width() * height }
 

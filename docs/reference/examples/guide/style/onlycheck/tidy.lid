@@ -1,6 +1,4 @@
-goal Tidy "Show which commands tidy a file."
-
-module Tidy for Tidy
+module Tidy "Show which commands tidy a file."
 
 export fn two() -> Int { 1 + 1 }
 test two() == 2

@@ -1,11 +1,9 @@
-goal Catch "Catch falling drops in a bucket: a small game that runs frame by frame."
+app Catch "Catch falling drops in a bucket: a small game that runs frame by frame."
   rule same_run "The same frames always give the same round."
   rule in_court "The bucket never leaves the court."
   rule best_kept "The best score changes when a round ends, and only then."
   choice round_in_view "A round lives in the view and is gone when the window closes. The app's state lost: it would be saved sixty times a second."
   choice no_dice "Where the next drop starts is worked out from the score. Real chance lost: an action cannot roll dice, and a round could not be played again the same way."
-
-app Catch for Catch
   state best: Int = 0
 
 type Round {

@@ -1,6 +1,6 @@
 $ lidra check language.lid
-language.lid:5:21: cobol is no language that Lidra calls. It calls js, python, java, rust, go, c
-  import slugify from cobol "slugify" for Language
+language.lid:3:21: cobol is no language that Lidra calls. It calls js, python, java, rust, go, c
+  import slugify from cobol "slugify"
                       ^
-  goal Language: Show an import from a language Lidra does not call.
+  module Language: Show an import from a language Lidra does not call.
 [exit 1]

@@ -9,8 +9,7 @@ use std::process::Command;
 
 /// An app whose buttons each start a job of that name. What follows is `does`, which runs
 /// the job and tells the page what to add.
-const APP: &str = "goal Try \"Try something.\"
-app Try for Try
+const APP: &str = "app Try \"Try something.\"
   state wanted: List<Text> = []
   state said: List<Text> = []
 
@@ -499,7 +498,7 @@ fn on_and_on() -> Int32 {
   }
 }
 ";
-    let code = app("clock: Clock", does).replacen("  state said: List<Text> = []\n", "  state said: List<Text> = []\n\nimport more, crash, endless from c \"box.h\" for Try\nimport picked from rust \"thing\" for Try\n\n", 1);
+    let code = app("clock: Clock", does).replacen("  state said: List<Text> = []\n", "  state said: List<Text> = []\n\nimport more, crash, endless from c \"box.h\"\nimport picked from rust \"thing\"\n\n", 1);
     folder.write("try.lid", code);
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);

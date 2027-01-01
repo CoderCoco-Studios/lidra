@@ -1,6 +1,4 @@
-goal Values "Show what each Lidra type becomes in JavaScript."
-
-module Values for Values
+module Values "Show what each Lidra type becomes in JavaScript."
 
 import describe,
   whole,
@@ -14,7 +12,7 @@ import describe,
   find,
   kinds,
   show,
-  Person from js "./values.js" for Values
+  Person from js "./values.js"
 
 fn main(terminal: Terminal) fails JSError {
   const nothing: Option<Text> = None

@@ -1,5 +1,3 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 test adds_up: 1 + 1 == 2

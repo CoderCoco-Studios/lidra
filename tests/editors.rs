@@ -23,9 +23,7 @@ const DEBUGGERS: [&str; 2] = ["gdb", "lldb"];
 /// How long anything may take. The first program of all waits for its runtime.
 const PATIENCE: Duration = Duration::from_secs(120);
 
-const SHOP: &str = r#"goal Shop "Add up orders."
-
-module Shop for Shop
+const SHOP: &str = r#"module Shop "Add up orders."
 
 import doubled from Prices
 
@@ -54,9 +52,7 @@ fn main(terminal: Terminal, settings: Settings) {
 }
 "#;
 
-const PRICES: &str = r#"goal Prices "Work out prices."
-
-module Prices for Prices
+const PRICES: &str = r#"module Prices "Work out prices."
 
 export fn doubled(price: Int) -> Int {
   const more = price * 2
@@ -65,9 +61,7 @@ export fn doubled(price: Int) -> Int {
 test doubled(2) == 4
 "#;
 
-const ASK: &str = r#"goal Ask "Greet by name."
-
-module Ask for Ask
+const ASK: &str = r#"module Ask "Greet by name."
 
 fn main(terminal: Terminal) {
   const name = terminal.ask("Name? ") else "nobody"
@@ -77,9 +71,7 @@ fn main(terminal: Terminal) {
 
 /// Records whose parts have the names that the runtime's own values have, and a function that
 /// has no value yet.
-const NAMES: &str = r#"goal Names "Keep names."
-
-module Names for Names
+const NAMES: &str = r#"module Names "Keep names."
 
 type Code { digits: Int }
 type Note { letters: Text, size: Int }
@@ -103,9 +95,7 @@ fn main(terminal: Terminal) {
 "#;
 
 /// An app that opens in a window, unless somebody asks for the terminal.
-const TWO: &str = r#"goal Two "Open in either."
-
-app Two for Two on window, terminal
+const TWO: &str = r#"app Two on window, terminal "Open in either."
   state many: Int = 0
 
 view Front(it: Two) {
@@ -468,7 +458,7 @@ fn a_program_with_a_problem_does_not_start() {
     let (_folder, code, temporary) = shop();
     let debugger = DEBUGGERS[0];
     let prices = code.join("prices.lid");
-    for (old, new, first, more) in [("== 4", "== 5", "prices.lid:9:1: test failed", "doubled(2) gave 4"), ("price * 2", "price * \"2\"", "prices.lid:", "goal Prices")] {
+    for (old, new, first, more) in [("== 4", "== 5", "prices.lid:7:1: test failed", "doubled(2) gave 4"), ("price * 2", "price * \"2\"", "prices.lid:", "module Prices")] {
         std::fs::write(&prices, PRICES.replace(old, new)).unwrap();
         let mut editor = Editor::start(&code, &temporary, debugger, &[]);
         editor.hello(true);

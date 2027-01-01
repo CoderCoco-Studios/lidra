@@ -1,6 +1,4 @@
-goal OneLine "Show a record written on one line."
-
-module OneLine for OneLine
+module OneLine "Show a record written on one line."
 
 type Point {
   x: Int

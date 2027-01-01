@@ -1,6 +1,4 @@
-goal WrongTwo "Show a mistake that the checker refuses."
-
-module WrongTwo for WrongTwo
+module WrongTwo "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const odd = Set([1, 3])

@@ -1,6 +1,4 @@
-goal Fields "Show fields that are refused."
-
-module Fields for Fields
+module Fields "Show fields that are refused."
 
 type Order {
   buyer: Text

@@ -1,8 +1,6 @@
-goal Tool "Say why a command was refused."
+module Tool "Say why a command was refused."
 
-module Tool for Tool
-
-import UsageError from java "com.github.ajalt.clikt:clikt-core-jvm" for Tool
+import UsageError from java "com.github.ajalt.clikt:clikt-core-jvm"
 
 fn main(terminal: Terminal) fails JavaError {
   const refused = try UsageError(message: "no such file", status_code: 2)

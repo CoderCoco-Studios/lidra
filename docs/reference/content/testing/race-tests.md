@@ -27,10 +27,8 @@ This program sells the one seat of a small show. `buy` looks at how many are sol
 then sells:
 
 ```lidra
-goal Tickets "Sell the seats of a show, and never one seat twice."
+module Tickets "Sell the seats of a show, and never one seat twice."
   rule never_oversold "No more tickets are sold than there are seats."
-
-module Tickets for Tickets
 
 const seats = 1
 
@@ -72,18 +70,18 @@ first, the test passes. `lidra check` finds the order in which it does not:
 
 ```console
 $ lidra check tickets.lid
-tickets.lid:26:3: test failed in one order of its tasks
+tickets.lid:24:3: test failed in one order of its tasks
     sold.value.count == 1
     ^
   sold.value.count gave 2
   expected 1
-  1  buy(sold, name: "Ana")  line 11  looks at sold
-  2  buy(sold, name: "Ben")  line 11  looks at sold
-  3  buy(sold, name: "Ben")  line 12  changes sold
-  4  buy(sold, name: "Ana")  line 12  changes sold
+  1  buy(sold, name: "Ana")  line 9  looks at sold
+  2  buy(sold, name: "Ben")  line 9  looks at sold
+  3  buy(sold, name: "Ben")  line 10  changes sold
+  4  buy(sold, name: "Ana")  line 10  changes sold
   repeat it: lidra test tickets.lid never_oversold --order 2
   rule never_oversold: No more tickets are sold than there are seats.
-  goal Tickets: Sell the seats of a show, and never one seat twice.
+  module Tickets: Sell the seats of a show, and never one seat twice.
 ```
 
 ## Reading a failing order
@@ -105,7 +103,7 @@ the failing order alone:
 
 ```console
 $ lidra test tickets.lid never_oversold --order 2
-tickets.lid:26:3: test failed in one order of its tasks
+tickets.lid:24:3: test failed in one order of its tasks
     sold.value.count == 1
     ^
   sold.value.count gave 2
@@ -134,7 +132,7 @@ fn buy(sold: Locked<List<Text>>, name: Text)
 
 ```console
 $ lidra check tickets.lid
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -167,11 +165,11 @@ The fixed program has few enough orders to try them all:
 
 ```console
 $ lidra intent tickets.lid
-goal Tickets: Sell the seats of a show, and never one seat twice.
+module Tickets: Sell the seats of a show, and never one seat twice.
   rule never_oversold: No more tickets are sold than there are seats.
     kept by fn buy
-    proved by the test on line 20, in every order
-shared on line 17: Every buyer reaches it.
+    proved by the test on line 18, in every order
+shared on line 15: Every buyer reaches it.
 ```
 
 ### Where another task can go first
@@ -195,16 +193,16 @@ test that compares such a list as it stands fails in some order, and the message
 
 ```console
 $ lidra check guests.lid
-guests.lid:15:3: test failed in one order of its tasks
+guests.lid:13:3: test failed in one order of its tasks
     came.value == ["Ana", "Ben"]
     ^
   came.value gave ["Ben", "Ana"]
   expected ["Ana", "Ben"]
-  1  came.change(fn(all) { all.add("Ben") })  line 13  changes came
-  2  came.change(fn(all) { all.add("Ana") })  line 12  changes came
+  1  came.change(fn(all) { all.add("Ben") })  line 11  changes came
+  2  came.change(fn(all) { all.add("Ana") })  line 10  changes came
   The order of the tasks decides the order of this list. Compare it sorted.
   repeat it: lidra test guests.lid 'test {' --order 2
-  goal Guests: Write down who came in, whoever came first.
+  module Guests: Write down who came in, whoever came first.
 ```
 
 If the order does not matter to the program, compare the list sorted:
@@ -233,9 +231,9 @@ things.
 
 ```console
 $ lidra test tickets.lid --race
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 $ lidra test tickets.lid --race --orders 100000
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 ```
 
 With `--race` or `--orders`, tests run even when nothing changed, since other orders may
@@ -272,11 +270,9 @@ int bump(int by) { total += by; return total; }
 ```
 
 ```lidra
-goal Visits "Count visits with a small C library."
+module Visits "Count visits with a small C library."
 
-module Visits for Visits
-
-import bump from c "counter.c" for Visits
+import bump from c "counter.c"
   together
 
 test {
@@ -297,9 +293,9 @@ An ordinary check passes, because the two calls happen not to collide:
 
 ```console
 $ lidra check visits.lid
-OK: 1 goal, 1 function, 1 test (1 run)
+OK: 1 module, 1 function, 1 test (1 run)
 counter.c runs in a helper, since its import says together, and a sealed library makes one call at a time
-native: yes. page: no, it has no Screen and 1 more. wasm: no, counter.c cannot be sealed (visits.lid:5).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, counter.c cannot be sealed (visits.lid:3).
 ```
 
 With `--race`, each test runs ten more times with its libraries watched, and the calls
@@ -307,13 +303,13 @@ that several tasks are about to make run at one moment:
 
 ```console
 $ lidra test visits.lid --race
-visits.lid:8:1: test failed: counter.c has a data race
+visits.lid:6:1: test failed: counter.c has a data race
   test {
   ^
   counter.c:2  bump reads total
   counter.c:2  bump writes total, on another thread at the same time
   try: have its import make one call at a time, without the line together
-  goal Visits: Count visits with a small C library.
+  module Visits: Count visits with a small C library.
 ```
 
 There are two fixes. Take `together` away from the import, so that Lidra makes one call at
@@ -321,7 +317,7 @@ a time, or make the library safe, here with a lock around `total`. After the sec
 
 ```console
 $ lidra test visits.lid --race
-OK: 1 goal, 1 function, 1 test (1 run)
+OK: 1 module, 1 function, 1 test (1 run)
 counter.c runs in a helper, since its import says together, and a sealed library makes one call at a time
 counter.c was watched for data races
 ```

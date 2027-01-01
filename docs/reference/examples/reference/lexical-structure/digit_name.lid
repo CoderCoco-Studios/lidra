@@ -1,5 +1,3 @@
-goal DigitName "Show a number that runs into letters."
-
-module DigitName for DigitName
+module DigitName "Show a number that runs into letters."
 
 fn size() -> Int { 12abc }

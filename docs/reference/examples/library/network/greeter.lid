@@ -1,6 +1,4 @@
-goal Greeter "Answer requests with a greeting."
-
-module Greeter for Greeter
+module Greeter "Answer requests with a greeting."
 
 fn answer(request: Request) -> Answer {
   match request.path {

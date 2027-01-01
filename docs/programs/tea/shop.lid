@@ -1,8 +1,6 @@
-goal Shop "Sell tea, and be able to prove every sale."
+app Shop "Sell tea, and be able to prove every sale."
   rule paid_once "However often Pay is pressed, the bank takes the money once."
   rule never_guesses "When the bank did not answer, the screen says so."
-
-app Shop for Shop
   state order: Status = Open
 
 import OrderId, Paid, Payment, pay from Payments

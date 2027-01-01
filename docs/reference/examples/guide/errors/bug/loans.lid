@@ -1,6 +1,4 @@
-goal Loans "Tell a library what each reader owes."
-
-module Loans for Loans
+module Loans "Tell a library what each reader owes."
 
 fn last_order(orders: List<Text>) -> Text {
   orders.last() else bug "Checkout never sends an empty list."

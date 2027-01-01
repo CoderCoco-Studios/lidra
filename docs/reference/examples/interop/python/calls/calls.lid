@@ -1,6 +1,4 @@
-goal Calls "Show how a Lidra call reaches each kind of Python input."
-
-module Calls for Calls
+module Calls "Show how a Lidra call reaches each kind of Python input."
 
 import join,
   tag,
@@ -8,7 +6,7 @@ import join,
   describe,
   kind_of,
   speed,
-  check from python "words.py" for Calls
+  check from python "words.py"
   error ValueError as BadWord
 
 error BadWord "That is no word."

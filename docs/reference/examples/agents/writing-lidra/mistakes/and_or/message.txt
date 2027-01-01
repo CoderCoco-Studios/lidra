@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:54: and and or do not mix. Put parentheses around one of them
+shop.lid:3:54: and and or do not mix. Put parentheses around one of them
   fn fits(a: Bool, b: Bool, c: Bool) -> Bool { a and b or c }
                                                        ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

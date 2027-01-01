@@ -22,9 +22,7 @@ error, never ignored.
 ## A whole program
 
 ```
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
@@ -34,12 +32,13 @@ fn main(terminal: Terminal) { terminal.print(greeting("world")) }
 
 ## Files
 
-A Lidra file is UTF-8 and ends in `.lid`. It holds one or more goals, then one
-`module` or `app` line, then everything else in any order. A function may be used
+A Lidra file is UTF-8 and ends in `.lid`. It starts with one
+`module` or `app` line, which says what the file is for, and the rules and choices
+under it. Everything else follows in any order. A function may be used
 above the place it is defined. The structure design says how several files make
 one program.
 
-Names are unaccented letters, digits and `_`. Goals, modules, apps, types, cases,
+Names are unaccented letters, digits and `_`. Modules, apps, types, cases,
 errors and views start with a capital; every other name starts with a small letter. A
 line break ends a statement, with the few exceptions the expressions design
 lists. Lidra's own words cannot be names:
@@ -53,12 +52,17 @@ recursive ends view keyed
 
 ## Intent
 
-`goal Name "why"` states a purpose. `module Name for Goal` gives everything in
-the file that purpose. A module must name a goal that exists, a goal must be used
-by a module, and a goal's text may not be empty. These are errors, because a
-broken link is the failure Lidra exists to prevent.
+`module Name "why"` names a file and states its goal, which everything in the file
+serves. `module Name in Other` says that the file serves the goal of another
+module, and `module Name in Other "why"` that its own goal is a part of the
+other's. A file with neither is an error, and so are an empty goal and an `in` that
+leads nowhere, because a broken link is the failure Lidra exists to prevent. The
+[structure design](../structure/structure-design.md) says how files join up. An
+`app` line has the same form.
 
-There are no comments. A note for the next reader belongs in a goal, where it is
+`goal "why"`, with no name, stands on one function, action, view or type.
+
+There are no comments. A note for the next reader belongs in a reason, where it is
 attached to the code and checked.
 
 ## Types
@@ -156,8 +160,10 @@ structure design lists the other kinds of test.
 
 | Decision | Chosen | Alternatives Considered | Rationale |
 |---|---|---|---|
-| Comments | None | `//` comments | Nothing checks a comment, so it drifts. The error points to `goal` instead |
-| Unused goal | Error | Warning | A goal with no code is stale intent, or code that was forgotten |
+| Comments | None | `//` comments | Nothing checks a comment, so it drifts. The error points to `goal`, `rule` and `choice` instead |
+| Where a file's goal stands | On the `module` or `app` line | A named `goal` block, and `module Name for Goal` | The name would be written twice, and one name could mean a goal and a module |
+| | | One module over a folder of files | A file would no longer state its own reason and everything it uses |
+| A module with no code, and none in it | Error | Warning | It is stale intent, or code that was forgotten |
 | Result of a function | Last expression; `return` only to leave early | `return` everywhere | One way to write each ending. The flow design has the rule |
 | Letters in names | A to Z without accents | Any alphabet | Letters from different alphabets can look the same, and some alphabets have no capitals. A text can hold anything |
 | Unused value | Error | Ignore it | It is nearly always a mistake |

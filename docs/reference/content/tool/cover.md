@@ -81,7 +81,7 @@ Lines     83%    10 of 12
 Branches  75%    6 of 8
 
 Never run:
-  bill.lid:36 fn main
+  bill.lid:34 fn main
     Nothing here gives it a reason. Test it, or remove it.
 ```
 
@@ -91,7 +91,7 @@ Never run:
 $ lidra cover bill.lid --break
 Broke 2 lines, one at a time. The tests noticed 2.
 $ lidra cover bill.lid --break --all
-bill.lid:31: the tests did not notice
+bill.lid:29: the tests did not notice
   if part < 10 { "{whole}.0{part}" } else { "{whole}.{part}" }
   if part <= 10 { "{whole}.0{part}" } else { "{whole}.{part}" }     2 tests still pass
 
@@ -109,7 +109,7 @@ Lines     83%    10 of 12
 Branches  75%    6 of 8
 
 Never run:
-  bill.lid:36 fn main
+  bill.lid:34 fn main
     Nothing here gives it a reason. Test it, or remove it.
 
 Wrote bill.cover.html
@@ -148,7 +148,7 @@ A program whose tests fail gets no report. The failures are printed as [`lidra t
 
 ```console
 $ lidra cover bill.lid
-bill.lid:21:1: test failed
+bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3).sum() == 1000
   ^
   split(cents: 1000, people: 3).sum() gave 999

@@ -1,6 +1,4 @@
-goal Controls "Show each element that is pressed or typed in."
-
-app Controls for Controls
+app Controls "Show each element that is pressed or typed in."
   state count: Int = 0
   state loud: Bool = false
   state name: Text = ""

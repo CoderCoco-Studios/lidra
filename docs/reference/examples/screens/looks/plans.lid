@@ -1,6 +1,4 @@
-goal Plans "Let someone choose one of three plans."
-
-app Plans for Plans
+app Plans "Let someone choose one of three plans."
   state chosen: Text = "Solo"
 
 action choose(name: Text) { chosen = name }

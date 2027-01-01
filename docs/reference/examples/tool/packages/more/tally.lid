@@ -1,5 +1,3 @@
-goal Tally "Count things for a report."
-
-module Tally for Tally
+module Tally "Count things for a report."
 
 fn main(terminal: Terminal) { terminal.print("0") }

@@ -1,7 +1,5 @@
-goal Baskets in Shop "Hold what a customer means to buy."
+module Baskets in Shop "Hold what a customer means to buy."
   rule small "A basket never holds more than three lines."
-
-module Baskets for Baskets
 
 export type Line {
   name: Text

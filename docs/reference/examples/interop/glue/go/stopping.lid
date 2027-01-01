@@ -1,8 +1,6 @@
-goal Letters "Make the names in a line stand out."
+module Stopping "Make the names in a line stand out."
 
-module Stopping for Letters
-
-import must_compile from go "regexp" for Letters
+import must_compile from go "regexp"
 
 error Banned(name: Text) "{name} may not be named"
 

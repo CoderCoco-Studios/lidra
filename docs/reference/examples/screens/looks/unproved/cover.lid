@@ -1,6 +1,4 @@
-goal Cover "Show a title over a picture."
-
-app Cover for Cover
+app Cover "Show a title over a picture."
   state title: Text = "Autumn"
 
 import leaf from file "leaf.png"

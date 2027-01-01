@@ -1,6 +1,4 @@
-goal Probe "Read the first line of a file."
-
-module Probe for Probe
+module Probe "Read the first line of a file."
 
 export fn first(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   const file = try files.open(name)

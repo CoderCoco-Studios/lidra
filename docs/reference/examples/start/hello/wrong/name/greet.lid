@@ -1,7 +1,5 @@
-goal Hello "Greet someone. The smallest useful program."
+module Hello "Greet someone. The smallest useful program."
   rule somebody "With no name given, it greets the world."
-
-module Hello for Hello
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"

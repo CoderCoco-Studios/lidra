@@ -1,6 +1,4 @@
-goal Shop "Sell tea and cake from the terminal."
-
-app Shop for Shop
+app Shop "Sell tea and cake from the terminal."
   state basket: List<Line> = []
 
 import Line, BasketFull, with_line, total from Baskets

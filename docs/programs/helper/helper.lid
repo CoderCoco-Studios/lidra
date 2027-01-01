@@ -1,9 +1,7 @@
-goal Helper "Ask a helper questions without leaving the terminal."
+app Helper on terminal, page "Ask a helper questions without leaving the terminal."
   rule needs_words "A question with no words is not sent."
   rule keeps_part "Stopping an answer keeps the part that has come."
   choice one_answer "A new question ends the answer before it. Several answers at once lost: they would be mixed up on the screen."
-
-app Helper for Helper on terminal, page
   state turns: List<Turn> = []
   state answering: Option<Int> = None
 

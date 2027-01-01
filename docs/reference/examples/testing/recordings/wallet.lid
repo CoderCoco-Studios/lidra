@@ -1,7 +1,5 @@
-goal Wallet "Show what is in the bank, and pay from it."
+module Wallet "Show what is in the bank, and pay from it."
   rule tells_truth "The balance shown is the one the bank gives."
-
-module Wallet for Wallet
 
 type Balance {
   owner: Text

@@ -1,7 +1,5 @@
-goal Shop "Sell things online, and be able to prove every sale."
+module Shop "Sell things online, and be able to prove every sale."
   rule told_when_unsent "A receipt that could not be sent is reported, not dropped."
-
-module Shop for Shop
 
 import Item, Line, Order, OrderId from Orders
 import Courier, DeliveryFailed, by_email from Delivery

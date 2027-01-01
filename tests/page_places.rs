@@ -5,9 +5,7 @@ mod common;
 mod driven;
 use driven::*;
 
-const TOP: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const TOP: &str = "app Try \"Try something.\"
   state open: Text = \"\"
   state said: Text = \"nothing\"
 

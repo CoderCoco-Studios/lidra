@@ -1,5 +1,3 @@
-goal Brace "Show a brace that holds no value."
-
-module Brace for Brace
+module Brace "Show a brace that holds no value."
 
 fn set() -> Text { "a } b" }

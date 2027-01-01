@@ -1,6 +1,4 @@
-goal Overflow "Show what happens when a number is too big for an Int."
-
-module Overflow for Overflow
+module Overflow "Show what happens when a number is too big for an Int."
 
 fn doubled(times: Int) -> Int {
   var n = 1

@@ -1,6 +1,4 @@
-goal Palettes "Colors that go together."
-
-module Palettes for Palettes
+module Palettes "Colors that go together."
 
 import Shade from Colors
 

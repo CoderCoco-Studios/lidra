@@ -151,7 +151,7 @@ fn folder(of: &Of, names: &str, says: &str, code: &str) -> Folder {
     folder.write(&format!("{name}/Cargo.toml"), format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n{needs}"));
     folder.write(&format!("{name}/src/lib.rs"), text);
     folder.write("project.lid", format!("project Try\n  rust \"{name}\" 0.1.0 from \"{name}\"\n"));
-    folder.write("try.lid", format!("{TOP}\nimport {names} from rust \"{name}\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from rust \"{name}\"\n{says}\n{code}"));
     folder
 }
 

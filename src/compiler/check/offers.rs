@@ -1,7 +1,7 @@
 //! The tools that a program offers to agents, and what the checker tells an agent of each.
 //! Their design is in docs/intent/agents.
 
-use crate::compiler::check::checker::{home, promise, Checker};
+use crate::compiler::check::checker::{goal_served, home, promise, Checker};
 use crate::shared::data::Data;
 use crate::compiler::ast::problem::Problem;
 use crate::compiler::ast::source::Span;
@@ -66,7 +66,7 @@ impl<'a> Checker<'a> {
         let Some((offers, shown)) = list else { return Value::wrong(span) };
         let tree = &self.world.trees[home(self.world.trees, self.file)];
         let name = tree.module.as_ref().map_or("", |module| module.name.text.as_str());
-        let about = tree.goals.first().map_or(String::new(), |goal| self.world.why(&goal.why));
+        let about = goal_served(self.world.trees, home(self.world.trees, self.file)).map_or(String::new(), |(_, why)| self.world.why(why));
         let words = [name, &about, &Data::Items(shown).write()].map(|words| text(words, span));
         let one = [state.clone()];
         let start = given[2].take().unwrap_or_else(|| match app {

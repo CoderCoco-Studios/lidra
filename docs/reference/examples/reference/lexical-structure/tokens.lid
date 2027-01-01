@@ -1,6 +1,4 @@
-goal Tokens "Show each kind of token."
-
-module Tokens for Tokens
+module Tokens "Show each kind of token."
 
 fn main(terminal: Terminal) {
   const million = 1_000_000

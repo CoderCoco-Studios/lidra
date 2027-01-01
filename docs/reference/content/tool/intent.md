@@ -13,12 +13,12 @@ $ lidra intent <file>.lid
 
 `lidra intent` answers the question that a reader has before changing a program: why is it as it is, and what would I break? It checks the program, runs the tests that a change could affect, and prints the program's intent as an outline:
 
-- each **goal**, with the goals under it;
-- under a goal, each **rule** and **choice** with its sentence;
+- each **module** and **app** with its goal, and the modules that are in it;
+- under a module, each **rule** and **choice** with its sentence;
 - under each of those, the code that says it `keeps` it, and the tests that prove it;
 - under a test, what the test leans on: mocks, swapped functions and recordings.
 
-After the goals it lists what else a reader must know before trusting the program: the app's state and actions, code marked `untested`, every `bug` and its belief, values shared between tasks, and the packages of other languages with what each may reach.
+After the modules it lists what else a reader must know before trusting the program: the app's state and actions, code marked `untested`, every `bug` and its belief, values shared between tasks, and the packages of other languages with what each may reach.
 
 Everything in the report comes from the code and from the run of the tests. Nothing is written by hand, so the report cannot go stale. Read it before a change, and again after it.
 
@@ -30,9 +30,9 @@ In most languages the reason for code lives in comments, commit messages and peo
 
 | Line | Meaning |
 | --- | --- |
-| `goal Bill: ...` | A goal and its sentence. Goals of the program's other files are indented under the goal they are for |
-| `rule adds_up: ...` | A rule of that goal, and its sentence |
-| `choice whole_files: ...` | A choice of that goal: what was decided, and what lost |
+| `module Bill: ...`, `app Counter: ...` | A module or app and its goal. A module that is in another one is indented under it. Without a goal of its own, only its name is shown |
+| `rule adds_up: ...` | A rule of that module, and its sentence |
+| `choice whole_files: ...` | A choice of that module: what was decided, and what lost |
 | `kept by fn split` | A function, action, view or type that lists the rule or choice after `keeps` |
 | `no code says it keeps this` | No `keeps` names it |
 | `proved by the test on line 22` | A test named for it. Several lines are listed together, and a test in another file is named with its file |
@@ -84,23 +84,23 @@ To fail on a rule that is not proved, use [`lidra test`](test.md).
 
 ```console
 $ lidra intent bill.lid
-goal Bill: Split a dinner bill so that nobody argues.
+module Bill: Split a dinner bill so that nobody argues.
   rule adds_up: The shares add up to the bill, to the cent.
     kept by fn split
-    proved by the tests on lines 21 and 24
+    proved by the tests on lines 19 and 22
   rule fair: No two people pay more than one cent apart.
     kept by fn split
-    proved by the test on line 22
+    proved by the test on line 20
 ```
 
 ### A rule that nothing keeps or proves
 
 ```console
 $ lidra intent old_bill.lid
-goal OldBill: Split a restaurant bill fairly.
+module OldBill: Split a restaurant bill fairly.
   rule adds_up: The shares always add up to the whole bill.
     kept by fn split
-    proved by the test on line 21
+    proved by the test on line 19
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
     no code says it keeps this
     not proved yet
@@ -110,13 +110,13 @@ goal OldBill: Split a restaurant bill fairly.
 
 ```console
 $ lidra intent word_count.lid
-goal WordCount: Show which words a set of files uses most.
+module WordCount: Show which words a set of files uses most.
   rule any_case: Capital letters make no difference: The and the are one word.
     kept by fn count
-    proved by the test on line 21
+    proved by the test on line 19
   rule first_problem: When several files cannot be read, the first one named is reported.
     kept by fn report
-    proved by the test on line 52, in every order
+    proved by the test on line 50, in every order
   choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
     kept by fn report
     not proved yet
@@ -126,21 +126,21 @@ goal WordCount: Show which words a set of files uses most.
 
 ```console
 $ lidra intent tickets.lid
-goal Tickets: Sell the seats of a show, and never one seat twice.
+module Tickets: Sell the seats of a show, and never one seat twice.
   rule never_oversold: No more tickets are sold than there are seats.
     kept by fn buy
-    proved by the test on line 20, in every order
-shared on line 17: Every buyer reaches it.
+    proved by the test on line 18, in every order
+shared on line 15: Every buyer reaches it.
 ```
 
 ### An app
 
 ```console
 $ lidra intent counter.lid
-goal Counter: Count things, one press at a time.
+app Counter: Count things, one press at a time.
   rule not_below_zero: The count never goes below zero.
     kept by action less
-    proved by the test on line 33
+    proved by the test on line 31
 app Counter
   state count: Int
   action more()
@@ -151,7 +151,7 @@ app Counter
 
 ```console
 $ lidra intent wallet.lid
-goal Wallet: Show what is in the bank, and pay from it.
+module Wallet: Show what is in the bank, and pay from it.
   rule tells_truth: The balance shown is the one the bank gives.
     kept by fn balance
     proved by the test on line 3 of wallet.tests.lid
@@ -162,7 +162,7 @@ goal Wallet: Show what is in the bank, and pay from it.
 
 ```console
 $ lidra intent blog.lid
-goal Blog: Turn the title of a post into its web address.
+module Blog: Turn the title of a post into its web address.
 packages
   js slugify 1.6.9 for Blog
   js together may reach: nothing outside themselves

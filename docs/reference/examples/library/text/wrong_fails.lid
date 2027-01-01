@@ -1,6 +1,4 @@
-goal WrongFails "Show a mistake that the checker refuses."
-
-module WrongFails for WrongFails
+module WrongFails "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const typed = "12"

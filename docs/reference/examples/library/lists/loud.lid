@@ -1,6 +1,4 @@
-goal Loud "Do the same work for every item of a list at once."
-
-module Loud for Loud
+module Loud "Do the same work for every item of a list at once."
 
 fn main(terminal: Terminal) {
   const names = ["Ann", "Bo", "Mira"]

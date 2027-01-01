@@ -1,6 +1,4 @@
-goal Ages "Read an age that somebody typed."
-
-module Ages for Ages
+module Ages "Read an age that somebody typed."
 
 error NotAnAge(typed: Text) "\"{typed}\" is not an age."
 error TooOld(age: Int) "Nobody is {age}."

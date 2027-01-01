@@ -1,7 +1,5 @@
-goal Receipt "Print a receipt that a buyer can check line by line."
+module Receipt "Print a receipt that a buyer can check line by line."
   rule shows_total "The last line is the total of the lines above it."
-
-module Receipt for Receipt
 
 type Line {
   name: Text

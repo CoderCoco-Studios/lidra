@@ -3,26 +3,27 @@
 use super::*;
 
 impl<'a> Checker<'a> {
-    // @spec LANG-003, LANG-004, LANG-010, LANG-011, LANG-012, APP-021, STR-002, STR-020, STR-021
+    // @spec LANG-003, LANG-004, LANG-011, LANG-012, APP-021, STR-002, STR-020
     pub(super) fn intent(&mut self) {
         let trees = self.world.trees;
-        let mut goals: HashMap<(usize, &str), usize> = HashMap::new();
         for (file, tree) in trees.iter().enumerate().skip(1) {
             let Some(module) = &tree.module else { continue };
-            let mut promises: HashMap<&str, &str> = HashMap::new();
-            for goal in &tree.goals {
-                self.case_of("a goal", &goal.name, true);
-                if let Some(earlier) = goals.get(&(tree.package, goal.name.text.as_str())) {
-                    let place = if *earlier == file { String::new() } else { format!(" in {}", self.world.files.0[*earlier].name) };
-                    self.report(goal.name.span, format!("there is already a goal called {}{place}", goal.name.text));
-                } else {
-                    goals.insert((tree.package, &goal.name.text), file);
-                    let above = |other: &&tree::Goal| other.above.as_ref().is_some_and(|above| above.text == goal.name.text);
-                    if goal.name.text != module.goal.text && !trees.iter().filter(|other| other.package == tree.package).flat_map(|tree| &tree.goals).any(|other| above(&other)) {
-                        self.report(goal.name.span, format!("no code uses goal {}", goal.name.text));
-                    }
-                }
-                self.is_reason(&goal.why, &format!("goal {}", goal.name.text));
+            let before = self.problems.len();
+            self.case_of(if module.app { "an app" } else { "a module" }, &module.name, true);
+            let wanted = format!("{}.lid", file_for(&module.name.text));
+            if self.world.files.0[file].name.rsplit('/').next() != Some(&wanted) {
+                self.report(module.name.span, format!("this file holds {}, so its name should be {wanted}", module.name.text));
+            }
+            if let Some(why) = &module.why {
+                self.is_reason(why, &format!("{} {}", module.word(), module.name.text));
+            }
+            self.module_above(module, tree.package);
+            let is_above = |other: &tree::File| {
+                let above = other.head().and_then(|head| head.above.as_ref());
+                other.package == tree.package && above.is_some_and(|above| above.text == module.name.text)
+            };
+            if self.problems.len() == before && tree.is_bare() && !trees.iter().skip(1).any(is_above) {
+                self.report(module.name.span, format!("{} holds no code, and no other module is in it", module.name.text));
             }
             for reasons in &tree.reasons {
                 if let Some(goal) = &reasons.goal {
@@ -30,6 +31,7 @@ impl<'a> Checker<'a> {
                 }
             }
             // @spec STR-084
+            let mut promises: HashMap<&str, &str> = HashMap::new();
             for promise in tree.promises() {
                 let name = &promise.name;
                 self.case_of(&format!("a {}", promise.kind), name, false);
@@ -39,40 +41,37 @@ impl<'a> Checker<'a> {
                 promises.entry(&name.text).or_insert(promise.kind);
                 self.is_reason(&promise.why, &format!("{} {}", promise.kind, name.text));
             }
-            self.case_of(if module.app { "an app" } else { "a module" }, &module.name, true);
-            let wanted = format!("{}.lid", file_for(&module.name.text));
-            if self.world.files.0[file].name.rsplit('/').next() != Some(&wanted) {
-                self.report(module.name.span, format!("this file holds {}, so its name should be {wanted}", module.name.text));
-            }
-            if !tree.goals.iter().any(|goal| goal.name.text == module.goal.text) {
-                let problem = Problem::new(module.goal.span, format!("there is no goal called {}", module.goal.text));
-                self.problems.push(problem.suggest(&module.goal.text, tree.goals.iter().map(|goal| goal.name.text.as_str())));
-            }
-        }
-        for tree in trees.iter().skip(1).filter(|tree| tree.module.is_some()) {
-            tree.goals.iter().for_each(|goal| self.goal_above(goal, tree.package));
         }
     }
 
-    /// Follows the goals above one, which must exist and never come back to it.
-    pub(super) fn goal_above(&mut self, goal: &tree::Goal, package: usize) {
-        let Some(above) = &goal.above else { return };
-        let goals: Vec<&tree::Goal> = self.world.trees.iter().skip(1).filter(|tree| tree.package == package).flat_map(|tree| &tree.goals).collect();
-        let mut seen = vec![goal.name.text.as_str()];
+    /// Follows the modules above one, which must exist and never come back to it.
+    fn module_above(&mut self, module: &tree::Module, package: usize) {
+        let Some(above) = &module.above else { return };
+        let modules: Vec<&tree::Module> = self
+            .world
+            .trees
+            .iter()
+            .skip(1)
+            .filter(|tree| tree.package == package)
+            .filter_map(tree::File::head)
+            .collect();
+        let mut seen = vec![module.name.text.as_str()];
         let mut next = Some(above);
         while let Some(at) = next {
-            if at.text == goal.name.text {
-                self.report(above.span, format!("goal {} would be inside itself, through {}", goal.name.text, above.text));
+            if at.text == module.name.text {
+                let through = if above.text == module.name.text { String::new() } else { format!(", through {}", above.text) };
+                self.report(above.span, format!("{} would be in itself{through}", module.name.text));
                 return;
             }
             if seen.contains(&at.text.as_str()) {
                 return;
             }
             seen.push(&at.text);
-            let found = goals.iter().find(|other| other.name.text == at.text);
+            let found = modules.iter().find(|other| other.name.text == at.text);
             if found.is_none() && std::ptr::eq(at, above) {
-                let problem = Problem::new(above.span, format!("there is no goal called {} in this folder", above.text));
-                self.problems.push(problem.suggest(&above.text, goals.iter().map(|goal| goal.name.text.as_str())));
+                let problem = Problem::new(above.span, format!("there is no module or app called {} in this folder", above.text));
+                let others = modules.iter().map(|other| other.name.text.as_str()).filter(|name| *name != module.name.text);
+                self.problems.push(problem.suggest(&above.text, others));
             }
             next = found.and_then(|found| found.above.as_ref());
         }
@@ -128,8 +127,15 @@ impl<'a> Checker<'a> {
                 continue;
             }
             if let Some((above, _)) = name.text.split_once('.') {
-                if self.world.trees.iter().skip(1).filter(|tree| tree.package == self.world.trees[self.file].package).flat_map(|tree| &tree.goals).any(|goal| goal.name.text == above) && !is_above(self.world.trees, self.file, above) {
-                    self.report(name.span, format!("{above} is not a goal above this file's own, so its rules are not kept here"));
+                let trees = self.world.trees;
+                let is_known = trees
+                    .iter()
+                    .skip(1)
+                    .filter(|tree| tree.package == trees[self.file].package)
+                    .filter_map(tree::File::head)
+                    .any(|module| module.name.text == above);
+                if is_known && !is_above(trees, self.file, above) {
+                    self.report(name.span, format!("this file is not in {above}, so its rules are not kept here"));
                     continue;
                 }
             }

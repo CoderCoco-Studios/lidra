@@ -1,6 +1,4 @@
-goal BadConsts2 "Show consts that are refused."
-
-module BadConsts2 for BadConsts2
+module BadConsts2 "Show consts that are refused."
 
 const limit: Text = 30
 

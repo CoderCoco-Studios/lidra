@@ -174,7 +174,7 @@ print(find('Pick').x - find('Card').x, find('badge').x - 4 + find('badge').w, fi
 // @spec NATIVE-049
 #[test]
 fn keys_of_one_letter_stand_in_columns() {
-    let code = include_str!("../examples/calculator_screen.lid").replace("app CalculatorScreen for CalculatorScreen\n", "app CalculatorScreen for CalculatorScreen on native window\n").replace("CalculatorScreen", "Try");
+    let code = include_str!("../examples/calculator_screen.lid").replace("app CalculatorScreen \"", "app CalculatorScreen on native window \"").replace("CalculatorScreen", "Try");
     let ran = seen(&built(&code), "
 wait(lambda: find('7'))
 print({find(name).w for name in '789456123.=0'})
@@ -182,9 +182,7 @@ print([len({find(name).x for name in names}) for names in ('7410', '852.', '963=
     assert_eq!(ran.out, "{56}\n[1, 1, 1]\n", "{}", ran.err);
 }
 
-const SLOW: &str = "goal Try \"Keep what is typed.\"
-
-app Try for Try on phone
+const SLOW: &str = "app Try on phone \"Keep what is typed.\"
   state note: Text = \"\"
   state sum: Int = 0
 
@@ -238,7 +236,7 @@ fn the_check_says_what_a_phone_lacks() {
     folder.write("try.lid", SLOW.replace("Words(\"kept {it.note}\")", "Picker(label: \"Hand over\", given: fn(files) { typed(\"{files.count}\") })"));
     let refused = folder.lidra(&["check", "try.lid"]);
     assert_eq!(refused.code, 1);
-    assert!(refused.err.contains("try.lid:15:5: Picker cannot be shown on phone, which this app says it runs on"), "{}", refused.err);
+    assert!(refused.err.contains("try.lid:13:5: Picker cannot be shown on phone, which this app says it runs on"), "{}", refused.err);
 }
 
 // @spec PAGE-004

@@ -1,5 +1,3 @@
-goal Tea "Price tea."
-
-module TeaPrices for Tea
+module TeaPrices "Price tea."
 
 export fn price() -> Decimal { 2.5 }

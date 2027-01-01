@@ -1,6 +1,4 @@
-goal Choosing "Show if, match and is as expressions."
-
-module Choosing for Choosing
+module Choosing "Show if, match and is as expressions."
 
 type Payment = Cash | Card(last4: Text)
 

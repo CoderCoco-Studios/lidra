@@ -1,8 +1,6 @@
-goal Shaky "Carry on when a library crashes."
+module Sealed "Carry on when a library crashes."
 
-module Sealed for Shaky
-
-import counted, fall from c "shaky.h" for Shaky
+import counted, fall from c "shaky.h"
 
 fn main(terminal: Terminal) fails CError {
   terminal.print("call {try counted()}")

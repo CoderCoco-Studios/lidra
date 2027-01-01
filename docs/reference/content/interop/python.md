@@ -45,12 +45,10 @@ Packages are kept in Lidra's cache folder, once for the whole machine. See [The 
 ## Importing and calling
 
 ```lidra
-goal Sizes "Show the size of a file the way people say it."
+module Sizes "Show the size of a file the way people say it."
   rule rounded "A million bytes are shown as 1.0 MB."
 
-module Sizes for Sizes
-
-import naturalsize, intcomma from python "humanize" for Sizes
+import naturalsize, intcomma from python "humanize"
   access none
 
 fn size(bytes: Int) -> Text fails PythonError { try naturalsize(bytes) }
@@ -67,9 +65,9 @@ test rounded: size(1000000) == "1.0 MB"
 ```console
 $ lidra check sizes.lid
 Wrote typings/humanize.python.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Python 3.13, for humanize
-native: yes. page: no, it has no Screen and 1 more. wasm: no, humanize needs Python (sizes.lid:6).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, humanize needs Python (sizes.lid:4).
 $ lidra run sizes.lid
 1.0 MB
 976.6 KiB
@@ -98,8 +96,8 @@ fn intcomma(value: Int) -> Text
 `import x from python "humanize"` looks for `x` in the package's top module first. When the name is found in several inner modules instead, the checker names them:
 
 ```text
-greet.lid:5:8: several modules of greetings have hello: greetings.loud, greetings.words
-  import hello from python "greetings" for Greet
+greet.lid:3:8: several modules of greetings have hello: greetings.loud, greetings.words
+  import hello from python "greetings"
          ^
   try: from python "greetings" module "greetings.loud"
 ```
@@ -107,7 +105,7 @@ greet.lid:5:8: several modules of greetings have hello: greetings.loud, greeting
 The `module` clause names the one you mean:
 
 ```lidra
-import hello from python "greetings" module "greetings.loud" for Greet
+import hello from python "greetings" module "greetings.loud"
 ```
 
 Each module of a package has a typings file of its own, here `typings/greetings-greetings.loud.python.types.lid`, with the first line `typings for python "greetings" module "greetings.loud"`. `lidra guide python greetings/greetings.loud` lists one module.
@@ -122,7 +120,7 @@ project Notes
 ```
 
 ```lidra
-import shorten from python "textwrap" for Notes
+import shorten from python "textwrap"
   access none
 
 fn preview(note: Text) -> Text fails PythonError {
@@ -162,7 +160,7 @@ def read_stock(path: str) -> str:
 ```
 
 ```lidra
-import reserve, read_stock from python "stock.py" for Stock
+import reserve, read_stock from python "stock.py"
 
 fn main(terminal: Terminal) fails PythonError {
   terminal.print(try reserve("kettles"))
@@ -319,7 +317,7 @@ def count_slowly(item: str) -> str:
 ```
 
 ```lidra
-import count_slowly from python "stock.py" for Counting
+import count_slowly from python "stock.py"
   together
 
 fn main(terminal: Terminal, clock: Clock) fails PythonError {
@@ -353,7 +351,7 @@ Added numpy 2.6.0.
 ```
 
 ```lidra
-import sum, cumsum from python "numpy" for Readings
+import sum, cumsum from python "numpy"
   access none
 
 fn readings(count: Int) -> List<Float> {
@@ -413,7 +411,7 @@ stock may not reach files here. Its import needs: access Files
 ```
 
 ```lidra
-import read_stock from python "stock.py" for Stock
+import read_stock from python "stock.py"
   access Files
 ```
 
@@ -452,7 +450,7 @@ stock.py | SoldOut | only 3 kettles left
 An `error` line under the import gives one class of exception a name of your own. It takes the subclasses too (`PY-009`), so `error ValueError as BadWord` also catches `SoldOut` above:
 
 ```lidra
-import check from python "words.py" for Calls
+import check from python "words.py"
   error ValueError as BadWord
 
 error BadWord "That is no word."

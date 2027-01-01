@@ -38,11 +38,9 @@ A Lidra package may use libraries of other languages. Those are not Lidra code, 
 **Your import has to say it again.** The package `ann/photos` uses `node:path`, which runs in Node and is allowed files:
 
 ```lidra
-goal Photos "Handle photos."
+module Photos "Handle photos."
 
-module Photos for Photos
-
-import basename from js "node:path" for Photos
+import basename from js "node:path"
   access Files
 
 export fn name(path: Text) -> Text fails JSError { try basename(path) }
@@ -52,18 +50,16 @@ A program that imports the package without a word about it is refused:
 
 ```console
 $ lidra check album.lid
-album.lid:5:1: ann/photos brings node:path, which runs in Node, so this import has to allow it
+album.lid:3:1: ann/photos brings node:path, which runs in Node, so this import has to allow it
   try: access none
 ```
 
 The line that the check asks for depends on what the library may reach. One that is allowed nothing asks for `access none`. One that is allowed files asks for `access Files`, and a line that says less than the package's own is refused as well, with `which may reach Files` and `try: access Files`. With the line in place the program checks and runs:
 
 ```lidra
-goal Album "Keep photos in order."
+module Album "Keep photos in order."
 
-module Album for Album
-
-import name from lidra "ann/photos" for Album
+import name from lidra "ann/photos"
   access Files
 
 fn main(terminal: Terminal) fails JSError {
@@ -92,7 +88,7 @@ So nothing that could reach outside enters your program on the strength of someb
 
 ```console
 $ lidra intent album.lid
-goal Album: Keep photos in order.
+module Album: Keep photos in order.
 packages
   lidra ann/photos 1.0.0 for Album
     brings js node:path, which may reach Files
@@ -103,7 +99,7 @@ packages
 
 ```console
 $ lidra check door.lid
-door.lid:6:1: codercoco-studios/camera brings CameraView, which may use the camera, so this import has to allow it
+door.lid:4:1: codercoco-studios/camera brings CameraView, which may use the camera, so this import has to allow it
   try: device "camera" "It shows what the camera sees, and takes a picture at a press."
 ```
 
@@ -111,7 +107,7 @@ door.lid:6:1: codercoco-studios/camera brings CameraView, which may use the came
 import CameraView,
   Which,
   Seen,
-  takes from lidra "codercoco-studios/camera" for Door
+  takes from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 ```
 
@@ -186,7 +182,7 @@ The reason is required, and `lidra intent` lists every package that has the line
 
 ```console
 $ lidra intent sign.lid
-goal Sign: Write the sign over the door.
+module Sign: Write the sign over the door.
 packages
   js shout 1.0.0 for Sign
     scripts: It writes a file that it reads later.

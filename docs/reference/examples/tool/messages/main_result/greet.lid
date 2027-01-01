@@ -1,6 +1,4 @@
-goal Greet "Greet whoever is named on the command line."
-
-module Greet for Greet
+module Greet "Greet whoever is named on the command line."
 
 fn main(terminal: Terminal) -> Int {
   terminal.print("Hello")

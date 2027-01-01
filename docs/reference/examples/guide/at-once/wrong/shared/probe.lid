@@ -1,6 +1,4 @@
-goal Probe "Count."
-
-module Probe for Probe
+module Probe "Count."
 
 export fn count(lines: List<Text>) -> Int {
   const seen = Shared(start: 0, why: "Every task counts here.")

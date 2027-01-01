@@ -174,11 +174,11 @@ $ lidra record wallet.lid bank
 wallet.tests.lid:3:1: this test stopped before it finished
   test tells_truth {
   ^
-  core.lid:539:43: BANK_KEY is not set, and this recording needs it. Set it only where lidra record runs.
+  core.lid:537:43: BANK_KEY is not set, and this recording needs it. Set it only where lidra record runs.
   bank was asked:
     GET /balance  failed
   rule tells_truth: The balance shown is the one the bank gives.
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 When the service does not answer, the recording is left as it was:
@@ -188,11 +188,11 @@ $ BANK_KEY=s3cr3t lidra record wallet.lid bank
 wallet.tests.lid:3:1: this test stopped before it finished
   test tells_truth {
   ^
-  core.lid:547:26: http://127.0.0.1:8765/balance?of=ann could not be used: nothing answers there. The recording is as it was.
+  core.lid:545:26: http://127.0.0.1:8765/balance?of=ann could not be used: nothing answers there. The recording is as it was.
   bank was asked:
     GET /balance  failed
   rule tells_truth: The balance shown is the one the bank gives.
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 A name that no test uses:

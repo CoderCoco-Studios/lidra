@@ -16,10 +16,8 @@ which a running test counts as stuck.
 ## A first speed
 
 ```lidra
-goal Totals "Add up a year of orders."
+module Totals "Add up a year of orders."
   rule adds_all "Every order is counted once."
-
-module Totals for Totals
 
 type Order {
   day: Int
@@ -94,10 +92,10 @@ speed "a year of orders, added up" { total(year()) }
 
 ```console
 $ lidra check sums.lid
-sums.lid:13:7: what is timed is said in plain words, without { }
+sums.lid:11:7: what is timed is said in plain words, without { }
   speed "adding up to {most}" { sum_to(most) }
         ^
-  goal Sums: Add numbers.
+  module Sums: Add numbers.
 ```
 
 Everything in the block is timed. The two speeds above time the making of the year as well
@@ -171,11 +169,11 @@ status 1:
 
 ```console
 $ lidra speed sums.lid
-sums.lid:13:1: this cannot be timed
+sums.lid:11:1: this cannot be timed
   speed "dividing by nothing" { sum_to(most).quotient(sum_to(0)) }
   ^
    gave back DivideByZero: Can't divide by 0.
-  goal Sums: Add numbers.
+  module Sums: Add numbers.
 ```
 
 :::why
@@ -192,9 +190,7 @@ Time has one hard edge in testing. A test that is still running after ten second
 time fails as stuck:
 
 ```lidra
-goal Wait "Count up to a number, however long it takes."
-
-module Wait for Wait
+module Wait "Count up to a number, however long it takes."
 
 fn count_to(most: Int) -> Int {
   var n = 0
@@ -208,11 +204,11 @@ fn main(terminal: Terminal) { terminal.print("{count_to(10)}") }
 
 ```console
 $ lidra check wait.lid
-wait.lid:10:1: this test is stuck: it was still running after 10 seconds
+wait.lid:8:1: this test is stuck: it was still running after 10 seconds
   test count_to(60000000000) == 60000000000
   ^
   if it only needs longer: lidra test wait.lid --limit 60.seconds
-  goal Wait: Count up to a number, however long it takes.
+  module Wait: Count up to a number, however long it takes.
 ```
 
 `--limit` gives tests another limit. It takes a number of seconds, written as `60` or as
@@ -220,11 +216,11 @@ wait.lid:10:1: this test is stuck: it was still running after 10 seconds
 
 ```console
 $ lidra test wait.lid --limit 2.seconds
-wait.lid:10:1: this test is stuck: it was still running after 2 seconds
+wait.lid:8:1: this test is stuck: it was still running after 2 seconds
   test count_to(60000000000) == 60000000000
   ^
   if it only needs longer: lidra test wait.lid --limit 12.seconds
-  goal Wait: Count up to a number, however long it takes.
+  module Wait: Count up to a number, however long it takes.
 ```
 
 The limit is on real time. Waiting on a [mock clock](stand-ins.md#clock) takes none: a test

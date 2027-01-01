@@ -16,7 +16,7 @@ Each program tries a part of the language on real work. Those in
 |---|---|
 | [word_count.lid](../../examples/word_count.lid) | A command-line tool over files: command-line words, maps, loops, many files at once, errors from `main` |
 | [todo.lid](../../examples/todo.lid) | An app that saves: `start` and `save`, one action without the loop, cases, list positions, mock access |
-| [shop/](shop/) | Several files: imports and exports, goals under goals, a record with a rule, a record of functions, a JavaScript library |
+| [shop/](shop/) | Several files: imports and exports, modules in a larger one, a record with a rule, a record of functions, a JavaScript library |
 | [tea/](tea/) | A payment that is taken once, whatever the bank does: a long test in steps, a mock service that remembers, every kind of trouble |
 | [links.lid](../../examples/links.lid) | Work at once: a queue with many tasks putting and one taking, a time limit, a block of two tasks |
 | [sums.lid](../../examples/sums.lid) | A type that contains itself: reading a sum into a tree and working it out, list patterns, `is`, functions that call each other |

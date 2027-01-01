@@ -1,8 +1,6 @@
-goal Visits "Count visits with a small C library."
+module Visits "Count visits with a small C library."
 
-module Visits for Visits
-
-import bump from c "counter.c" for Visits
+import bump from c "counter.c"
   together
 
 test {

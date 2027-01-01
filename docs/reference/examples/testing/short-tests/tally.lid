@@ -1,8 +1,6 @@
-goal Tally "Count things in the terminal, one line at a time."
+app Tally "Count things in the terminal, one line at a time."
   rule never_negative "The count never goes below zero."
   rule says_so "A line that is not understood gets a message, and the count stays."
-
-app Tally for Tally
   state count: Int = 0
 
 error NotUnderstood "Type: more, less or reset."

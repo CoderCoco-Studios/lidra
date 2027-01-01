@@ -1,6 +1,6 @@
 $ lidra check import_late.lid
-import_late.lid:7:1: imports come straight after the module or app line
+import_late.lid:5:1: imports come straight after the module or app line
   import total from Orders
   ^
-  goal ImportLate: Show an import in the wrong place.
+  module ImportLate: Show an import in the wrong place.
 [exit 1]

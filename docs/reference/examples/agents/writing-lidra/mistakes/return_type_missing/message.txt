@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:12: one gives an Int, but does not say so
+shop.lid:3:12: one gives an Int, but does not say so
   fn one() { 1 }
              ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

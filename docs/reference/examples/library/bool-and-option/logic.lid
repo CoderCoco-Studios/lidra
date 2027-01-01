@@ -1,6 +1,4 @@
-goal Logic "Show that and and or stop as soon as the answer is known."
-
-module Logic for Logic
+module Logic "Show that and and or stop as soon as the answer is known."
 
 fn main(terminal: Terminal) {
   const stock: List<Int> = []

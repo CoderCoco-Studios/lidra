@@ -1,6 +1,4 @@
-goal Prices "Know what each tea costs."
-
-module Prices for Prices
+module Prices "Know what each tea costs."
 
 export fn price(tea: Text) -> Decimal {
   match tea {

@@ -1,6 +1,4 @@
-goal Halves "Show a bug in one task of a block."
-
-module Halves for Halves
+module Halves "Show a bug in one task of a block."
 
 fn left(terminal: Terminal, pieces: Int, eaten: Int) -> Int {
   terminal.print("eating {eaten} of {pieces}")

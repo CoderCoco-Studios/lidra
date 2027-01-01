@@ -1,6 +1,4 @@
-goal Fails "Show fails lists that do not match the code."
-
-module Fails for Fails
+module Fails "Show fails lists that do not match the code."
 
 error TooFar "That is too far."
 

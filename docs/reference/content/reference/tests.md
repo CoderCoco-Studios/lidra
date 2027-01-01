@@ -26,7 +26,7 @@ a short test stands straight under the function it is about. A test is never exp
 has no name of its own.
 
 `ReasonName` is defined in [Intent declarations](../reference/intent.md): the name of a
-rule or a choice, with the name of its goal and a dot before it when the goal stands above
+rule or a choice, with the name of its module and a dot before it when the module stands above
 the file's own. A test that starts with such a name proves that rule or choice.
 
 - The name is a rule or choice that the file can see (`APP-022`).
@@ -50,7 +50,7 @@ a comparison with `==` that fails, the message shows what the left side gave and
 expected.
 
 ```text
-x.lid:9:1: test failed
+x.lid:7:1: test failed
   test label(1) == "items"
   ^
   label(1) gave "item"
@@ -58,7 +58,7 @@ x.lid:9:1: test failed
 ```
 
 ```text
-x.lid:5:6: a test needs something that holds or not, but this gives an Int
+x.lid:3:6: a test needs something that holds or not, but this gives an Int
   test 1 + 1
        ^
 ```
@@ -76,7 +76,7 @@ the error's values are equal to them as well.
 - `fails` stands on the line of the expression, and only in a test of one line.
 
 ```text
-x.lid:7:20: half(4) cannot fail with NotANumber
+x.lid:5:20: half(4) cannot fail with NotANumber
   test half(4) fails NotANumber
                      ^
 ```
@@ -166,7 +166,7 @@ tried. Each name is given a type, a source after `in`, or both.
 - When a set of values fails, the message shows the values.
 
 ```text
-x.lid:5:23: test failed
+x.lid:3:23: test failed
   test for any n: Int { n < 1000 }
                         ^
   with n = 1000
@@ -193,7 +193,7 @@ expression of type `Bool` is a check, wherever it stands in the block, including
 - In a tests file, it may also hold `step` and `swap` statements.
 
 ```text
-x.lid:5:1: nothing in this test holds or not, so it proves nothing
+x.lid:3:1: nothing in this test holds or not, so it proves nothing
   test { const sum = 1 + 1 }
   ^
 ```
@@ -222,11 +222,9 @@ braces.
 ## Example
 
 ```lidra
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
-
-module Bill for Bill
 
 error NoPeople "Nobody is at the table."
 
@@ -260,9 +258,9 @@ speed "a long table" { split(cents: 1_000_000, people: 500) }
 
 ```console
 $ lidra test bill.lid
-OK: 1 goal, 1 function, 6 tests (5 run, 1 skipped)
+OK: 1 module, 1 function, 6 tests (5 run, 1 skipped)
 Skipped:
-  bill.lid:32  The service it needs is down this week.
+  bill.lid:30  The service it needs is down this week.
 $ lidra speed bill.lid
 a long table  471 ns ± 4 ns
 ```
@@ -270,10 +268,8 @@ a long table  471 ns ± 4 ns
 The app below shows the three claims that run an app.
 
 ```lidra
-goal Notes "Keep short notes for a person or an agent."
+app Notes "Keep short notes for a person or an agent."
   rule not_empty "An empty note is never kept."
-
-app Notes for Notes
   state notes: List<Text> = []
 
 error Empty "A note needs some words."
@@ -326,7 +322,7 @@ Static rules:
 
 - The file starts with `tests for` and the name of the module or app beside it
   (`TEST-002`).
-- It has no goals, no `module` or `app` line, and no reasons of its own: no `goal`, `rule`
+- It has no `module` or `app` line, and no reasons of its own: no `goal`, `rule`
   or `choice` on its declarations. Reasons belong in the program's file.
 - It may use every name of its program's file, exported or not, without importing it
   (`TEST-003`).
@@ -342,7 +338,7 @@ The forms in the rest of this section stand only in a tests file. In a program's
 each is refused (`TEST-004`):
 
 ```text
-x.lid:8:3: a swap stands only in a tests file, which is shop.tests.lid for shop.lid
+x.lid:6:3: a swap stands only in a tests file, which is shop.tests.lid for shop.lid
     swap price with fn() { 5 } "The price changes."
     ^
 ```
@@ -484,7 +480,7 @@ test {
 
 ```console
 $ lidra test kettle.lid
-OK: 1 goal, 5 functions, 3 tests (3 run)
+OK: 1 module, 5 functions, 3 tests (3 run)
 ```
 
 Another tests file imports the exported mock and test function:

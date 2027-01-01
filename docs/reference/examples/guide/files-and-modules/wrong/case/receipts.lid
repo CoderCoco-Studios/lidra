@@ -1,7 +1,5 @@
-goal Receipts in Shop "Every customer can prove what they paid."
+module Receipts in Shop "Every customer can prove what they paid."
   rule adds_up "A receipt always shows the total that was charged."
-
-module Receipts for Receipts
 
 import Order, total as order_total from Orders
 

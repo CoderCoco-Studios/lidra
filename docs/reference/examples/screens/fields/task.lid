@@ -1,8 +1,6 @@
-goal Task "Edit one task: how often it repeats, when it is due, and who is told."
+app Task on page, window, terminal "Edit one task: how often it repeats, when it is due, and who is told."
   rule not_past "A task is never due before the first of 2027."
   rule one_place "The app shows the task or the account, never both."
-
-app Task for Task on page, window, terminal
   state place: Place = Details
   state repeat: Text = "Never"
   state due: Option<Date> = None

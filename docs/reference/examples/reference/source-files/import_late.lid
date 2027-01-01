@@ -1,6 +1,4 @@
-goal ImportLate "Show an import in the wrong place."
-
-module ImportLate for ImportLate
+module ImportLate "Show an import in the wrong place."
 
 fn one() -> Int { 1 }
 

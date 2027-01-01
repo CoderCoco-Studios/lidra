@@ -1,12 +1,10 @@
-goal Todo "A to-do list on a screen that is still there tomorrow."
+app Todo on page, terminal "A to-do list on a screen that is still there tomorrow."
   rule needs_words "A task with no words is not added."
   rule nothing_lost "A finished task stays on the list until it is cleared."
   rule draft_kept "Words that could not be added are still in their box."
   rule shown_is_saved "A change that could not be saved is not made."
   choice own_number "Each task keeps the number it was given. Its place in the list lost: a row would take over what belonged to the row removed above it."
   choice draft_in_view "A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved."
-
-app Todo for Todo on page, terminal
   state tasks: List<Task> = []
   state made: Int = 0
 

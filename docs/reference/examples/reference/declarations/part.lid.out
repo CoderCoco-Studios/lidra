@@ -1,7 +1,7 @@
 $ lidra check part.lid
-part.lid:13:3: a Trip has rules, so a part of it cannot be changed alone
+part.lid:11:3: a Trip has rules, so a part of it cannot be changed alone
     moved.to_day += 1
     ^
   try: moved = try moved.copy(to_day: 1)
-  goal Part: Show a change to a part of a record that has rules.
+  module Part: Show a change to a part of a record that has rules.
 [exit 1]

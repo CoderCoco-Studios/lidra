@@ -1,6 +1,4 @@
-goal Prices "Show a price list in columns that line up."
-
-app Prices for Prices
+app Prices "Show a price list in columns that line up."
   state items: List<Item> = [
     Item(name: "Tea", about: "Green, loose", price: "4.50"),
     Item(name: "Coffee", about: "Beans, dark roast", price: "7.20"),

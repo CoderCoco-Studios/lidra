@@ -1,9 +1,7 @@
-goal Readings "Add up a long list of readings quickly."
+module Readings "Add up a long list of readings quickly."
   rule total "A million readings of 0.5 add up to 500000."
 
-module Readings for Readings
-
-import sum, cumsum from python "numpy" for Readings
+import sum, cumsum from python "numpy"
   access none
 
 fn readings(count: Int) -> List<Float> {

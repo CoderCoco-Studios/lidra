@@ -1,6 +1,4 @@
-goal Orders "Keep what a customer ordered."
-
-module Orders for Orders
+module Orders "Keep what a customer ordered."
 
 export type Payment = Cash | Card(last4: Text)
 

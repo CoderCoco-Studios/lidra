@@ -1,8 +1,6 @@
-goal Slug "Turn a title into a short name that is safe in a web address."
+module Slug "Turn a title into a short name that is safe in a web address."
   rule safe "A slug holds only small letters, digits and dashes."
   rule short "A slug is never longer than its title."
-
-module Slug for Slug
 
 type Title: Text "The name of a page."
   rule has_words "A title is not empty." { not value.trimmed().is_empty() }

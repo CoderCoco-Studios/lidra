@@ -121,11 +121,11 @@ A shape is the line for one function of the library. The checker checks each cal
 
 ```console
 $ lidra check cart.lid
-cart.lid:11:42: release is "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release", not "tiny"
+cart.lid:9:42: release is "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release", not "tiny"
     const after = try version.inc(release: "tiny")
                                            ^
   its shape: fn SemVer.inc( release: "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release" ) -> SemVer
-  goal Cart: Say which version of a package comes next.
+  module Cart: Say which version of a package comes next.
 ```
 
 Every shape can fail with its language's error, such as `JSError`, and with each error that the import names with `error ... as`. A shape never says `fails` for these: the checker adds them.
@@ -179,14 +179,14 @@ Java, Python and TypeScript let one name have several forms. The tool writes the
 
 ```console
 $ lidra check numbers.lid
-numbers.lid:10:31: to_words needs a Float for number, but got an Int
+numbers.lid:8:31: to_words needs a Float for number, but got an Int
     const answer = try to_words(number)
                                 ^
   try: Float(number)
   its shape: fn to_words(number: Float) -> Text
   another form: fn to_words_with_value_1 "toWords"(value_1: Any) -> Any guess
   try: write that line in typings/number-to-chinese-words.js.types.lid, import to_words_with_value_1 too, and call it here
-  goal Numbers: Write a number in Chinese words.
+  module Numbers: Write a number in Chinese words.
 ```
 
 The program then imports both names and calls each where it fits.
@@ -237,7 +237,7 @@ import Note from Notes
 fn all() -> List<Note>
 ```
 
-The program imports the other names of a typings file with its library import: `import Shelf, find from js "./shelf.js" for Shelves` brings the held type `Shelf`, with the functions declared for it, and the function `find`.
+The program imports the other names of a typings file with its library import: `import Shelf, find from js "./shelf.js"` brings the held type `Shelf`, with the functions declared for it, and the function `find`.
 
 ## Marks
 
@@ -308,7 +308,7 @@ A `guess` is used like any other line, with two differences:
     fn tag(word: Text) -> Text
     ^
   Wrote typings/tag.js.js.types.lid
-  OK: 1 goal, 1 function, 0 tests
+  OK: 1 module, 1 function, 0 tests
   ```
 
 - **The tool may replace a guess** when a better source appears or the library's version changes (`TYPING-006`).
@@ -317,12 +317,12 @@ A guessed or `ai` result is checked when it comes back, like every result. When 
 
 ```console
 $ lidra test numbers.lid
-numbers.lid:22:1: test failed
+numbers.lid:20:1: test failed
   test third: written(3) == "三"
   ^
   written(3) gave back JSError: to_words: "三" is not a list. The typings line came from an AI.
   rule third: 3 is written 三.
-  goal Numbers: Write a number in Chinese words.
+  module Numbers: Write a number in Chinese words.
 ```
 
 ## What the tool writes, and what it leaves
@@ -379,7 +379,7 @@ Each line made this way is marked `guess`. In a trial on 19 packages that also h
 The npm package `number-to-chinese-words` has no types and no `@types` package. A program imports two of its functions:
 
 ```lidra
-import to_words, to_ordinal from js "number-to-chinese-words" for Numbers
+import to_words, to_ordinal from js "number-to-chinese-words"
 ```
 
 `lidra check` writes what it can find:
@@ -415,21 +415,21 @@ Here the function's result type, `Text`, tells `Any.read` what to read. Nothing 
 
 ```console
 $ lidra check numbers.lid
-numbers.lid:16:18: print needs a Text, but got an Any
+numbers.lid:14:18: print needs a Text, but got an Any
     terminal.print(answer)
                    ^
   try: try Any.read(answer)
-  goal Numbers: Write a number in Chinese words.
+  module Numbers: Write a number in Chinese words.
 ```
 
 `Any` is written only in typings files. No function, field or state of the program can have that type (`TYPING-020`):
 
 ```console
 $ lidra check numbers.lid
-numbers.lid:12:28: Any stands only in typings files. Read the value with Any.read, and use the type that it has
+numbers.lid:10:28: Any stands only in typings files. Read the value with Any.read, and use the type that it has
   fn written(number: Int) -> Any fails JSError { try to_words(number) }
                              ^
-  goal Numbers: Write a number in Chinese words.
+  module Numbers: Write a number in Chinese words.
 ```
 
 The standard library declares `Any`, `Any.read` and `WrongKind`. See [Clock, random, environment and the rest](../library/system.md).

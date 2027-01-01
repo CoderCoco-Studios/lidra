@@ -232,11 +232,11 @@ test doing [] shows ["Milk"]
 
 ```console
 $ lidra test wrong.lid
-wrong.lid:12:1: this test stopped before it finished
+wrong.lid:10:1: this test stopped before it finished
   test doing [] shows ["Milk"]
   ^
   a look with Placed works only on what stands directly in a Stack, and this stands somewhere else: Milk
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 ### At the window's edge: Pinned

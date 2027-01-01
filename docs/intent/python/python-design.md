@@ -14,7 +14,7 @@ Any package on PyPI works as published, native parts included, through the Pytho
 ## An example
 
 ```
-import open from python "Pillow" module "PIL.Image" for Photos
+import open from python "Pillow" module "PIL.Image"
   access Files
 
 fn shrink(path: Text) fails PythonError {

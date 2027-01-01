@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 const vat = 0.2
 const prices = ["green": 2.50, "black": 2.00]

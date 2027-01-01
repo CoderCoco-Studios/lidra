@@ -1,6 +1,4 @@
-goal Form "Show a misspelled form."
-
-module Form for Form
+module Form "Show a misspelled form."
 
 fn main(terminal: Terminal, settings: Settings) fails NotADate {
   const due = Date(year: 2027, month: 1, day: 5)

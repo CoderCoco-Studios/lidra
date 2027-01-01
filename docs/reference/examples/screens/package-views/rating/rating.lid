@@ -1,9 +1,7 @@
-goal Rating "Rate a film."
-
-app Rating for Rating
+app Rating "Rate a film."
   state count: Int = 0
 
-import StarsView, rates from lidra "example/stars" for Rating
+import StarsView, rates from lidra "example/stars"
 
 action rate(stars: Int) { count = stars }
 

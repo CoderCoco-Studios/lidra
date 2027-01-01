@@ -1,6 +1,4 @@
-goal Mains "Show a main that is refused."
-
-module Mains for Mains
+module Mains "Show a main that is refused."
 
 fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
   terminal.print("{count}")

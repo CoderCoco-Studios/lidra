@@ -1,6 +1,4 @@
-goal Percents "Keep a share between nothing and all."
-
-module Percents for Percents
+module Percents "Keep a share between nothing and all."
 
 type Percent: Int "A share of a whole."
   rule in_range "A percent is from 0 to 100." { value >= 0 and value <= 100 }

@@ -1,6 +1,4 @@
-goal Tally "Show the statements of a block."
-
-module Tally for Tally
+module Tally "Show the statements of a block."
 
 type Basket {
   owner: Text

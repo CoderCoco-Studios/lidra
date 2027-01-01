@@ -1,6 +1,4 @@
-goal Tally "Count visitors by name."
-
-app Tally for Tally
+app Tally "Count visitors by name."
   state count: Int = 0
   state names: List<Text> = []
 

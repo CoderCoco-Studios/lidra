@@ -8,9 +8,7 @@ Lidra has two ways to choose. `if` picks by a condition that is true or false. `
 ## if
 
 ```lidra
-goal Till "Take payment for tea."
-
-module Till for Till
+module Till "Take payment for tea."
 
 fn size(cups: Int) -> Text {
   if cups <= 0 {
@@ -42,7 +40,7 @@ none
 The condition has no parentheses and must be a `Bool`. The braces are always written, and the `{` stands at the end of the line of its `if` or `else`:
 
 ```text
-till.lid:7:13: { goes at the end of this line
+till.lid:5:13: { goes at the end of this line
     if cups > 3
               ^
 ```
@@ -60,7 +58,7 @@ const size = if n > 9 { "big" } else { "small" }
 Both branches must give the same type:
 
 ```text
-till.lid:7:16: this if gives a Text, but its else gives an Int
+till.lid:5:16: this if gives a Text, but its else gives an Int
     const word = if cups > 3 { "tray" } else { 0 }
                  ^
 ```
@@ -68,7 +66,7 @@ till.lid:7:16: this if gives a Text, but its else gives an Int
 An `if` without an `else` gives nothing, because there would be no value when the condition is false. It can only stand as a statement:
 
 ```text
-till.lid:7:16: if cups > 3 { "tray" } gives nothing, so there is nothing to name
+till.lid:5:16: if cups > 3 { "tray" } gives nothing, so there is nothing to name
     const word = if cups > 3 { "tray" }
                  ^
 ```
@@ -130,7 +128,7 @@ After `=>` stands one expression or statement, or a block in braces for more. A 
 A `match` must have a branch for every value its subject can have. Leave a case out, and the checker names it:
 
 ```text
-till.lid:8:3: this match has no branch for Voucher
+till.lid:6:3: this match has no branch for Voucher
     match payment {
     ^
 ```
@@ -140,7 +138,7 @@ This is the main reason to model alternatives as [cases](types.md#types-with-cas
 A branch with a condition does not count toward coverage, because the condition may not hold:
 
 ```text
-till.lid:8:3: this match has no branch for Card
+till.lid:6:3: this match has no branch for Card
     match payment {
     ^
 ```
@@ -148,13 +146,13 @@ till.lid:8:3: this match has no branch for Card
 The same check works on shapes that have no finite list of cases. A `match` on a number or a text needs a branch that fits anything, and a `match` on a list needs both the empty list and a branch for longer ones:
 
 ```text
-till.lid:6:3: this match has no _ branch for every other number
+till.lid:4:3: this match has no _ branch for every other number
     match score {
     ^
 ```
 
 ```text
-till.lid:6:3: this match has no branch for longer lists, such as [first, ..rest]
+till.lid:4:3: this match has no branch for longer lists, such as [first, ..rest]
     match names {
     ^
 ```
@@ -164,7 +162,7 @@ till.lid:6:3: this match has no branch for longer lists, such as [first, ..rest]
 A branch that earlier branches already cover completely is a problem too, since it is either dead code or a mistake in the order:
 
 ```text
-till.lid:11:5: this branch can never be reached
+till.lid:9:5: this branch can never be reached
       Card(last4) => "Card ending {last4}"
       ^
 ```
@@ -192,7 +190,7 @@ A pattern describes a shape and can give names to parts of the value. The same p
 A pattern that starts with a small letter is a new name that fits anything. A pattern that starts with a capital is a case, or an error, that must exist. The first letter decides, which is why Lidra [fixes the capitals of names](values.md#how-names-are-spelled). A misspelt case is therefore an unknown name, and never a silent catch-all:
 
 ```text
-till.lid:9:5: a Payment has no case called Cahs
+till.lid:7:5: a Payment has no case called Cahs
       Cahs => "Paid in cash"
       ^
   try: Cash
@@ -214,7 +212,7 @@ Inside the parentheses of a case, fields are fitted by name, not by position:
 A plain name that is not a field is a problem:
 
 ```text
-till.lid:10:13: Voucher has no field called a. To name a field something else, write field: a
+till.lid:8:13: Voucher has no field called a. To name a field something else, write field: a
       Voucher(a, b) => "Voucher {a}, worth {b}"
               ^
 ```
@@ -346,7 +344,7 @@ Ann and 2 others
 `A | B` fits what either side fits. Because only one side fits, neither side can make a name:
 
 ```text
-till.lid:10:5: patterns joined by | make no names, because only one of them fits
+till.lid:8:5: patterns joined by | make no names, because only one of them fits
       Card(last4) | Gift(last4) => last4
       ^
 ```

@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 fn apply(a: Int, b: Int, join: fn(left: Int, right: Int) -> Int) -> Int {
   join(left: a, right: b)

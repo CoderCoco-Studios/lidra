@@ -1,10 +1,8 @@
-goal Plans "Pick one of three plans from cards that look like ours at any width."
+app Plans "Pick one of three plans from cards that look like ours at any width."
   rule one_chosen "Exactly one plan is chosen at any time."
   rule reads_on_both "The chosen card's words stand out in light and in dark."
   choice own_blue "Our own blue for the chosen card. The theme's accent lost: the card must match the printed price list."
   choice wraps "On a narrow screen the cards wrap under each other, lose their shadow, and the closing line is left out. A second, shorter view lost: two views of one thing drift apart."
-
-app Plans for Plans
   state chosen: PlanId = PlanId(2)
 
 import brand from file "fonts/Brand.ttf"

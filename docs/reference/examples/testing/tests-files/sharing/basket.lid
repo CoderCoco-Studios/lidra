@@ -1,7 +1,5 @@
-goal Basket "Add up what a basket costs."
+module Basket "Add up what a basket costs."
   rule adds_up "The total is the sum of every item's cost."
-
-module Basket for Basket
 
 import Item, cost from Prices
 

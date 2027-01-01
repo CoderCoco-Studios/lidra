@@ -1,6 +1,4 @@
-goal Counter "Count things."
-
-app Counter for Counter
+app Counter "Count things."
   state count: Int = 0
 
 action more() { count += 1 }

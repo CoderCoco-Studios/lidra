@@ -1,5 +1,3 @@
-goal Open "Try what cannot cross."
-
-module Open for Open
+module Open "Try what cannot cross."
 
 export fn how_many<T>(items: List<T>) -> Int { items.count }

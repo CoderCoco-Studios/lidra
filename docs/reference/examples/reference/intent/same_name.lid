@@ -1,7 +1,5 @@
-goal SameName "Show two reasons with one name."
+module SameName "Show two reasons with one name."
   rule capped "A fee has a top."
-
-module SameName for SameName
 
 fn fee(days: Int) -> Int
   choice capped "Five is the top. Ten lost: readers stopped coming."

@@ -1,6 +1,4 @@
-goal Sums "Show a sum that says it can be too big."
-
-module Sums for Sums
+module Sums "Show a sum that says it can be too big."
 
 fn main(terminal: Terminal, settings: Settings) {
   const most = 9_223_372_036_854_775_807

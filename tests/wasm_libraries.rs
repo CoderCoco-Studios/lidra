@@ -48,7 +48,7 @@ fn c(names: &str, says: &str, code: &str) -> Folder {
     folder.write("box.c", BOX);
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/box.h.c.types.lid", "typings for c \"box.h\"\n\nfn add(a: Int32, b: Int32) -> Int32\nfn counted() -> Int32\nfn text_of(it: Int32) -> Text freed by free\nfn file_size(name: Text) -> Int\nfn crash()\nfn deep(it: Int32) -> Int32\nfn end()\n");
-    folder.write("try.lid", format!("{TOP}\nimport add, counted, text_of, file_size{names} from c \"box.h\" for Try\n{says}\n{code}\nfn five() -> Int32 fails CError {{ try add(a: 2, b: 3) }}\n\ntest five() == 5\n"));
+    folder.write("try.lid", format!("{TOP}\nimport add, counted, text_of, file_size{names} from c \"box.h\"\n{says}\n{code}\nfn five() -> Int32 fails CError {{ try add(a: 2, b: 3) }}\n\ntest five() == 5\n"));
     folder
 }
 
@@ -115,7 +115,7 @@ fn four() -> Int fails RustError { try half(8) }
 
 test four() == 4
 ";
-    folder.write("try.lid", format!("{TOP}\nimport half, picked from rust \"thing\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport half, picked from rust \"thing\"\n{says}\n{code}"));
     folder
 }
 
@@ -171,7 +171,7 @@ func Picked(all []string, keep func(string) bool) string {
 }
 ");
     folder.write("project.lid", "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport half, picked from go \"example.com/thing\" for Try\n\n{}", "fn main(t: Terminal) fails GoError {
+    folder.write("try.lid", format!("{TOP}\nimport half, picked from go \"example.com/thing\"\n\n{}", "fn main(t: Terminal) fails GoError {
   t.print(try picked(all: [\"a\", \"abc\", \"ab\"], keep: fn(one) { one != \"a\" }))
   match half(3) {
     GoError as why => t.print(why.message)
@@ -193,10 +193,10 @@ fn a_library_that_cannot_be_sealed_keeps_a_program_native() {
     let folder = rust("  access Network\n  test real \"It never asks for it.\"\n");
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}", checked.err);
-    has(&checked.out, "native: yes. page: no, it has no Screen and 1 more. wasm: no, thing cannot be sealed (try.lid:5).");
+    has(&checked.out, "native: yes. page: no, it has no Screen and 1 more. wasm: no, thing cannot be sealed (try.lid:3).");
     let refused = folder.lidra(&["build", "try.lid", "--wasm"]);
     assert_eq!(refused.code, 1, "{}", refused.out);
-    has(&refused.err, "try.lid:5:1: thing cannot be a part of a .wasm file for the command line, since its import says access Network, and a sealed library has no way to the network");
+    has(&refused.err, "try.lid:3:1: thing cannot be a part of a .wasm file for the command line, since its import says access Network, and a sealed library has no way to the network");
     assert_eq!(folder.lidra(&["run", "try.lid"]).code, 0);
 }
 
@@ -206,7 +206,7 @@ fn python() -> Folder {
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/string.python.types.lid", "typings for python \"string\"\n\nfn capwords(s: Text) -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport capwords from python \"string\" for Try\n\nfn main(t: Terminal) fails PythonError {{ t.print(try capwords(\"a b\")) }}\n\ntest capwords(\"a b\") == \"A B\"\n\ntest \"a\".uppercase() == \"A\"\n"));
+    folder.write("try.lid", format!("{TOP}\nimport capwords from python \"string\"\n\nfn main(t: Terminal) fails PythonError {{ t.print(try capwords(\"a b\")) }}\n\ntest capwords(\"a b\") == \"A B\"\n\ntest \"a\".uppercase() == \"A\"\n"));
     folder
 }
 
@@ -214,10 +214,10 @@ fn python() -> Folder {
 #[test]
 fn a_library_that_needs_an_engine_keeps_a_program_native() {
     let folder = python();
-    has(&folder.lidra(&["check", "try.lid"]).out, "native: yes. page: no, it has no Screen and 1 more. wasm: no, string needs Python (try.lid:5).");
+    has(&folder.lidra(&["check", "try.lid"]).out, "native: yes. page: no, it has no Screen and 1 more. wasm: no, string needs Python (try.lid:3).");
     let refused = folder.lidra(&["build", "try.lid", "--wasm"]);
     assert_eq!(refused.code, 1, "{}", refused.out);
-    has(&refused.err, "try.lid:5:1: string needs Python, which a .wasm file for the command line does not have");
+    has(&refused.err, "try.lid:3:1: string needs Python, which a .wasm file for the command line does not have");
 }
 
 // @spec WASM-012
@@ -249,8 +249,8 @@ fn a_test_that_only_passes_natively_is_told() {
     folder.write("wide.c", "int wide(void) { return sizeof(void *); }\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/wide.h.c.types.lid", "typings for c \"wide.h\"\n\nfn wide() -> Int32\n");
-    folder.write("try.lid", format!("{TOP}\nimport wide from c \"wide.h\" for Try\n  unsafe \"It is tried.\"\n\nfn width() -> Int32 fails CError {{ try wide() }}\n\nfn main(t: Terminal) fails CError {{ t.print(\"{{try width()}}\") }}\n\ntest width() == 8\n"));
+    folder.write("try.lid", format!("{TOP}\nimport wide from c \"wide.h\"\n  unsafe \"It is tried.\"\n\nfn width() -> Int32 fails CError {{ try wide() }}\n\nfn main(t: Terminal) fails CError {{ t.print(\"{{try width()}}\") }}\n\ntest width() == 8\n"));
     let tested = folder.lidra(&["test", "try.lid", "--wasm"]);
     assert_eq!(tested.code, 1, "{}{}", tested.out, tested.err);
-    assert_eq!(tested.err, "try.lid:11:1: test failed\n  test width() == 8\n  ^\n  width() gave 4\n  expected 8\n  this is only so as WebAssembly: it passes in a native program\n  goal Try: Try something.\n");
+    assert_eq!(tested.err, "try.lid:11:1: test failed\n  test width() == 8\n  ^\n  width() gave 4\n  expected 8\n  this is only so as WebAssembly: it passes in a native program\n  module Try: Try something.\n");
 }

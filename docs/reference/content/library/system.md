@@ -26,18 +26,18 @@ An access is a value that lets code touch something outside the program. `main` 
 A value of another type, and the same access twice, are refused:
 
 ```text
-two_mains.lid:5:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
-twice.lid:5:36: main already asks for a Terminal
+two_mains.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
+twice.lid:3:36: main already asks for a Terminal
 ```
 
 Code that uses an access it was not given does not check, because the name is not there:
 
 ```console
 $ lidra check no_access.lid
-no_access.lid:5:22: nothing here is called clock
+no_access.lid:3:22: nothing here is called clock
   fn stamp() -> Text { clock.now().to_text() }
                        ^
-  goal NoAccess: Show code that reaches for a clock it was not given.
+  module NoAccess: Show code that reaches for a clock it was not given.
 ```
 
 ## How to read the signatures
@@ -46,10 +46,10 @@ Signatures are shown as the library declares them in `core.lid`. `fn Clock.now()
 
 ```console
 $ lidra check mock_outside.lid
-mock_outside.lid:6:17: only a test has mocks. Code is given its Clock by whoever calls it
+mock_outside.lid:4:17: only a test has mocks. Code is given its Clock by whoever calls it
     const clock = Clock.mock()
                   ^
-  goal MockOutside: Show a mock outside a test.
+  module MockOutside: Show a mock outside a test.
 ```
 
 ## Summary
@@ -80,7 +80,7 @@ A program whose `main` takes a `Programs` is not built for a page, a `.wasm` fil
 
 ```console
 $ lidra check setup.lid
-OK: 1 goal, 4 functions, 7 tests (7 run)
+OK: 1 module, 4 functions, 7 tests (7 run)
 native: yes. page: no, it starts other programs and 1 more. wasm: no, it starts other programs.
 ```
 
@@ -256,7 +256,7 @@ test {
 
 ```console
 $ lidra test clocks.lid
-OK: 1 goal, 5 functions, 9 tests (9 run)
+OK: 1 module, 5 functions, 9 tests (9 run)
 ```
 
 ### TooSlow

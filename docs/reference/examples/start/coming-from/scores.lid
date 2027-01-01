@@ -1,7 +1,5 @@
-goal Scores "Keep the scores of a game night."
+module Scores "Keep the scores of a game night."
   rule both_kept "Handing a list to a function leaves the caller's list as it was."
-
-module Scores for Scores
 
 type Round = Won(points: Int) | Lost | Skipped(why: Text)
 

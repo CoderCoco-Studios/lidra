@@ -1,6 +1,4 @@
-goal Written "Show the forms in which a number is written as text."
-
-module Written for Written
+module Written "Show the forms in which a number is written as text."
 
 fn main(terminal: Terminal) {
   const count = 1234567

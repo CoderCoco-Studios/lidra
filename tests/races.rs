@@ -3,10 +3,8 @@
 mod common;
 use common::*;
 
-const TICKETS: &str = r#"goal Tickets "Sell the seats of a show, and never one seat twice."
+const TICKETS: &str = r#"module Tickets "Sell the seats of a show, and never one seat twice."
   rule never_oversold "No more tickets are sold than there are seats."
-
-module Tickets for Tickets
 
 const seats = 1
 
@@ -55,13 +53,13 @@ fn says(folder: &Folder, args: &[&str], code: i32, wanted: &[&str]) -> String {
 fn an_unlucky_order_is_found_shown_and_repeated() {
     let folder = Folder::with("tickets.lid", TICKETS);
     let story = [
-        "tickets.lid:26:3: test failed in one order of its tasks",
+        "tickets.lid:24:3: test failed in one order of its tasks",
         "sold.value.count gave 2",
         "expected 1",
-        "1  buy(sold, name: \"Ana\")  line 11  looks at sold",
-        "2  buy(sold, name: \"Ben\")  line 11  looks at sold",
-        "3  buy(sold, name: \"Ben\")  line 12  changes sold",
-        "4  buy(sold, name: \"Ana\")  line 12  changes sold",
+        "1  buy(sold, name: \"Ana\")  line 9  looks at sold",
+        "2  buy(sold, name: \"Ben\")  line 9  looks at sold",
+        "3  buy(sold, name: \"Ben\")  line 10  changes sold",
+        "4  buy(sold, name: \"Ana\")  line 10  changes sold",
         "repeat it: lidra test tickets.lid never_oversold --order ",
         "rule never_oversold: No more tickets are sold than there are seats.",
     ];
@@ -77,11 +75,11 @@ fn an_unlucky_order_is_found_shown_and_repeated() {
 fn a_test_with_few_orders_tries_every_one() {
     let folder = Folder::with("tickets.lid", safe());
     says(&folder, &["check", "tickets.lid"], 0, &["1 test (1 run)"]);
-    says(&folder, &["intent", "tickets.lid"], 0, &["proved by the test on line 20, in every order"]);
+    says(&folder, &["intent", "tickets.lid"], 0, &["proved by the test on line 18, in every order"]);
     let many: String = (1..=5).map(|at| format!("    buy(sold, name: \"{at}\")\n    buy(sold, name: \"{at}\")\n")).collect();
     folder.write("tickets.lid", safe().replace("    buy(sold, name: \"Ana\")\n", &many));
     says(&folder, &["check", "tickets.lid"], 0, &["1 test (1 run)"]);
-    let said = says(&folder, &["intent", "tickets.lid"], 0, &["proved by the test on line 20"]);
+    let said = says(&folder, &["intent", "tickets.lid"], 0, &["proved by the test on line 18"]);
     assert!(!said.contains("every order"), "{said}");
     folder.write("tickets.lid", "module Plain\n\ntest 1 + 1 == 2\n");
 }
@@ -139,7 +137,7 @@ fn counting(c: &str, says: &str) -> Folder {
 }
 
 fn twice(library: &str, says: &str) -> String {
-    format!("{TOP}\nimport bump from c \"{library}\" for Try\n{says}\ntest {{\n  together {{\n    const a = try bump(by: 1)\n    const b = try bump(by: 1)\n  }}\n  a > 0 and b > 0\n}}\n")
+    format!("{TOP}\nimport bump from c \"{library}\"\n{says}\ntest {{\n  together {{\n    const a = try bump(by: 1)\n    const b = try bump(by: 1)\n  }}\n  a > 0 and b > 0\n}}\n")
 }
 
 const RACY: &str = "static int total;\nint bump(int by) { total += by; return total; }\n";

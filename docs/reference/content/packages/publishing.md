@@ -95,12 +95,12 @@ The tests run on the files of the commit alone, copied to a fresh folder. A file
 $ lidra publish
 ann/colors 1.4.0 cannot be published:
   its tests do not pass: lidra test --all colors.lid
-colors.lid:20:1: test failed
+colors.lid:18:1: test failed
   test shade(20) == Light
   ^
   shade(20) gave Dark
   expected Light
-  goal Colors: Make every color easy to read.
+  module Colors: Make every color easy to read.
 ```
 
 ### The files
@@ -154,7 +154,7 @@ Publishing is the one command that an agent cannot run through the [lidra MCP se
 
 ## The version is worked out
 
-Lidra compares what the package offers at this commit with what it offered at the last published version: every exported function, type, error and constant of the offered modules, the rules of their goals, and what a program has to allow. From the changes follows the lowest version that the new one may have. A lower one is refused, with each change that calls for more.
+Lidra compares what the package offers at this commit with what it offered at the last published version: every exported function, type, error and constant of the offered modules, their rules, and what a program has to allow. From the changes follows the lowest version that the new one may have. A lower one is refused, with each change that calls for more.
 
 | Since the last version | The next is at least | After 1.2.0 |
 |---|---|---|
@@ -239,7 +239,7 @@ $ lidra update lidra ann/colors
 Updated ann/colors from 1.2.0 to 2.0.1.
   rule readable: "Text can be read on every shade." is now "Text can be read on light shades."
   new: fn blend(a: Shade, b: Shade) -> Shade
-OK: 1 goal, 2 functions, 2 tests (unchanged)
+OK: 1 module, 2 functions, 2 tests (unchanged)
 ```
 
 ## Withdraw a version

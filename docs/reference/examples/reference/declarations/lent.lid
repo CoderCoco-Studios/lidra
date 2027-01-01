@@ -1,6 +1,4 @@
-goal Lent "Show a call that does not say shared."
-
-module Lent for Lent
+module Lent "Show a call that does not say shared."
 
 fn add_line(shared basket: List<Text>, line: Text) { basket = basket.add(line) }
 

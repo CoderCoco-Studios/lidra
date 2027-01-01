@@ -1,6 +1,4 @@
-goal NoRoom "Show a number that does not fit its bytes."
-
-module NoRoom for NoRoom
+module NoRoom "Show a number that does not fit its bytes."
 
 fn main(terminal: Terminal, settings: Settings) {
   terminal.print(

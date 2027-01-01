@@ -188,7 +188,7 @@ fn a_record_of_functions_is_not_data() {
     let code = "type Store { save: fn(Int) -> Text, name: Text }\nfn store() -> Store { Store(save: fn(n) { \"saved {n}\" }, name: \"s\") }\n";
     holds(code, &["store().save(3) == \"saved 3\"", "store().name == \"s\""]);
     has(&problems(&format!("{code}fn a(x: Store) -> Bool {{ x == x }}")), "5: == cannot compare a Store, because its save is a function, which is not data");
-    has(&whole_file_problems(&format!("goal A \"One.\"\napp Try for A\n  state x: Store = store()\n{code}")), "3: a state holds only data, and a Store's save is a function");
+    has(&whole_file_problems(&format!("app Try \"One.\"\n  state x: Store = store()\n{code}")), "2: a state holds only data, and a Store's save is a function");
     has(&problems(&format!("{code}error Bad(x: Store) \"Bad.\"")), "5: an error holds only data, and a Store's save is a function");
     has(&problems(&format!("{code}const x = store()")), "5: a const outside a function holds only data, and a Store's save is a function");
 }

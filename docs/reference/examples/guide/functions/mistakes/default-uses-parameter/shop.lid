@@ -1,6 +1,4 @@
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 fn price(tea: Decimal, count: Int = tea.round()) -> Decimal { tea * count }
 

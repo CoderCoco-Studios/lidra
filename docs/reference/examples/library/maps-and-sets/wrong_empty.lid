@@ -1,6 +1,4 @@
-goal WrongEmpty "Show a mistake that the checker refuses."
-
-module WrongEmpty for WrongEmpty
+module WrongEmpty "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   var ages = [:]

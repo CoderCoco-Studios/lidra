@@ -1,6 +1,4 @@
-goal Failing "Show try, fail, bug and else."
-
-module Failing for Failing
+module Failing "Show try, fail, bug and else."
 
 error BadDay(day: Int) "Day {day} is not in the week."
 

@@ -1,7 +1,5 @@
-goal Untested "Show untested where it is refused."
+module Untested "Show untested where it is refused."
   rule never_negative "A price is never below zero."
-
-module Untested for Untested
 
 fn price(count: Int) -> Int
   keeps never_negative

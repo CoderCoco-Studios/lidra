@@ -28,7 +28,7 @@ export function find(shelves, label) { return shelves.find((shelf) => shelf.labe
 The program imports the class by its name, makes an object by calling it, and calls its functions with a dot:
 
 ```lidra
-import Shelf, find, empty_shelf, shelves_made from js "./shelf.js" for Shelves
+import Shelf, find, empty_shelf, shelves_made from js "./shelf.js"
 
 fn stocked(label: Text) -> Shelf fails JSError {
   const shelf = try Shelf(label)
@@ -188,14 +188,14 @@ A value of a held type is a handle. The program can keep it in a name, pass it t
 
   ```console
   $ lidra check shelves.lid
-  shelves.lid:10:6: == cannot compare a Shelf, because it stays in its library
+  shelves.lid:8:6: == cannot compare a Shelf, because it stays in its library
       if top == low { terminal.print("the same shelf") }
          ^
-    goal Shelves: Keep things on labeled shelves.
-  shelves.lid:11:18: JSON holds only data, and a Shelf stays in its library
+    module Shelves: Keep things on labeled shelves.
+  shelves.lid:9:18: JSON holds only data, and a Shelf stays in its library
       terminal.print(Json.write(top))
                      ^
-    goal Shelves: Keep things on labeled shelves.
+    module Shelves: Keep things on labeled shelves.
   ```
 
 - **It may be missing.** Where a JavaScript library gives `null` or `undefined` in place of an object, the typings say `Option` of the held type (`JS-025`): `fn find(...) -> Option<Shelf>`. Java and Go do not say when a result can be `null` or `nil`. There the call fails and names the function, and you write `Option` into the typings line.

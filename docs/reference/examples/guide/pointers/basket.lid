@@ -1,7 +1,5 @@
-goal Basket "Fill a shopping basket, and never past its limit."
+module Basket "Fill a shopping basket, and never past its limit."
   rule small "A basket never holds more than three lines."
-
-module Basket for Basket
 
 type Line {
   name: Text

@@ -1,7 +1,5 @@
-goal Stopwatch "Count the seconds while it runs."
+app Stopwatch "Count the seconds while it runs."
   rule stops "No second is counted after Stop."
-
-app Stopwatch for Stopwatch
   state running: Bool = false
   state seconds: Int = 0
 

@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
   try files.write_text(name: "sold.txt", text: "tea\ncake\n")

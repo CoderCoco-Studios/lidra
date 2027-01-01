@@ -62,16 +62,16 @@ Under each grammar block, **static rules** are what `lidra check` requires befor
 
 ## Examples
 
-A block tagged `lidra` is a whole file, or a fragment of a file, that passed `lidra check`. A fragment is shown without the goal and the `module` line that its file starts with.
+A block tagged `lidra` is a whole file, or a fragment of a file, that passed `lidra check`. A fragment is shown without the `module` line that its file starts with.
 
 A block tagged `console` shows a command after `$ ` and what the tool printed:
 
 ```console
 $ lidra check word_name.lid
-word_name.lid:5:11: in is a Lidra word, so it cannot be a name
+word_name.lid:3:11: in is a Lidra word, so it cannot be a name
   fn double(in: Int) -> Int { in * 2 }
             ^
-  goal WordName: Show that a keyword is not a name.
+  module WordName: Show that a keyword is not a name.
 ```
 
 ## The form of a message
@@ -84,7 +84,8 @@ file:line:column: what is wrong
   a caret under the place
   try: a correction, where the checker knows one
   rule name: the words of each rule or choice that the code keeps
-  goal Name: the goal of the function, type or file
+  goal name: the goal of the function or type
+  module Name: the goal of the file
 ```
 
 The lines after the caret are the intent of the code that holds the problem: the goal written on the function or type if it has one, the rules and choices it keeps, and the goal of the file. A message about a call to an imported function shows that function's reasons. An agent that reads the message therefore also reads what the code is for (`STR-023`, `STR-087`).

@@ -15,7 +15,7 @@ Windows, macOS and most Linux desktops already hold a web view: the engine of a 
 page that Lidra has inside it. Every element, look and movement of the [page](../page/page-design.md) therefore works from the first day.
 
 ```
-app Todo for Todo on window, page
+app Todo on window, page "Keep track of what is left to do."
 ```
 
 `window` is one more [layer](../layers/layers-design.md) that an app lists after `on`. `lidra run todo.lid --on window` picks it, and so does

@@ -35,7 +35,7 @@ Packages are kept in Lidra's cache folder, once for the whole machine, not in a 
 ## Importing and calling
 
 ```lidra
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   try slugify(title, lower: true, strict: true)
@@ -63,7 +63,7 @@ An import names something that the package exports:
 `lodash` has no types of its own. The tool finds the community's, in `@types/lodash`:
 
 ```lidra
-import drop_while, chunk, sort_by_size from js "lodash" for Prices
+import drop_while, chunk, sort_by_size from js "lodash"
 
 fn dear(prices: List<Int>) -> List<Int> fails JSError {
   try drop_while(
@@ -117,12 +117,10 @@ fn chunk<T>(array: List<T>, size: Int) -> List<List<T>>
 ## A class
 
 ```lidra
-goal Cart "Say which version of a package comes next."
+module Cart "Say which version of a package comes next."
   rule minor "The next minor version of 1.2.3 is 1.3.0."
 
-module Cart for Cart
-
-import SemVer from js "semver" for Cart
+import SemVer from js "semver"
   access none
 
 fn next(text: Text) -> Text fails JSError {
@@ -140,10 +138,10 @@ test minor: next("1.2.3") == "1.3.0"
 $ lidra check cart.lid
 Fetching @types/semver, if there is one
 Wrote typings/semver.js.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Node 22.24, for semver
 Node here cannot refuse the network, so nothing holds semver back from it. Node 25 can
-native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (cart.lid:6).
+native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (cart.lid:4).
 $ lidra run cart.lid
 1.3.0
 ```
@@ -168,11 +166,11 @@ fn SemVer.inc(
 
 ```console
 $ lidra check cart.lid
-cart.lid:11:42: release is "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release", not "tiny"
+cart.lid:9:42: release is "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release", not "tiny"
     const after = try version.inc(release: "tiny")
                                            ^
   its shape: fn SemVer.inc( release: "major" or "premajor" or "minor" or "preminor" or "patch" or "prepatch" or "prerelease" or "release" ) -> SemVer
-  goal Cart: Say which version of a package comes next.
+  module Cart: Say which version of a package comes next.
 ```
 
 [Classes and callbacks](classes-and-callbacks.md) covers held objects, `freed by` and static members.
@@ -182,12 +180,10 @@ cart.lid:11:42: release is "major" or "premajor" or "minor" or "preminor" or "pa
 A module of Node itself is imported with its `node:` name. It needs no `lidra add`, only the `needs node` line in the project file.
 
 ```lidra
-goal Files "Name a file without its folder."
+module Names "Name a file without its folder."
   rule short "Only the last part is left."
 
-module Names for Files
-
-import basename from js "node:path" for Files
+import basename from js "node:path"
 
 fn name_of(path: Text) -> Text fails JSError { try basename(path) }
 
@@ -227,12 +223,10 @@ export function release(text) { return new Release(text) }
 The import starts with `./`, as JavaScript's own does, because a package can have a name such as `decimal.js`:
 
 ```lidra
-goal Releases "Name each release of a package."
+module Releases "Name each release of a package."
   rule named "A release is named by its version."
 
-module Releases for Releases
-
-import release from js "./steps.js" for Releases
+import release from js "./steps.js"
   access none
 
 fn name_of(text: Text) -> Text fails JSError {
@@ -320,11 +314,9 @@ export function each(items, ask) { return items.map((item) => ask(item)) }
 ```
 
 ```lidra
-goal Prices "Ask a supplier what things cost."
+module Prices "Ask a supplier what things cost."
 
-module Prices for Prices
-
-import price_of, each from js "./supplier.js" for Prices
+import price_of, each from js "./supplier.js"
 
 fn main(terminal: Terminal, clock: Clock) fails JSError {
   const start = clock.now()
@@ -362,7 +354,7 @@ price_of gives its answer later, and a function given to a library cannot wait f
 A JavaScript library reaches nothing outside its own packages unless its import says so. Node runs with its permission mode on (`JS-020`).
 
 ```lidra
-import read_file_sync from js "node:fs" for Notes
+import read_file_sync from js "node:fs"
   access Files
 ```
 

@@ -136,16 +136,11 @@ impl<'a> Checker<'a> {
         }
     }
 
-    /// Checks what an imported view is given, its goal and its devices.
+    /// Checks what an imported view is given, and its devices.
     // @spec BRING-002, BRING-010
     pub fn brought_inputs(&mut self, tree: &'a tree::Function, params: &[ParamInfo]) {
         let Some(brought) = &tree.brought else { return };
         let name = &tree.name.text;
-        let goals = &self.world.trees[self.file].goals;
-        if !goals.iter().any(|goal| goal.name.text == brought.goal.text) {
-            let problem = Problem::new(brought.goal.span, format!("there is no goal called {}", brought.goal.text));
-            self.problems.push(problem.suggest(&brought.goal.text, goals.iter().map(|goal| goal.name.text.as_str())));
-        }
         if !tree.params.iter().zip(params).any(|(written, param)| written.name.text == "label" && param.of == Type::Text) {
             self.report(tree.name.span, format!("{name} needs an input label: Text, which tells people who cannot see it what it is"));
         }

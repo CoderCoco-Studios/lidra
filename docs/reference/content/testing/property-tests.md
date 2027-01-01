@@ -14,11 +14,9 @@ the result is always between its two numbers. Rules are often worded that way, w
 ## A first example
 
 ```lidra
-goal Bill "Split a dinner bill so that nobody argues."
+module Bill "Split a dinner bill so that nobody argues."
   rule adds_up "The shares add up to the bill, to the cent."
   rule fair "No two people pay more than one cent apart."
-
-module Bill for Bill
 
 error NobodyPays "A bill needs at least one person."
 
@@ -61,7 +59,7 @@ fn main(terminal: Terminal) fails NobodyPays {
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -81,14 +79,14 @@ The example test `split(cents: 1000, people: 3) == [334, 333, 333]` still passes
 
 ```console
 $ lidra check bill.lid
-bill.lid:31:3: test failed
+bill.lid:29:3: test failed
     most - least <= 1
     ^
   with cents = 2, people = 3
   most - least <= 1 gave false
   expected true
   rule fair: No two people pay more than one cent apart.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 ```
 
 The line `with cents = 2, people = 3` gives the values that fail. They are not the first
@@ -113,10 +111,10 @@ Leaving both out is a mistake that the checker explains:
 
 ```console
 $ lidra check slug.lid
-slug.lid:37:26: expected : and a type, or in and a range, but found {
+slug.lid:35:26: expected : and a type, or in and a range, but found {
   test safe: for any title { is_safe(slug(title)) }
                            ^
-  goal Slug: Turn a title into a short name that is safe in a web address.
+  module Slug: Turn a title into a short name that is safe in a web address.
 ```
 
 ### Values made from a type
@@ -137,11 +135,9 @@ example below, `Title` has a rule that it is not empty, so no `Page` with an emp
 tried.
 
 ```lidra
-goal Slug "Turn a title into a short name that is safe in a web address."
+module Slug "Turn a title into a short name that is safe in a web address."
   rule safe "A slug holds only small letters, digits and dashes."
   rule short "A slug is never longer than its title."
-
-module Slug for Slug
 
 type Title: Text "The name of a page."
   rule has_words "A title is not empty." { not value.trimmed().is_empty() }
@@ -193,7 +189,7 @@ fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
 
 ```console
 $ lidra check slug.lid
-OK: 1 goal, 4 functions, 4 tests (4 run)
+OK: 1 module, 4 functions, 4 tests (4 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -203,21 +199,21 @@ negative breaks at once:
 
 ```console
 $ lidra check slug.lid
-slug.lid:40:3: test failed
+slug.lid:38:3: test failed
     slug(title).characters.count <= title.characters.count
     ^
   with title = ""
   slug(title).characters.count <= title.characters.count gave false
   expected true
   rule short: A slug is never longer than its title.
-  goal Slug: Turn a title into a short name that is safe in a web address.
-slug.lid:50:3: test failed
+  module Slug: Turn a title into a short name that is safe in a web address.
+slug.lid:48:3: test failed
     page.views >= 0
     ^
   with page = Page(title: "a", tags: [], views: -1)
   page.views >= 0 gave false
   expected true
-  goal Slug: Turn a title into a short name that is safe in a web address.
+  module Slug: Turn a title into a short name that is safe in a web address.
 ```
 
 The failing `Page` is the simplest one there is: a title of one letter, since the rule
@@ -227,12 +223,12 @@ Only data can be made up. An access such as `Files` cannot:
 
 ```console
 $ lidra check slug.lid
-slug.lid:37:20: for any makes only data, and a Files is not data
+slug.lid:35:20: for any makes only data, and a Files is not data
   test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
                      ^
   rule safe: A slug holds only small letters, digits and dashes.
-  goal Slug: Turn a title into a short name that is safe in a web address.
-slug.lid:37:39: for any picks from a range or a list, but this gives a Text
+  module Slug: Turn a title into a short name that is safe in a web address.
+slug.lid:35:39: for any picks from a range or a list, but this gives a Text
   test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
                                         ^
   ...
@@ -258,13 +254,13 @@ test between: for any low: Int, high: Int {
 
 ```console
 $ lidra check halves.lid
-halves.lid:15:1: this test stopped before it finished
+halves.lid:13:1: this test stopped before it finished
   test between: for any low: Int, high: Int {
   ^
   with low = -1, high = -9223372036854775808
-  halves.lid:11:3: (low + high) is too big for an Int
+  halves.lid:9:3: (low + high) is too big for an Int
   rule between: The middle is never outside the two numbers.
-  goal Halves: Find the middle of two numbers.
+  module Halves: Find the middle of two numbers.
 ```
 
 The sum does not fit an `Int`, which is a bug that ends the program (see
@@ -309,13 +305,13 @@ With several names of this kind, every combination is tried:
 
 ```console
 $ lidra check halves.lid
-halves.lid:22:39: test failed
+halves.lid:20:39: test failed
   test for any light: Light, on: Bool { light != Amber or on }
                                         ^
   with light = Amber, on = false
   light != Amber or on gave false
   expected true
-  goal Halves: Find the middle of two numbers.
+  module Halves: Find the middle of two numbers.
 ```
 
 ## The same values every time
@@ -342,7 +338,7 @@ run is acceptable.
 
 ```console
 $ lidra test halves.lid --tries 20000
-OK: 1 goal, 2 functions, 2 tests (1 run, 1 unchanged)
+OK: 1 module, 2 functions, 2 tests (1 run, 1 unchanged)
 ```
 
 With `--tries`, each `for any` test runs even when nothing changed, since the values are
@@ -353,15 +349,15 @@ from:
 
 ```console
 $ lidra test bill.lid --tries 1000
-bill.lid:31:3: test failed
+bill.lid:29:3: test failed
     most - least <= 1
     ^
   with cents = 2, people = 3
   most - least <= 1 gave false
   expected true
-  repeat it: lidra test bill.lid fair --tries 1 --seed 37542848001
+  repeat it: lidra test bill.lid fair --tries 1 --seed 36388703000
   rule fair: No two people pay more than one cent apart.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 ```
 
 Run the `repeat it` line to see the same failure again while you fix it. When a failure

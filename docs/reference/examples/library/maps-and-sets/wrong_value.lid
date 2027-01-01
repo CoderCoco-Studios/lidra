@@ -1,6 +1,4 @@
-goal WrongValue "Show a mistake that the checker refuses."
-
-module WrongValue for WrongValue
+module WrongValue "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   var ages = ["Ann": 30]

@@ -4,10 +4,8 @@ mod common;
 use common::*;
 
 const SHOP: &str = "\
-goal Shop \"Sell tea.\"
+module Shop \"Sell tea.\"
   rule whole \"Nothing is free.\"
-
-module Shop for Shop
 
 type Tea = Green | Black
 
@@ -60,14 +58,14 @@ fn a_tests_file_belongs_to_the_file_beside_it() {
     let folder = shop("test whole: price(Green) == least\ntest whole: price(Black) == 3\n");
     has(&passes(&folder), "2 tests (2 run)");
     has(&folder.lidra(&["intent", "shop.lid"]).out, "proved by the tests on lines 3 of shop.tests.lid and 4 of shop.tests.lid");
-    has(&wrong("test whole: price(Green) == 3\n"), "3: test failed\n  price(Green) gave 2\n  expected 3\n  rule whole: Nothing is free.\n  goal Shop: Sell tea.\n");
+    has(&wrong("test whole: price(Green) == 3\n"), "3: test failed\n  price(Green) gave 2\n  expected 3\n  rule whole: Nothing is free.\n  module Shop: Sell tea.\n");
 }
 
 // @spec TEST-001
 #[test]
 fn files_that_are_imported_have_their_tests_too() {
-    let folder = Folder::with("shop.lid", "goal Shop \"Sell.\"\nmodule Shop for Shop\nimport two from Orders\ntest two() == 2\n");
-    folder.write("orders.lid", "goal Orders \"Count.\"\nmodule Orders for Orders\nexport fn two() -> Int { one() + 1 }\nfn one() -> Int { 1 }\n");
+    let folder = Folder::with("shop.lid", "module Shop \"Sell.\"\nimport two from Orders\ntest two() == 2\n");
+    folder.write("orders.lid", "module Orders \"Count.\"\nexport fn two() -> Int { one() + 1 }\nfn one() -> Int { 1 }\n");
     folder.write("orders.tests.lid", "tests for Orders\n\ntest one() == 2\n");
     has(&says(&folder), "orders.tests.lid:3:1: test failed\n");
 }
@@ -122,7 +120,7 @@ fn problems_of(code: &str) -> String {
 #[test]
 fn a_tests_file_uses_what_another_exports() {
     let folder = shop("import cups from tests Cups\n\ntest cups(2) == 4\n");
-    folder.write("cups.lid", "goal Cups \"Hold.\"\nmodule Cups for Cups\nconst each = 2\n");
+    folder.write("cups.lid", "module Cups \"Hold.\"\nconst each = 2\n");
     folder.write("cups.tests.lid", "tests for Cups\n\nexport test fn cups(count: Int) -> Int { count * each }\ntest fn own() -> Int { 1 }\nexport fn plain() -> Int { own_plain() }\nfn own_plain() -> Int { 1 }\ntest own() == plain()\n");
     has(&says(&folder), "cups.tests.lid:5:1: only a mock or a test fn is exported from a tests file\n");
     folder.write("cups.tests.lid", "tests for Cups\n\nexport test fn cups(count: Int) -> Int { count * each }\ntest fn own() -> Int { 1 }\ntest own() == 1\n");
@@ -131,8 +129,8 @@ fn a_tests_file_uses_what_another_exports() {
     has(&says(&folder), "shop.tests.lid:3:8: the tests for Cups keep own to themselves. Put export before it there\n");
     folder.write("shop.tests.lid", "tests for Shop\n\nimport a from tests Mugs\n\ntest a() == 1\n");
     has(&says(&folder), "shop.tests.lid:3:21: there is no file mugs.tests.lid beside this one\n");
-    let folder = Folder::with("shop.lid", "goal Shop \"Sell.\"\nmodule Shop for Shop\nimport cups from tests Cups\ntest cups(2) == 4\n");
-    has(&says(&folder), "shop.lid:3:18: only a tests file imports from tests\n");
+    let folder = Folder::with("shop.lid", "module Shop \"Sell.\"\nimport cups from tests Cups\ntest cups(2) == 4\n");
+    has(&says(&folder), "shop.lid:2:18: only a tests file imports from tests\n");
 }
 
 // @spec TEST-006

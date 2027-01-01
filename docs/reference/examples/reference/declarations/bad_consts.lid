@@ -1,5 +1,3 @@
-goal BadConsts "Show consts that are refused."
-
-module BadConsts for BadConsts
+module BadConsts "Show consts that are refused."
 
 var count = 0

@@ -14,7 +14,7 @@ There are four ways to look at a screen from code and from the command line:
 | The whole screen after some steps, as lines or as rows of characters | `Screen.mock(steps: ...)`, then `screen.read()` or `screen.drawn()` |
 | The first screen, printed | `lidra draw` |
 
-The examples use one small app. It keeps a list of dinner guests. Its goal has three rules, and its actions fail with errors such as `NoName "Give the guest a name."`:
+The examples use one small app. It keeps a list of dinner guests. Its app line has three rules, and its actions fail with errors such as `NoName "Give the guest a name."`:
 
 ```lidra
 view NewGuest(send: fn(Text) -> Action) {
@@ -348,37 +348,37 @@ test doing [] shows ["Count: 1", "Lost umbrellas"]
 
 ```console
 $ lidra check lost.lid
-lost.lid:20:1: this test stopped before it finished
+lost.lid:18:1: this test stopped before it finished
   test doing [Press("Less")] shows ["Count: 0"]
   ^
   nothing here called Less can be pressed. The screen has: More, More
-  goal Lost: Count the umbrellas handed in.
-lost.lid:21:1: this test stopped before it finished
+  app Lost: Count the umbrellas handed in.
+lost.lid:19:1: this test stopped before it finished
   test doing [Press("More")] shows ["Count: 1"]
   ^
   2 things here called More can be pressed. The screen has: More, More
-  goal Lost: Count the umbrellas handed in.
-lost.lid:22:1: this test stopped before it finished
+  app Lost: Count the umbrellas handed in.
+lost.lid:20:1: this test stopped before it finished
   test doing [Type(into: "Count", text: "3")] shows ["Count: 3"]
   ^
   no field here is called Count. The screen has: More, More
-  goal Lost: Count the umbrellas handed in.
-lost.lid:23:1: this test stopped before it finished
+  app Lost: Count the umbrellas handed in.
+lost.lid:21:1: this test stopped before it finished
   test doing [Back] shows ["Count: 0"]
   ^
   nothing here can go back. The screen has: More, More
-  goal Lost: Count the umbrellas handed in.
-lost.lid:24:1: this test stopped before it finished
+  app Lost: Count the umbrellas handed in.
+lost.lid:22:1: this test stopped before it finished
   test doing [Wait(2.seconds)] shows ["Count: 0"]
   ^
   only a program that main.start gave can wait
-  goal Lost: Count the umbrellas handed in.
-lost.lid:25:1: test failed
+  app Lost: Count the umbrellas handed in.
+lost.lid:23:1: test failed
   test doing [] shows ["Count: 1", "Lost umbrellas"]
   ^
   Count: 1 is not on the screen
   it shows: "Lost umbrellas", "Count: 0", "More", "More"
-  goal Lost: Count the umbrellas handed in.
+  app Lost: Count the umbrellas handed in.
 ```
 
 The other steps answer in the same way:

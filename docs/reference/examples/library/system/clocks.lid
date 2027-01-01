@@ -1,6 +1,4 @@
-goal Clocks "Show what a Clock gives."
-
-module Clocks for Clocks
+module Clocks "Show what a Clock gives."
 
 fn greeting(clock: Clock) -> Text {
   const hour = clock.now().at(clock.zone()).time.hour

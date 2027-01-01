@@ -12,12 +12,10 @@ You use a library when the work is already done well elsewhere: a parser, a data
 The program below gives each blog post a web address. It uses `slugify`, a package on npm.
 
 ```lidra
-goal Blog "Give every post a web address made from its title."
+module Addresses "Give every post a web address made from its title."
   rule plain "An address has only small letters, digits and hyphens."
 
-module Addresses for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   try slugify(title, lower: true, strict: true)
@@ -38,17 +36,17 @@ test plain: address("Hello, World!") == "hello-world"
    Added slugify 1.6.9.
    ```
 
-2. **Import it and call it.** The import names the language, the package and the goal that the program uses it for. Every call to a library can fail, so the call stands after `try` or in a `match`, and the function lists `JSError`.
+2. **Import it and call it.** The import names the language and the package, and serves the goal of its file. Every call to a library can fail, so the call stands after `try` or in a `match`, and the function lists `JSError`.
 
 3. **Check.** `lidra check` reads the library's own types and writes them down in Lidra, in a typings file.
 
    ```console
    $ lidra check addresses.lid
    Wrote typings/slugify.js.types.lid
-   OK: 1 goal, 2 functions, 1 test (1 run)
+   OK: 1 module, 2 functions, 1 test (1 run)
    Needs Node 22.24, for slugify
    Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
-   native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (addresses.lid:6).
+   native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (addresses.lid:4).
    ```
 
 The program then runs like any other:
@@ -64,17 +62,17 @@ If you forget the first step, the checker gives the command:
 
 ```console
 $ lidra check addresses.lid
-addresses.lid:6:1: slugify is not in project.lid
-  import slugify from js "slugify" for Blog
+addresses.lid:4:1: slugify is not in project.lid
+  import slugify from js "slugify"
   ^
   try: lidra add js slugify
-  goal Blog: Give every post a web address made from its title.
+  module Blog: Give every post a web address made from its title.
 ```
 
 ## The import
 
 ```lidra
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 ```
 
 | Part | Means |
@@ -82,7 +80,6 @@ import slugify from js "slugify" for Blog
 | `slugify` | What the program takes from the library: a function, a class or a type. Several names are separated by commas, and `name as other` gives one another name in this file |
 | `js` | The language: `js`, `python`, `java`, `rust`, `go` or `c` |
 | `"slugify"` | The library's name in its own registry |
-| `for Blog` | A goal of this file. It says why the program depends on the library, and it is required |
 
 Names are written Lidra's way, and the tool finds the library's own spelling. JavaScript's `readFileSync` is `read_file_sync`. A class or a type keeps its capital letter.
 
@@ -182,7 +179,7 @@ js slugify 1.6.5, newest 1.6.9
 $ lidra update js slugify
 Fetching slugify 1.6.9
 Updated slugify from 1.6.5 to 1.6.9.
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 ```
 
 [lidra add, remove, update and find](../tool/packages.md) is the reference for these commands.
@@ -202,11 +199,11 @@ A JavaScript, Python or Java import still needs its runtime, so the project file
 
 ```console
 $ lidra check names.lid
-names.lid:6:1: node:path needs Node, and project.lid has no line for it
-  import basename from js "node:path" for Files
+names.lid:4:1: node:path needs Node, and project.lid has no line for it
+  import basename from js "node:path"
   ^
   try: needs node 22.24
-  goal Files: Name a file without its folder.
+  module Files: Name a file without its folder.
 ```
 
 ## Every call can fail

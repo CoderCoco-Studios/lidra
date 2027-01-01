@@ -29,24 +29,24 @@ Three facts about the loop that cost agents time:
 A real first round. The file below was checked with one line written out of habit, `most(wanted - tea.left, 0)`:
 
 ```text
-stock.lid:24:19: most takes 2 values, so each needs its name
+stock.lid:22:19: most takes 2 values, so each needs its name
     const missing = most(wanted - tea.left, 0)
                     ^
   try: most(a: wanted - tea.left, b: 0)
   choice round_up: A part of a box is ordered as a whole one. Rounding down lost: the shelf would run empty.
   rule never_negative: An order is never for fewer than 0 boxes.
   rule full_boxes: Tea is ordered in whole boxes of 12.
-  goal Stock: Tell a tea shop what to order again, so that no shelf stays empty.
+  module Stock: Tell a tea shop what to order again, so that no shelf stays empty.
 ```
 
 The message has the place (`file:line:column`), the line with a mark under the spot, a `try:` line with what to write, and the intent that the code serves: the choice and rules of the function, and the goal of the file. With the `try:` line pasted in, the next round is clean:
 
 ```console
 $ lidra check stock.lid
-OK: 1 goal, 4 functions, 6 tests (6 run)
+OK: 1 module, 4 functions, 6 tests (6 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra test stock.lid
-OK: 1 goal, 4 functions, 6 tests (unchanged)
+OK: 1 module, 4 functions, 6 tests (unchanged)
 $ lidra run stock.lid
 Assam: 3
 Mint: 1
@@ -61,11 +61,9 @@ The last run ends with exit status 1: an error that leaves `main` prints its wor
 This is the whole file `stock.lid`. The name of the file is the name of its module in lower case with underscores: `module LateFees` lives in `late_fees.lid`.
 
 ```lidra
-goal Stock "Tell a tea shop what to order again, so that no shelf stays empty."
+module Stock "Tell a tea shop what to order again, so that no shelf stays empty."
   rule never_negative "An order is never for fewer than 0 boxes."
   rule full_boxes "Tea is ordered in whole boxes of 12."
-
-module Stock for Stock
 
 type Tea {
   name: Text
@@ -128,9 +126,9 @@ Read from the top, a file holds:
 
 | Part | Form | Rule |
 |---|---|---|
-| Goals | `goal Name "Why this exists."` | A file starts with a goal. No comments exist: a reason goes into a goal, rule or choice |
-| Rules | `rule name "What must always hold."`, indented under a goal | Every rule needs a test named for it, and that test must run the code that `keeps` it |
-| The module line | `module Name for Goal`, or `app Name for Goal` when the program remembers something | One per file, after the goals |
+| The module line | `module Name "Why this exists."`, or `app Name "Why this exists."` when the program remembers something | The first line of a file, and the only one of its kind. No comments exist: a reason goes into the goal on this line, a rule or a choice |
+| Rules | `rule name "What must always hold."`, indented under the module line | Every rule needs a test named for it, and that test must run the code that `keeps` it |
+| A part of a larger module | `module Prices in Shop`, or `module Prices in Shop "Why this exists."` | The code can keep the rules of `Shop`, as `keeps Shop.fair` |
 | Types | `type Tea { ... }` with one field on each line, `type Kind = Loose \| Bags(in_a_pack: Int)` | A type's name starts with a capital letter |
 | Errors | `error BadLine(line: Text) "Cannot read \"{line}\"."` | All on one line, with the words a person will read |
 | Constants | `const box = 12` | A `var` exists only inside a function |
@@ -317,10 +315,8 @@ test for any n: Int { bigger(a: n, b: n) == n }
 A program with state is an `app`. Only an `action` changes `state`, and an action that fails changes nothing. `terminal.run(read, show)` runs the app for a person: `read` turns a typed line into an action, `show` turns the app into text.
 
 ```lidra
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
 
 error NotEnough(saved: Decimal) "There is only {saved}."
@@ -367,9 +363,7 @@ For a program with buttons and pages, read `lidra guide screens` before you writ
 A name that other files use is marked `export`. A file imports it from the module, which is the file beside it.
 
 ```lidra
-goal Orders "Add up what a customer ordered."
-
-module Orders for Orders
+module Orders "Add up what a customer ordered."
 
 export type Line {
   name: Text
@@ -385,9 +379,7 @@ test total([Line(name: "tea", cost: 2.50), Line(name: "milk", cost: 1)]) == 3.50
 ```
 
 ```lidra
-goal Bill "Print what a customer owes."
-
-module Bill for Bill
+module Bill "Print what a customer owes."
 
 import total, Line from Orders
 
@@ -434,19 +426,20 @@ Each row is a real refusal. The middle column is the first line of the checker's
 | `for n in 0..10` | `expected {, but found ..` | `for n in 0 until 10` |
 | `m++` | `Lidra writes n++ as n += 1` | `m += 1` |
 | `null` | `nothing here is called null` | `None`, in an `Option` |
-| `// a comment` | `Lidra has no comments. Put the reason in a goal, where it is checked` | A `goal`, `rule` or `choice` |
+| `// a comment` | `Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked` | A `goal`, `rule` or `choice` |
 | `const a = 1; a` | `Lidra does not use ;` | A line break |
 | `'Ann'` | `Lidra does not use '` | `"Ann"` |
 | `fn one() { 1 }` | `one gives an Int, but does not say so` | `fn one() -> Int { 1 }` |
 | An `if` without `else` as a result | `size should give a Text, but its last line gives nothing` | Both branches, or `return` early |
 | A function that calls itself | `count_down calls itself. Use a loop, or mark it recursive if its data is nested` | A loop, or `recursive fn` with `ends "why it stops"` |
 | A parameter or field called `to` or `with` | `to is a Lidra word, so it cannot be a name` | Another name, such as `place` |
-| A pattern name that is already a function | `extra is already a function on line 7, and one name means one thing` | A name of its own |
+| A pattern name that is already a function | `extra is already a function on line 5, and one name means one thing` | A name of its own |
 | `test main(...)` | `only Lidra itself calls main` | Test the function that `main` calls |
 | `Clock.now()` without a clock | `Clock has nothing called now` | `fn stamp(clock: Clock)`, handed down from `main` |
 | A rule with no test, on `lidra test` | `rule never_free has no test` | `test never_free: ...` that runs the code which `keeps` it |
 | `module Other` in `shop.lid` | `this file holds Other, so its name should be other.lid` | Name the file after its module |
-| A file that starts with `module` | `a file starts with a goal` | A `goal` first |
+| `module Shop` with nothing after it | `Shop says neither what it is for nor which module it is in` | `module Shop "What it is for."` |
+| A named goal on a line of its own, `goal Shop "..."` | `a file starts with its module or app line, which holds its goal` | `module Shop "..."` |
 
 Habits that get only a general message, because the word means nothing in Lidra: `class Tea { ... }`, `throw Sold`, `let a = 1`, `a === b`. Write `type` with functions, `fail Sold`, `const a = 1` and `a == b`.
 

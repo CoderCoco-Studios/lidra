@@ -14,7 +14,7 @@ A second way to reach a browser is `lidra build --page`, which turns the whole p
 List `page` first in the `on` line, or pick it for one run:
 
 ```lidra
-app Counter for Counter on page, terminal
+app Counter on page, terminal "Count things, one press at a time."
   state count: Int = 0
 ```
 

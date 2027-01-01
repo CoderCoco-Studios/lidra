@@ -1,7 +1,5 @@
-goal A "A."
+module A "A."
   rule one "One."
-
-module A for A
 
 import b from B
 

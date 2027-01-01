@@ -1,6 +1,4 @@
-goal Greet "Greet whoever is named."
-
-module Greet for Greet
+module Greet "Greet whoever is named."
 
 fn greeting(name: Text) -> Text { "Hello, {name}." }
 test greeting("Ada") == "Hello, Ada."

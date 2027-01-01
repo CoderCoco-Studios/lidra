@@ -1,6 +1,4 @@
-goal Task "Change one task."
-
-app Task for Task on page, terminal, window
+app Task on page, terminal, window "Change one task."
   state place: Place = Tasks
   state repeat: Text = "Never"
   state due: Option<Date> = None

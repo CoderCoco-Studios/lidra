@@ -249,8 +249,8 @@ terminal.print(mark.to_hex())
 
 ```console
 $ lidra run too_big.lid
-too_big.lid:7:18: Bytes.from_list(numbers) is given 300, and a byte is a number from 0 to 255
-  goal TooBig: Show a number that is no byte.
+too_big.lid:5:18: Bytes.from_list(numbers) is given 300, and a byte is a number from 0 to 255
+  module TooBig: Show a number that is no byte.
 ```
 
 ### Bytes..from_number
@@ -279,8 +279,8 @@ fffe
 
 ```console
 $ lidra run no_room.lid
-no_room.lid:6:18: Bytes.from_number(number: 70000 + settings.words.count, size: 2, order: Big) is given 70000, which does not fit in 2 bytes
-  goal NoRoom: Show a number that does not fit its bytes.
+no_room.lid:4:18: Bytes.from_number(number: 70000 + settings.words.count, size: 2, order: Big) is given 70000, which does not fit in 2 bytes
+  module NoRoom: Show a number that does not fit its bytes.
 ```
 
 ### Bytes.number
@@ -413,7 +413,7 @@ test {
 
 ```console
 $ lidra test bytes_work.lid
-OK: 1 goal, 3 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 ```
 
 :::warning

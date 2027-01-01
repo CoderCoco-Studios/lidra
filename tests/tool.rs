@@ -4,7 +4,7 @@ mod common;
 use common::*;
 use std::fs;
 
-const HELLO_GOAL: &str = "  goal Hello: Greet someone. The smallest useful program.\n";
+const HELLO_GOAL: &str = "  module Hello: Greet someone. The smallest useful program.\n";
 
 fn hello() -> Folder {
     Folder::with("hello.lid", HELLO)
@@ -17,20 +17,20 @@ fn hello() -> Folder {
 fn check_counts_what_it_found() {
     let folder = hello();
     let first = folder.lidra(&["check", "hello.lid"]);
-    assert_eq!((first.code, first.out.as_str(), first.err.as_str()), (0, "OK: 1 goal, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n", ""));
-    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 goal, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!((first.code, first.out.as_str(), first.err.as_str()), (0, "OK: 1 module, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n", ""));
+    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 module, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
 }
 
 // @spec TOOL-001
 #[test]
 fn check_counts_none_and_several() {
-    let folder = Folder::with("try.lid", TOP);
+    let folder = Folder::with("try.lid", format!("{TOP}const one = 1\n"));
     folder.lidra(&["check", "try.lid"]);
-    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 goal, 0 functions, 0 tests\n");
+    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 module, 0 functions, 0 tests\n");
     folder.write("try.lid", format!("{TOP}test \"a\" == \"a\"\n"));
     folder.lidra(&["check", "try.lid"]);
     folder.write("try.lid", format!("{LAID_TOP}test \"a\" == \"a\"\ntest \"b\" == \"b\"\n"));
-    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 goal, 0 functions, 2 tests (1 run, 1 unchanged)\n");
+    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 module, 0 functions, 2 tests (1 run, 1 unchanged)\n");
 }
 
 // @spec TOOL-002, TOOL-017
@@ -80,10 +80,10 @@ fn a_problem_or_failing_test_stops_run_and_build() {
 // @spec TOOL-005
 #[test]
 fn run_and_build_need_a_main() {
-    let folder = Folder::with("try.lid", TOP);
+    let folder = Folder::with("try.lid", format!("{TOP}const one = 1\n"));
     for command in ["run", "build"] {
         let ran = folder.lidra(&[command, "try.lid"]);
-        assert_eq!((ran.code, plain(&ran.err)), (1, format!("2: there is no main to run\n  try: fn main(terminal: Terminal) {{ ... }}\n{GOAL}")));
+        assert_eq!((ran.code, plain(&ran.err)), (1, format!("1: there is no main to run\n  try: fn main(terminal: Terminal) {{ ... }}\n{GOAL}")));
     }
 }
 
@@ -115,7 +115,7 @@ fn leaves_nothing_else_behind() {
 const THREE: &str = "fn a() -> Text { b() }\nfn b() -> Text { \"b\" }\nfn c() -> Text { \"c\" }\ntest a() == \"b\"\ntest c() == \"c\"\n";
 
 /// A goal and module in the layout, after which the code starts on line 5.
-const LAID_TOP: &str = "goal Try \"Try something.\"\n\nmodule Try for Try\n\n";
+const LAID_TOP: &str = "module Try \"Try something.\"\n\n";
 
 fn check(folder: &Folder, code: &str) -> String {
     folder.write("try.lid", format!("{LAID_TOP}{code}"));
@@ -127,12 +127,12 @@ fn check(folder: &Folder, code: &str) -> String {
 #[test]
 fn runs_a_test_again_only_when_something_it_reaches_changes() {
     let folder = Folder::new();
-    assert_eq!(check(&folder, THREE), "OK: 1 goal, 3 functions, 2 tests (2 run)\n");
-    assert_eq!(check(&folder, &THREE.replace("test a", "\ntest a")), "OK: 1 goal, 3 functions, 2 tests (unchanged)\n");
+    assert_eq!(check(&folder, THREE), "OK: 1 module, 3 functions, 2 tests (2 run)\n");
+    assert_eq!(check(&folder, &THREE.replace("test a", "\ntest a")), "OK: 1 module, 3 functions, 2 tests (unchanged)\n");
     let reached = THREE.replace("{ \"b\" }", "{ d() }") + "fn d() -> Text { \"b\" }\n";
-    assert_eq!(check(&folder, &reached), "OK: 1 goal, 4 functions, 2 tests (1 run, 1 unchanged)\n");
+    assert_eq!(check(&folder, &reached), "OK: 1 module, 4 functions, 2 tests (1 run, 1 unchanged)\n");
     let the_test = reached.replace("test c() == \"c\"", "test \"c\" == c()");
-    assert_eq!(check(&folder, &the_test), "OK: 1 goal, 4 functions, 2 tests (1 run, 1 unchanged)\n");
+    assert_eq!(check(&folder, &the_test), "OK: 1 module, 4 functions, 2 tests (1 run, 1 unchanged)\n");
 }
 
 // @spec TOOL-030
@@ -140,7 +140,7 @@ fn runs_a_test_again_only_when_something_it_reaches_changes() {
 fn notices_a_change_that_breaks_a_remembered_test() {
     let folder = Folder::new();
     check(&folder, THREE);
-    has(&check(&folder, &THREE.replace("{ \"b\" }", "{ \"x\" }")), "8: test failed");
+    has(&check(&folder, &THREE.replace("{ \"b\" }", "{ \"x\" }")), "6: test failed");
 }
 
 // @spec TOOL-031
@@ -151,7 +151,7 @@ fn run_and_build_use_remembered_tests() {
     for command in ["run", "build"] {
         assert_eq!(folder.lidra(&[command, "hello.lid"]).code, 0);
         let ran = ran(folder.command().args(["check", "hello.lid"]).env("PATH", ""));
-        assert_eq!(ran.out, "OK: 1 goal, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+        assert_eq!(ran.out, "OK: 1 module, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
         fs::remove_dir_all(folder.0.join(".lidra")).unwrap();
     }
 }
@@ -161,7 +161,7 @@ fn run_and_build_use_remembered_tests() {
 fn check_all_runs_every_test() {
     let folder = hello();
     for args in [["check", "--all", "hello.lid"], ["check", "hello.lid", "--all"]] {
-        assert_eq!(folder.lidra(&args).out, "OK: 1 goal, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+        assert_eq!(folder.lidra(&args).out, "OK: 1 module, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
     }
 }
 
@@ -171,9 +171,9 @@ fn never_remembers_a_failing_test() {
     let folder = Folder::new();
     let one_fails = THREE.replace("test c() == \"c\"", "test c() == \"x\"");
     for _ in 0..2 {
-        has(&check(&folder, &one_fails), "9: test failed");
+        has(&check(&folder, &one_fails), "7: test failed");
     }
-    assert_eq!(check(&folder, THREE), "OK: 1 goal, 3 functions, 2 tests (1 run, 1 unchanged)\n");
+    assert_eq!(check(&folder, THREE), "OK: 1 module, 3 functions, 2 tests (1 run, 1 unchanged)\n");
 }
 
 // @spec TOOL-034
@@ -184,12 +184,12 @@ fn carries_on_when_its_memory_is_damaged_or_cannot_be_written() {
     for file in names(&folder.0.join(".lidra")) {
         fs::write(folder.0.join(".lidra").join(file), b"\xff\x00 nonsense\n").unwrap();
     }
-    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 goal, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
-    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 goal, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 module, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
+    assert_eq!(folder.lidra(&["check", "hello.lid"]).out, "OK: 1 module, 2 functions, 1 test (unchanged)\nnative: yes. page: no, it has no Screen. wasm: yes.\n");
     fs::remove_dir_all(folder.0.join(".lidra")).unwrap();
     folder.write(".lidra", "in the way");
     let ran = folder.lidra(&["check", "hello.lid"]);
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "OK: 1 goal, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n", ""));
+    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "OK: 1 module, 2 functions, 1 test (1 run)\nnative: yes. page: no, it has no Screen. wasm: yes.\n", ""));
 }
 
 // @spec TOOL-036
@@ -210,7 +210,7 @@ fn a_failing_test_shows_both_texts_and_the_goal() {
     let ran = Folder::with("hello.lid", HELLO.replace("Hello, {name}", "Hello {name}")).lidra(&["run", "hello.lid"]);
     assert_eq!(
         ran.err,
-        format!("hello.lid:6:1: test failed\n  test greeting(\"world\") == \"Hello, world!\"\n  ^\n  greeting(\"world\") gave \"Hello world!\"\n  expected \"Hello, world!\"\n{HELLO_GOAL}")
+        format!("hello.lid:4:1: test failed\n  test greeting(\"world\") == \"Hello, world!\"\n  ^\n  greeting(\"world\") gave \"Hello world!\"\n  expected \"Hello, world!\"\n{HELLO_GOAL}")
     );
 }
 
@@ -229,7 +229,7 @@ fn reports_only_the_first_place_it_could_not_read() {
         problems("fn a( -> Text { }\nfn b() -> Text { \"open }\n// c"),
         format!("3: expected a parameter's name or ), but found ->\n{GOAL}")
     );
-    assert_eq!(whole_file_problems("goal A One\n"), "1: expected the goal's reason in quotes, but found One\n");
+    assert_eq!(whole_file_problems("module A One\n"), "1: A says neither what it is for nor which module it is in\n  try: module A \"What it is for.\"\n");
 }
 
 // @spec TOOL-014
@@ -260,12 +260,11 @@ fn reports_every_failing_test() {
 #[test]
 fn suggests_a_name_that_is_nearly_the_same() {
     let ran = Folder::with("hello.lid", HELLO.replace("(greeting(", "(greting(")).lidra(&["run", "hello.lid"]);
-    assert_eq!(plain(&ran.err), format!("8: there is no function called greting\n  try: greeting\n{HELLO_GOAL}"));
+    assert_eq!(plain(&ran.err), format!("6: there is no function called greting\n  try: greeting\n{HELLO_GOAL}"));
     has(&problems("fn a(name: Text) -> Text { nmae }"), "  try: name");
     has(&problems("fn a(name: Text) -> Text { \"{nam}\" }"), "  try: name");
     has(&problems("fn a(b: text) -> Text { b }"), "  try: Text");
     has(&problems("fn a(t: Terminal) { t.prnt(\"\") }"), "  try: print");
-    has(&whole_file_problems("goal Hello \"Hi.\"\nmodule M for Helo"), "  try: Hello");
     assert!(!problems("fn a(name: Text) -> Text { nam123 }").contains("try: name"));
 }
 
@@ -344,10 +343,10 @@ fn owns_up_when_clang_rejects_its_c() {
 
 // Rules without a test
 
-const UNPROVED: &str = "goal A \"One.\"\n  rule never \"It never fails.\"\n  rule always \"It always works.\"\n  choice why \"A choice may have no test.\"\nmodule Try for A\nfn main(t: Terminal) { t.print(\"ran\") }\ntest always: 1 == 1\n";
+const UNPROVED: &str = "module Try \"One.\"\n  rule never \"It never fails.\"\n  rule always \"It always works.\"\n  choice why \"A choice may have no test.\"\nfn main(t: Terminal) { t.print(\"ran\") }\ntest always: 1 == 1\n";
 
 fn missing(warning: &str) -> String {
-    format!("try.lid:2:8: {warning}rule never has no test\n    rule never \"It never fails.\"\n         ^\n  goal A: One.\n")
+    format!("try.lid:2:8: {warning}rule never has no test\n    rule never \"It never fails.\"\n         ^\n  module Try: One.\n")
 }
 
 // @spec TOOL-040
@@ -380,7 +379,7 @@ fn test_fails_while_a_rule_has_no_test() {
     folder.write("try.lid", format!("{UNPROVED}test never: 2 == 2\n"));
     let ran = folder.lidra(&["test", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
-    assert!(ran.out.starts_with("OK: 1 goal, 1 function, 2 tests"), "{}", ran.out);
+    assert!(ran.out.starts_with("OK: 1 module, 1 function, 2 tests"), "{}", ran.out);
     assert!(folder.lidra(&["test", "--all", "try.lid"]).out.contains("2 tests (2 run)"));
 }
 

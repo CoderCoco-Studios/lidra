@@ -1,6 +1,4 @@
-goal Probe "Probe."
-
-module Probe for Probe
+module Probe "Probe."
 
 fn a() -> Int {   1 +
 }

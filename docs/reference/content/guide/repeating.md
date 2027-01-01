@@ -8,9 +8,7 @@ Lidra has two loops. `for` runs a block once for each item of something. `while`
 ## for
 
 ```lidra
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 fn main(terminal: Terminal) {
   const names = ["Ann", "Bo", "Cy"]
@@ -68,7 +66,7 @@ Two names for something that has no second part is a problem: `a range gives one
 The loop's names are fixed for each turn, like a `const`, and each must be used. For a loop that only counts turns, write `_`:
 
 ```text
-counts.lid:6:7: n is never used
+counts.lid:4:7: n is never used
     for n in 1 to 3 { terminal.print("again") }
         ^
   try: _ in its place, or take it out
@@ -79,7 +77,7 @@ counts.lid:6:7: n is never used
 A `Text` cannot be looped over directly, because it has two lengths and so two ideas of "each item". Name the one you mean:
 
 ```text
-counts.lid:6:17: for cannot go through a Text. Its characters can be, with "tea".characters
+counts.lid:4:17: for cannot go through a Text. Its characters can be, with "tea".characters
     for letter in "tea" { terminal.print(letter) }
                   ^
 ```
@@ -108,7 +106,7 @@ The loop ran twice, once for each name that was there at the start. This follows
 `for` and `while` are statements. They cannot stand where a value is expected:
 
 ```text
-counts.lid:6:15: for gives no value, so it stands on a line of its own
+counts.lid:4:15: for gives no value, so it stands on a line of its own
     const all = for n in 1 to 3 { n * 2 }
                 ^
 ```
@@ -229,7 +227,7 @@ tea 2, cake 1
 Both belong to a loop in the same function. Outside a loop, or inside a function value whose loop is outside it, they are a problem:
 
 ```text
-counts.lid:7:3: break leaves a loop, and there is none here
+counts.lid:5:3: break leaves a loop, and there is none here
     break
     ^
 ```
@@ -243,7 +241,7 @@ There are no labels. To leave two loops at once, move them into a function and u
 A statement after one that always leaves, by `return`, `break`, `continue`, `fail` or `bug`, is a problem:
 
 ```text
-counts.lid:8:5: this never runs, because return always leaves before it
+counts.lid:6:5: this never runs, because return always leaves before it
       const unused = 1
       ^
 ```
@@ -294,7 +292,7 @@ $ lidra run counts.lid
 
 ```console
 $ lidra intent counts.lid
-goal Counts: Add up what a tea shop sold.
+module Counts: Add up what a tea shop sold.
 fn worth ends: At a number, which holds no other sum.
 fn count_down ends: At zero.
 ```
@@ -304,7 +302,7 @@ The checker enforces the marking in four ways.
 An unmarked function that can lead back to itself:
 
 ```text
-counts.lid:5:4: count_down calls itself. Use a loop, or mark it recursive if its data is nested
+counts.lid:3:4: count_down calls itself. Use a loop, or mark it recursive if its data is nested
   fn count_down(from: Int) -> Int {
      ^
 ```
@@ -312,7 +310,7 @@ counts.lid:5:4: count_down calls itself. Use a loop, or mark it recursive if its
 A marked function that cannot:
 
 ```text
-counts.lid:5:1: double is marked recursive, but never calls itself
+counts.lid:3:1: double is marked recursive, but never calls itself
   recursive fn double(n: Int) -> Int
   ^
 ```
@@ -320,7 +318,7 @@ counts.lid:5:1: double is marked recursive, but never calls itself
 A recursive function with no `ends` line:
 
 ```text
-counts.lid:5:14: nothing says where count_down stops calling itself. Add a line such as ends "At zero."
+counts.lid:3:14: nothing says where count_down stops calling itself. Add a line such as ends "At zero."
   recursive fn count_down(from: Int) -> Int {
                ^
 ```
@@ -328,7 +326,7 @@ counts.lid:5:14: nothing says where count_down stops calling itself. Add a line 
 And a function whose `ends` line cannot be true, because no path through it ends without another call:
 
 ```text
-counts.lid:5:14: forever says where it ends, but every way through it calls itself again
+counts.lid:3:14: forever says where it ends, but every way through it calls itself again
   recursive fn forever(n: Int) -> Int
                ^
 ```
@@ -372,8 +370,8 @@ A call that is not last does use call space. In `1 + depth(n - 1)` the addition 
 
 ```console
 $ lidra run counts.lid
-counts.lid:5:14: depth calls itself more than 10,000 calls deep. Use a loop
-  goal Counts: Add up what a tea shop sold.
+counts.lid:3:14: depth calls itself more than 10,000 calls deep. Use a loop
+  module Counts: Add up what a tea shop sold.
 ```
 
 For counting and for going through a flat list, use a loop. Keep recursion for data that is nested.

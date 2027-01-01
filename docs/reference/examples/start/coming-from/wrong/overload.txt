@@ -1,6 +1,4 @@
-goal Habit "Show a habit from another language."
-
-module Habit for Habit
+module Habit "Show a habit from another language."
 
 fn area(side: Int) -> Int { side * side }
 fn area(wide: Int, high: Int) -> Int { wide * high }

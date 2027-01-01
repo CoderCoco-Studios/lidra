@@ -1,6 +1,4 @@
-goal Ranks "Keep the order of a leaderboard in one place and use it twice."
-
-module Ranks for Ranks
+module Ranks "Keep the order of a leaderboard in one place and use it twice."
 
 type Player {
   name: Text

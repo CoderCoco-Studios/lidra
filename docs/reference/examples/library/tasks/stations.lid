@@ -1,6 +1,4 @@
-goal Stations "Show a Pool of things that point at each other."
-
-module Stations for Stations
+module Stations "Show a Pool of things that point at each other."
 
 type Station {
   name: Text

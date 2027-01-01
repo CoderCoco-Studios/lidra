@@ -1,7 +1,5 @@
-goal Clicker "Count presses on a screen."
+app Clicker "Count presses on a screen."
   rule starts_empty "A fresh screen shows zero."
-
-app Clicker for Clicker
   state count: Int = 0
 
 action more() { count += 1 }

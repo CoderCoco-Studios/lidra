@@ -1,8 +1,6 @@
-goal Library "Keep books with a Rust file of our own."
+module PlaceTogether "Keep books with a Rust file of our own."
 
-module PlaceTogether for Library
-
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
   together
 
 fn main(terminal: Terminal) fails RustError {

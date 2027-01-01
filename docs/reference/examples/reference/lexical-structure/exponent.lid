@@ -1,5 +1,3 @@
-goal Exponent "Show a capital E."
-
-module Exponent for Exponent
+module Exponent "Show a capital E."
 
 fn size() -> Decimal { 1E3 }

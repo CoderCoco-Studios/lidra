@@ -7,9 +7,7 @@ mod driven;
 use driven::*;
 
 /// A chat whose box to type in offers commands.
-const CHAT: &str = "goal Try \"Try something.\"
-
-app Try for Try on page, terminal
+const CHAT: &str = "app Try on page, terminal \"Try something.\"
   state rows: Int = 40
   state sent: List<Text> = []
 
