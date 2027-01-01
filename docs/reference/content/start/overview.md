@@ -71,7 +71,7 @@ $ lidra run bill.lid
 | `fails NobodyPays` | Every error this function can give back |
 | `keeps adds_up, first_pay_more` | The rule and the choice this function upholds |
 | `test adds_up: ...` | The proof of that rule, on the line under the code |
-| `main(terminal: Terminal)` | The program may print and read lines, and may reach nothing else |
+| `main(terminal: Terminal)` | The program may print and read lines, and may reach nothing else. The system that starts it hands `main` the `Terminal`; [nine kinds of access](../guide/access.md#the-kinds-of-access) can be asked for this way |
 
 `lidra intent` shows the reasons with the code and tests behind them:
 

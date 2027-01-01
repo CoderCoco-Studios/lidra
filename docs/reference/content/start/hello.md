@@ -37,7 +37,7 @@ Hello, world!
 
 **`test greeting("world") == "Hello, world!"`** is a test. It stands on the line under the function it tests and needs no name, no import and no test framework. It passes when the condition is true.
 
-**`fn main(terminal: Terminal) { ... }`** is where the program starts. `main` asks for a `Terminal` in its parameters. That is an access: the only way this program can print or read lines. A program whose `main` asks only for a `Terminal` cannot touch files or the network, and anyone can see that from this one line.
+**`fn main(terminal: Terminal) { ... }`** is where the program starts. `main` asks for a `Terminal` in its parameters. That is an access: the only way this program can print or read lines. A program whose `main` asks only for a `Terminal` cannot touch files or the network, and anyone can see that from this one line. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` and `Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for.
 
 **`terminal.print(greeting("world"))`** prints one line.
 
