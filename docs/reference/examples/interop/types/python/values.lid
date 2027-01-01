@@ -14,7 +14,7 @@ import describe,
   by_size,
   odd from python "values.py"
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   const nothing: Option<Text> = None
   const price: Decimal = 0.10
   terminal.print(try describe(7))
@@ -51,4 +51,10 @@ fn main(terminal: Terminal) fails PythonError {
   const sized = try by_size(["a", "bcd"])
   terminal.print(sized[3] else "none")
   terminal.print("{(try odd(Set([1, 2, 3]))).count}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }

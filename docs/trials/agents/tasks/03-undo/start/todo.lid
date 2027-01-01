@@ -60,7 +60,7 @@ fn shown(task: Task, number: Int) -> Text {
   }
 }
 
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("todo.json") {
     text => Todo(try Json.read(text))
     NoSuchFile => Todo()
@@ -68,7 +68,7 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, todo: Todo) fails FileError {
+fn save(files: system.Files, todo: Todo) fails FileError {
   try files.write_text(name: "todo.json", text: Json.write(todo.tasks))
 }
 
@@ -83,7 +83,12 @@ test one_line {
   changed.tasks.count == 1
 }
 
-fn main(terminal: Terminal, settings: Settings, files: Files, clock: Clock)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  clock: system.Clock,
+)
   fails FileError, BadJson, NotUnderstood, NoSuchTask
 {
   const here = files.inside(".")
@@ -102,6 +107,22 @@ fn main(terminal: Terminal, settings: Settings, files: Files, clock: Clock)
   terminal.print(show(changed))
 }
 
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  clock: system.Clock,
+)
+  exits 1
+{
+  match run(terminal, settings, files, clock) {
+    FileError | BadJson | NotUnderstood | NoSuchTask as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
+}
+
 test real_number: typing ["add Milk", "done 7"] shows [
   "1. Milk",
   "There is no task 7.",
@@ -111,13 +132,13 @@ test nothing_lost: after [
   done(number: 1, on: new_year),
 ] tasks.count == 1
 test {
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   const task = Task(title: "Milk", progress: Waiting)
   save(files, todo: Todo([task]))
   load(files).tasks.count == 1
 }
 test shown_is_saved {
-  const terminal = Terminal.mock(typed: ["add Milk"])
+  const terminal = system.Terminal.mock(typed: ["add Milk"])
   terminal.run(
     read: fn(line) { try read(line, today: new_year) },
     show,

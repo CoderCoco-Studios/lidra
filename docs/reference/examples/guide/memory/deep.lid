@@ -14,8 +14,14 @@ recursive fn sum_from(n: Int, so_far: Int) -> Int
 }
 test same: sum_to(100) == sum_from(n: 100, so_far: 0)
 
-fn main(terminal: Terminal, settings: Settings) fails NotANumber {
+fn run(terminal: system.Terminal, settings: system.Settings) fails NotANumber {
   const n = try Int(settings.words.first() else "100")
   terminal.print("last step: {sum_from(n, so_far: 0)}")
   terminal.print("not last step: {sum_to(n)}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NotANumber as problem => system.exit(1, saying: problem.message)
+  }
 }

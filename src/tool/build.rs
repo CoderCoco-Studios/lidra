@@ -232,7 +232,7 @@ fn made_for_this_machine<'a>(command: &'a Command, checked: &'a checker::Checked
 fn app_of(checked: &checker::Checked, libraries: &Libraries) -> (packages::App, bool) {
     let world = &checked.world;
     let name = world.trees[1].module.as_ref().map_or("App", |module| module.name.text.as_str());
-    let reaches = world.main().is_some_and(|main| main.params.iter().any(|param| world.name(&param.of) == "Network"));
+    let reaches = world.main_asks_for("Network");
     (android::app_of(libraries.app(), name), reaches)
 }
 

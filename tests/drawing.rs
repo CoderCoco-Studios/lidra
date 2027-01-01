@@ -19,7 +19,7 @@ view Front(app_now: Try) {
   Drawing(label: \"Rain\", draw: fn(room) { bars(rain: [3, 5.5], room) })
   Words(\"picked {app_now.total}\")
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec DRAW-001, DRAW-002, DRAW-005, DRAW-006
@@ -60,12 +60,12 @@ fn parts_inside_others_are_read_too() {
 fn a_drawing_is_given_its_room() {
     app_passes(
         "view Front(_: Try) { Drawing(label: \"Room\", draw: fn(room) { [Part(label: \"{room.wide} by {room.tall}\", shapes: [])] }) }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 test Front(Try()).read() == [\"Room\", \"300 by 150\"]
 test Front(Try()).read(room: Size(wide: 20, tall: 10)) == [\"Room\", \"20 by 10\"]
 test doing [] shows [\"300 by 150\"]
 test {
-  const screen = Screen.mock(room: Size(wide: 40, tall: 30))
+  const screen = system.Screen.mock(room: Size(wide: 40, tall: 30))
   screen.run(Front)
   screen.read() == [\"Room\", \"40 by 30\"]
 }
@@ -92,7 +92,7 @@ view Front(app_now: Try) {
   })
   Words(\"total {app_now.total}\")
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
     app_passes(&format!("{code}test doing [Press(\"Two\")] shows [\"total 0\", \"That did nothing, because of a mistake in the program.\"]\n"));
     let found = app_problems(&format!("{code}test doing [Press(\"Two\")] shows [\"total 1\"]\n"));
@@ -119,7 +119,7 @@ view Court(done: fn(Int) -> Action) {
   Drawing(label: \"Court\", draw: fn(_) { [Part(label: \"{ticks} ticks, {fresh} fresh, {right} right\", shapes: [])] }, frame: Some(advance))
   Words(if time > 0.99 and time < 1.01 { \"a second\" } else { \"not a second\" })
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec DRAW-010, DRAW-011, DRAW-012
@@ -141,7 +141,7 @@ fn frames_need_one_drawing_that_takes_them() {
             "action next(_: Tick) {{ total += 1 }}
 fn none(_: Size) -> List<Shape> {{ [] }}
 view Front(_: Try) {{ {inside} }}
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 test doing [Frames(count: 1, held: Set([]))] shows [\"a\"]"
         ))
     };

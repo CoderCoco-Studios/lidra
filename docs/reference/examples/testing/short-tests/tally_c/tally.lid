@@ -28,7 +28,7 @@ fn read(line: Text) -> Action fails NotUnderstood
 
 fn show(tally: Tally) -> Text { "Count: {tally.count}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [more(), more()] count == 2
 test never_negative: after [more(), less(), less()] count == 0

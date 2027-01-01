@@ -11,7 +11,7 @@ import Book,
   halves,
   later from rust "shelf.rs"
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   terminal.print("most: {try most()}")
 
   const spot = try turned(Spot(x: 1.0, y: 2.0, label: Some("door")))
@@ -31,4 +31,10 @@ fn main(terminal: Terminal) fails RustError {
   terminal.print("{try book.title()}, {try book.pages()}: {try book.to_text()}")
 
   terminal.print("{try later(21)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }

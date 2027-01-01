@@ -9,6 +9,6 @@ fn go(light: Light) -> Bool {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   if go(Green) { terminal.print("go") }
 }

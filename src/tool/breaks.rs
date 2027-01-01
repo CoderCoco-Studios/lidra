@@ -222,7 +222,7 @@ impl Finder<'_> {
         for line in &mut body.lines {
             let leaves = match &line.kind {
                 LineKind::Change { .. } => true,
-                LineKind::Value(value) => matches!(value.of, Type::Nothing | Type::Never) && matches!(value.kind, Kind::Call { .. } | Kind::CallValue { .. } | Kind::Try(_) | Kind::Fail(_) | Kind::Return(_)),
+                LineKind::Value(value) => matches!(value.of, Type::Nothing | Type::Never) && matches!(value.kind, Kind::Call { .. } | Kind::CallValue { .. } | Kind::Try(_) | Kind::Fail(_) | Kind::Exit { .. } | Kind::Return(_)),
                 _ => false,
             };
             if leaves && !self.drawing && !self.look {

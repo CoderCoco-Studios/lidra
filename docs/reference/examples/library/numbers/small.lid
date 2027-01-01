@@ -9,7 +9,7 @@ fn exact(level: UInt8, by: UInt8) -> UInt8 fails TooBig {
 test exact(level: 200, by: 100) fails TooBig
 test exact(level: 200, by: 50) == 250
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const level: UInt8 = 200
   const more: UInt8 = 100
   const sum = level + more

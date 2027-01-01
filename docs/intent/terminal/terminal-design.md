@@ -24,7 +24,7 @@ app Helper on terminal, page "Ask a helper questions without leaving the termina
 picks another. For a built program the person sets `LIDRA_ON=page`. With no `on`, the program
 picks a window or the page, as the [window design](../window/window-design.md#when-an-app-names-no-place) says.
 
-`main` still asks for a `Screen`, and no code asks which layer it got. What a listed layer cannot show is an error
+`main` still asks for a `system.Screen`, and no code asks which layer it got. What a listed layer cannot show is an error
 that names the line. Where there is no terminal to draw in, the program says so and ends with code 2.
 
 ## How much of the window
@@ -111,7 +111,7 @@ does not learn which.
 - **Always put back.** The cursor, colors, mouse and window are as before when the program ends, meets a bug, or is told
   to stop. Only a forced kill is beyond this.
 - **Printing.** While a screen is shown, what the program prints or complains of is held and written when it ends. Reading
-  lines from the `Terminal` then is a bug.
+  lines from the `system.Terminal` then is a bug.
 
 ## For a screen reader, and for an agent
 
@@ -137,7 +137,7 @@ Rain
 
 - `Front(helper).drawn(columns: 80, rows: 24)`, also on a mock screen, gives the rows of text as a terminal would show them.
 - `lidra draw helper.lid --columns 80` prints that for the starting state, so an agent can look at its own work.
-- `Screen.mock(steps:, terminal: true)` makes `InTerminal` hold. A `doing` test uses the first layer after `on`.
+- `system.Screen.mock(steps:, terminal: true)` makes `InTerminal` hold. A `doing` test uses the first layer after `on`.
 
 The tool's own tests press keys and use the mouse in tmux, resize it, and read its screen.
 

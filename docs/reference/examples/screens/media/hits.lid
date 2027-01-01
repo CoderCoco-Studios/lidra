@@ -13,6 +13,6 @@ view Front(game: Hits) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Hit"), Press("Hit")] shows ["2 hits"]

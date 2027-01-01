@@ -16,7 +16,7 @@ run the program. All but the last two parts are in phase 4.
 - [x] **TIME-022**: `Zone.utc` shall have no difference from UTC and `Zone.fixed(hours:, minutes:)` always the one given.
 - [x] **TIME-030**: `clock.now()`, `clock.today()` and `clock.zone()` shall give the moment, the date where the person is, and their zone, by the system's settings and zone rules.
 - [x] **TIME-031**: `clock.zone_of(name)` shall give the zone with that IANA name, and fail with `NoSuchZone` when the system has none.
-- [x] **TIME-032**: `Clock.mock(now:, zone:)` shall start at the moment given, or noon UTC on 1 January 2000, in the zone given, or UTC, and its time shall move only when every task waits.
+- [x] **TIME-032**: `system.Clock.mock(now:, zone:)` shall start at the moment given, or noon UTC on 1 January 2000, in the zone given, or UTC, and its time shall move only when every task waits.
 - [x] **TIME-040**: `to_text` on `Date`, `TimeOfDay`, `LocalTime` and `Time` shall give the ISO 8601 forms of the design, with a fraction of a second only when there is one.
 - [x] **TIME-041**: `read` on each of those types shall give back the value `to_text` wrote, `Time.read` also taking a difference such as `+01:00`, and shall fail with `NotADate` or `NotATime` for any other text.
 - [x] **TIME-042**: The values that `for any` tries for a `Date`, `TimeOfDay`, `LocalTime` or `Time` shall come from the whole calendar and clock, the simplest being 1970-01-01 and midnight.

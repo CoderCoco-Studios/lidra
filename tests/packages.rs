@@ -68,7 +68,7 @@ fn scripts_need_a_reason() {
 fn a_runtime_needs_a_line_too() {
     let folder = with("project Try\n", "import basename from js \"node:path\"\n", "test 1 == 1\n");
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn run(terminal: system.Terminal) fails JSError {{\n  terminal.print(try basename(\"a\"))\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let said = problems_of(&folder);
     assert!(said.contains("node:path needs Node, and project.lid has no line for it\n") && said.contains("  try: needs node "), "{said}");
 }

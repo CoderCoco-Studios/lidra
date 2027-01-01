@@ -156,8 +156,8 @@ Design: [structure-design.md](structure/structure-design.md).
 | Elsewhere | Lidra | Status |
 |---|---|---|
 | Functions | `fn` | Works |
-| Main | `fn main(terminal: Terminal, files: Files)` | Works |
-| Exit code | 0, or 1 when `main` gives back an error it lists | Works |
+| Main | `fn main(terminal: system.Terminal, files: system.Files)` | Works |
+| Exit code | `system.exit(2, saying: "...")` in a function that says `exits 2` | Works |
 | Modules and files | One `module` or `app` in a file | Works |
 | Import, export | `import total from Orders`, `export fn` | Works |
 | Public and private | Private unless `export` | Works |
@@ -169,14 +169,14 @@ Design: [structure-design.md](structure/structure-design.md).
 | Goals under goals | `module Receipts in Shop` | Works |
 | Tests | `test`, beside the code | Works |
 | Tests over many values | `for any order: Order` | Works |
-| Test doubles, mocks | `Files.mock(...)` | Works |
+| Test doubles, mocks | `system.Files.mock(...)` | Works |
 | Coverage, mutation tests | `lidra cover`, and `--break` | Works |
 | Files, network, time, chance | Access given to `main` | Works |
-| Command-line words, environment | `Settings` | Works |
+| Command-line words, environment | `system.Settings` | Works |
 | Calling other languages | `import ... from js "name"` | Works |
 | Comments | `goal`, `rule` and `choice` | Done another way |
 | Functions inside functions | A function kept in a `const` | Done another way |
-| Different code per system | Ask `Settings` while running | Done another way |
+| Different code per system | Ask `system.Settings` while running | Done another way |
 | A name that hides another | None. One name, one meaning | Left out |
 | Global variables | None. State belongs to the app | Left out |
 | Macros, preprocessor | None | Left out |

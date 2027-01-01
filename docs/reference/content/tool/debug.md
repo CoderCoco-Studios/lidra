@@ -105,7 +105,7 @@ fn total(items: List<Item>) -> Decimal {
 }
 test total([Item(name: "Tea", price: 2.5)]) == 2.5
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const items = [
     Item(name: "Tea", price: 2.5),
     Item(name: "Scone", price: 3.05),

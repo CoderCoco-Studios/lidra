@@ -55,7 +55,7 @@ view EntryBar(label: Text, send: fn(Text) -> Action)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [
   Type(into: "New task", text: "Milk"),
@@ -72,7 +72,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test {
-  const screen = Screen.mock(steps: [Press("Add")])
+  const screen = system.Screen.mock(steps: [Press("Add")])
   screen.run(Front)
   screen.drawn(columns: 50, rows: 8) == [
     "  To do",

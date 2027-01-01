@@ -73,7 +73,7 @@ A line break ends an expression, with these exceptions:
 A block's opening `{` stands on the line of what it belongs to. Inside `{ }` each line is a statement again, even where the braces stand inside parentheses.
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sum = 1 +
     2
   const words = [
@@ -335,7 +335,7 @@ The value is worked out as follows:
 Each line break in the value is one line feed, whatever the file uses.
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const million = 1_000_000
   const quarter = 0.25
   const big = 1.5e9

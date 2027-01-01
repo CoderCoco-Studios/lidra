@@ -1,6 +1,6 @@
 module Floats "Show how Float values behave and are written."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const zero = Float(0)
   const one = Float(1)
   const none = zero / zero

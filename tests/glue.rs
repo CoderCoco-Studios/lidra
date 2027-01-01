@@ -132,7 +132,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails GoError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails GoError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    GoError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn typings(folder: &Folder) -> String {
@@ -179,7 +179,7 @@ const LATE: &str = "error TooLate(name: Text) \"{name} is too late.\"\n\n";
 // @spec GLUE-006, GLUE-007
 #[test]
 fn an_error_that_the_library_lets_through_is_the_programs_own() {
-    let code = format!("{LATE}fn rename(name: Text) -> Text fails TooLate {{\n  if name == \"b\" {{ fail TooLate(name) }}\n  \"{{name}}{{name}}\"\n}}\n\nfn all(names: List<Text>) -> Text {{\n  match renamed(all: names, by: rename) {{\n    made => made.join(\" \")\n    TooLate as it => \"own: {{it.message}}\"\n    GoError as it => \"go: {{it.message}}\"\n  }}\n}}\n\nfn main(terminal: Terminal) {{\n  terminal.print(all([\"a\", \"c\"]))\n  terminal.print(all([\"a\", \"b\", \"c\"]))\n  const good = match checked(all: [\"a\", \"b\", \"c\"], check: fn(name) {{ const _ = try rename(name) }}) {{\n    it => it\n    TooLate => 0\n    GoError => 0\n  }}\n  terminal.print(\"{{good}}\")\n  terminal.print(all([\"d\"]))\n}}\n");
+    let code = format!("{LATE}fn rename(name: Text) -> Text fails TooLate {{\n  if name == \"b\" {{ fail TooLate(name) }}\n  \"{{name}}{{name}}\"\n}}\n\nfn all(names: List<Text>) -> Text {{\n  match renamed(all: names, by: rename) {{\n    made => made.join(\" \")\n    TooLate as it => \"own: {{it.message}}\"\n    GoError as it => \"go: {{it.message}}\"\n  }}\n}}\n\nfn main(terminal: system.Terminal) {{\n  terminal.print(all([\"a\", \"c\"]))\n  terminal.print(all([\"a\", \"b\", \"c\"]))\n  const good = match checked(all: [\"a\", \"b\", \"c\"], check: fn(name) {{ const _ = try rename(name) }}) {{\n    it => it\n    TooLate => 0\n    GoError => 0\n  }}\n  terminal.print(\"{{good}}\")\n  terminal.print(all([\"d\"]))\n}}\n");
     for says in PLACES {
         assert_eq!(runs("renamed, checked", says, &code).1, "aa cc\nown: b is too late.\n2\ndd\n", "{says}");
     }
@@ -188,7 +188,7 @@ fn an_error_that_the_library_lets_through_is_the_programs_own() {
 // @spec GLUE-008
 #[test]
 fn an_error_that_the_library_has_no_room_for_stops_its_call() {
-    let code = format!("{LATE}fn main(terminal: Terminal) fails GoError {{\n  const kept = try new_word(\"still here\")\n  match picked(all: [\"a\", \"b\", \"c\"], keep: fn(name) {{\n    terminal.print(name)\n    if name == \"b\" {{ fail TooLate(name) }}\n    true\n  }}) {{\n    made => terminal.print(\"made {{made.count}}\")\n    TooLate as it => terminal.print(it.message)\n  }}\n  match hidden(fn(it) {{ if it == 1 {{ fail TooLate(\"it\") }} else {{ it }} }}) {{\n    made => terminal.print(\"made {{made}}\")\n    TooLate as it => terminal.print(it.message)\n  }}\n  terminal.print(try kept.text())\n}}\n").replace("TooLate as it => terminal.print(it.message)\n", "TooLate as it => terminal.print(it.message)\n    GoError as it => terminal.print(\"go: {it.message}\")\n");
+    let code = format!("{LATE}fn run(terminal: system.Terminal) fails GoError {{\n  const kept = try new_word(\"still here\")\n  match picked(all: [\"a\", \"b\", \"c\"], keep: fn(name) {{\n    terminal.print(name)\n    if name == \"b\" {{ fail TooLate(name) }}\n    true\n  }}) {{\n    made => terminal.print(\"made {{made.count}}\")\n    TooLate as it => terminal.print(it.message)\n  }}\n  match hidden(fn(it) {{ if it == 1 {{ fail TooLate(\"it\") }} else {{ it }} }}) {{\n    made => terminal.print(\"made {{made}}\")\n    TooLate as it => terminal.print(it.message)\n  }}\n  terminal.print(try kept.text())\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    GoError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n").replace("TooLate as it => terminal.print(it.message)\n", "TooLate as it => terminal.print(it.message)\n    GoError as it => terminal.print(\"go: {it.message}\")\n");
     for says in PLACES {
         assert_eq!(runs("picked, hidden, new_word", says, &code).1, "a\nb\nb is too late.\nit is too late.\nstill here\n", "{says}");
     }
@@ -237,14 +237,14 @@ terminal.print(made.join(\" \"))");
 // @spec GLUE-013
 #[test]
 fn a_sealed_library_that_waits_for_itself_is_a_deadlock() {
-    let code = "fn main(terminal: Terminal) {\n  match locked(fn() { const _ = try counted() }) {\n    GoError as it => terminal.print(it.name)\n  }\n  match counted() {\n    it => terminal.print(\"{it}\")\n    GoError as it => terminal.print(it.message)\n  }\n}\n";
+    let code = "fn main(terminal: system.Terminal) {\n  match locked(fn() { const _ = try counted() }) {\n    GoError as it => terminal.print(it.name)\n  }\n  match counted() {\n    it => terminal.print(\"{it}\")\n    GoError as it => terminal.print(it.message)\n  }\n}\n";
     assert_eq!(runs("locked, counted", "", code).1, "Deadlock\n1\n");
 }
 
 // @spec GLUE-001
 #[test]
 fn a_nil_beside_an_error_ends_the_call_with_that_error() {
-    let code = "fn main(terminal: Terminal) {\n  match visited(path: \"a\", visit: fn(path, at, _) { terminal.print(\"{path} {try at.text()}\") }) {\n    GoError as it => terminal.print(\"{it.name}: {it.message}\")\n  }\n}\n";
+    let code = "fn main(terminal: system.Terminal) {\n  match visited(path: \"a\", visit: fn(path, at, _) { terminal.print(\"{path} {try at.text()}\") }) {\n    GoError as it => terminal.print(\"{it.name}: {it.message}\")\n  }\n}\n";
     assert_eq!(runs("visited", "", code).1, "ErrLate: it is late\n");
 }
 
@@ -288,7 +288,13 @@ fn the_guide_lists_what_would_need_glue() {
 // @spec TEST-052, GLUE-001
 #[test]
 fn a_mock_runs_the_function_that_the_library_would() {
-    let folder = folder("picked", NETWORK, "fn long(words: List<Text>) -> List<Text> fails GoError {\n  try picked(all: words, keep: fn(word) { word.characters.count > 1 })\n}\n\nfn main(terminal: Terminal) fails GoError { terminal.print((try long([\"ab\"])).join(\"\")) }\n");
+    let folder = folder("picked", NETWORK, "fn long(words: List<Text>) -> List<Text> fails GoError {\n  try picked(all: words, keep: fn(word) { word.characters.count > 1 })\n}\n\nfn run(terminal: system.Terminal) fails GoError { terminal.print((try long([\"ab\"])).join(\"\")) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     folder.write("try.tests.lid", "tests for Try\n\nmock Lists for go \"example.com/list\" {\n  action picked(all: List<Text>, keep: fn(Text) -> Bool) -> List<Text> { all.filter(fn(word) { keep(word) }).add(\"mock\") }\n}\n\ntest {\n  swap go \"example.com/list\" with Lists()\n  long([\"a\", \"bc\"]) == [\"bc\", \"mock\"]\n}\n");
     let ran = folder.lidra(&["test", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
@@ -300,13 +306,13 @@ fn a_mock_runs_the_function_that_the_library_would() {
 // @spec GLUE-008, GLUE-025
 #[test]
 fn a_bug_or_a_stop_inside_a_function_leaves_the_library_well() {
-    let code = "fn wait(clock: Clock, all: List<Text>) -> List<Text> fails GoError {\n  try picked(all, keep: fn(_) {\n    clock.wait(60.seconds)\n    true\n  })\n}\n\nfn main(terminal: Terminal, clock: Clock) fails GoError {\n  const word = try new_word(\"still\")\n  match clock.within(limit: 4.seconds, do: fn() { try wait(clock, all: [\"a\"]) }) {\n    it => terminal.print(it.join(\"\"))\n    TooSlow => terminal.print(\"too slow\")\n    GoError as it => terminal.print(it.message)\n  }\n  terminal.print(try joined([word.text(), \"here\"]))\n  const _ = try picked(all: [\"a\"], keep: fn(_) { bug \"On purpose.\" })\n}\n".replace("picked(all, keep", "picked(all: all, keep");
+    let code = "fn wait(clock: system.Clock, all: List<Text>) -> List<Text> fails GoError {\n  try picked(all, keep: fn(_) {\n    clock.wait(60.seconds)\n    true\n  })\n}\n\nfn run(terminal: system.Terminal, clock: system.Clock) fails GoError {\n  const word = try new_word(\"still\")\n  match clock.within(limit: 4.seconds, do: fn() { try wait(clock, all: [\"a\"]) }) {\n    it => terminal.print(it.join(\"\"))\n    TooSlow => terminal.print(\"too slow\")\n    GoError as it => terminal.print(it.message)\n  }\n  terminal.print(try joined([word.text(), \"here\"]))\n  const _ = try picked(all: [\"a\"], keep: fn(_) { bug \"On purpose.\" })\n}\n\nfn main(terminal: system.Terminal, clock: system.Clock) exits 1 {\n  match run(terminal, clock) {\n    GoError as problem => system.exit(1, saying: problem.message)\n  }\n}\n".replace("picked(all, keep", "picked(all: all, keep");
     for says in PLACES {
         let folder = folder("picked, joined, new_word", says, &code);
         let checked = folder.lidra(&["check", "try.lid"]);
         assert_eq!(checked.code, 0, "{says}{}", checked.err);
         let ran = folder.lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, "too slow\nstill-here\n"), "{says}{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, "too slow\nstill-here\n"), "{says}{}", ran.err);
         same_as_wasm(&folder, &ran);
         assert!(ran.err.contains("On purpose."), "{}", ran.err);
     }
@@ -316,7 +322,7 @@ fn a_bug_or_a_stop_inside_a_function_leaves_the_library_well() {
 // @spec GLUE-004
 #[test]
 fn many_functions_do_not_slow_each_other_down() {
-    let code = "fn main(terminal: Terminal) fails GoError {\n  var all = 0\n  for _ in 1 to 100_000 { all = all + (try picked(all: [\"a\", \"b\"], keep: fn(it) { it != \"a\" })).count }\n  terminal.print(\"{all}\")\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails GoError {\n  var all = 0\n  for _ in 1 to 100_000 { all = all + (try picked(all: [\"a\", \"b\"], keep: fn(it) { it != \"a\" })).count }\n  terminal.print(\"{all}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    GoError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     let folder = folder("picked", "", code);
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let start = std::time::Instant::now();

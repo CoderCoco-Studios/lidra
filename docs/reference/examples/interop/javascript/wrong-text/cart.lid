@@ -10,6 +10,14 @@ fn next(text: Text) -> Text fails JSError {
   try after.format()
 }
 
-fn main(terminal: Terminal) fails JSError { terminal.print(try next("1.2.3")) }
+fn run(terminal: system.Terminal) fails JSError {
+  terminal.print(try next("1.2.3"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 
 test minor: next("1.2.3") == "1.3.0"

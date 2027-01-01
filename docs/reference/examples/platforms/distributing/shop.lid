@@ -18,7 +18,7 @@ test whole_basket: total([
   Item(name: "Milk", price: 1.2),
 ]) == 3.7
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const basket = [Item(name: "Tea", price: 2.5), Item(name: "Milk", price: 1.2)]
   terminal.print("Total: {total(basket)}")
 }

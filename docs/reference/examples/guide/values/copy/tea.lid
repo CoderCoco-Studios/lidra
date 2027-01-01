@@ -1,6 +1,6 @@
 module Tea "Tell people what their tea costs."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var first = ["tea"]
   const second = first
   first = first.add("cake")

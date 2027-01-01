@@ -132,10 +132,12 @@ Block        = "{" { Statement } "}" .
 Generics = "<" Generic { "," Generic } ">" .
 Generic  = upper_name [ ":" upper_name { "+" upper_name } ] .
 
-Clauses        = [ FailsClause ] Reasons [ KeepsClause ] [ EndsClause ] [ UntestedClause ] .
-Clause         = FailsClause | Reason | KeepsClause | EndsClause | UntestedClause .
+Clauses        = [ FailsClause ] [ ExitsClause ] Reasons [ KeepsClause ] [ EndsClause ] [ UntestedClause ] .
+Clause         = FailsClause | ExitsClause | Reason | KeepsClause | EndsClause | UntestedClause .
 FailsClause    = "fails" ErrorName { "," ErrorName } .
 ErrorName      = upper_name [ "." name ] .
+ExitsClause    = "exits" Codes { "," Codes } .
+Codes          = whole_number [ "to" whole_number ] .
 EndsClause     = "ends" plain_text .
 UntestedClause = "untested" plain_text .
 
@@ -282,10 +284,12 @@ TestDecl = "test" [ ReasonName ":" ] [ Skipped ] Claim
          | "test" ReasonName Skipped Claim
          | "test" lower_name Block .
 Skipped  = "skipped" text [ ":" ] .
-Claim    = FailsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
+Claim    = FailsClaim | ExitsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
          | ForAnyClaim | Block | Expression .
 
 FailsClaim = Expression "fails" ErrorName [ Arguments ] .
+
+ExitsClaim = Expression "exits" whole_number .
 
 AfterClaim = "after" ListLiteral Expression .
 

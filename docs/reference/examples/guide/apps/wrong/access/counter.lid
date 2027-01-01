@@ -3,4 +3,4 @@ app Counter "Count the people who come through a door."
 
 action enter() { count += 1 }
 
-action stamp(clock: Clock) { count += 1 }
+action stamp(clock: system.Clock) { count += 1 }

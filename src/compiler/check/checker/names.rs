@@ -37,6 +37,7 @@ impl<'a> Checker<'a> {
     pub fn local(&mut self, name: &str, span: Span, of: Type, kind: LocalKind) -> LocalId {
         // Typings are written after a library, which knows no such rule.
         if name != "_" && self.file > 0 && self.world.trees[self.file].library.is_none() {
+            self.not_system(self.file, &Name { text: name.into(), span });
             if let Some((what, line)) = self.taken(name) {
                 let line = line.map_or(String::new(), |line| format!(" on line {line}"));
                 self.report(span, format!("{name} is already {what}{line}, and one name means one thing"));

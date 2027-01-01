@@ -24,9 +24,15 @@ fn first_title(path: Text) -> Option<Text> fails CError {
   }
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print((try sqlite3_libversion()) else "?")
   terminal.print((try first_title(":memory:")) else "no notes")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test first: first_title(":memory:") == Some("Buy tea")

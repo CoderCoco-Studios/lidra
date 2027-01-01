@@ -24,7 +24,7 @@ test never_oversold {
   sold.value.count == 1
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sold = none_sold()
   together {
     buy(sold, name: "Ana")

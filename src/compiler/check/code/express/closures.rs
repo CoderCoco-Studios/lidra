@@ -22,6 +22,7 @@ impl<'a> Checker<'a> {
             return self.bound_name(span, id);
         }
         self.place.calls.insert(id);
+        self.may_exit(span, id);
         let (generics, fill) = self.fresh_fill(id);
         let info = &self.world.functions[id];
         // An action given by its name makes the value that asks for it.

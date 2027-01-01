@@ -40,7 +40,7 @@ test asks_once {
   jobs(pressed) == jobs(before)
 }
 
-fn work(job: Job, net: Network, clock: Clock) -> Action
+fn work(job: Job, net: system.Network, clock: system.Clock) -> Action
   keeps never_stuck
 {
   const ask = fn() { try net.get(address) }
@@ -53,13 +53,13 @@ fn work(job: Job, net: Network, clock: Clock) -> Action
   }
 }
 test {
-  const net = Network.mock([address: Json.write([rain])])
-  work(job: Fetch, net, clock: Clock.mock()) == loaded([rain])
+  const net = system.Network.mock([address: Json.write([rain])])
+  work(job: Fetch, net, clock: system.Clock.mock()) == loaded([rain])
 }
 test never_stuck {
-  const net = Network.mock([:], never_answers: [address])
+  const net = system.Network.mock([:], never_answers: [address])
   const told_late = failed("No answer in ten seconds.")
-  work(job: Fetch, net, clock: Clock.mock()) == told_late
+  work(job: Fetch, net, clock: system.Clock.mock()) == told_late
 }
 
 fn told(answer: Text) -> Action {
@@ -119,7 +119,7 @@ view StoryPage(story: Story) {
   }
 }
 
-fn main(screen: Screen, net: Network, clock: Clock) {
+fn main(screen: system.Screen, net: system.Network, clock: system.Clock) {
   const news = net.only("news.example.com")
   screen.run(
     Front,
@@ -130,22 +130,22 @@ fn main(screen: Screen, net: Network, clock: Clock) {
 
 test never_blank: doing [] shows ["Could not load the headlines."]
 test {
-  const net = Network.mock([address: Json.write([rain])])
-  const screen = Screen.mock(steps: [Press("Rain at last")])
+  const net = system.Network.mock([address: Json.write([rain])])
+  const screen = system.Screen.mock(steps: [Press("Rain at last")])
   screen.run(
     Front,
     jobs,
-    work: fn(job) { work(job, net, clock: Clock.mock()) },
+    work: fn(job) { work(job, net, clock: system.Clock.mock()) },
   )
   screen.read() == ["Rain at last", "It rained all night."]
 }
 test {
-  const net = Network.mock([address: Json.write([rain])])
-  const screen = Screen.mock(steps: [Press("Rain at last"), Back])
+  const net = system.Network.mock([address: Json.write([rain])])
+  const screen = system.Screen.mock(steps: [Press("Rain at last"), Back])
   screen.run(
     Front,
     jobs,
-    work: fn(job) { work(job, net, clock: Clock.mock()) },
+    work: fn(job) { work(job, net, clock: system.Clock.mock()) },
   )
   screen.read() == ["Headlines", "Rain at last", "Refresh"]
 }

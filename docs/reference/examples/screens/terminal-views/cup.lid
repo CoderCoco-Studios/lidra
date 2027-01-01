@@ -21,14 +21,14 @@ view Front(cup: Cup) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [
   Pick(label: "Size", option: "Large"),
   Slide(label: "Volume", value: 60),
 ] shows ["A Large cup at volume 60."]
 test {
-  const screen = Screen.mock(
+  const screen = system.Screen.mock(
     steps: [Slide(label: "Volume", value: 60)],
     terminal: true,
   )

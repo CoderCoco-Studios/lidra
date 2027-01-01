@@ -12,7 +12,7 @@ fn size(cups: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 4
   if cups > 3 { terminal.print("Bring a tray") }
   terminal.print(size(cups))

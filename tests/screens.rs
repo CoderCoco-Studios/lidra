@@ -27,7 +27,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 ";
 
@@ -132,9 +132,9 @@ fn a_view_has_a_capital_and_only_a_body() {
 #[test]
 fn a_view_is_given_data_views_and_functions_of_data() {
     let of = |input: &str| problems(&format!("error Bad \"Bad.\"\ntype Odd {{\n  f: fn() -> Int\n}}\nview Hello(given: {input}) {{ Words(\"a\") }}"));
-    has(&of("Terminal"), "7: given is a Terminal, and a view is given only data, a View, or a function from data to data or an Action");
+    has(&of("system.Terminal"), "7: given is a system.Terminal, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("Odd"), "7: given is an Odd, and a view is given only data, a View, or a function from data to data or an Action");
-    has(&of("fn(Terminal) -> Int"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
+    has(&of("fn(system.Terminal) -> Int"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("fn(Int) -> Int fails Bad"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("fn(Int)"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     passes("view Hello(size: fn(Int) -> Int, inside: View) {\n  Words(\"{size(2)}\")\n  inside\n}\nview Both() {\n  Hello(fn(n) { n + 1 }) { Words(\"in\") }\n}\ntest Both().read() == [\"3\", \"in\"]");
@@ -247,12 +247,12 @@ test doing [Type(into: \"End\", text: \"ab\"), Press(\"More\")] shows [\"<ab>\",
 test doing [Type(into: \"Both\", text: \"one\"), Enter(\"Both\")] shows [\"one\", \"entered\"]
 test doing [Enter(\"Both\")] shows [\"entered\"]
 test {{
-  const screen = Screen.mock(steps: [Type(into: \"End\", text: \"ab\")])
+  const screen = system.Screen.mock(steps: [Type(into: \"End\", text: \"ab\")])
   screen.run(Front)
   not screen.read().contains(\"<ab>\") and screen.read().contains(\"End: ab\")
 }}
 test {{
-  const screen = Screen.mock(steps: [Type(into: \"None\", text: \"kept\"), Press(\"More\")])
+  const screen = system.Screen.mock(steps: [Type(into: \"None\", text: \"kept\"), Press(\"More\")])
   screen.run(Front)
   screen.read().contains(\"None: kept\")
 }}
@@ -380,7 +380,7 @@ view Inner(app_now: Try) {
   Page(title: \"Inner\", back: if app_now.count < 2 { Some(more(2)) } else { None }) { Words(\"{app_now.count}\") }
 }
 ";
-    let run = |steps: &str, wanted: &str| format!("test {{\n  const screen = Screen.mock(steps: {steps})\n  screen.run(Inner)\n  screen.read() == {wanted}\n}}\n");
+    let run = |steps: &str, wanted: &str| format!("test {{\n  const screen = system.Screen.mock(steps: {steps})\n  screen.run(Inner)\n  screen.read() == {wanted}\n}}\n");
     counter_passes(&format!("{page}{}", run("[Back]", "[\"Inner\", \"2\"]")));
 }
 
@@ -392,12 +392,12 @@ fn an_error_changes_nothing_and_is_shown() {
     counter_passes(&format!(
         "{NOTHING}test doing [Press(\"More\"), Press(\"Lots\")] shows [\"There is no more room.\", \"Count: 1\"]
 test {{
-  const screen = Screen.mock(steps: [Press(\"More\"), Press(\"Lots\")])
+  const screen = system.Screen.mock(steps: [Press(\"More\"), Press(\"Lots\")])
   screen.run(Front)
   screen.read().take(1) == [\"There is no more room.\"]
 }}
 test {{
-  const screen = Screen.mock(steps: [Press(\"Lots\"), Press(\"More\")])
+  const screen = system.Screen.mock(steps: [Press(\"Lots\"), Press(\"More\")])
   screen.run(Front)
   not screen.read().contains(\"There is no more room.\")
 }}
@@ -459,21 +459,21 @@ fn a_bug_at_the_start_ends_the_program() {
 fn a_screen_starts_from_and_saves_the_app() {
     counter_passes(&format!(
         "{DRAFT}error Lost \"It could not be saved.\"
-fn kept(now: Try, files: Files) fails FileError, Lost {{
+fn kept(now: Try, files: system.Files) fails FileError, Lost {{
   if now.count == 3 {{ fail Lost }}
   try files.write_text(name: \"count\", text: \"{{now.count}} {{now.notes.count}}\")
 }}
-fn after(files: Files, screen: Screen) -> Text fails NoSuchFile, FileError {{
+fn after(files: system.Files, screen: system.Screen) -> Text fails NoSuchFile, FileError {{
   screen.run(Front, start: Try(count: 1), save: fn(now) {{ try kept(now, files) }})
   const saved = try files.read_text(\"count\")
   const top = screen.read().take(2).join(\", \")
   \"{{saved}} {{top}}\"
 }}
-test after(files: Files.mock([:]), screen: Screen.mock(steps: [])) fails NoSuchFile
-test after(files: Files.mock([:]), screen: Screen.mock(steps: [Press(\"More\")])) == \"2 0 Counter, Count: 2\"
-test after(files: Files.mock([:]), screen: Screen.mock(steps: [Press(\"More\"), Press(\"More\")])) == \"2 0 It could not be saved., Counter\"
-test after(files: Files.mock([:]), screen: Screen.mock(steps: [Type(into: \"Note\", text: \"a\")])) fails NoSuchFile
-test after(files: Files.mock([:]), screen: Screen.mock(steps: [Type(into: \"Note\", text: \"a\"), Enter(\"Note\")])) == \"1 1 Counter, Count: 1\"
+test after(files: system.Files.mock([:]), screen: system.Screen.mock(steps: [])) fails NoSuchFile
+test after(files: system.Files.mock([:]), screen: system.Screen.mock(steps: [Press(\"More\")])) == \"2 0 Counter, Count: 2\"
+test after(files: system.Files.mock([:]), screen: system.Screen.mock(steps: [Press(\"More\"), Press(\"More\")])) == \"2 0 It could not be saved., Counter\"
+test after(files: system.Files.mock([:]), screen: system.Screen.mock(steps: [Type(into: \"Note\", text: \"a\")])) fails NoSuchFile
+test after(files: system.Files.mock([:]), screen: system.Screen.mock(steps: [Type(into: \"Note\", text: \"a\"), Enter(\"Note\")])) == \"1 1 Counter, Count: 1\"
 "
     ));
 }
@@ -481,10 +481,10 @@ test after(files: Files.mock([:]), screen: Screen.mock(steps: [Type(into: \"Note
 // @spec VIEW-055, VIEW-054
 #[test]
 fn run_needs_a_view_of_the_whole_app() {
-    let of = |given: &str| counter_problems(&format!("{NOTHING}view Other(n: Int) {{ Words(\"{{n}}\") }}\nfn go(screen: Screen) {{ screen.run({given}) }}"));
+    let of = |given: &str| counter_problems(&format!("{NOTHING}view Other(n: Int) {{ Words(\"{{n}}\") }}\nfn go(screen: system.Screen) {{ screen.run({given}) }}"));
     has(&of("Other"), "28: run needs a view that takes the app for show, and Other is not one");
     has(&of("Front(Try())"), "28: run needs a view that takes the app for show, and Front(Try()) is not one");
-    has(&problems("view Other(n: Int) { Words(\"{n}\") }\nfn go(screen: Screen) { screen.run(Other) }"), "4: run needs an app, and this file has a module");
+    has(&problems("view Other(n: Int) { Words(\"{n}\") }\nfn go(screen: system.Screen) { screen.run(Other) }"), "4: run needs an app, and this file has a module");
 }
 
 // Tests
@@ -509,7 +509,7 @@ fn a_step_names_one_element() {
 #[test]
 fn doing_needs_a_main_with_a_screen() {
     has(&problems("test doing [] shows [\"a\"]"), "3: doing needs a main to run");
-    has(&problems("fn main(terminal: Terminal) { terminal.print(\"a\") }\ntest doing [] shows [\"a\"]"), "4: doing needs a main that asks for a Screen");
+    has(&problems("fn main(terminal: system.Terminal) { terminal.print(\"a\") }\ntest doing [] shows [\"a\"]"), "4: doing needs a main that asks for a Screen");
 }
 
 // Files, links, keys and addresses
@@ -530,7 +530,7 @@ view Said(app_now: Try) {
 
 const notes = Given(name: \"a.txt\", kind: \"text/plain\", bytes: \"hello\".bytes)
 
-fn main(screen: Screen) { screen.run(Front, opened: fn(address) { say(\"at {address}\") }) }
+fn main(screen: system.Screen) { screen.run(Front, opened: fn(address) { say(\"at {address}\") }) }
 
 ";
 
@@ -730,7 +730,7 @@ fn a_views_action_changes_only_its_view() {
     has(&of("action other() { count = 3 }"), "29: only an action of the app can change count");
     has(&of("action other() -> Int { 3 }"), "29: a view's action gives back an Action or an Option<Action>, and nothing else");
     has(&of("action other() -> Action { turn() }"), "29: other cannot give back turn, an action of its own view. Call a function from both");
-    has(&of("action other(files: Files) { open = true }"), "29: an action holds only data, and a Files is not data");
+    has(&of("action other(files: system.Files) { open = true }"), "29: an action holds only data, and a system.Files is not data");
 }
 
 // @spec VIEW-106, VIEW-108

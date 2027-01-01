@@ -24,7 +24,7 @@ view Front(picks: Picks) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Pick(label: "Repeat", option: "Hourly")] shows ["Repeat: Hourly"]
 test doing [Type(into: "Due", text: "tomorrow")] shows ["Due: tomorrow"]

@@ -7,4 +7,4 @@ fn shape(names: List<Text>) -> Text {
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(shape([])) }
+fn main(terminal: system.Terminal) { terminal.print(shape([])) }

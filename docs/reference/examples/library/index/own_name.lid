@@ -5,7 +5,7 @@ type Request {
   days: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const asked = Request(book: "Emma", days: 14)
   terminal.print("{asked.book} for {asked.days} days")
 }

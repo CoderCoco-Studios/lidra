@@ -25,4 +25,4 @@ fn told(who: Text) -> Text
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(told("ann@example.com")) }
+fn main(terminal: system.Terminal) { terminal.print(told("ann@example.com")) }

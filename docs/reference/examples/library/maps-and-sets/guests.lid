@@ -7,7 +7,7 @@ fn names(set: Set<Text>) -> Text {
 }
 test names(Set(["Ann", "Bo", "Ann"])) == "Ann, Bo"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invited = Set(["Ann", "Bo", "Mira", "Tom"])
   var came: Set<Text> = Set([])
   for name in ["Mira", "Ann", "Zoe", "Ann"] { came = came.add(name) }

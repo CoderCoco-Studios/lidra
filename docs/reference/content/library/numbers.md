@@ -25,7 +25,7 @@ Use `Int` for counting, `Decimal` for amounts that people read, such as money, a
 ```lidra
 module Exact "Show which number types are exact."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tenth = 0.1
   const fifth = 0.2
   const approximate = Float(0.1) + Float(0.2)
@@ -153,7 +153,7 @@ fn share(bill: Decimal, people: Int) -> Decimal fails DivideByZero {
 test share(bill: 100, people: 3) == 33.33
 test share(bill: 100, people: 0) fails DivideByZero
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for people in [4, 3, 0] {
     const line = match share(bill: 100, people) {
       each => "{people} people pay {each.to_text(places: 2)} each."
@@ -190,7 +190,7 @@ Division by zero is an error to handle, not a bug, because the zero usually come
 
 ### When a number does not fit
 
-If the result of `+`, `-` or `*` on `Int` or `Decimal` is too big to hold, that is a bug. A bug is a mistake in the program, not something to handle: the program reports the line and its goal, and ends with exit status 1. Inside an app's action, the action is abandoned and the app carries on. [Evaluation, errors and bugs](../reference/evaluation.md) defines this.
+If the result of `+`, `-` or `*` on `Int` or `Decimal` is too big to hold, that is a bug. A bug is a mistake in the program, not something to handle: the program reports the line and its goal, and ends with exit status 101. Inside an app's action, the action is abandoned and the app carries on. [Evaluation, errors and bugs](../reference/evaluation.md) defines this.
 
 ```lidra
 module Overflow "Show what happens when a number is too big for an Int."
@@ -201,7 +201,7 @@ fn doubled(times: Int) -> Int {
   n
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{doubled(62)}")
   terminal.print("{doubled(64)}")
 }
@@ -227,7 +227,7 @@ fn doubled(times: Int) -> Int fails TooBig {
 test doubled(10) == 1024
 test doubled(64) fails TooBig
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for times in [62, 64] {
     const line = match doubled(times) {
       n => "{n.to_text(grouped: true)}"
@@ -272,7 +272,7 @@ fn exact(level: UInt8, by: UInt8) -> UInt8 fails TooBig {
 test exact(level: 200, by: 100) fails TooBig
 test exact(level: 200, by: 50) == 250
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const level: UInt8 = 200
   const more: UInt8 = 100
   const sum = level + more
@@ -409,7 +409,7 @@ fn total(typed: List<Text>) -> Decimal fails NotANumber {
 test total(["1.50", " 2 ", "-0.5"]) == 3
 test total(["1.50", "two"]) fails NotANumber("two")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for typed in [["1.50", " 2 ", "-0.5"], ["1.50", "two"]] {
     const line = match total(typed) {
       sum => "The total is {sum.to_text(places: 2)}."
@@ -458,7 +458,7 @@ A number in the braces of a text is written in its shortest exact form. `to_text
 ```lidra
 module Written "Show the forms in which a number is written as text."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const count = 1234567
   const price = 1234.5
   const ratio = Float(2) / Float(3)
@@ -893,7 +893,7 @@ The functions give the same result on every system, because Lidra brings its own
 ```lidra
 module Floats "Show how Float values behave and are written."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const zero = Float(0)
   const one = Float(1)
   const none = zero / zero

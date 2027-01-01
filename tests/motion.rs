@@ -15,7 +15,7 @@ view Front(app_now: Try) {
   Words(\"{app_now.total}\", look: [Entering([Fade(0)]), Moves(Timed(over: 1.seconds, curve: EaseOut))])
   if app_now.total == 0 { Words(\"nothing yet\", look: [Leaving([Fade(0), Shift(across: 24, down: 0)])]) }
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec MOVE-002, MOVE-003, MOVE-005, MOVE-006, LOOK-016
@@ -26,7 +26,7 @@ fn a_test_lets_go_of_a_drag() {
 test doing [LetGo(label: \"Card\", across: 5, down: -2.5, onto: None)] shows [\"2\"]
 test doing [LetGo(label: \"Card\", across: 5, down: -2.5, onto: Some(\"Bin\"))] shows [\"3\"]
 test {{
-  const screen = Screen.mock(steps: [LetGo(label: \"Card\", across: 0, down: 0, onto: Some(\"Bin\"))])
+  const screen = system.Screen.mock(steps: [LetGo(label: \"Card\", across: 0, down: 0, onto: Some(\"Bin\"))])
   screen.run(Front)
   screen.read() == [\"Card\", \"on it\", \"Bin\", \"drop here\", \"1\"]
 }}
@@ -66,7 +66,7 @@ fn nothing_tells_when_a_movement_ends() {
 fn growing_from_another_is_finish() {
     let folder = Folder::with(
         "try.lid",
-        format!("{APP}view Front(app_now: Try) {{ Words(\"{{app_now.total}}\", look: [Same(\"number\")]) }}\nfn main(screen: Screen) {{ screen.run(Front) }}\ntest Front(Try()).read() == [\"0\"]\n"),
+        format!("{APP}view Front(app_now: Try) {{ Words(\"{{app_now.total}}\", look: [Same(\"number\")]) }}\nfn main(screen: system.Screen) {{ screen.run(Front) }}\ntest Front(Try()).read() == [\"0\"]\n"),
     );
     let ran = folder.lidra(&["check", "try.lid"]);
     assert!(ran.out.contains("page yes. terminal yes. window yes. phone yes. native window yes.\nFinish dropped on terminal: Same (try.lid:"), "{}{}", ran.out, ran.err);
@@ -78,7 +78,7 @@ const TIED: &str = "view Front(app_now: Try) {
     Scroll(label: Some(\"List\")) { Words(\"in it\", look: [Stages(stages: [Stage(look: [Scale(1.2)], how: Still), Stage(look: [], how: Spring(0.3))], again: Forever)]) }
   }
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec LONG-001, LONG-008

@@ -13,7 +13,7 @@ view Front(lost: Lost) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Less")] shows ["Count: 0"]
 test doing [Press("More")] shows ["Count: 1"]

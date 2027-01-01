@@ -7,4 +7,4 @@ fn reply(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) { terminal.print(reply("help")) }
+fn main(terminal: system.Terminal) { terminal.print(reply("help")) }

@@ -7,7 +7,7 @@ fn made(year: Int, month: Int, day: Int) -> Text {
   }
 }
 
-fn main(terminal: Terminal) fails NotADate {
+fn run(terminal: system.Terminal) fails NotADate {
   const start = Date(year: 2027, month: 1, day: 4)
   const trip = start.up_to(start.add_days(4))
   terminal.print("{trip.count}")
@@ -48,5 +48,11 @@ fn main(terminal: Terminal) fails NotADate {
   }
   if YearMonth(year: 2027, month: 1) < YearMonth(year: 2027, month: 2) {
     terminal.print("January is first")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotADate as problem => system.exit(1, saying: problem.message)
   }
 }

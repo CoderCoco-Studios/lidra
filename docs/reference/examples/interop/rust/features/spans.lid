@@ -8,9 +8,15 @@ fn minutes(text: Text) -> Decimal fails RustError {
   span.in_minutes()
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const all = try minutes("1h 30m")
   terminal.print("{all} minutes")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test minutes: minutes("1h 30m") == 90

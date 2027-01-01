@@ -1,6 +1,8 @@
 module OpenFiles "Show files opened bit by bit."
 
-fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn longest(files: system.Files, name: Text) -> Text
+  fails NoSuchFile, FileError
+{
   var found = ""
   try with file = files.open(name) {
     for line in try file.lines() {
@@ -10,22 +12,25 @@ fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   found
 }
 test longest(
-  files: Files.mock(["a.txt": "tea\nmilk\nrye"]),
+  files: system.Files.mock(["a.txt": "tea\nmilk\nrye"]),
   name: "a.txt",
 ) == "milk"
-test longest(files: Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test longest(
+  files: system.Files.mock(),
+  name: "a.txt",
+) fails NoSuchFile("a.txt")
 
-fn log(files: Files, line: Text) fails FileError {
+fn log(files: system.Files, line: Text) fails FileError {
   try with file = files.add_to("log.txt") { try file.write_line(line) }
 }
 test {
-  const files = Files.mock()
+  const files = system.Files.mock()
   log(files, line: "one")
   log(files, line: "two")
   files.read_text("log.txt") == "one\ntwo\n"
 }
 
-fn main(terminal: Terminal, files: Files)
+fn run(terminal: system.Terminal, files: system.Files)
   fails NoSuchFile, AlreadyThere, FileError, NotText
 {
   try with file = files.create("list.txt") {
@@ -75,5 +80,14 @@ fn main(terminal: Terminal, files: Files)
   try with file = files.create_new("new.txt") { try file.write_line("fresh") }
   for name in ["list.txt", "log.txt", "new.txt", "copy.txt"] {
     try files.remove(name)
+  }
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    NoSuchFile | AlreadyThere | FileError | NotText as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

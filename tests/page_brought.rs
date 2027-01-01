@@ -36,7 +36,7 @@ view Front(app_now: Try) {{
   for line in app_now.heard keyed line {{ Words(line) }}
 }}
 
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 ")
 }
 
@@ -172,7 +172,7 @@ fn it_hears_that_it_goes() {
 // @spec BRING-004
 #[test]
 fn one_that_nothing_shows_is_left_out() {
-    let folder = Folder::with("try.lid", "app Try \"Try something.\"\n  state on: Int = 0\n\nexport import view Eye(label: Text) from file \"eye.js\"\n\nview Front(now: Try) { Words(\"on {now.on}\") }\n\nfn main(screen: Screen) { screen.run(Front) }\n");
+    let folder = Folder::with("try.lid", "app Try \"Try something.\"\n  state on: Int = 0\n\nexport import view Eye(label: Text) from file \"eye.js\"\n\nview Front(now: Try) { Words(\"on {now.on}\") }\n\nfn main(screen: system.Screen) { screen.run(Front) }\n");
     folder.write("eye.js", "export function view() { return { show() { console.log('a long tail of words'); } }; }\n");
     // The tool that joins JavaScript is fetched at most here.
     folder.lidra(&["check", "try.lid"]);

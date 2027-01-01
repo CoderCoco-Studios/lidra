@@ -6,7 +6,7 @@ type Order {
   item: Text
 }
 
-fn by_email(net: Network) -> fn(Text) -> Text fails NetworkError {
+fn by_email(net: system.Network) -> fn(Text) -> Text fails NetworkError {
   fn(body) { try net.post(address: "https://mail.example.com/send", body) }
 }
 
@@ -27,13 +27,13 @@ test by_function {
 }
 
 test {
-  const net = Network.mock(["https://mail.example.com/send": "ok"])
+  const net = system.Network.mock(["https://mail.example.com/send": "ok"])
   const order = Order(buyer: "Ann", item: "Tea")
   const said = deliver(send: by_email(net), order)
   said == "Told Ann." and net.asked().count == 1
 }
 
-fn main(terminal: Terminal, net: Network) {
+fn main(terminal: system.Terminal, net: system.Network) {
   const send = by_email(net.only("mail.example.com"))
   terminal.print(deliver(send, order: Order(buyer: "Ann", item: "Tea")))
 }

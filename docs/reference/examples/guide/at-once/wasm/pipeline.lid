@@ -28,7 +28,7 @@ fn counted(lines: List<Text>) -> Int
 test all_counted: counted(["one two", "three", "four five six"]) == 6
 test one_reader: counted([]) == 0
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const typed = terminal.lines()
   var lines: List<Text> = []
   for line in typed { lines = lines.add(line) }

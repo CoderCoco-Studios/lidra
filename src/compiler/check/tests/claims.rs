@@ -1,6 +1,7 @@
 //! Checks tests: what each one claims.
 
 use crate::compiler::check::checker::{home, promise, Checker, LocalKind, PlaceKind};
+use crate::compiler::ast::layout::exit_codes;
 use crate::compiler::ast::source::Span;
 use crate::compiler::ast::tree::{self, ExprKind, ItemKind, Name, Role};
 use crate::compiler::check::typed::*;
@@ -52,6 +53,20 @@ impl<'a> Checker<'a> {
         match claim {
             tree::Claim::Holds(expr) => Some((TestKind::Holds, vec![], self.holds(expr))),
             tree::Claim::Fails { call, error } => self.failing(call, error),
+            // @spec ACCESS-016
+            tree::Claim::Exits { call, code } => {
+                let value = self.expr(call, None);
+                self.line_done();
+                if !self.can_end_with(code) {
+                    let what = self.written(call.span);
+                    self.report(code.span, format!("{what} cannot end the program with {}", exit_codes(code)));
+                }
+                if code.first != code.last {
+                    self.report(code.span, "a test expects one exit code");
+                }
+                let body = Body { lines: vec![Line { span: call.span, kind: LineKind::Value(value) }] };
+                Some((TestKind::Exits { code: code.first }, vec![], body))
+            }
             tree::Claim::After { actions, span, holds } => self.after(actions, *span, holds),
             tree::Claim::Typing { lines, answers } => {
                 let count = |tree: &tree::Expr| if let ExprKind::List(items) = &tree.kind { Some(items.len()) } else { None };

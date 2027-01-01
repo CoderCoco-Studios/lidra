@@ -1,6 +1,6 @@
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var found = "none"
   for row in 1 to 9 {
     var done = false

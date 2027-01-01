@@ -52,7 +52,7 @@ fn listed(family: Pool<Person>, person: Ref<Person>) -> Text {
   children_of(family, person).join(" and ")
 }
 
-fn main(terminal: Terminal) fails BadJson {
+fn run(terminal: system.Terminal) fails BadJson {
   var family: Pool<Person> = Pool()
   const ada = born(shared family, name: "Ada", of: None)
   const bo = born(shared family, name: "Bo", of: Some(ada))
@@ -75,4 +75,10 @@ fn main(terminal: Terminal) fails BadJson {
   const text = Json.write(family)
   const again: Pool<Person> = try Json.read(text)
   terminal.print("Read back. Cy: {listed(family: again, person: cy)}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }

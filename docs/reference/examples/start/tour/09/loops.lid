@@ -1,6 +1,6 @@
 module Loops "Show the two loops."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var sum = 0
   for number in 1 to 5 { sum += number }
   terminal.print("1 to 5 adds up to {sum}")

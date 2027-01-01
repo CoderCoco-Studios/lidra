@@ -4,7 +4,7 @@ fn adder(by: Int) -> fn(Int) -> Int {
   fn(n) { n + by }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const add_two = adder(2)
   terminal.print("{add_two(5)}")
 }

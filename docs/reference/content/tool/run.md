@@ -29,7 +29,7 @@ Running the tests first means that code which breaks a rule cannot be run by mis
 
 ### Where an app opens
 
-A program whose `main` takes a `Screen` is an app with a screen, and a place must be chosen for it. A place is where an app runs: `page` (the browser), `window`, `native window`, `terminal` or `phone`. The first of these that applies decides:
+A program whose `main` takes a `system.Screen` is an app with a screen, and a place must be chosen for it. A place is where an app runs: `page` (the browser), `window`, `native window`, `terminal` or `phone`. The first of these that applies decides:
 
 1. `--on <place>` on the command line, or the environment variable `LIDRA_ON` when there is no `--on`.
 2. The first place in the app's `on` line, such as `app Counter on terminal, page "..."`.
@@ -46,7 +46,7 @@ The third rule never picks the terminal or `native window`. It picks the browser
 | `<file>.lid` | The file that holds `main`, or a file that imports it. Required, and it comes straight after `run` |
 | `<words>...` | Handed to the program unchanged, as `settings.words`. A word that starts with `--` is handed over like any other |
 
-Everything after the file's name belongs to the program. The one exception is `--on` and its place straight after the name, and only for a program with a `Screen`. A program without one is handed `--on` like any other word:
+Everything after the file's name belongs to the program. The one exception is `--on` and its place straight after the name, and only for a program with a `system.Screen`. A program without one is handed `--on` like any other word:
 
 ```console
 $ lidra run greet.lid --on terminal Ann
@@ -118,9 +118,15 @@ error NoName "Give a name or more."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("Ann") == "Hello, Ann!"
 
-fn main(terminal: Terminal, settings: Settings) fails NoName {
+fn run(terminal: system.Terminal, settings: system.Settings) fails NoName {
   if settings.words.is_empty() { fail NoName }
   for name in settings.words { terminal.print(greeting(name)) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NoName as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -133,7 +139,7 @@ Hello, --loud!
 Hello, Ann!
 ```
 
-Without a name, `main` gives back `NoName`. The message goes to standard error, and the exit status is 1:
+Without a name, `run` gives back `NoName`. `main` ends the program with the message on standard error and exit status 1:
 
 ```console
 $ lidra run greet.lid
@@ -163,7 +169,7 @@ $ lidra run no_main.lid
 no_main.lid:1:1: there is no main to run
   module NoMain "Hold a function and no main."
   ^
-  try: fn main(terminal: Terminal) { ... }
+  try: fn main(terminal: system.Terminal) { ... }
   module NoMain: Hold a function and no main.
 ```
 

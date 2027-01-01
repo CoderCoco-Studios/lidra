@@ -14,7 +14,7 @@ import describe,
   show,
   Person from js "./values.js"
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const nothing: Option<Text> = None
   const price: Decimal = 0.10
   terminal.print(try describe(7))
@@ -53,4 +53,10 @@ fn main(terminal: Terminal) fails JSError {
   terminal.print(try show(exact))
   terminal.print("{try money(exact)}")
   terminal.print((try kinds()).join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }

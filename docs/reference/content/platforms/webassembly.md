@@ -5,11 +5,11 @@ summary: Building a program as one .wasm file for the command line or as a page 
 
 A native program has to be built for each system and handed over as a file. As WebAssembly, the same Lidra program becomes one file that runs on every system, or a web page that opens from a link. Nothing changes in the language: the same steps become WebAssembly in place of machine code.
 
-There are two outputs. `--wasm` is for a command-line program. `--page` is for an app with a `Screen`.
+There are two outputs. `--wasm` is for a command-line program. `--page` is for an app with a `system.Screen`.
 
 | | `--page` | `--wasm` |
 | --- | --- | --- |
-| For | A program whose `main` asks for a `Screen` | A command-line program |
+| For | A program whose `main` asks for a `system.Screen` | A command-line program |
 | Writes | A folder of plain files, `calculator_page` | One file, `word_count.wasm` |
 | Runs in | A browser, on phones too | Wasmtime, Node and other hosts of WASI 0.1 |
 | Needs | Any web host. No server of its own | The host |
@@ -44,7 +44,7 @@ $ node --no-warnings host.mjs word_count.wasm story.txt
 
 The native program prints the same lines for the same file, and ends with the same exit code. That is the promise of this output: one program, the same results everywhere.
 
-`Files` reaches only the folders that the host was told to give, here the current folder through `preopens`. Words after the file's name arrive in `settings.words`, as in a native program.
+`system.Files` reaches only the folders that the host was told to give, here the current folder through `preopens`. Words after the file's name arrive in `settings.words`, as in a native program.
 
 ## A page for any web host
 
@@ -93,7 +93,7 @@ The whole program runs inside the browser. There is no native program behind it.
 - **The page's code is the same** that a native program serves for the [`page` place](browser.md). Its messages go to the worker in place of a socket.
 - **A task is a call that the browser suspends** while it waits. Tasks go on one at a time, so work that never waits gains nothing from several tasks.
 - **A bug** shows its words on the page, as from a native program.
-- **The folder has a content policy.** The page loads only its own files, and asks only the sites that the program's `Network` allows.
+- **The folder has a content policy.** The page loads only its own files, and asks only the sites that the program's `system.Network` allows.
 
 Browsers it needs: Chrome or Edge 137, Firefox 153, Safari 27, or any later one. An older browser shows a page that says so.
 
@@ -106,13 +106,13 @@ Tasks are calls that the browser suspends, not threads with shared memory, becau
 | | `--page` | `--wasm` |
 | --- | --- | --- |
 | Values, dates, errors, rules, limits | The same | The same |
-| `Clock`, `Random`, `Settings` | Yes | Yes |
-| `Terminal` | Prints to the browser's console | Yes, without terminal views |
-| `Screen` | Yes, all of it | No |
-| `Files` | A private folder that the browser keeps for this page | The folders that the host was told to give |
-| `Network` | Yes, to sites that let web pages ask them | No |
+| `system.Clock`, `system.Random`, `system.Settings` | Yes | Yes |
+| `system.Terminal` | Prints to the browser's console | Yes, without terminal views |
+| `system.Screen` | Yes, all of it | No |
+| `system.Files` | A private folder that the browser keeps for this page | The folders that the host was told to give |
+| `system.Network` | Yes, to sites that let web pages ask them | No |
 | `Queue`, and jobs beside a screen | Yes | No |
-| `Programs`, serving requests, serving agents | No | No |
+| `system.Programs`, serving requests, serving agents | No | No |
 | C, Rust and Go libraries | Sealed inside | Sealed inside |
 | JavaScript libraries | Those that fit a browser | Those that can be compiled |
 | Python and Java libraries | No | No |
@@ -139,16 +139,16 @@ The checker finds this by following what `main` can reach. `lidra check` only re
 
 ```console
 $ lidra build status.lid --wasm
-status.lid:3:29: a .wasm file for the command line cannot reach the network yet
-  fn main(terminal: Terminal, net: Network) {
-                              ^
+status.lid:3:36: a .wasm file for the command line cannot reach the network yet
+  fn main(terminal: system.Terminal, net: system.Network) {
+                                     ^
   module Status: Say whether a site answers.
 ```
 
 ```console
 $ lidra build greet.lid --page
 greet.lid:6:4: a web page shows a Screen, and this program has none
-  fn main(terminal: Terminal, settings: Settings) {
+  fn main(terminal: system.Terminal, settings: system.Settings) {
      ^
   try: lidra build greet.lid --wasm
   module Greet: Greet whoever is named.
@@ -157,7 +157,7 @@ greet.lid:6:4: a web page shows a Screen, and this program has none
 | The line says | Meaning |
 | --- | --- |
 | `it has a Screen`, `it has no Screen` | `--wasm` is for command-line programs, `--page` for apps |
-| `it reaches the network` | `main` asks for a `Network`, which a `.wasm` file does not have |
+| `it reaches the network` | `main` asks for a `system.Network`, which a `.wasm` file does not have |
 | `it starts other programs`, `it serves agents`, `it answers requests` | Neither output can do these |
 | `it has a Queue` | In a `.wasm` file tasks run one after another, so a queue would never be read |
 | `it does not list page` | The app's `on` line names places, and `page` is not among them |
@@ -174,9 +174,9 @@ project Status
 
 ```console
 $ lidra check status.lid
-status.lid:3:29: a .wasm file for the command line cannot reach the network yet
-  fn main(terminal: Terminal, net: Network) {
-                              ^
+status.lid:3:36: a .wasm file for the command line cannot reach the network yet
+  fn main(terminal: system.Terminal, net: system.Network) {
+                                     ^
   module Status: Say whether a site answers.
 ```
 
@@ -186,7 +186,7 @@ status.lid:3:29: a .wasm file for the command line cannot reach the network yet
 
 ```console
 $ lidra test word_count.lid --wasm
-OK: 1 module, 5 functions, 5 tests (unchanged)
+OK: 1 module, 6 functions, 5 tests (unchanged)
 Not proved yet:
   choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
 wasm: 3 tests gave the same. 2 tests started tasks, which needs a newer Node: 24 or later.
@@ -230,8 +230,8 @@ what builds WebAssembly is not all here: 'bits/wordsize.h' file not found
 ## Good to know
 
 - **Loading a page again starts the program anew**, since the program lives in the page. A native program behind a page goes on. Save what should last.
-- **A redirect can be an error.** The browser follows redirects by itself. Where `Network` is limited to some sites, a redirect therefore gives an error, because it could lead to another site.
-- **`Network` in a page is the browser's.** A site answers only if it lets web pages ask it.
+- **A redirect can be an error.** The browser follows redirects by itself. Where `system.Network` is limited to some sites, a redirect therefore gives an error, because it could lead to another site.
+- **`system.Network` in a page is the browser's.** A site answers only if it lets web pages ask it.
 - **The private folder belongs to the page's address.** Another address, or another browser, has another folder.
 
 :::planned

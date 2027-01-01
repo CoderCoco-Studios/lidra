@@ -38,7 +38,7 @@ fn top(counts: Map<Text, Int>, most: Int) -> List<Text> {
 }
 test top(counts: ["a": 1, "b": 3], most: 1) == ["3 b"]
 
-fn report(files: Files, names: List<Text>) -> List<Text>
+fn report(files: system.Files, names: List<Text>) -> List<Text>
   fails NoFiles, NoSuchFile, FileError
   keeps first_problem, whole_files
 {
@@ -48,16 +48,35 @@ fn report(files: Files, names: List<Text>) -> List<Text>
   top(counts: merged(parts), most: shown)
 }
 test first_problem: report(
-  files: Files.mock(["b.txt": "x"]),
+  files: system.Files.mock(["b.txt": "x"]),
   names: ["a.txt", "b.txt", "c.txt"],
 ) fails NoSuchFile("a.txt")
 test {
-  const files = Files.mock(["a.txt": "the The", "b.txt": "the end"])
+  const files = system.Files.mock(["a.txt": "the The", "b.txt": "the end"])
   report(files, names: ["a.txt", "b.txt"]) == ["3 the", "1 end"]
 }
 
-fn main(terminal: Terminal, settings: Settings, files: Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoFiles, NoSuchFile, FileError
 {
   for line in try report(files, names: settings.words) { terminal.print(line) }
+}
+
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
+  match run(terminal, settings, files) {
+    NoFiles | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
 }

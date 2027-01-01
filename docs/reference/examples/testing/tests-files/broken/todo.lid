@@ -43,7 +43,7 @@ fn show(todo: Todo) -> Text {
   lines.join("\n")
 }
 
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("tasks.json") {
     text => Todo(try Json.read(text))
     NoSuchFile => Todo()
@@ -51,13 +51,21 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, todo: Todo) fails FileError
+fn save(files: system.Files, todo: Todo) fails FileError
   keeps nothing_lost
 {
   try files.write_text(name: "tasks.json", text: Json.write(todo.tasks))
 }
 
-fn main(terminal: Terminal, files: Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const start = try load(files)
   terminal.run(read, show, start)
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }

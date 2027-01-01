@@ -7,7 +7,7 @@ A test is a declaration that makes a claim about the program. The checker checks
 like any other code, and the tool runs it and reports whether the claim holds. Tests stand
 in two places: beside the code in a program's own file, and in a tests file next to it.
 This page specifies the declarations. The mock values that tests use, such as
-`Files.mock()` and `main.start`, belong to the standard library and are described under
+`system.Files.mock()` and `main.start`, belong to the standard library and are described under
 [Testing](../testing/overview.md).
 
 ## Test declarations
@@ -17,7 +17,7 @@ TestDecl = "test" [ ReasonName ":" ] [ Skipped ] Claim
          | "test" ReasonName Skipped Claim
          | "test" lower_name Block .
 Skipped  = "skipped" text [ ":" ] .
-Claim    = FailsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
+Claim    = FailsClaim | ExitsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
          | ForAnyClaim | Block | Expression .
 ```
 
@@ -40,6 +40,16 @@ expect, the test fails and shows the error's words (`ERR-008`).
 
 A built program holds no tests. The tool runs them when the file is checked, tested or run:
 see [lidra test](../tool/test.md).
+
+### Exits
+
+```grammar
+ExitsClaim = Expression "exits" whole_number .
+```
+
+The test passes when working the expression out ends the program with that code
+(`ACCESS-016`). The program of the tests itself goes on. An exit that a test does not
+expect fails it, and the message shows the code and the words.
 
 ### A condition
 
@@ -122,7 +132,7 @@ program's words, and the test passes when each call is answered with the text in
 place. A call of something the program does not offer as a tool is answered with a message
 that says so.
 
-- The file has a `main` that asks for `Agents`.
+- The file has a `main` that asks for `system.Agents`.
 - The two lists have the same length.
 
 See [Tools in your own app](../agents/app-tools.md).
@@ -138,7 +148,7 @@ The first expression is a list of steps on a screen, such as `Press("Add")` and
 with a mock of every access it asks for, does the steps in order, and the test passes when
 each of the texts is among those the screen then reads (`VIEW-071`).
 
-- The file has a `main` that asks for a `Screen` (`VIEW-076`).
+- The file has a `main` that asks for a `system.Screen` (`VIEW-076`).
 - A step that names a label that no element, or more than one, has fails the test, and the
   message lists the labels on the screen (`VIEW-073`).
 
@@ -287,7 +297,11 @@ fn read(line: Text) -> Action { add(line) }
 
 fn show(all: Notes) -> Text { "{all.notes.count} kept" }
 
-fn main(terminal: Terminal, agents: Agents, settings: Settings) {
+fn main(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+) {
   if settings.words == ["mcp"] {
     agents.run(tools: [Tool(do: add, why: "Keep a note.")], show)
   } else {
@@ -373,8 +387,8 @@ makes a fresh one that starts from its starting state (`TEST-031`).
 
 A mock **at** an address stands in for a service on the network.
 
-- It has an action `answer` that takes a `Request` and gives an `Answer`. A `Network`
-  made with `Network.mock(services: [maker])` runs it for each request to an address under
+- It has an action `answer` that takes a `Request` and gives an `Answer`. A `system.Network`
+  made with `system.Network.mock(services: [maker])` runs it for each request to an address under
   the mock's (`TEST-030`).
 - `like` and the name of a recording hold the mock to what the real service said. The
   checker asks a new mock each recorded request in order, and refuses the mock when a
@@ -444,8 +458,8 @@ export test fn sample() -> Order { Order.mock(id: "A-1") }
 
 test once: for any trouble: Trouble {
   const maker = Maker()
-  const net = Network.mock(services: [maker])
-  const clock = Clock.mock()
+  const net = system.Network.mock(services: [maker])
+  const clock = system.Clock.mock()
   const order = sample()
 
   step "the maker has a bad day" {
@@ -464,7 +478,7 @@ test once: for any trouble: Trouble {
 test says_so {
   const maker = Maker()
   maker.becomes(Down)
-  const program = main.start(net: Network.mock(services: [maker]))
+  const program = main.start(net: system.Network.mock(services: [maker]))
   match program.ended() {
     Some(ran) => ran.code == 1
     None => false
@@ -473,14 +487,14 @@ test says_so {
 
 test {
   swap price_today with fn(_) { 10 } "The real price changes every day."
-  const program = main.start(net: Network.mock(services: [Maker()]))
+  const program = main.start(net: system.Network.mock(services: [Maker()]))
   program.read() == ["Ordered for 10."]
 }
 ```
 
 ```console
 $ lidra test kettle.lid
-OK: 1 module, 5 functions, 3 tests (3 run)
+OK: 1 module, 6 functions, 3 tests (3 run)
 ```
 
 Another tests file imports the exported mock and test function:

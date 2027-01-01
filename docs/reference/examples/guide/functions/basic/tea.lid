@@ -4,7 +4,7 @@ fn price(tea: Decimal, count: Int = 1) -> Decimal { tea * count }
 
 fn label(cents: Int) -> Text { "{cents} cents" }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = 2.50
   terminal.print("{price(tea, count: 2)}")
   terminal.print("{price(tea: 3.00, count: 2)}")

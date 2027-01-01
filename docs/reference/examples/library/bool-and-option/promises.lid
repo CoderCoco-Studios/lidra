@@ -20,7 +20,7 @@ fn top<T: Ordered>(items: List<T>) -> Option<T> {
 test top([3, 9, 4]) == Some(9)
 test top(["pear", "apple"]) == Some("pear")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{count_of(items: [1, 2, 1], wanted: 1)}")
   terminal.print(top(["pear", "apple"]) else "nothing")
 }

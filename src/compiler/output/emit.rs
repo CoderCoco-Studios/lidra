@@ -261,7 +261,7 @@ impl<'w> Emitter<'w> {
     fn start_main(&mut self, called: &str, takes: Vec<(code::Of, String)>, access: impl Fn(&str) -> Code) {
         let Some(id) = self.main() else { return };
         let name = self.maker.function(id, &[]);
-        let given: Vec<Code> = self.world.functions[id].params.iter().map(|param| access(&self.world.name(&param.of).to_lowercase())).collect();
+        let given: Vec<Code> = self.world.functions[id].params.iter().map(|param| access(&self.world.access_kind(&param.of).unwrap_or_default().to_lowercase())).collect();
         let mut body = Vec::new();
         if given.contains(&named("real_network").place()) {
             body.push(Line::Do(call!("need_network")));
@@ -360,7 +360,7 @@ impl<'w> Emitter<'w> {
         self.whole(after("#define TESTS\n"), lines)
     }
 
-    // @spec ERR-007, TOOL-036
+    // @spec TOOL-036
     pub fn program(&mut self, workshop: &Workshop) -> Result<Program, String> {
         self.main_of_program();
         self.maker.work();
@@ -387,7 +387,7 @@ impl<'w> Emitter<'w> {
             lines.push(code::when(call!("choose_layer").not(), vec![code::give(2)]));
         }
         lines.extend(needed);
-        lines.extend([Line::Do(call!("main_of_program")), code::give(call!("end_program"))]);
+        lines.extend([Line::Do(call!("main_of_program")), code::give(call!("finish"))]);
         Ok(self.whole(Around::default(), lines))
     }
 

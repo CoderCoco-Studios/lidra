@@ -144,7 +144,7 @@ fn program(names: &str, says: &str, code: &str) -> Folder {
 }
 
 fn main_of(code: &str) -> String {
-    format!("fn main(terminal: Terminal) fails JavaError {{\n{code}}}\n")
+    format!("fn run(terminal: system.Terminal) fails JavaError {{\n{code}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JavaError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn prints(names: &str, code: &str) -> String {
@@ -173,7 +173,7 @@ fn a_program_calls_a_class_of_a_file() {
 // @spec JAVA-007, JAVA-010
 #[test]
 fn all_libraries_share_one_java_and_its_own_classes_need_no_package() {
-    let folder = program("Tools", "", "import ProcessHandle from java \"java.lang\"\n\nfn main(terminal: Terminal) fails JavaError {\n  const same = try Tools.pid() == ProcessHandle.current().pid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("Tools", "", "import ProcessHandle from java \"java.lang\"\n\nfn run(terminal: system.Terminal) fails JavaError {\n  const same = try Tools.pid() == ProcessHandle.current().pid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JavaError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let ran = lidra(&folder, &["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""), "{}", text_of(&folder, "typings/java.lang.java.types.lid"));
 }
@@ -313,7 +313,7 @@ fn what_others_came_from_is_closed_after_them() {
 #[test]
 fn an_exception_is_an_error_with_its_parts() {
     let code = "\
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tools.find(\"zoe\") {
     JavaError(library, name, said, trace) => {
       terminal.print(\"{library} {name}: {said}\")
@@ -333,7 +333,7 @@ fn an_error_line_takes_the_classes_that_come_from_its_class_too() {
     let code = "\
 error NotThere \"not there\"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tools.find(\"zoe\") {
     NotThere => terminal.print(\"not there\")
     JavaError(said) => terminal.print(said)
@@ -371,7 +371,7 @@ fn an_error_in_a_given_function_ends_the_call_with_it() {
     let code = "\
 error Stop(at: Text) \"stopped at {at}\"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tools.each(words: [\"a\", \"b\"], change: fn(word) { if word == \"b\" { fail Stop(at: word) } else { word } }) {
     Stop(at) => terminal.print(\"stopped at {at}\")
     JavaError(said) => terminal.print(said)
@@ -409,11 +409,17 @@ fn a_call_waits_for_what_comes_later() {
 #[test]
 fn a_crash_gives_an_error_and_the_next_call_a_fresh_java() {
     let code = "\
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   match Tools.end() {
     JavaError(said) => terminal.print(said)
   }
   terminal.print(try Tools.loud(\"still\"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let ran = lidra(&program("Tools", "", code), &["run", "try.lid"]);

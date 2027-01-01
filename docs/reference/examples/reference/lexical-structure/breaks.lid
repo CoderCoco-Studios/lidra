@@ -1,6 +1,6 @@
 module Breaks "Show where a line may break."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sum = 1 +
     2
   const words = [

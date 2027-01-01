@@ -12,7 +12,7 @@ fn paid(lines: List<Text>) -> Map<Text, Decimal> fails NotANumber {
 test paid(["Ann: 2.50", "Bo: 4", "Ann: 1.25"]) == ["Ann": 3.75, "Bo": 4]
 test paid(["Ann: lots"]) fails NotANumber("lots")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const totals = match paid(["Ann: 2.50", "Bo: 4", "Ann: 1.25", "Mira: 12"]) {
     found => found
     NotANumber as problem => {

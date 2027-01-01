@@ -7,8 +7,14 @@ fn name(day: Int) -> Text fails BadDay {
   names[day - 1] else fail BadDay(day)
 }
 
-fn main(terminal: Terminal) fails BadDay {
+fn run(terminal: system.Terminal) fails BadDay {
   terminal.print(try name(1))
   terminal.print(try name(9))
   terminal.print("never printed")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadDay as problem => system.exit(1, saying: problem.message)
+  }
 }

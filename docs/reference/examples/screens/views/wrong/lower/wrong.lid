@@ -3,4 +3,4 @@ app Wrong "Show what the checker refuses."
 
 view front(wrong: Wrong) { Words("hello") }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

@@ -24,8 +24,8 @@ Nothing is written when the checker finds a problem, when a test fails, or when 
 | Built as | Asked for with | Written beside the file | For |
 | --- | --- | --- | --- |
 | A native program | No option, or `--native` | `<file>`, or `<file>.exe` on Windows | The system and processor the command runs on |
-| A web page | `--page` | The folder `<file>_page` | A program with a `Screen`. Any web host can give the folder out. See [The browser](../platforms/browser.md) |
-| WebAssembly for the command line | `--wasm` | `<file>.wasm` | A program without a `Screen`. It runs in Wasmtime, Node and similar tools on any system. See [WebAssembly](../platforms/webassembly.md) |
+| A web page | `--page` | The folder `<file>_page` | A program with a `system.Screen`. Any web host can give the folder out. See [The browser](../platforms/browser.md) |
+| WebAssembly for the command line | `--wasm` | `<file>.wasm` | A program without a `system.Screen`. It runs in Wasmtime, Node and similar tools on any system. See [WebAssembly](../platforms/webassembly.md) |
 | An Android app | `--android` | `<file>.apk`, and `<file>.aab` for Google Play | An app that lists `phone` among its places. See [Android](../platforms/android.md) |
 
 An existing file or folder of the same name is replaced.
@@ -135,11 +135,11 @@ $ ./greet
 Give a name or more.
 ```
 
-That run ends with exit status 1, since `main` gave back an error.
+That run ends with exit status 1, which `main` gives to `system.exit`.
 
 ### A program of the system, on Linux
 
-On Linux a native program is static, with its C library inside, unless it uses `Network`, a window, a native window or a library of C, Rust or Go. For such a program the command prints a second line that says which use it is and where the program runs:
+On Linux a native program is static, with its C library inside, unless it uses `system.Network`, a window, a native window or a library of C, Rust or Go. For such a program the command prints a second line that says which use it is and where the program runs:
 
 ```console
 $ lidra build weather.lid
@@ -168,18 +168,18 @@ Another machine needs Node 22.24 or newer, and the folder blog.js beside the pro
 
 ### The wrong kind of program
 
-A page shows a `Screen`, and a `.wasm` file for the command line has none. The checker says which option fits:
+A page shows a `system.Screen`, and a `.wasm` file for the command line has none. The checker says which option fits:
 
 ```console
 $ lidra build greet.lid --page
-greet.lid:8:4: a web page shows a Screen, and this program has none
-  fn main(terminal: Terminal, settings: Settings) fails NoName {
+greet.lid:13:4: a web page shows a Screen, and this program has none
+  fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
      ^
   try: lidra build greet.lid --wasm
   module Greet: Greet whoever is named on the command line.
 $ lidra build counter.lid --wasm
 counter.lid:28:9: a .wasm file for the command line has no Screen
-  fn main(screen: Screen) { screen.run(Front) }
+  fn main(screen: system.Screen) { screen.run(Front) }
           ^
   try: lidra build counter.lid --page
   app Counter: Count things, one press at a time.

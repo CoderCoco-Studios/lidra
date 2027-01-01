@@ -3,7 +3,7 @@ title: Where a program runs
 summary: The places an app can open, how one is picked, the --on flag and LIDRA_ON, and what each place and each build output supports.
 ---
 
-A Lidra program is written once and runs in several places. A program whose `main` asks for a `Terminal` is a command-line program. A program whose `main` asks for a `Screen` is an app, and the same views can be shown as a page in the browser, in a window of the app's own, with the system's own controls, as rows of characters in a terminal, or on a phone. No view names the place it is drawn in, and no code asks which place it got.
+A Lidra program is written once and runs in several places. A program whose `main` asks for a `system.Terminal` is a command-line program. A program whose `main` asks for a `system.Screen` is an app, and the same views can be shown as a page in the browser, in a window of the app's own, with the system's own controls, as rows of characters in a terminal, or on a phone. No view names the place it is drawn in, and no code asks which place it got.
 
 This page explains the places, the rule that picks one when an app starts, and the outputs that `lidra build` writes. Each place and each output has a page of its own in this section.
 
@@ -19,7 +19,7 @@ A place is what draws an app's screen and reports what the person did. The tool'
 | `terminal` | Rows of characters in the terminal the program was started from | [Terminal programs](terminal.md) |
 | `phone` | The phone's own controls, on Android | [Android](android.md) |
 
-A program with no `Screen` has no place. It reads and prints in the terminal, and [Terminal programs](terminal.md) covers it.
+A program with no `system.Screen` has no place. It reads and prints in the terminal, and [Terminal programs](terminal.md) covers it.
 
 ## Listing places with `on`
 
@@ -177,13 +177,13 @@ The outputs differ in what a program can reach through `main`, and in which libr
 | | Native program | `--page` | `--wasm` | `--android` |
 | --- | --- | --- | --- | --- |
 | Values, dates, errors, rules | Yes | The same | The same | The same |
-| `Clock`, `Random`, `Settings` | Yes | Yes | Yes | Yes |
-| `Screen` | Yes | Yes, and required | No | Yes, and required |
-| `Terminal` | Yes | Prints to the browser's console | Yes, without terminal views | Goes to the terminal of `lidra run`, or the phone's log |
-| `Files` | Yes | A private folder that the browser keeps | The folders the host allows | A private folder of the app |
-| `Network` | Yes | To sites that let pages ask them | No | Yes, without lines held open |
+| `system.Clock`, `system.Random`, `system.Settings` | Yes | Yes | Yes | Yes |
+| `system.Screen` | Yes | Yes, and required | No | Yes, and required |
+| `system.Terminal` | Yes | Prints to the browser's console | Yes, without terminal views | Goes to the terminal of `lidra run`, or the phone's log |
+| `system.Files` | Yes | A private folder that the browser keeps | The folders the host allows | A private folder of the app |
+| `system.Network` | Yes | To sites that let pages ask them | No | Yes, without lines held open |
 | Tasks, `Queue` | Yes | Tasks take turns | One task after another, no `Queue` | Yes |
-| `Programs`, serving requests, serving agents | Yes | No | No | No |
+| `system.Programs`, serving requests, serving agents | Yes | No | No | No |
 | C, Rust and Go libraries | Yes | Sealed inside | Sealed inside | No |
 | JavaScript libraries | In Node | Those that fit a browser | Those that can be compiled | No |
 | Python and Java libraries | Yes | No | No | No |
@@ -197,7 +197,7 @@ zlib runs in a helper, since it is the system's own and there is no source to se
 native: linux, mac. not windows: c "zlib" is not there (shell.lid:3). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:3).
 ```
 
-`native: yes` means Linux, macOS and Windows alike. Systems are named only when one of them is in the way. The `phone:` part appears for programs with a `Screen`.
+`native: yes` means Linux, macOS and Windows alike. Systems are named only when one of them is in the way. The `phone:` part appears for programs with a `system.Screen`.
 
 ## See also
 

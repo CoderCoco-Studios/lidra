@@ -1,3 +1,3 @@
 module Tea "Tell people what their tea costs."
 
-fn main(terminal: Terminal, count: Int) { terminal.print("{count}") }
+fn main(terminal: system.Terminal, count: Int) { terminal.print("{count}") }

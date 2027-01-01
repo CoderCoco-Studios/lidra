@@ -30,7 +30,7 @@ view Front(app_now: Try) {{
   }}
 }}
 
-fn main(screen: Screen) {{ screen.run(Front) }}
+fn main(screen: system.Screen) {{ screen.run(Front) }}
 
 test Front(Try()).read() == [\"Slides\", \"A square\", \"Turn\", \"More\", \"0\"]
 "));

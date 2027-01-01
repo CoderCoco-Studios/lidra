@@ -22,8 +22,14 @@ fn title(page: Text) -> Text fails JavaError {
   try document.title()
 }
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print(try title("<html><head><title>Tea</title></head></html>"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test titled: title("<title>Tea</title>") == "Tea"
@@ -50,7 +56,7 @@ Then check and run:
 ```console
 $ lidra check titles.lid
 Wrote typings/org.jsoup-jsoup.java.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Java 21, for org.jsoup:jsoup
 Java can no longer refuse a library anything, so nothing holds org.jsoup:jsoup to what its import says of access
 native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:4).
@@ -189,7 +195,7 @@ module Kitchen "Make tea with a Java class of our own."
 
 import Tea, Leaf, Strength, Pot from java "Tea.java"
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print("{try Tea.cups()} cups")
 
   const leaf = try Tea.more(Leaf(name: "Assam", grams: 8))
@@ -213,6 +219,12 @@ fn main(terminal: Terminal) fails JavaError {
   terminal.print(
     "{try same.get_cups()} in {try pot.name()}: {try pot.to_text()}",
   )
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -328,9 +340,15 @@ fn Tea..grower(name: Text) -> Option<Text>
 ```
 
 ```lidra
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print((try Tea.grower("Assam")) else "nobody")
   terminal.print((try Tea.grower("Sencha")) else "nobody")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -373,7 +391,7 @@ import Tea from java "Tea.java"
 
 error NothingLeft "nothing is left"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Tea.pour("pot") {
     NothingLeft => terminal.print("nothing is left")
     JavaError(said) => terminal.print(said)
@@ -403,11 +421,17 @@ Calls to one library run one at a time. With `together` under the import, each c
 import Tea from java "Tea.java"
   together
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   const all = try ["Assam", "Sencha"].map_together(fn(name) {
     try Tea.origin(name) else "unknown"
   })
   terminal.print(all.join(", "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -447,11 +471,17 @@ module Tool "Say why a command was refused."
 
 import UsageError from java "com.github.ajalt.clikt:clikt-core-jvm"
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   const refused = try UsageError(message: "no such file", status_code: 2)
   terminal.print(
     "{try refused.get_message()} ({try refused.get_status_code()})",
   )
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

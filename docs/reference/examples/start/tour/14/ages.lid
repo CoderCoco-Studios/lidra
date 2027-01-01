@@ -15,7 +15,7 @@ fn next_year(typed: Text) -> Int fails NotAnAge, TooOld {
   now + 1
 }
 
-fn main(terminal: Terminal) fails NotAnAge, TooOld {
+fn run(terminal: system.Terminal) fails NotAnAge, TooOld {
   const first = try next_year("41")
   terminal.print("{first}")
   match next_year("900") {
@@ -25,4 +25,10 @@ fn main(terminal: Terminal) fails NotAnAge, TooOld {
   }
   const last = try next_year("old")
   terminal.print("{last} is never printed")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotAnAge | TooOld as problem => system.exit(1, saying: problem.message)
+  }
 }

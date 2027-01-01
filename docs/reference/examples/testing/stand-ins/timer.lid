@@ -1,13 +1,13 @@
 module Timer "Remind a person after a while, and look things up on the way."
 
-fn nap(clock: Clock) -> Duration {
+fn nap(clock: system.Clock) -> Duration {
   const before = clock.now()
   clock.wait(8.hours)
   clock.now() - before
 }
 
 test {
-  const clock = Clock.mock(
+  const clock = system.Clock.mock(
     now: Time.read("2027-03-04T22:00:00Z"),
     zone: Zone.fixed(hours: 2),
   )
@@ -21,7 +21,7 @@ fn echo(request: Request) -> Answer {
 }
 
 test {
-  const net = Network.mock(
+  const net = system.Network.mock(
     ["https://a.example.com/fixed": "always this"],
     by: echo,
   )
@@ -33,15 +33,16 @@ test {
   ]
 }
 
-test Network.mock(by: echo)
+test system.Network.mock(by: echo)
   .get("https://b.example.com/missing") fails NetworkError
 
-test Network.mock().get("https://nowhere.example.com") fails NetworkError(
+test system.Network.mock()
+  .get("https://nowhere.example.com") fails NetworkError(
   address: "https://nowhere.example.com",
   status: None,
   why: "nothing answers there",
 )
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   terminal.print("{nap(clock).value}")
 }

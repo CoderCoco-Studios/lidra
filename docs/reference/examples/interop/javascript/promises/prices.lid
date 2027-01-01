@@ -2,7 +2,7 @@ module Prices "Ask a supplier what things cost."
 
 import price_of, each from js "./supplier.js"
 
-fn main(terminal: Terminal, clock: Clock) fails JSError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails JSError {
   const start = clock.now()
   terminal.print(try price_of("tea"))
   const all = try ["milk", "cups", "kettle"].map_together(fn(item) {
@@ -17,5 +17,11 @@ fn main(terminal: Terminal, clock: Clock) fails JSError {
   ) {
     JSError(said) => terminal.print(said)
     answers => terminal.print(answers.join(", "))
+  }
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    JSError as problem => system.exit(1, saying: problem.message)
   }
 }

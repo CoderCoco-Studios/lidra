@@ -1,6 +1,6 @@
 module Loud "Do the same work for every item of a list at once."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Mira"]
   names.each_together(fn(name) { terminal.print("Hello, {name}.") })
   const lengths = names.map_together(fn(name) { name.characters.count })

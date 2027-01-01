@@ -141,7 +141,7 @@ fn sum(left: UInt8, right: UInt8) -> Int { left + right }
 
 fn quick(single: Float32, double: Float) -> Float { single + double }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const count = 7
   const price = 2.50
   const ratio: Float = 0.5
@@ -301,7 +301,7 @@ In a file that holds an app, the app's name is also a type: the type of the whol
 
 ### Kinds of access
 
-`Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` and `Agents` are the types through which a program reaches anything outside itself. Code outside a test cannot make a value of one (`STR-050`). `main` is handed them, and passes them on as arguments. [Access: what a program can reach](../guide/access.md) explains the model.
+`system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` and `system.Agents` are the types through which a program reaches anything outside itself. Code outside a test cannot make a value of one (`STR-050`). `main` is handed them, and passes them on as arguments. [Access: what a program can reach](../guide/access.md) explains the model.
 
 ### Types that stand only in typings
 

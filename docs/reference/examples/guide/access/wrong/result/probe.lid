@@ -1,6 +1,6 @@
 module Probe "Greet."
 
-fn main(terminal: Terminal) -> Int {
+fn main(terminal: system.Terminal) -> Int {
   terminal.print("a")
   0
 }

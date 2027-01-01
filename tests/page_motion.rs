@@ -67,7 +67,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec MOVE-020, MOVE-021, MOVE-022, MOVE-023, MOVE-024, MOVE-025, MOVE-026, LAYER-011
@@ -288,7 +288,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ".replace("frame: Some(tick)", "frame: Some(fn(now) { tick(now) })").as_str(), "
   const page = await open();
   const color = (x, y) => page.evaluate(([x, y]) => {
@@ -391,7 +391,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec MOVE-041, MOVE-044, MOVE-045
@@ -488,7 +488,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec LONG-002, LONG-006, LONG-009

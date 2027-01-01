@@ -265,7 +265,7 @@ An `exports` line is also a promise. With it, `lidra check` refuses whatever can
 $ lidra check orders.lid
 OK: 1 module, 3 functions, 0 tests
 exports c: yes.
-exports js: yes, for Node only, because save is given Files (orders.lid:5).
+exports js: yes, for Node only, because save is given system.Files (orders.lid:5).
 ```
 
 Each language has its own rules for names, and the check holds the line to them. A JavaScript name is small letters, digits and `-`, such as `shop-orders` or `@shop/orders`. A Java name has its group before it, such as `com.example:shop-orders`. A Go name is the place that Go gets the module from, such as `github.com/acme/shop-orders`. A name that the language has itself, such as `json` for Python, is refused.
@@ -311,14 +311,15 @@ module Orders "Keep the orders of a shop."
 
 export error Missing(name: Text) "There is no order {name}."
 
-export fn save(name: Text, lines: List<Text>, files: Files) fails FileError {
-  try files.write_text(name, text: lines.join("\n"))
-}
-
-export fn load(
+export fn save(
   name: Text,
-  files: Files,
-) -> List<Text> fails Missing, FileError {
+  lines: List<Text>,
+  files: system.Files,
+) fails FileError { try files.write_text(name, text: lines.join("\n")) }
+
+export fn load(name: Text, files: system.Files) -> List<Text>
+  fails Missing, FileError
+{
   match files.read_text(name) {
     text => text.lines()
     NoSuchFile => fail Missing(name)
@@ -367,10 +368,10 @@ The last line is the point: `Files.inside("shop")` holds the library to that fol
 
 | Access | Whole | Limited |
 | --- | --- | --- |
-| `Files` | `Files.all` | `Files.inside(folder)`, `Files.ofApp(name)` |
-| `Network` | `Network.all` | `Network.only(address)` |
-| `Programs` | `Programs.all` | `Programs.only(name)` |
-| `Clock`, `Random`, `Settings`, `Terminal` | `Clock.all` and so on | None |
+| `system.Files` | `Files.all` | `Files.inside(folder)`, `Files.ofApp(name)` |
+| `system.Network` | `Network.all` | `Network.only(address)` |
+| `system.Programs` | `Programs.all` | `Programs.only(name)` |
+| `system.Clock`, `system.Random`, `system.Settings`, `system.Terminal` | `Clock.all` and so on | None |
 
 The table gives the JavaScript spelling. C spells them `orders_files_all()` and `orders_files_inside("shop")`, Python `Files.all` and `Files.inside("shop")`. A limit can be narrowed again: `Files.all.inside(".").inside("shop")`.
 
@@ -483,7 +484,7 @@ open.lid:3:20: how_many cannot be exported, because its T is left open
 | A function as the result | `a function is not data` | Data, such as a record or a list |
 | A `Queue`, a `Locked`, or a value held from another library | `a Queue<Int> is not data` | Data |
 | `Option` within `Option`, or an `Option` of `Json` | `cannot say which of the two holds nothing` | A type with cases |
-| A `Screen` or a `View` | `a Screen belongs to a program` | A program of its own |
+| A `system.Screen` or a `View` | `a system.Screen belongs to a program` | A program of its own |
 | A call to `Network.serve` | `which has no end` | A program of its own |
 | A file with an `app` | `an app cannot be exported` | A module with its types and functions, which the app imports |
 | A file that exports nothing | `this file exports nothing, so there is nothing for another language` | `export fn ...` |

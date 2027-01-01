@@ -50,7 +50,7 @@ are in phase 7.
 - [x] **TOG-039**: When a task is to be stopped inside a `change` or `change_at`, the program shall finish that change first.
 - [x] **TOG-044**: `Locked.value` shall give the value as it was between two changes, never in the middle of one.
 - [x] **TOG-043**: `change_each_together` shall change a list that nothing else holds in place, copying none of its items.
-- [x] **TOG-045**: When several tasks use one `Terminal`, `Files`, `Reader` or `Writer` at once, the program shall do each call whole, as if one came after another.
+- [x] **TOG-045**: When several tasks use one `system.Terminal`, `system.Files`, `Reader` or `Writer` at once, the program shall do each call whole, as if one came after another.
 
 ## Tests and apps
 

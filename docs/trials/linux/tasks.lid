@@ -9,7 +9,7 @@ fn words(count: Int) -> Int {
   counts.count
 }
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   const a = clock.now()
   const all = [1, 2, 3, 4].map_together(fn(n) { words(1500000 + n) })
   terminal.print("{all.count}")

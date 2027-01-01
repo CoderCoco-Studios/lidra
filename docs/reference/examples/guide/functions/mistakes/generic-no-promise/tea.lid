@@ -8,6 +8,6 @@ fn largest<T>(items: List<T>, start: T) -> T {
   best
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{largest(items: [3, 9, 4], start: 0)}")
 }

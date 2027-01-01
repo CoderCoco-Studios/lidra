@@ -6,4 +6,4 @@ recursive fn depth(n: Int) -> Int
   if n <= 0 { 0 } else { 1 + depth(n - 1) }
 }
 
-fn main(terminal: Terminal) { terminal.print("{depth(100_000_000)}") }
+fn main(terminal: system.Terminal) { terminal.print("{depth(100_000_000)}") }

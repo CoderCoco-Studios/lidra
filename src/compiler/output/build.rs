@@ -167,6 +167,8 @@ pub enum Outcome {
     Differed { got: String, wanted: String, about: String },
     /// An error nobody expected.
     Failed { doing: String, error: String, words: String },
+    /// The program was ended with this exit code and these words.
+    Exited { code: String, words: String },
     /// No error, where one was expected.
     Worked { gave: String },
     /// An app's answer to a line is not the one expected.
@@ -416,6 +418,7 @@ fn one_outcome(said: &[u8], number: usize) -> Option<(Outcome, &[u8])> {
         "passed" => Outcome::Passed,
         "differed" => Outcome::Differed { got: a, wanted: b, about: c },
         "failed" => Outcome::Failed { doing: a, error: b, words: c },
+        "exited" => Outcome::Exited { code: a, words: b },
         "worked" => Outcome::Worked { gave: a },
         "answered" => Outcome::Answered { line: a, got: b, wanted: c },
         "missing" => Outcome::Missing { line: a, shown: b, bug: c },

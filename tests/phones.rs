@@ -22,7 +22,7 @@ view Entry() {
   Button(label: \"Open\", press: open())
   if opened { Words(\"It is open\") }
 }
-fn main(screen: Screen) { screen.run(Front, jobs, work) }
+fn main(screen: system.Screen) { screen.run(Front, jobs, work) }
 ";
 
 // @spec PHONE-030, PHONE-031, PHONE-036
@@ -42,7 +42,7 @@ fn words_that_only_the_field_has_come_back() {
     app_passes(
         "action keep(words: Text) { total = words.bytes.count }
 view Front(_: Try) { Field(label: \"Note\", text: \"\", done: Some(keep)) }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 test doing [Type(into: \"Note\", text: \"Milk\"), SetAside] shows [\"Note: Milk\"]
 ",
     );
@@ -64,7 +64,7 @@ view Inner() {
   Words(\"{asked} {kept.far} {kept.near} {kept.big} {kept.when.unix_seconds()} {kept.what.count} {kept.named.count}\")
   if kept.some is None and kept.named == odd().named { Words(\"same\") }
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 test doing [Press(\"Ask\"), SetAside] shows [\"Ask\", \"1 NaN 0.1 9007199254740993 5 4 1\", \"same\"]
 ",
     );
@@ -94,12 +94,12 @@ fn told(code: &str, packages: &str, args: &[&str]) -> Ran {
 #[test]
 fn the_check_says_what_keeps_an_app_off_a_phone() {
     let of = |main: &str| told(&format!("{PLAIN}{main}"), "", &["check", "try.lid"]);
-    let fine = of("fn main(screen: Screen) { screen.run(Front) }\n");
+    let fine = of("fn main(screen: system.Screen) { screen.run(Front) }\n");
     holds_words(&fine.out, "page: no, it does not list page (try.lid:1).");
     holds_words(&fine.out, "phone: yes.");
-    let barred = of("fn main(screen: Screen, programs: Programs) fails ProgramError {\n  const it = try programs.run(\"ls\")\n  if it.code == 0 { screen.run(Front) }\n}\n");
+    let barred = of("fn run(screen: system.Screen, programs: system.Programs) fails ProgramError {\n  const it = try programs.run(\"ls\")\n  if it.code == 0 { screen.run(Front) }\n}\n\nfn main(screen: system.Screen, programs: system.Programs) exits 1 {\n  match run(screen, programs) {\n    ProgramError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert_eq!(barred.code, 1, "{}", barred.out);
-    holds_words(&barred.err, "try.lid:6:25: an app on a phone cannot start other programs");
+    holds_words(&barred.err, "try.lid:11:32: an app on a phone cannot start other programs");
 }
 
 // @spec PHONE-008
@@ -114,7 +114,7 @@ fn a_javascript_library_keeps_an_app_off_a_phone() {
         folder.write("try.lid", format!("{}{main}", PLAIN.replace("Int = 0\n", &import)));
         ran(folder.command().args(["check", "try.lid"]))
     };
-    let calls = "fn main(screen: Screen) fails JSError {\n  if try loud(\"it\") == \"IT\" { screen.run(Front) }\n}\n";
+    let calls = "fn run(screen: system.Screen) fails JSError {\n  if try loud(\"it\") == \"IT\" { screen.run(Front) }\n}\n\nfn main(screen: system.Screen) exits 1 {\n  match run(screen) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     for access in ["", "  access Browser\n"] {
         let barred = of(access, calls);
         assert_eq!(barred.code, 1, "{}", barred.out);
@@ -145,13 +145,13 @@ fn an_icon_that_does_not_fit_is_refused() {
 #[test]
 fn what_a_phone_would_lose_is_named() {
     let code = PLAIN.replace("Int = 0\n", "Int = 0\n  state odd: Option<Option<Int>> = None\n").replace("Words(\"{now.total}\")", "if now.odd is None { Words(\"{now.total}\") }");
-    let found = told(&format!("{code}fn main(screen: Screen) {{ screen.run(Front) }}\n"), "", &["check", "try.lid"]);
+    let found = told(&format!("{code}fn main(screen: system.Screen) {{ screen.run(Front) }}\n"), "", &["check", "try.lid"]);
     assert_eq!(found.code, 0, "{}", found.err);
     holds_words(&found.err, "try.lid:3:9: warning: when a phone ends this app, all that the app remembers is lost");
     holds_words(&found.err, "Option<Option<Int>> would not read back as it was");
 }
 
-const RUNS: &str = "fn main(screen: Screen) { screen.run(Front) }\n";
+const RUNS: &str = "fn main(screen: system.Screen) { screen.run(Front) }\n";
 
 // @spec PHONE-006, PHONE-011
 #[test]
@@ -293,7 +293,7 @@ view Entry() {
   Field(label: \"Note\", text: draft, change: Some(typed))
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   terminal.print(\"ready\")
   screen.run(Front, opened: visited)
 }

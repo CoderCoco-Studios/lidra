@@ -1,30 +1,32 @@
 module Setup "Show what Settings and Programs give."
 
-fn greeting(settings: Settings) -> Text {
+fn greeting(settings: system.Settings) -> Text {
   const name = settings.words.first() else settings.variable(
     "USER_NAME",
   ) else "you"
   "Hello, {name}."
 }
-test greeting(Settings.mock(words: ["Ann"])) == "Hello, Ann."
-test greeting(Settings.mock(variables: ["USER_NAME": "Bo"])) == "Hello, Bo."
-test greeting(Settings.mock()) == "Hello, you."
+test greeting(system.Settings.mock(words: ["Ann"])) == "Hello, Ann."
+test greeting(system.Settings.mock(variables: [
+  "USER_NAME": "Bo",
+])) == "Hello, Bo."
+test greeting(system.Settings.mock()) == "Hello, you."
 
-fn line_end(settings: Settings) -> Text {
+fn line_end(settings: system.Settings) -> Text {
   match settings.system {
     Windows => "\r\n"
     Linux | Mac | Web => "\n"
   }
 }
-test line_end(Settings.mock(system: Windows)) == "\r\n"
-test line_end(Settings.mock()) == "\n"
+test line_end(system.Settings.mock(system: Windows)) == "\r\n"
+test line_end(system.Settings.mock()) == "\n"
 
-fn branch(programs: Programs) -> Text fails ProgramError {
+fn branch(programs: system.Programs) -> Text fails ProgramError {
   const ran = try programs.run(name: "git", words: ["branch", "--show-current"])
   if ran.code == 0 { ran.printed.trimmed() } else { ran.complained.trimmed() }
 }
 test {
-  const programs = Programs.mock([
+  const programs = system.Programs.mock([
     "git branch --show-current": Ran(
       code: 0,
       printed: "main\n",
@@ -33,12 +35,16 @@ test {
   ])
   branch(programs) == "main"
 }
-test branch(Programs.mock()) fails ProgramError(
+test branch(system.Programs.mock()) fails ProgramError(
   name: "git",
   why: "this mock Programs has no answer for git branch --show-current",
 )
 
-fn main(terminal: Terminal, settings: Settings, programs: Programs)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  programs: system.Programs,
+)
   fails ProgramError
 {
   terminal.print(greeting(settings))
@@ -72,5 +78,17 @@ fn main(terminal: Terminal, settings: Settings, programs: Programs)
     words: ["-c", "echo one; sleep 1; echo two"],
   ) {
     for line in try running.lines() { terminal.print("it printed {line}") }
+  }
+}
+
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  programs: system.Programs,
+)
+  exits 1
+{
+  match run(terminal, settings, programs) {
+    ProgramError as problem => system.exit(1, saying: problem.message)
   }
 }

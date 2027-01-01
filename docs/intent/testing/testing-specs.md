@@ -29,13 +29,13 @@ Design: [testing-design.md](testing-design.md). "Reject" means report a problem 
 - [x] **TEST-021**: When `do`, `ask` or `start` is called, the test shall go on only when every task of the program has ended or waits, under TOG-040, TOG-041 and VIEW-074.
 - [x] **TEST-022**: If a step names something that is not there, then the test shall fail and show what is.
 - [x] **TEST-023**: `do(Say(line))` shall type a line in the terminal, and `do(Wait(time))` shall let that much mock time pass.
-- [x] **TEST-024**: `ask(request)` shall give the `Answer` of a program that serves on its mock `Network`.
-- [x] **TEST-025**: When `close` has been called, a later `main.start` with the same `Files` shall find what the first left there.
+- [x] **TEST-024**: `ask(request)` shall give the `Answer` of a program that serves on its mock `system.Network`.
+- [x] **TEST-025**: When `close` has been called, a later `main.start` with the same `system.Files` shall find what the first left there.
 - [x] **TEST-026**: `ended()` shall give `None` while the program runs, and after that its exit code and the words it wrote to standard error.
 
 ## Mock services
 
-- [x] **TEST-030**: When a program asks a `Network` made with `services:` for an address under a service's `at`, the network shall run that service's `answer` with the request and give its `Answer`.
+- [x] **TEST-030**: When a program asks a `system.Network` made with `services:` for an address under a service's `at`, the network shall run that service's `answer` with the request and give its `Answer`.
 - [x] **TEST-031**: A mock shall keep its states from one action to the next, run its actions one at a time, and start afresh each time one is made.
 - [x] **TEST-032**: If a test gives a value to a mock's state, then the checker shall reject it.
 - [x] **TEST-033**: If an action of a mock gives back an error, then the test shall fail and show the request or call.

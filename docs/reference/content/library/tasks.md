@@ -218,7 +218,7 @@ The function given only computes. It cannot fail, take an access, or use a queue
 
 ```text
 no_reason.lid:6:15: change takes a function that cannot fail, but this one can fail with DivideByZero
-no_reason.lid:7:15: a change only computes, and this one uses terminal, a Terminal
+no_reason.lid:7:15: a change only computes, and this one uses terminal, a system.Terminal
 ```
 
 ```lidra
@@ -424,7 +424,7 @@ test after(stations: line(), name: "South") == ["North"]
 The whole program changes a station, writes the pool as JSON, reads it back, removes a station and places a new one:
 
 ```lidra
-fn main(terminal: Terminal) fails BadJson {
+fn run(terminal: system.Terminal) fails BadJson {
   var stations = line()
   terminal.print(names(stations).join(", "))
   terminal.print(after(stations, name: "North").join(", "))
@@ -455,6 +455,12 @@ fn main(terminal: Terminal) fails BadJson {
   terminal.print(names(stations).join(", "))
   stations = stations.remove(north)
   terminal.print("{stations.count}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

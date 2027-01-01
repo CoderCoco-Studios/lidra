@@ -12,7 +12,7 @@ fn checked(days: Int) -> Int fails TooFar, Closed {
 test checked(31) fails TooFar(days: 31, limit: 30)
 test checked(3) == 3
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sample = TooFar(days: 45, limit: 30)
   terminal.print("{sample.days}: {sample.message}")
   match checked(-1) {

@@ -303,7 +303,7 @@ view Front(shown: Hello) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test greets: after [more()] times == 1
 test doing [Press("More")] shows ["More"]

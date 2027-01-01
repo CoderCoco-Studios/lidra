@@ -17,7 +17,7 @@ fn reads_every_way_of_writing_a_number() {
 // @spec EXPR-002
 #[test]
 fn reads_the_rarer_escapes() {
-    assert_eq!(printed("fn main(t: Terminal) { t.print(\"a\\tb\\rc\\u{e9}\\u{1F600}\") }"), "a\tb\rcé😀\n");
+    assert_eq!(printed("fn main(t: system.Terminal) { t.print(\"a\\tb\\rc\\u{e9}\\u{1F600}\") }"), "a\tb\rcé😀\n");
     has(&problems("test \"\\u{110000}\" == \"\""), "3: there is no Unicode character with the number 110000");
 }
 
@@ -25,7 +25,7 @@ fn reads_the_rarer_escapes() {
 #[test]
 fn a_text_on_several_lines_drops_the_spaces_its_lines_share() {
     assert_eq!(
-        printed("fn main(t: Terminal) {\n  const name = \"Ann\"\n  t.print(\"\"\"\n    Dear {name},\n\n      \"Hi\"\n    Bye\n    \"\"\")\n}"),
+        printed("fn main(t: system.Terminal) {\n  const name = \"Ann\"\n  t.print(\"\"\"\n    Dear {name},\n\n      \"Hi\"\n    Bye\n    \"\"\")\n}"),
         "Dear Ann,\n\n  \"Hi\"\nBye\n"
     );
     has(&problems("test \"\"\"a\"\"\" == \"a\""), "3: a text between \"\"\" marks starts on the line after them");
@@ -84,8 +84,8 @@ fn and_does_not_mix_with_or() {
 // @spec EXPR-014
 #[test]
 fn and_and_or_stop_when_the_answer_is_known() {
-    let say = "fn say(t: Terminal, what: Text, give: Bool) -> Bool {\n  t.print(what)\n  give\n}\n";
-    let ask = "fn main(t: Terminal) {\n  const a = say(t, what: \"a\", give: false) and say(t, what: \"b\", give: true)\n  const b = say(t, what: \"c\", give: true) or say(t, what: \"d\", give: true)\n  if a or b { t.print(\"end\") }\n}";
+    let say = "fn say(t: system.Terminal, what: Text, give: Bool) -> Bool {\n  t.print(what)\n  give\n}\n";
+    let ask = "fn main(t: system.Terminal) {\n  const a = say(t, what: \"a\", give: false) and say(t, what: \"b\", give: true)\n  const b = say(t, what: \"c\", give: true) or say(t, what: \"d\", give: true)\n  if a or b { t.print(\"end\") }\n}";
     assert_eq!(printed(&format!("{say}{ask}")), "a\nc\nend\n");
 }
 
@@ -164,9 +164,9 @@ fn a_try_covers_something_that_can_fail() {
 // @spec EXPR-030, EXPR-031, EXPR-033
 #[test]
 fn else_gives_what_to_use_for_none() {
-    let code = "fn first(a: Option<Int>, b: Option<Int>) -> Int { a else b else 0 }\nfn say(t: Terminal) -> Int {\n  t.print(\"asked\")\n  7\n}\n";
+    let code = "fn first(a: Option<Int>, b: Option<Int>) -> Int { a else b else 0 }\nfn say(t: system.Terminal) -> Int {\n  t.print(\"asked\")\n  7\n}\n";
     holds(code, &["first(a: Some(1), b: Some(2)) == 1", "first(a: None, b: Some(2)) == 2", "first(a: None, b: None) == 0"]);
-    let main = "fn main(t: Terminal) {\n  const one = [1][0] else say(t)\n  const two = [1][5] else say(t)\n  t.print(\"{one} {two}\")\n}";
+    let main = "fn main(t: system.Terminal) {\n  const one = [1][0] else say(t)\n  const two = [1][5] else say(t)\n  t.print(\"{one} {two}\")\n}";
     assert_eq!(printed(&format!("{code}{main}")), "asked\n1 7\n");
 }
 
@@ -241,7 +241,7 @@ fn equality_needs_data_without_floats() {
     has(&problems("fn a(x: Float) -> Bool { x == x }"), "3: == cannot compare a Float, because two sums that should be equal rarely are. Use near");
     has(&problems("fn a(x: Float) -> Bool { x == x }"), "  try: a.near(other: b, within: 0.001)");
     has(&problems("type P { x: Float }\nfn a(p: P) -> Bool { p == p }"), "4: == cannot compare a P, because its x is a Float");
-    has(&problems("fn a(t: Terminal) -> Bool { t == t }"), "3: == cannot compare a Terminal, because it is not data");
+    has(&problems("fn a(t: system.Terminal) -> Bool { t == t }"), "3: == cannot compare a system.Terminal, because it is not data");
     has(&problems("fn a(x: Int) -> Bool { x == \"\" }"), "3: == compares two of the same type, but this one compares an Int with a Text");
     holds("", &["Float(0.1).near(other: 0.1, within: 0.001)", "not Float(0.1).near(other: 0.2, within: 0.001)"]);
 }
@@ -417,7 +417,7 @@ fn a_block_opens_on_the_line_it_belongs_to() {
 // @spec EXPR-094
 #[test]
 fn const_underscore_drops_a_value() {
-    assert_eq!(printed("fn a(t: Terminal) -> Int {\n  t.print(\"ran\")\n  1\n}\nfn main(t: Terminal) {\n  const _ = a(t)\n}"), "ran\n");
+    assert_eq!(printed("fn a(t: system.Terminal) -> Int {\n  t.print(\"ran\")\n  1\n}\nfn main(t: system.Terminal) {\n  const _ = a(t)\n}"), "ran\n");
 }
 
 // @spec EXPR-042

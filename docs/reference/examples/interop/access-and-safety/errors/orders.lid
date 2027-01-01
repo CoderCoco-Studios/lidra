@@ -3,7 +3,7 @@ module Orders "Reserve what a customer orders, and say so when the stock runs ou
 import reserve, count, shut_down from js "./stock.js"
   access none
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try reserve(item: "kettles", amount: 2))
   match reserve(item: "kettles", amount: 5) {
     JSError(library, name, code, said) => terminal.print(
@@ -17,4 +17,10 @@ fn main(terminal: Terminal) fails JSError {
     text => terminal.print(text)
   }
   terminal.print("calls so far: {try count()}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }

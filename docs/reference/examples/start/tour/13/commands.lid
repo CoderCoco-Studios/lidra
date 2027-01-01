@@ -9,7 +9,7 @@ fn answer(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(answer("add Buy milk"))
   terminal.print(answer("done 2"))
   terminal.print(answer("dance"))

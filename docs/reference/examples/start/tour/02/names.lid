@@ -2,7 +2,7 @@ module Names "Show how values get their names."
 
 const price = 2.50
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const cups = 3
   var total = price * cups
   total += 1

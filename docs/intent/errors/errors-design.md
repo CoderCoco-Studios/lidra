@@ -3,7 +3,7 @@ prefix: ERR
 ---
 # Errors
 
-Status: approved by the owner, apart from errors of other languages.
+Status: approved by the owner, apart from errors of other languages, and what `main` does with an error, which waits for approval.
 
 ## Context and Design Philosophy
 
@@ -49,8 +49,8 @@ const each = match average(total, count) {
   covers every call in the expression after it, but none inside braces.
 - `match` deals with it. Every listed error needs a branch.
 
-Ignoring one is a checker error. `main` may list errors: when it gives one back,
-the program writes the error's words to standard error and ends with exit code 1.
+Ignoring one is a checker error. `main` cannot list errors, so it handles each
+one, and [`system.exit`](../access/access-design.md#how-a-program-ends) ends the program with a code.
 A test may call a function that fails; an error it did not expect fails the test,
 and `test average(total: 1, count: 0) fails DivideByZero` expects one. In an app, an `action` that fails leaves the state as it was.
 
@@ -93,7 +93,7 @@ position that does not exist and `bug "why"` in the code:
 
 - The current `action` is abandoned and the state stays as it was. The app
   reports the bug, with the line and goal, and carries on.
-- In a program without an app, the program ends with that message.
+- In a program without an app, the program ends with that message and exit code 101.
 
 No code can catch a bug part way, so nothing continues with half-finished work.
 Where a very large number is a real possibility, `a.plus(b)`, `a.minus(b)` and

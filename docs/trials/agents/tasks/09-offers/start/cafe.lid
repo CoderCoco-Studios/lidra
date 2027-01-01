@@ -34,6 +34,12 @@ test read_line("tea") fails BadLine("tea")
 fn bill(lines: List<Line>) -> Text { "To pay: {sum(lines).to_text(places: 2)}" }
 test bill([Line(item: "Tea", price: 2.35, count: 2)]) == "To pay: 4.70"
 
-fn main(terminal: Terminal, settings: Settings) fails BadLine {
+fn run(terminal: system.Terminal, settings: system.Settings) fails BadLine {
   terminal.print(bill(try settings.words.map(read_line)))
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

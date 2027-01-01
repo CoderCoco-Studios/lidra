@@ -18,4 +18,4 @@ type Trip {
   long: Duration
 }
 
-fn main(terminal: Terminal) { terminal.print("trip") }
+fn main(terminal: system.Terminal) { terminal.print("trip") }

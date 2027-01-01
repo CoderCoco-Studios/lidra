@@ -65,7 +65,7 @@ view NewItem(send: fn(Text) -> Action) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test no_blanks: doing [Press("Add")] shows ["Give the item a name."]
 test doing [

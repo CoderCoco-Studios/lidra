@@ -19,7 +19,13 @@ fn split(cents: Int, people: Int) -> List<Int> fails NoPeople
 test adds_up: (try split(cents: 1000, people: 3)).sum() == 1000
 test split(cents: 10, people: 0) fails NoPeople
 
-fn main(terminal: Terminal) fails NoPeople {
+fn run(terminal: system.Terminal) fails NoPeople {
   const shares = try split(cents: 1000, people: 3)
   terminal.print(shares.map(fn(share) { "{share}" }).join(", "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NoPeople as problem => system.exit(1, saying: problem.message)
+  }
 }

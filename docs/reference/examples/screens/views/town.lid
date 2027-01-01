@@ -18,6 +18,6 @@ view Front(town: Town) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Town()).read() == ["Town", "Map", "Chosen", "Harbor"]

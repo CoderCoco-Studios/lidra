@@ -62,10 +62,10 @@ view Writing(send: fn(Text) -> Action) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
-`main` asks for a `Screen` as always, and no code asks which place it got. `lidra run notes.lid` draws this in a terminal 60 columns wide and 16 rows tall:
+`main` asks for a `system.Screen` as always, and no code asks which place it got. `lidra run notes.lid` draws this in a terminal 60 columns wide and 16 rows tall:
 
 ```text
   Notes
@@ -285,7 +285,7 @@ native: yes. page: no, it draws in the terminal alone (cup.lid:1). wasm: no, it 
 
 - **Text is only text.** Words from a file, the network or an AI model may hold control codes that command a terminal: to change the clipboard, hide words or send data away. The terminal view shows every such character as a visible mark and never sends one. Only Lidra writes codes.
 - **The terminal is put back.** The cursor, the colors, the mouse and the window are as before when the program ends, meets a bug, or is told to stop. Only a forced kill is beyond this.
-- **Printing waits.** While a screen is drawn in a terminal, what the program prints with [`terminal.print`](../library/terminal.md#terminalprint) or `complain` is held, and written in order when the screen ends. Reading lines from the `Terminal` while a screen is shown there is a bug.
+- **Printing waits.** While a screen is drawn in a terminal, what the program prints with [`terminal.print`](../library/terminal.md#terminalprint) or `complain` is held, and written in order when the screen ends. Reading lines from the `system.Terminal` while a screen is shown there is a bug.
 
 ## The lines form
 
@@ -342,12 +342,12 @@ For an AI agent this is a way to use an app without seeing it. To look at one in
 
 A [`doing` test](testing.md) never draws, and needs no change for a terminal. Three things are specific to it:
 
-- **Which variant holds.** In a `doing` test, `InTerminal` holds when `terminal` is the first place in the app line. `Screen.mock(steps: ..., terminal: true)` makes it hold in a test you write out.
+- **Which variant holds.** In a `doing` test, `InTerminal` holds when `terminal` is the first place in the app line. `system.Screen.mock(steps: ..., terminal: true)` makes it hold in a test you write out.
 - **The picture.** `drawn(columns:, rows:)`, on a view or on a mock screen, gives the rows of characters a terminal of that size would show:
 
 ```lidra
 test {
-  const screen = Screen.mock(
+  const screen = system.Screen.mock(
     steps: [Slide(label: "Volume", value: 60)],
     terminal: true,
   )

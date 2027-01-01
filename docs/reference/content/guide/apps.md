@@ -38,7 +38,7 @@ fn read(line: Text) -> Action fails NotUnderstood {
 
 fn show(counter: Counter) -> Text { "Inside: {counter.count}" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test after [enter(), enter(), leave()] count == 1
 test not_below_zero: typing ["out", "in"] shows [
@@ -75,7 +75,7 @@ The app's rules and choices stand under it, and after them its `state` lines. Ea
 Three rules apply:
 
 - **An app has at least one state.** A file that remembers nothing is a module.
-- **A state holds only data.** Numbers, text, lists, maps, records and choice types are data. An access such as `Files`, a function value, a `Queue` and a `Locked` are not. This is what lets a state be saved, compared in a test and rolled back.
+- **A state holds only data.** Numbers, text, lists, maps, records and choice types are data. An access such as `system.Files`, a function value, a `Queue` and a `Locked` are not. This is what lets a state be saved, compared in a test and rolled back.
 - **A program has one app.** Other files of the program are modules, and none of them can import from the app's file.
 
 An app with no state is refused:
@@ -116,7 +116,7 @@ Four rules keep that promise:
 | --- | --- |
 | An action gives nothing back | `an action changes state and gives nothing back` |
 | An action does not call another action | `an action cannot call another action: enter` |
-| An action takes only data | `an action holds only data, and a Clock is not data` |
+| An action takes only data | `an action holds only data, and a system.Clock is not data` |
 | An action is not exported | `an action belongs to its app, so it is not exported` |
 
 Because an action takes only data, it cannot read a file, ask the time or roll dice. Whatever it needs from outside is worked out first, by the function that chooses the action, and handed to it as a value. The to-do example below hands `today` to its `done` action in this way. An action can call ordinary functions, so shared steps go into a function that takes the old value and gives the new one:
@@ -167,7 +167,7 @@ That is why reading a line can be tested without running an app: `read("in")` on
 An `Action` that nothing uses is an error, since it would be a change that silently never happens:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   enter()
   terminal.print("done")
 }
@@ -294,7 +294,7 @@ fn show(piggy: Piggy) -> Text {
   "Saved: {piggy.saved} after {piggy.moves} changes"
 }
 
-fn load(files: Files) -> Piggy fails FileError, BadJson {
+fn load(files: system.Files) -> Piggy fails FileError, BadJson {
   match files.read_text("piggy.json") {
     text => try Json.read(text)
     NoSuchFile => Piggy()
@@ -302,11 +302,13 @@ fn load(files: Files) -> Piggy fails FileError, BadJson {
   }
 }
 
-fn store(files: Files, piggy: Piggy) fails FileError {
+fn store(files: system.Files, piggy: Piggy) fails FileError {
   try files.write_text(name: "piggy.json", text: Json.write(piggy))
 }
 
-fn main(terminal: Terminal, files: Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const here = files.inside(".")
   terminal.run(
     read,
@@ -314,6 +316,12 @@ fn main(terminal: Terminal, files: Files) fails FileError, BadJson {
     start: try load(here),
     save: fn(piggy) { try store(files: here, piggy) },
   )
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -353,7 +361,7 @@ If `save` gives back an error, its words are printed and the state goes back to 
 
 ```lidra
 test shown_is_saved {
-  const terminal = Terminal.mock(typed: ["put 5", "take 1"])
+  const terminal = system.Terminal.mock(typed: ["put 5", "take 1"])
   terminal.run(
     read,
     show,
@@ -366,7 +374,7 @@ test shown_is_saved {
 `put 5` could not be saved, so it was undone, and `take 1` found nothing to take.
 
 :::why
-Saving is not a word on the `state` line because saving needs `Files`, and only `main` can hand that over. See [Access](access.md).
+Saving is not a word on the `state` line because saving needs `system.Files`, and only `main` can hand that over. See [Access](access.md).
 :::
 
 ### Running one action with `after`
@@ -413,7 +421,7 @@ In an `after` test, the condition uses each state by its bare name, and an actio
 
 ## An app with a screen
 
-An app can show its state as views in place of lines of text. `main` then asks for a `Screen` and hands it the app's first view:
+An app can show its state as views in place of lines of text. `main` then asks for a `system.Screen` and hands it the app's first view:
 
 ```lidra
 app Clicker on terminal, page "Count presses of one button."
@@ -428,7 +436,7 @@ view Front(clicker: Clicker) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Press"), Press("Press")] shows ["Pressed 2 times", "Press"]
 ```

@@ -36,7 +36,7 @@ view Front(app_now: Try) {
 }
 
 ";
-const MAIN: &str = "\nfn main(screen: Screen) { screen.run(Front) }\n";
+const MAIN: &str = "\nfn main(screen: system.Screen) { screen.run(Front) }\n";
 const DRAFT: &str = "view Below(app_now: Try) {
   Toggle(label: \"Even\", on: app_now.count.remainder(2) == 0, press: more(1))
   Button(label: \"Clear\", press: clear())
@@ -70,7 +70,7 @@ fn counter(below: &str) -> String {
 fn a_program_shows_itself_and_ends_with_its_page() {
     let clock = "view Below(_: Try) { Words(\"Going\") }
 
-fn main(screen: Screen, clock: Clock, terminal: Terminal) {
+fn main(screen: system.Screen, clock: system.Clock, terminal: system.Terminal) {
   screen.run(
     Front,
     jobs: fn(_) { [1] },
@@ -124,7 +124,7 @@ fn a_page_says_when_its_program_has_ended() {
   const words = await page.evaluate(() => document.body.innerText);
   assert.match(words, /zero <b>bad<\\/b>/);
   assert.match(words, /The count stays low\\./);
-  assert.equal(await app.ended, 1);
+  assert.equal(await app.ended, 101);
   assert.match(app.err, /zero <b>bad/);
 ");
 }
@@ -346,7 +346,7 @@ fn text_is_only_ever_text() {
 #[test]
 fn each_action_that_worked_is_recorded() {
     let main = "
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(
     Front,
     record: fn(did) {

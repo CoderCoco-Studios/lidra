@@ -14,7 +14,7 @@ test same_answer: answer(
   password: "x",
 ) == "No entry."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const address = settings.words.first() else ""
   const password = settings.words[1] else ""
   terminal.print(answer(address, password))

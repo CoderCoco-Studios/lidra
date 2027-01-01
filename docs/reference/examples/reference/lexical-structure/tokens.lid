@@ -1,6 +1,6 @@
 module Tokens "Show each kind of token."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const million = 1_000_000
   const quarter = 0.25
   const big = 1.5e9

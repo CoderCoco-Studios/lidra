@@ -24,10 +24,10 @@ view Front(board: Board) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front, theme: ours) }
+fn main(screen: system.Screen) { screen.run(Front, theme: ours) }
 
 test {
-  const screen = Screen.mock(steps: [], width: 400)
+  const screen = system.Screen.mock(steps: [], width: 400)
   screen.run(Front, theme: ours)
   screen.read() == ["Board", "To do", "Write", "Review", "Done", "Plan"]
 }

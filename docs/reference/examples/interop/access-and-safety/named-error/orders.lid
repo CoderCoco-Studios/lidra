@@ -11,7 +11,7 @@ fn order(item: Text, amount: Int) -> Text fails SoldOut, JSError {
   try reserve(item, amount)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match order(item: "kettles", amount: 5) {
     SoldOut as it => terminal.print(it.message)
     JSError(said) => terminal.print("something else went wrong: {said}")

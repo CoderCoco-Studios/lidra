@@ -1,6 +1,6 @@
 module Counting "Show the ways to go through a list and a range."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Mira"]
   for name in names { terminal.print(name) }
   for place, name in names { terminal.print("{place}: {name}") }

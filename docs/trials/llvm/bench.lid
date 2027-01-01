@@ -23,7 +23,7 @@ fn money(count: Int) -> Decimal {
   total
 }
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   const a = clock.now()
   const x = numbers(30000000)
   const b = clock.now()

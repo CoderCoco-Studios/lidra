@@ -10,7 +10,7 @@ import markdown from python "Markdown"
 import parse from python "python-dateutil"
 import safe_load, dump from python "PyYAML"
 
-fn main(terminal: Terminal) fails PythonError, WrongKind {
+fn run(terminal: system.Terminal) fails PythonError, WrongKind {
   const made = try new_image(mode: "RGB", size: [640, 480], color: "red")
   try made.save("big.png")
   const photo = try open("big.png")
@@ -40,4 +40,13 @@ fn main(terminal: Terminal) fails PythonError, WrongKind {
   const at = try parse("5 Jan 2027 9:30Z")
   terminal.print(at.to_text())
   terminal.print(try dump(["x", "y"]))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError | WrongKind as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
 }

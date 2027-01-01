@@ -15,7 +15,7 @@ fn label(prices: Map<Text, Decimal>, item: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const prices = ["tea": 2.5, "milk": 1.2]
   const tea = prices["tea"] else 0
   const jam = prices["jam"] else 0

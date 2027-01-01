@@ -9,7 +9,7 @@ fn polite(word: Text) -> Text fails Rude {
   word.uppercase()
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const longest_first = try sorted(
     words: ["fig", "banana", "pear"],
     by: fn(a, b) { b.characters.count - a.characters.count },
@@ -37,5 +37,11 @@ fn main(terminal: Terminal) fails RustError {
   match counter.seen() {
     RustError(name, said) => terminal.print("{name}: {said}")
     seen => terminal.print("seen {seen}")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
   }
 }

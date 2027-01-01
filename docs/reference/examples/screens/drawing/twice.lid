@@ -23,6 +23,6 @@ view Front(twice: Twice) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("More 0")] shows ["More 1"]

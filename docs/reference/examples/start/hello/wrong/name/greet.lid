@@ -12,7 +12,7 @@ fn greetings(names: List<Text>) -> List<Text>
 }
 test greetings(["Ann", "Bo"]) == ["Hello, Ann!", "Hello, Bo!"]
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   for line in greetings(settings.words) { terminal.print(line) }
 }
 test somebody: greetings([]) == ["Hello, world!"]

@@ -743,7 +743,7 @@ type Source = Packed(file: PackedFile) | At(address: Text)
 
 Reads as its label.
 
-`import leaf from file "leaf.png"` packs a file that lies beside the code into the program and names it. A missing file fails the build, and the view needs no `Files` access. A picture named with `At` is fetched only through the `Network` given to `screen.run` as `net:`, so `main` still lists everything the program can reach. With no `net`, nothing is fetched.
+`import leaf from file "leaf.png"` packs a file that lies beside the code into the program and names it. A missing file fails the build, and the view needs no `system.Files` access. A picture named with `At` is fetched only through the `system.Network` given to `screen.run` as `net:`, so `main` still lists everything the program can reach. With no `net`, nothing is fetched.
 
 ```lidra
 import leaf from file "leaf.png"
@@ -884,7 +884,7 @@ type Given {
 | `given` | Given the files the person picked, each with its name, a kind such as `image/png`, and its bytes |
 | `tone` | As for a `Button` |
 
-Reads as its label. The program needs no `Files` access: the person handed over those files and no others. The step `Give(label:, files:)` hands files over in a test.
+Reads as its label. The program needs no `system.Files` access: the person handed over those files and no others. The step `Give(label:, files:)` hands files over in a test.
 
 ### Landing
 

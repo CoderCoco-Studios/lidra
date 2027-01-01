@@ -11,7 +11,7 @@ fn answer(command: Text) -> Text {
 test answer("add milk") == "Adding milk."
 test answer("dance") == "I do not know that."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(answer("add green tea"))
   terminal.print(answer("list"))
 }

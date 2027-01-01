@@ -1,6 +1,6 @@
 module Shop "Take orders for tea."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo"]
   const stock = ["tea": 3, "cake": 12]
   const seen = Set([1, 2, 2, 3])

@@ -5,7 +5,7 @@ type Grams: Int "The weight of loose tea."
 
 fn total(price: Cents, count: Int) -> Cents { Cents(price.value * count) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const bag = Grams(100)
   terminal.print("{total(price: bag, count: 2).value}")
 }

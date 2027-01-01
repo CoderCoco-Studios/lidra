@@ -4,7 +4,7 @@ fn apply(a: Int, b: Int, join: fn(left: Int, right: Int) -> Int) -> Int {
   join(left: a, right: b)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const difference = apply(
     a: 1,
     b: 2,

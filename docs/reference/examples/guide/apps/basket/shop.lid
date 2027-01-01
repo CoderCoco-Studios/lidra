@@ -21,7 +21,7 @@ fn show(shop: Shop) -> Text {
   "{shop.basket.count} lines, {total(shop.basket)}"
 }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test typing ["tea", "cake", "tea", "tea"] shows [
   "1 lines, 3",

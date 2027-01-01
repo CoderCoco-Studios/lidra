@@ -22,7 +22,7 @@ view Adder() {
   Field(label: "Note", text: draft, change: Some(typed), enter: Some(submit()))
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   screen.run(
     Front,
     save: fn(app_now) { terminal.print("saved {app_now.notes.count}") },

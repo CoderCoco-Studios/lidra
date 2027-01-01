@@ -6,7 +6,7 @@ export type Courier {
   send: fn(Text) fails DeliveryFailed
 }
 
-export fn by_email(net: Network) -> Courier {
+export fn by_email(net: system.Network) -> Courier {
   Courier(fn(receipt) {
     match net.post(address: "https://mail.example.com/send", body: receipt) {
       _ => {}

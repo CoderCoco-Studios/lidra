@@ -26,6 +26,6 @@ prefix: JS
 - [x] **JS-020**: Node shall run with its permission mode on, allowing the reading of the program's packages and what the imports' `access` lines list.
 - [x] **JS-021**: When a library is refused something, the call shall fail with an error that names the `access` line to add.
 - [x] **JS-022**: If `access everything` has no reason, then the checker shall reject it.
-- [x] **JS-023**: Where the Node on the machine cannot refuse the network, `lidra check` shall say so for an import that does not list `Network`.
+- [x] **JS-023**: Where the Node on the machine cannot refuse the network, `lidra check` shall say so for an import that does not list `system.Network`.
 - [x] **JS-024**: `lidra intent` shall list what the JavaScript imports of a program may reach together.
 - [x] **JS-025**: Where a library may give or take nothing instead of a value that stays in it, the typings shall say `Option` of that value's type.

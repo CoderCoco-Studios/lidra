@@ -21,7 +21,7 @@ fn said(folder: &Folder) -> String {
     ran.out
 }
 
-const TRIED: &str = "fn tried<R>(t: Terminal, do: fn() -> R fails NoSuchFile, FileError) {
+const TRIED: &str = "fn tried<R>(t: system.Terminal, do: fn() -> R fails NoSuchFile, FileError) {
   match do() {
     _ => t.print(\"well\")
     NoSuchFile => t.print(\"none\")
@@ -32,7 +32,7 @@ const TRIED: &str = "fn tried<R>(t: Terminal, do: fn() -> R fails NoSuchFile, Fi
 
 /// A program that prints its words, and then what it is given, as JSON.
 fn echo(folder: &Folder) {
-    let own = built("fn main(t: Terminal, settings: Settings){\n  var lines: List<Text> = []\n  for line in t.lines() { lines = lines.add(line) }\n  t.print(Json.write([Json.write(settings.words), lines.join(\"\").bytes.count.to_text()]))\n}\n");
+    let own = built("fn main(t: system.Terminal, settings: system.Settings){\n  var lines: List<Text> = []\n  for line in t.lines() { lines = lines.add(line) }\n  t.print(Json.write([Json.write(settings.words), lines.join(\"\").bytes.count.to_text()]))\n}\n");
     fs::copy(own.0.join("try.exe"), folder.0.join("echo it.exe")).unwrap();
 }
 
@@ -41,7 +41,7 @@ fn echo(folder: &Folder) {
 fn each_word_reaches_a_program_as_given() {
     let words = r#"["", "a b", "\"", "a\\", "a b\\", "\\\"", "a\\\\\"b c", "%PATH%", "^&|<>", "héllo ✓", "*", "a\tb", "--x=\"y z\"", "'"]"#;
     let folder = built(&format!(
-        "fn main(t: Terminal, programs: Programs) fails ProgramError {{\n  const words = {words}\n  const ran = try programs.run(\".\\\\echo it.exe\", words, typed: \"\".padded(to: 1000000, with: \"x\"))\n  const same = if ran.printed.trimmed() == Json.write([Json.write(words), \"1000000\"]) {{ \"true\" }} else {{ ran.printed }}\n  t.print(\"{{same}} {{ran.code}} {{ran.complained}}\")\n}}\n"
+        "fn run(t: system.Terminal, programs: system.Programs) fails ProgramError {{\n  const words = {words}\n  const ran = try programs.run(\".\\\\echo it.exe\", words, typed: \"\".padded(to: 1000000, with: \"x\"))\n  const same = if ran.printed.trimmed() == Json.write([Json.write(words), \"1000000\"]) {{ \"true\" }} else {{ ran.printed }}\n  t.print(\"{{same}} {{ran.code}} {{ran.complained}}\")\n}}\n\nfn main(t: system.Terminal, programs: system.Programs) exits 1 {{\n  match run(t, programs) {{\n    ProgramError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"
     ));
     echo(&folder);
     assert_eq!(said(&folder), "true 0 \n");
@@ -51,13 +51,13 @@ fn each_word_reaches_a_program_as_given() {
 #[test]
 fn a_batch_file_gets_only_words_that_are_safe_there() {
     let folder = built(
-        r#"fn tried(t: Terminal, programs: Programs, word: Text) {
+        r#"fn tried(t: system.Terminal, programs: system.Programs, word: Text) {
   match programs.run(".\\say.bat", words: [word]) {
     ran => t.print("{ran.printed.trimmed()}{ran.complained.trimmed()}")
     ProgramError(why) => t.print(why)
   }
 }
-fn main(t: Terminal, programs: Programs) {
+fn main(t: system.Terminal, programs: system.Programs) {
   for word in ["plain", "two words", "a&b|c", "%PATH%", "a\"&calc"] { tried(t, programs, word) }
 }
 "#,
@@ -75,7 +75,7 @@ fn main(t: Terminal, programs: Programs) {
 #[test]
 fn a_time_limit_ends_the_program_that_was_started() {
     let folder = built(
-        r#"fn main(t: Terminal, programs: Programs, clock: Clock) fails ProgramError {
+        r#"fn run(t: system.Terminal, programs: system.Programs, clock: system.Clock) fails ProgramError {
   match clock.within(limit: 500.milliseconds, do: fn() { try programs.run("ping", words: ["-n", "61", "127.0.0.1"]) }) {
     _ => t.print("done")
     TooSlow => t.print("too slow")
@@ -84,6 +84,12 @@ fn a_time_limit_ends_the_program_that_was_started() {
   match programs.run("no-such-one") {
     _ => t.print("ran")
     ProgramError(why) => t.print(why)
+  }
+}
+
+fn main(t: system.Terminal, programs: system.Programs, clock: system.Clock) exits 1 {
+  match run(t, programs, clock) {
+    ProgramError as problem => system.exit(1, saying: problem.message)
   }
 }
 "#,
@@ -97,7 +103,7 @@ fn a_time_limit_ends_the_program_that_was_started() {
 #[test]
 fn a_name_that_cannot_exist_gives_an_error() {
     let folder = built(&format!(
-        "{TRIED}fn main(t: Terminal, files: Files) {{\n  for name in [\"a:b\", \"con\", \"nul.txt\", \"a?\", \"b \", \"c.\", \"in/lpt1\", \"con.d/x\"] {{ tried(t, do: fn() {{ try files.write_text(name, text: \"x\") }}) }}\n  tried(t, do: fn() {{ try files.write_text(name: \"console\", text: \"x\") }})\n}}\n"
+        "{TRIED}fn main(t: system.Terminal, files: system.Files) {{\n  for name in [\"a:b\", \"con\", \"nul.txt\", \"a?\", \"b \", \"c.\", \"in/lpt1\", \"con.d/x\"] {{ tried(t, do: fn() {{ try files.write_text(name, text: \"x\") }}) }}\n  tried(t, do: fn() {{ try files.write_text(name: \"console\", text: \"x\") }})\n}}\n"
     ));
     let out = said(&folder);
     let lines: Vec<&str> = out.lines().collect();
@@ -109,7 +115,7 @@ fn a_name_that_cannot_exist_gives_an_error() {
 #[test]
 fn follows_no_link_out_of_its_folder() {
     let folder = built(&format!(
-        r#"{TRIED}fn main(t: Terminal, files: Files) {{
+        r#"{TRIED}fn main(t: system.Terminal, files: system.Files) {{
   const only = files.inside("in")
   for out in ["link", "joined"] {{
     tried(t, do: fn() {{ try only.read_bytes("{{out}}/secret") }})
@@ -144,7 +150,7 @@ fn follows_no_link_out_of_its_folder() {
 #[test]
 fn a_path_may_be_long() {
     let folder = built(
-        r#"fn main(t: Terminal, files: Files) fails FileError, NoSuchFile {
+        r#"fn run(t: system.Terminal, files: system.Files) fails FileError, NoSuchFile {
   const part = "".padded(to: 100, with: "x")
   const deep = [part, part, part, part].join("/")
   try files.write_text(name: "{deep}/a.txt", text: "far")
@@ -152,6 +158,12 @@ fn a_path_may_be_long() {
   t.print([try files.read_text("{deep}/b.txt"), (try files.list(deep)).join(" "), if try files.exists("{deep}/c") { "true" } else { "false" }].join(" "))
   try files.inside(".").remove_all(part)
   t.print(if try files.exists(part) { "true" } else { "false" })
+}
+
+fn main(t: system.Terminal, files: system.Files) exits 1 {
+  match run(t, files) {
+    FileError | NoSuchFile as problem => system.exit(1, saying: problem.message)
+  }
 }
 "#,
     );
@@ -161,7 +173,7 @@ fn a_path_may_be_long() {
 // @spec SYS-003
 #[test]
 fn a_program_needs_nothing_that_windows_lacks() {
-    let folder = built("fn main(t: Terminal, network: Network) {\n  match network.get(\"http://127.0.0.1:1/\") {\n    _ => t.print(\"got\")\n    NetworkError => t.print(\"nobody\")\n  }\n}\n");
+    let folder = built("fn main(t: system.Terminal, network: system.Network) {\n  match network.get(\"http://127.0.0.1:1/\") {\n    _ => t.print(\"got\")\n    NetworkError => t.print(\"nobody\")\n  }\n}\n");
     // With the system's own folder alone, no DLL of Clang's can be found.
     let system = std::env::var("SystemRoot").unwrap() + "\\System32";
     let ran = ran(Command::new(folder.0.join("try.exe")).env("PATH", system));

@@ -49,7 +49,7 @@ test both_ways: neighbors(line: railway(["A", "B", "C"]), name: "B") == [
   "C",
 ]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const line = railway(["North", "Middle", "South"])
   const near = neighbors(line, name: "Middle").join(" and ")
   terminal.print("From Middle you can go to {near}.")

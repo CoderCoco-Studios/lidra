@@ -18,7 +18,7 @@ fn sum(readings: List<Reading>) -> Int {
   total
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const double = fn(amount: Int) { amount * 2 }
   terminal.print("{double(sum([Value(2), Missing, Value(9)]))}")
 }

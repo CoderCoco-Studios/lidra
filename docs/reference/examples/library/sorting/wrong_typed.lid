@@ -5,7 +5,7 @@ type Player {
   score: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const by_score = falling(fn(player) { player.score })
   const players = [Player(name: "Mira", score: 30)]
   terminal.print("{players.sorted_by_each([by_score]).count}")

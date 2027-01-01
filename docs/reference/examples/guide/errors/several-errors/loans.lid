@@ -11,11 +11,11 @@ fn checked(line: Text) -> Int fails BadLine, TooLate {
   }
 }
 
-fn log(terminal: Terminal, problem: Error) {
+fn log(terminal: system.Terminal, problem: Error) {
   terminal.print("log: {problem.message}")
 }
 
-fn again(terminal: Terminal, line: Text) -> Int fails BadLine, TooLate {
+fn again(terminal: system.Terminal, line: Text) -> Int fails BadLine, TooLate {
   match checked(line) {
     days => days
     BadLine | TooLate as problem => {
@@ -32,7 +32,7 @@ fn wrapped(line: Text) -> Int fails Wrapped {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match again(terminal, line: "soon") {
     days => terminal.print("{days}")
     BadLine(line) => terminal.print("bad {line}")

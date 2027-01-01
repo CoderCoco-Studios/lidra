@@ -16,7 +16,7 @@ fn describe(sale: Sale) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var cash = 0
   var cards = 0
   const sales = [

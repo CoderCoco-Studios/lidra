@@ -7,6 +7,6 @@ fn has<T>(items: List<T>, wanted: T) -> Bool {
   false
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   if has(items: [1, 2], wanted: 2) { terminal.print("Yes.") }
 }

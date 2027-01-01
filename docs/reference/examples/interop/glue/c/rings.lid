@@ -6,7 +6,7 @@ import sum_each,
   bell_on_ring,
   bell_ring from c "bell.h"
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const all = try sum_each(
     count: 4,
     step: fn(n) { n },
@@ -27,4 +27,10 @@ fn main(terminal: Terminal) fails CError {
   const _ = try bell_ring(bell)
   const rings = try bell_ring(bell)
   terminal.print("{rings} rings")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }

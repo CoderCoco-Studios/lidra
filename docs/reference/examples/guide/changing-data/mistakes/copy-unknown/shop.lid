@@ -5,7 +5,7 @@ type Line {
   count: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const line = Line(item: "tea", count: 1)
   terminal.print("{line.copy(size: 2).count}")
 }

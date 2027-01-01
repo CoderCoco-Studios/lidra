@@ -47,4 +47,4 @@ test for any page: Page {
   address(page).starts_with("/")
 }
 
-fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
+fn main(terminal: system.Terminal) { terminal.print(slug("Hello, World")) }

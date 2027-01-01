@@ -6,6 +6,7 @@ typedef struct { const char *name; unsigned char *at; int count; } seen_row;
    @spec TOOL-012, TOOL-018 */
 static void each_test(int64_t count, void (*one)(int64_t)) {
   testing = true;
+  exit_of_test = other_exit;
   int64_t step = atoll(given_words[2]);
   for (int64_t number = atoll(given_words[1]); number < count; number += step) {
     depth = 0, test_number = number;
@@ -114,6 +115,34 @@ static _Noreturn void test_over(void) {
   close_down(0);
   fflush(stdout);
   exit(77);
+}
+//// other_exit
+/* Tells of an exit that the test did not want. */
+static _Noreturn void other_exit(int code, char *words) {
+  char said[8];
+  snprintf(said, sizeof said, "%d", code);
+  tell_stories();
+  tell_of(test_number, "exited", text_say(text_room(0), said), words ? text_say(text_room(0), words) : 0, 0);
+  test_over();
+}
+//// should_exit
+/* Runs what should end the program with this code. It tells by itself if it does not.
+   @spec ACCESS-016 */
+static void should_exit(int64_t number, int64_t code, void (*work)(int64_t)) {
+  if (!setjmp(after_exit)) {
+    wanted_exit = code;
+    work(number);
+    wanted_exit = -1;
+    return;
+  }
+  wanted_exit = -1;
+  acting = catching = false;
+  depth = 0;
+  is_ending = false;
+  ending = 0;
+  close_down(0);
+  if (failed) drop(failed), failed = 0;
+  passed(number);
 }
 //// check_failed
 /* @spec TEST-010, TEST-012 */

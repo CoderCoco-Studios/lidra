@@ -7,7 +7,7 @@ fn half(n: Int) -> Int fails Empty {
   n.quotient(2)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const h = half(4)
   terminal.print("{h}")
 }

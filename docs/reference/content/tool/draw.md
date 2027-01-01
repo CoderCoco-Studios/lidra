@@ -17,7 +17,7 @@ The command is for seeing a screen without a screen. An agent has no browser to 
 
 The output is plain characters without colors. Each row is as wide as the screen's content needs, so rows are not padded to the full width.
 
-`lidra draw` works for every app with a `Screen`, whether or not the app lists `terminal` among its places. What it prints is the terminal's drawing, which can differ from the page: the terminal drops looks it cannot show, as [Terminal views](../screens/terminal-views.md) describes.
+`lidra draw` works for every app with a `system.Screen`, whether or not the app lists `terminal` among its places. What it prints is the terminal's drawing, which can differ from the page: the terminal drops looks it cannot show, as [Terminal views](../screens/terminal-views.md) describes.
 
 Unlike most commands, `lidra draw` runs no tests. A program with a failing test is drawn all the same. A program with a problem that the checker finds is not.
 
@@ -27,7 +27,7 @@ In a test, `view.drawn(columns:, rows:)` and a mock screen give the same rows as
 
 | Argument | Meaning |
 | --- | --- |
-| `<file>.lid` | The file that holds `main`, or a file that imports it. Required, and it comes straight after `draw`. Its `main` must take a `Screen` |
+| `<file>.lid` | The file that holds `main`, or a file that imports it. Required, and it comes straight after `draw`. Its `main` must take a `system.Screen` |
 
 ## Options
 
@@ -55,7 +55,7 @@ A value outside the range, a missing value or any other option prints the list o
 | --- | --- |
 | 0 | The screen was printed |
 | 1 | A problem in the program, or no `main` |
-| 2 | The program has no `Screen`, an option is wrong, or the tool could not build the program |
+| 2 | The program has no `system.Screen`, an option is wrong, or the tool could not build the program |
 
 ## Examples
 

@@ -2,7 +2,7 @@ module Forms "Show dates and times written in other forms."
 
 const us = "month/day/year"
 
-fn main(terminal: Terminal) fails NotADate, NotATime {
+fn run(terminal: system.Terminal) fails NotADate, NotATime {
   const due = try Date.read("5/1/2027", as: "day/month/year")
   terminal.print(due.to_text())
   terminal.print(due.to_text(as: "month_name day, year"))
@@ -59,5 +59,11 @@ fn main(terminal: Terminal) fails NotADate, NotATime {
   match Time.read("yesterday") {
     read => terminal.print(read.to_text())
     NotATime as problem => terminal.print(problem.message)
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotADate | NotATime as problem => system.exit(1, saying: problem.message)
   }
 }

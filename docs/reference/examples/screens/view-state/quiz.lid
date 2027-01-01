@@ -33,7 +33,7 @@ view Asked(card: Card) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Show the answer")] shows ["Oslo"]
 test doing [Press("Show the answer"), Press("Next")] shows [

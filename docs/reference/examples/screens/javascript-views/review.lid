@@ -33,7 +33,7 @@ view Front(review: Review) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Review()).read() == ["Review", "Your stars", "Not rated yet"]
 test doing [Hears(

@@ -71,7 +71,7 @@ view Front(parcel: Parcel) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 ```console
@@ -106,7 +106,7 @@ What the view does by itself:
 - The camera is off as soon as the view is no longer shown, also when the person agrees only after that.
 - A browser gives a page a camera only when the page came over HTTPS or from the same machine. Otherwise the view tells `Failed`.
 
-To show a picture again, keep its bytes in the state. To store it, write the bytes with the [`Files`](../library/files.md) access.
+To show a picture again, keep its bytes in the state. To store it, write the bytes with the [`system.Files`](../library/files.md) access.
 
 ### You allow each device
 
@@ -206,7 +206,7 @@ view Front(party: Party) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Party()).read() == ["Party", "A sliding square", "Stop"]
 test doing [Press("Stop")] shows ["A sliding square", "Play"]
@@ -291,7 +291,7 @@ view Front(rating: Rating) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [rates(label: "Your stars", stars: 4)] shows ["You gave 4"]
 ```

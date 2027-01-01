@@ -56,7 +56,7 @@ test answer(everybody: people, words: []) == overview(people)
 test answer(everybody: people, words: ["holm"]) == ["Di Holm, room 2"]
 test answer(everybody: people, words: ["ann", "berg"]) == ["Ann Berg, room 1"]
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   for line in answer(everybody: people, words: settings.words) {
     terminal.print(line)
   }

@@ -5,4 +5,4 @@ action enter() { count += 1 }
 
 fn label() -> Text { "Inside: {count}" }
 
-fn main(terminal: Terminal) { terminal.print(label()) }
+fn main(terminal: system.Terminal) { terminal.print(label()) }

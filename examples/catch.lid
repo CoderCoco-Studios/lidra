@@ -170,7 +170,7 @@ view Court(top_score: Int, done: fn(Int) -> Action)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Frames(count: 160, held: nothing_held)] shows [
   "Caught: 1",

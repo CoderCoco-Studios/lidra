@@ -32,7 +32,9 @@ fn is_safe(text: Text) -> Bool {
   })
 }
 
-test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
+test safe: for any files: system.Files, n in "abc" {
+  files.exists("a") and n == 1
+}
 
 test short: for any title: Text {
   slug(title).characters.count <= title.characters.count
@@ -47,4 +49,4 @@ test for any page: Page {
   address(page).starts_with("/")
 }
 
-fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
+fn main(terminal: system.Terminal) { terminal.print(slug("Hello, World")) }

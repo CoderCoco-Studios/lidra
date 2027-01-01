@@ -26,7 +26,7 @@ fn add_line(shared basket: List<Line>, line: Line) {
   basket = basket.add(line)
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var mine: List<Line> = []
   add_line(basket: shared mine, line: Line(name: "Tea", price: 3))
 }

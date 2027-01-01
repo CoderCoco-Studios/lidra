@@ -14,11 +14,11 @@ fn bad(code: &str) -> String {
 #[test]
 fn fail_ends_the_function_and_try_passes_it_up() {
     let code = bad(
-        "fn a(t: Terminal, x: Text) -> Text fails Bad {\n  if x == \"x\" { fail Bad(x) }\n  t.print(\"after\")\n  x\n}\n\
-         fn b(t: Terminal, x: Text) -> Text fails Bad {\n  const_free(t, x: try a(t, x: x))\n}\n\
-         fn const_free(t: Terminal, x: Text) -> Text {\n  t.print(\"got {x}\")\n  x\n}\n\
-         fn c(t: Terminal, x: Text) -> Text {\n  match b(t, x: x) {\n    y => y\n    Bad => \"handled\"\n  }\n}\n\
-         fn main(t: Terminal) {\n  t.print(c(t, x: \"y\"))\n  t.print(c(t, x: \"x\"))\n}",
+        "fn a(t: system.Terminal, x: Text) -> Text fails Bad {\n  if x == \"x\" { fail Bad(x) }\n  t.print(\"after\")\n  x\n}\n\
+         fn b(t: system.Terminal, x: Text) -> Text fails Bad {\n  const_free(t, x: try a(t, x: x))\n}\n\
+         fn const_free(t: system.Terminal, x: Text) -> Text {\n  t.print(\"got {x}\")\n  x\n}\n\
+         fn c(t: system.Terminal, x: Text) -> Text {\n  match b(t, x: x) {\n    y => y\n    Bad => \"handled\"\n  }\n}\n\
+         fn main(t: system.Terminal) {\n  t.print(c(t, x: \"y\"))\n  t.print(c(t, x: \"x\"))\n}",
     );
     assert_eq!(printed(&code), "after\ngot y\ny\nhandled\n");
 }
@@ -30,7 +30,7 @@ fn rejects_an_error_that_is_not_listed() {
     let give = "fn a() -> Text fails Worse { fail Worse }\n";
     has(&problems(&bad(&format!("{give}fn b() -> Text {{ try a() }}"))), "6: a() can fail with Worse, and b does not list it");
     has(&problems("fn a(n: Decimal) -> Decimal { 1 / n }"), "3: 1 / n can fail with DivideByZero, and a does not list it");
-    has(&problems(&bad(&format!("{give}fn main(t: Terminal) {{ t.print(a()) }}"))), "6: a() can fail with Worse, and main does not list it");
+    has(&problems(&bad(&format!("{give}fn main(t: system.Terminal) {{ t.print(a()) }}"))), "6: a() can fail with Worse, and main has to handle it");
 }
 
 // @spec ERR-003
@@ -61,13 +61,6 @@ fn a_match_needs_a_branch_for_the_value_and_each_error() {
     has(&of("x => x\nBad => \"\"\nWorse => 1"), "13: this branch gives an Int, but an earlier one gives a Text");
     passes(&bad(&format!("{give}fn b() -> Text {{\n  match a(\"\") {{\n    _ => \"v\"\n    Bad => \"b\"\n    Worse => \"w\"\n  }}\n}}\ntest b() == \"w\"")));
     has(&problems("fn a() -> Text { match \"a\".b { _ => \"\" } }"), "3: a Text has no b");
-}
-
-// @spec ERR-007
-#[test]
-fn a_program_can_end_with_an_error() {
-    let ran = Folder::with("try.lid", format!("{TOP}{BAD}fn main(t: Terminal) fails Bad {{\n  t.print(\"Hi\")\n  fail Bad(\"Milk\")\n}}")).lidra(&["run", "try.lid"]);
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "Hi\n", "Milk is bad.\n"));
 }
 
 // @spec ERR-008
@@ -111,7 +104,7 @@ fn division_can_fail_unless_the_divisor_is_known_not_to_be_zero() {
     has(&problems("fn a(n: Decimal) -> Decimal { n / 0.0 }"), &format!("3: n / 0.0 {cannot_see}"));
     has(&problems("fn a(n: Decimal) -> Decimal { if n == 1 { 0 } else { 1 / n } }"), &format!("3: 1 / n {cannot_see}"));
     has(&problems("fn a(n: Decimal, m: Decimal) -> Decimal { if n == 0 { 0 } else { 1 / m } }"), &format!("3: 1 / m {cannot_see}"));
-    has(&problems("fn a(n: Decimal, t: Terminal) -> Decimal {\n  if n == 0 { t.print(\"\") }\n  1 / n\n}"), &format!("5: 1 / n {cannot_see}"));
+    has(&problems("fn a(n: Decimal, t: system.Terminal) -> Decimal {\n  if n == 0 { t.print(\"\") }\n  1 / n\n}"), &format!("5: 1 / n {cannot_see}"));
     has(&problems("test 1 / 0 == 1"), "  1 / 0 gave back DivideByZero: Can't divide by 0.");
 }
 
@@ -122,7 +115,7 @@ fn rejects_errors_that_make_no_sense() {
     has(&problems("error Bad \"x\"\nerror Bad \"y\""), "4: there is already an error called Bad");
     has(&problems("error FileError \"x\""), "3: Lidra already has an error called FileError");
     has(&problems("error Bad \"{x}\""), "3: nothing here is called x");
-    has(&problems("error Bad(t: Terminal) \"x\""), "3: an error holds only data, and a Terminal is not data");
+    has(&problems("error Bad(t: system.Terminal) \"x\""), "3: an error holds only data, and a system.Terminal is not data");
     has(&problems("error Bad(n: Decimal) \"{1 / n}\""), "3: 1 / n can fail with DivideByZero, and an error's words cannot");
     has(&problems("fn a() -> Text { fail Gone }"), "3: there is no error called Gone");
     has(&problems(&bad("fn a() -> Text fails Bad { fail Bad }")), "5: Bad needs 1 value, but got 0");
@@ -176,7 +169,7 @@ fn any_error_fits_where_an_error_is_asked_for() {
 fn if_runs_one_body_and_can_give_a_value() {
     passes("fn a(x: Text) -> Text { if x == \"a\" { \"yes\" } else { if x != \"b\" { \"no\" } else { \"b\" } } }\ntest a(\"a\") == \"yes\"\ntest a(\"b\") == \"b\"\ntest a(\"c\") == \"no\"");
     passes("fn a(x: Decimal) -> Text {\n  if x == 1 {\n    \"one\"\n  } else if x == 2 {\n    \"two\"\n  } else {\n    \"many\"\n  }\n}\ntest a(2.0) == \"two\"\ntest a(3) == \"many\"");
-    assert_eq!(printed("fn main(t: Terminal) {\n  if 1 == 1 { t.print(\"yes\") }\n  if 1 == 2 { t.print(\"no\") }\n  if 1 != 1 { t.print(\"no\") } else { t.print(\"else\") }\n}"), "yes\nelse\n");
+    assert_eq!(printed("fn main(t: system.Terminal) {\n  if 1 == 1 { t.print(\"yes\") }\n  if 1 == 2 { t.print(\"no\") }\n  if 1 != 1 { t.print(\"no\") } else { t.print(\"else\") }\n}"), "yes\nelse\n");
     has(&problems("fn a() -> Text { if 1 == 1 { \"x\" } }"), "3: this gives a Text that nothing uses");
     has(&problems("fn a() -> Text { if 1 == 1 { \"x\" } else { 2 } }"), "3: this if gives a Text, but its else gives an Int");
     has(&problems("fn a() { if 1 == 1 { } }"), "3: this if does nothing");
@@ -186,7 +179,7 @@ fn if_runs_one_body_and_can_give_a_value() {
 #[test]
 fn rejects_a_condition_between_things_that_differ() {
     has(&problems("fn a(x: Text) -> Text { if x == 1 { \"\" } else { \"\" } }"), "3: == compares two of the same type, but this one compares a Text with an Int");
-    has(&problems("fn a(x: Terminal) -> Text { if x == x { \"\" } else { \"\" } }"), "3: == cannot compare a Terminal, because it is not data");
+    has(&problems("fn a(x: system.Terminal) -> Text { if x == x { \"\" } else { \"\" } }"), "3: == cannot compare a system.Terminal, because it is not data");
     has(&problems("fn a(x: Text) -> Text { if x { \"\" } else { \"\" } }"), "3: if needs a Bool, but got a Text");
 }
 

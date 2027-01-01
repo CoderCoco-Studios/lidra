@@ -102,7 +102,7 @@ view Front(app_now: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 "
         .replace("app_now.log.join(\", \")", "all(app_now.log)")
         .replace("view Front", "fn all(log: List<Text>) -> Text { log.join(\", \") }\n\nview Front"),
@@ -221,7 +221,7 @@ view Said(app_now: Try) {
   for at, words in app_now.said keyed at { Words(words) }
 }
 
-fn main(screen: Screen) { screen.run(Front, opened: fn(address) { lead(address) }) }
+fn main(screen: system.Screen) { screen.run(Front, opened: fn(address) { lead(address) }) }
 ";
 
 // @spec LAYER-014, LAYER-015, LAYER-017, LAYER-018, LAYER-019

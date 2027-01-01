@@ -10,7 +10,7 @@ Lidra has two loops. `for` runs a block once for each item of something. `while`
 ```lidra
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo", "Cy"]
   const stock = ["tea": 3, "cake": 12]
   var letters = 0
@@ -87,7 +87,7 @@ counts.lid:4:17: for cannot go through a Text. Its characters can be, with "tea"
 A loop goes through the collection as it was when the loop began. Giving the variable a new value inside the loop does not change what the loop visits:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var names = ["Ann", "Bo"]
   for name in names { names = names.add("{name} again") }
   terminal.print(names.join(", "))
@@ -114,7 +114,7 @@ counts.lid:4:15: for gives no value, so it stands on a line of its own
 To build something in a loop, change a `var`. To transform a whole list, the functions on [List](../library/lists.md) are usually shorter:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sold = [3, 5, 2]
   var total = 0
   var most = 0
@@ -140,12 +140,20 @@ The standard library has `map`, `filter`, `sum`, `any`, `all` and `find`, and it
 Some sources can fail between items, such as the lines of a file that is read as the loop goes. Such a loop needs `try` after `in`. When a step fails, the loop ends and the function gives back the error:
 
 ```lidra
-fn main(terminal: Terminal, files: Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails NoSuchFile, FileError
+{
   try files.write_text(name: "sold.txt", text: "tea\ncake\n")
   try with source = files.open("sold.txt") {
     for position, line in try source.lines() {
       terminal.print("{position + 1}: {line}")
     }
+  }
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -163,7 +171,7 @@ Without the `try`: `source.lines() can fail with FileError, so it needs try or m
 `while` tests its condition before each turn, and ends when it does not hold:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var total = 135
   var steps = 0
   while total > 100 {
@@ -192,7 +200,7 @@ The condition can use [`is`](operators.md#is-for-testing-a-pattern), and the nam
 There is no separate endless loop and no `do ... while`. Write `while true` and leave with `break`:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var n = 0
   while true {
     n += 1
@@ -207,7 +215,7 @@ fn main(terminal: Terminal) {
 `break` ends the nearest loop around it. `continue` starts that loop's next turn.
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const lines = ["tea 2", "", "cake 1", "stop", "milk 4"]
   var kept: List<Text> = []
   for line in lines {
@@ -272,7 +280,7 @@ recursive fn count_down(from: Int, so_far: Int) -> Int
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sum = Both(
     left: Number(2),
     right: Both(left: Number(3), right: Number(4)),
@@ -352,7 +360,7 @@ recursive fn is_odd(n: Int) -> Bool {
   if n == 0 { false } else { is_even(n - 1) }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(if is_even(1_000_000) { "even" } else { "odd" })
 }
 ```

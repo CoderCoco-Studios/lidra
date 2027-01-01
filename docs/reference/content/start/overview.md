@@ -48,8 +48,14 @@ test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
 test first_pay_more: split(cents: 5, people: 2) == [3, 2]
 test split(cents: 1000, people: 0) fails NobodyPays
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -68,7 +74,7 @@ $ lidra run bill.lid
 | `fails NobodyPays` | Every error this function can give back |
 | `keeps adds_up, first_pay_more` | The rule and the choice this function upholds |
 | `test adds_up: ...` | The proof of that rule, on the line under the code |
-| `main(terminal: Terminal)` | The program may print and read lines, and may reach nothing else. The system that starts it hands `main` the `Terminal`; [nine kinds of access](../guide/access.md#the-kinds-of-access) can be asked for this way |
+| `main(terminal: system.Terminal)` | The program may print and read lines, and may reach nothing else. The system that starts it hands `main` the `system.Terminal`; [nine kinds of access](../guide/access.md#the-kinds-of-access) can be asked for this way |
 
 `lidra intent` shows the reasons with the code and tests behind them:
 
@@ -140,7 +146,7 @@ An app with a screen describes its views once. The same description is drawn as 
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

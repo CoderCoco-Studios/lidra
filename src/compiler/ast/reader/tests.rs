@@ -80,6 +80,8 @@ impl Reader<'_> {
                     error = self.call(error)?;
                 }
                 Claim::Fails { call: value, error }
+            } else if self.eat_here("exits") {
+                Claim::Exits { call: value, code: self.exit_code()? }
             } else {
                 Claim::Holds(value)
             }

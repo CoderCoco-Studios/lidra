@@ -4,12 +4,12 @@ summary: How a test hands code a mock Files, Clock, Network, Terminal, Random, S
 ---
 
 Lidra code cannot open a file, read the time or call another machine by itself. It needs an
-*access*: a value such as `Files`, `Clock` or `Network` that `main` receives from the system
+*access*: a value such as `system.Files`, `system.Clock` or `system.Network` that `main` receives from the system
 and hands on (see [Access](../guide/access.md)). A test uses that to its advantage. It makes
 a *stand-in*, a mock form of the access that lives in memory, and hands it to the code in
 place of the real one.
 
-A stand-in is made with `mock` on the access type: `Files.mock()`. This page covers the
+A stand-in is made with `mock` on the access type: `system.Files.mock()`. This page covers the
 seven that the standard library has. Stand-ins for a remote service that remembers, or for
 a library in another language, are [mocks](mocks.md) that you write yourself.
 
@@ -26,7 +26,7 @@ module Journal "Keep a dated line a day in a file, and never lose one."
 
 error NotSaved(why: Text) "The line was not saved: {why}"
 
-fn add(files: Files, clock: Clock, line: Text) fails NotSaved
+fn add(files: system.Files, clock: system.Clock, line: Text) fails NotSaved
   keeps dated, kept, says_full
 {
   const before = match files.read_text("journal.txt") {
@@ -41,15 +41,15 @@ fn add(files: Files, clock: Clock, line: Text) fails NotSaved
 }
 
 test dated {
-  const files = Files.mock()
-  const clock = Clock.mock()
+  const files = system.Files.mock()
+  const clock = system.Clock.mock()
   add(files, clock, line: "Planted beans.")
   files.read_text("journal.txt") == "2000-01-01 Planted beans.\n"
 }
 
 test kept {
-  const files = Files.mock(["journal.txt": "1999-12-31 Bought seeds.\n"])
-  const clock = Clock.mock(now: Time.read("2027-03-04T09:00:00Z"))
+  const files = system.Files.mock(["journal.txt": "1999-12-31 Bought seeds.\n"])
+  const clock = system.Clock.mock(now: Time.read("2027-03-04T09:00:00Z"))
   add(files, clock, line: "Planted beans.")
   files.read_text("journal.txt").lines() == [
     "1999-12-31 Bought seeds.",
@@ -58,20 +58,30 @@ test kept {
 }
 
 test says_full: add(
-  files: Files.mock(full: true),
-  clock: Clock.mock(),
+  files: system.Files.mock(full: true),
+  clock: system.Clock.mock(),
   line: "Planted beans.",
 ) fails NotSaved
 
-fn main(terminal: Terminal, files: Files, clock: Clock) fails NotSaved {
+fn run(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  fails NotSaved
+{
   try add(files, clock, line: "Planted beans.")
   terminal.print("Saved.")
+}
+
+fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  exits 1
+{
+  match run(terminal, files, clock) {
+    NotSaved as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
 ```console
 $ lidra check journal.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -95,27 +105,27 @@ and a test swaps it by passing another argument.
 
 | Access | Stand-in | Starts as |
 | --- | --- | --- |
-| `Files` | `Files.mock(files, full:)` | No files, or those in the map of names to texts. `full: true` fails every write as a full disk does |
-| `Clock` | `Clock.mock(now:, zone:)` | Noon UTC on 1 January 2000, in UTC |
-| `Network` | `Network.mock(answers, never_answers:, by:, services:)` | Nothing answers anywhere |
-| `Terminal` | `Terminal.mock(typed:)` | Nothing typed |
-| `Random` | `Random.mock(seed:)` | Seed 1 |
-| `Settings` | `Settings.mock(words:, variables:, system:)` | No command-line words, no environment variables, `Linux` |
-| `Programs` | `Programs.mock(answers)` | No program can be started |
+| `system.Files` | `system.Files.mock(files, full:)` | No files, or those in the map of names to texts. `full: true` fails every write as a full disk does |
+| `system.Clock` | `system.Clock.mock(now:, zone:)` | Noon UTC on 1 January 2000, in UTC |
+| `system.Network` | `system.Network.mock(answers, never_answers:, by:, services:)` | Nothing answers anywhere |
+| `system.Terminal` | `system.Terminal.mock(typed:)` | Nothing typed |
+| `system.Random` | `system.Random.mock(seed:)` | Seed 1 |
+| `system.Settings` | `system.Settings.mock(words:, variables:, system:)` | No command-line words, no environment variables, `Linux` |
+| `system.Programs` | `system.Programs.mock(answers)` | No program can be started |
 
-`Screen` and `Agents` have stand-ins too. A `doing` or `asking` test makes them for you:
+`system.Screen` and `system.Agents` have stand-ins too. A `doing` or `asking` test makes them for you:
 see [Testing a screen](../screens/testing.md) and
 [Tests beside the code](short-tests.md#testing-tools-for-agents-with-asking).
 
-Every argument has a default, so `Files.mock()` and `Clock.mock()` are whole calls.
+Every argument has a default, so `system.Files.mock()` and `system.Clock.mock()` are whole calls.
 
 ## Files
 
-`Files.mock()` is an empty disk in memory. `Files.mock(["journal.txt": "..."])` starts with
-the files in the map, each name with its text. Everything the program does through `Files`
+`system.Files.mock()` is an empty disk in memory. `system.Files.mock(["journal.txt": "..."])` starts with
+the files in the map, each name with its text. Everything the program does through `system.Files`
 works on it: reading, writing, listing and the rest of [Files](../library/files.md).
 
-`Files.mock(full: true)` is a disk with no room. Every write fails with `FileError`, which
+`system.Files.mock(full: true)` is a disk with no room. Every write fails with `FileError`, which
 is how the `says_full` test above proves that the program reports it.
 
 Two parts of a program that are handed the same mock see the same files. That is how a
@@ -127,14 +137,14 @@ see [Running the whole program](tests-files.md#running-the-whole-program).
 A mock clock does not tick. It moves only when the code waits, and then at once:
 
 ```lidra
-fn nap(clock: Clock) -> Duration {
+fn nap(clock: system.Clock) -> Duration {
   const before = clock.now()
   clock.wait(8.hours)
   clock.now() - before
 }
 
 test {
-  const clock = Clock.mock(
+  const clock = system.Clock.mock(
     now: Time.read("2027-03-04T22:00:00Z"),
     zone: Zone.fixed(hours: 2),
   )
@@ -152,7 +162,7 @@ use. See [Time and dates](../library/time.md).
 
 ## Network
 
-`Network.mock()` answers nothing: every request fails with `NetworkError`, whose `why` is
+`system.Network.mock()` answers nothing: every request fails with `NetworkError`, whose `why` is
 `nothing answers there`. Its arguments say what does answer.
 
 | Argument | Type | Effect |
@@ -171,7 +181,7 @@ module Forecast "Tell a person whether to take an umbrella."
 
 const service = "https://weather.example.com/today"
 
-fn advice(net: Network, clock: Clock) -> Text
+fn advice(net: system.Network, clock: system.Clock) -> Text
   keeps patient, honest
 {
   match clock.within(limit: 5.seconds, do: fn() { try net.get(service) }) {
@@ -183,28 +193,28 @@ fn advice(net: Network, clock: Clock) -> Text
 }
 
 test advice(
-  net: Network.mock([service: "rain"]),
-  clock: Clock.mock(),
+  net: system.Network.mock([service: "rain"]),
+  clock: system.Clock.mock(),
 ) == "Take an umbrella."
 test advice(
-  net: Network.mock([service: "sun"]),
-  clock: Clock.mock(),
+  net: system.Network.mock([service: "sun"]),
+  clock: system.Clock.mock(),
 ) == "Leave it at home."
 test honest: advice(
-  net: Network.mock(),
-  clock: Clock.mock(),
+  net: system.Network.mock(),
+  clock: system.Clock.mock(),
 ) == "The forecast could not be reached."
 
 test patient {
-  const net = Network.mock(never_answers: [service])
-  const clock = Clock.mock()
+  const net = system.Network.mock(never_answers: [service])
+  const clock = system.Clock.mock()
   const before = clock.now()
   advice(net, clock) == "The forecast took too long."
   clock.now() - before == 5.seconds
   net.asked().count == 1
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock) {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) {
   terminal.print(advice(net, clock))
 }
 ```
@@ -223,7 +233,7 @@ fn echo(request: Request) -> Answer {
 }
 
 test {
-  const net = Network.mock(
+  const net = system.Network.mock(
     ["https://a.example.com/fixed": "always this"],
     by: echo,
   )
@@ -235,7 +245,8 @@ test {
   ]
 }
 
-test Network.mock().get("https://nowhere.example.com") fails NetworkError(
+test system.Network.mock()
+  .get("https://nowhere.example.com") fails NetworkError(
   address: "https://nowhere.example.com",
   status: None,
   why: "nothing answers there",
@@ -248,12 +259,16 @@ side has state worth checking, such as a bank that must take the money once, wri
 
 ## Terminal
 
-`Terminal.mock(typed: [...])` holds the lines a person will type, which `terminal.ask`
+`system.Terminal.mock(typed: [...])` holds the lines a person will type, which `terminal.ask`
 takes in order. Afterwards `printed()` gives what went to standard
 output and `complained()` what went to standard error, each as a list of lines.
 
 ```lidra
-fn play(terminal: Terminal, random: Random, settings: Settings) {
+fn play(
+  terminal: system.Terminal,
+  random: system.Random,
+  settings: system.Settings,
+) {
   terminal.print(greeting(settings))
   match terminal.ask("Roll? ") {
     Some("yes") => terminal.print("You rolled {roll(random)}.")
@@ -262,15 +277,15 @@ fn play(terminal: Terminal, random: Random, settings: Settings) {
 }
 
 test {
-  const terminal = Terminal.mock(typed: ["yes"])
-  play(terminal, random: Random.mock(), settings: Settings.mock())
+  const terminal = system.Terminal.mock(typed: ["yes"])
+  play(terminal, random: system.Random.mock(), settings: system.Settings.mock())
   terminal.printed() == ["Hello, stranger.", "Roll? ", "You rolled 6."]
   terminal.complained() == []
 }
 
 test {
-  const terminal = Terminal.mock()
-  play(terminal, random: Random.mock(), settings: Settings.mock())
+  const terminal = system.Terminal.mock()
+  play(terminal, random: system.Random.mock(), settings: system.Settings.mock())
   terminal.complained() == ["Maybe later."]
 }
 ```
@@ -280,21 +295,21 @@ app is tested more directly with [`typing`](short-tests.md#testing-a-terminal-ap
 
 ## Random
 
-`Random.mock(seed: 7)` gives the same numbers in every run. Two mocks with
+`system.Random.mock(seed: 7)` gives the same numbers in every run. Two mocks with
 the same seed give the same row of numbers:
 
 ```lidra
-fn roll(random: Random) -> Int
+fn roll(random: system.Random) -> Int
   keeps in_range
 {
   random.whole(1 to 6)
 }
 
 test in_range {
-  const random = Random.mock(seed: 7)
+  const random = system.Random.mock(seed: 7)
   const rolls = [roll(random), roll(random), roll(random)]
   rolls.all(fn(n) { n >= 1 and n <= 6 })
-  const again = Random.mock(seed: 7)
+  const again = system.Random.mock(seed: 7)
   rolls == [roll(again), roll(again), roll(again)]
 }
 ```
@@ -317,11 +332,11 @@ To test a property of every roll and not one roll, use
 
 ## Settings
 
-`Settings.mock(words:, variables:, system:)` stands in for the command line and the
+`system.Settings.mock(words:, variables:, system:)` stands in for the command line and the
 environment:
 
 ```lidra
-fn greeting(settings: Settings) -> Text {
+fn greeting(settings: system.Settings) -> Text {
   const name = settings.variable("PLAYER") else "stranger"
   match settings.words {
     ["--loud"] => "HELLO, {name.uppercase()}!"
@@ -329,8 +344,8 @@ fn greeting(settings: Settings) -> Text {
   }
 }
 
-test greeting(Settings.mock()) == "Hello, stranger."
-test greeting(Settings.mock(
+test greeting(system.Settings.mock()) == "Hello, stranger."
+test greeting(system.Settings.mock(
   words: ["--loud"],
   variables: ["PLAYER": "Ann"],
 )) == "HELLO, ANN!"
@@ -341,12 +356,12 @@ program does on each.
 
 ## Programs
 
-`Programs.mock(answers)` takes a map from a command line, the program's name and its words
+`system.Programs.mock(answers)` takes a map from a command line, the program's name and its words
 joined by spaces, to the `Ran` it gives. Any other program cannot be started, which is a
 `ProgramError`.
 
 ```lidra
-fn version(programs: Programs) -> Text {
+fn version(programs: system.Programs) -> Text {
   match programs.run("git", words: ["--version"]) {
     ran => ran.printed.trimmed()
     ProgramError => "no git here"
@@ -354,7 +369,7 @@ fn version(programs: Programs) -> Text {
 }
 
 test {
-  const programs = Programs.mock([
+  const programs = system.Programs.mock([
     "git --version": Ran(
       code: 0,
       printed: "git version 2.43.0\n",
@@ -362,7 +377,7 @@ test {
     ),
   ])
   version(programs) == "git version 2.43.0"
-  version(Programs.mock()) == "no git here"
+  version(system.Programs.mock()) == "no git here"
 }
 ```
 
@@ -373,8 +388,8 @@ checker refuses it:
 
 ```console
 $ lidra check hello.lid
-hello.lid:4:17: only a test has mocks. Code is given its Files by whoever calls it
-    const files = Files.mock()
+hello.lid:4:17: only a test has mocks. Code is given its system.Files by whoever calls it
+    const files = system.Files.mock()
                   ^
   module Hello: Greet someone.
 ```
@@ -390,7 +405,7 @@ for:
 | Form | `main` gets |
 | --- | --- |
 | `test typing [...] shows [...]` | A mock of every access. No files, no words, no network |
-| `test doing [...] shows [...]`, `test asking [...] shows [...]` | The same, with a mock `Screen` or `Agents` |
+| `test doing [...] shows [...]`, `test asking [...] shows [...]` | The same, with a mock `system.Screen` or `system.Agents` |
 | `main.start(files, net: ...)` in a tests file | The stand-ins you name, and an empty mock for each other access |
 
 `main.start` is the one to use when the program must find a file or a service:

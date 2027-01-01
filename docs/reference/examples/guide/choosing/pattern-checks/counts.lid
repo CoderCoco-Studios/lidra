@@ -2,7 +2,7 @@ module Counts "Add up what a tea shop sold."
 
 type Payment = Cash | Voucher(code: Text, worth: Decimal)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const limit = 3
   const n = 3
   const paid = Voucher(code: "TEA5", worth: 5)

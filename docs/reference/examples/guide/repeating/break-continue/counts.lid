@@ -1,6 +1,6 @@
 module Counts "Add up what a tea shop sold."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const lines = ["tea 2", "", "cake 1", "stop", "milk 4"]
   var kept: List<Text> = []
   for line in lines {

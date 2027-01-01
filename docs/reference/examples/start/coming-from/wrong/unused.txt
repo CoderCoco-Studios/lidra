@@ -1,6 +1,6 @@
 module Habit "Show a habit from another language."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const spare = 3
   terminal.print("x")
 }

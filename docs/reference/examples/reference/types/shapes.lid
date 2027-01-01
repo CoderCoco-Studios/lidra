@@ -46,7 +46,7 @@ fn words(problem: Error) -> Text { problem.message }
 
 fn excess(problem: TooFar) -> Int { problem.days - 30 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(show(Card("4242")))
   terminal.print(show(Transfer(bank: "North", reference: "A1")))
   terminal.print(length(from_day: 5, to_day: 3))

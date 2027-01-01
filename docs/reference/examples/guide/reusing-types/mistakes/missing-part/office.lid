@@ -15,7 +15,7 @@ type Invoice {
 
 fn label<T: Dated + Addressed>(item: T) -> Text { "{item.city}, {item.made}" }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const invoice = Invoice(made: 3, total: 120)
   terminal.print(label(invoice))
   terminal.print("{invoice.total}")

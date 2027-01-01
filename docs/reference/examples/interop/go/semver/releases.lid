@@ -9,7 +9,7 @@ fn is_newer(left: Text, right: Text) -> Bool fails GoError {
   try new.greater_than(old)
 }
 
-fn main(terminal: Terminal) fails GoError {
+fn run(terminal: system.Terminal) fails GoError {
   const next = try new_version("2.9.0").inc_minor()
   terminal.print(try next.to_text())
   terminal.print(if try is_newer(left: "2.10.0", right: "2.9.0") {
@@ -17,6 +17,12 @@ fn main(terminal: Terminal) fails GoError {
   } else {
     "not newer"
   })
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test newer: is_newer(left: "2.10.0", right: "2.9.0")

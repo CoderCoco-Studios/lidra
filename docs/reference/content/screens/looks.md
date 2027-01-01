@@ -456,7 +456,7 @@ view Front(themed: Themed) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front, theme: ours) }
+fn main(screen: system.Screen) { screen.run(Front, theme: ours) }
 ```
 
 A theme carries three rules, checked when the `const` is worked out while building:

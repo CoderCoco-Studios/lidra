@@ -6,7 +6,8 @@ error Unknown "Say: list, or remove <name>."
 
 fn newest_first(names: List<Text>) -> List<Text> { names.sorted().reversed() }
 
-fn remove(files: Files, name: Text) fails StillNeeded, NoSuchFile, FileError
+fn remove(files: system.Files, name: Text)
+  fails StillNeeded, NoSuchFile, FileError
   keeps three_stay
 {
   const kept = newest_first(try files.list(".")).take(3)
@@ -14,11 +15,11 @@ fn remove(files: Files, name: Text) fails StillNeeded, NoSuchFile, FileError
   try files.remove(name)
 }
 test three_stay: remove(
-  files: Files.mock(["2026-01-01": "a"]),
+  files: system.Files.mock(["2026-01-01": "a"]),
   name: "2026-01-01",
 ) fails StillNeeded("2026-01-01")
 
-fn work(files: Files, words: List<Text>) -> List<Text>
+fn work(files: system.Files, words: List<Text>) -> List<Text>
   fails StillNeeded, Unknown, NoSuchFile, FileError
 {
   match words {
@@ -30,13 +31,32 @@ fn work(files: Files, words: List<Text>) -> List<Text>
     _ => fail Unknown
   }
 }
-test work(files: Files.mock([:]), words: []) fails Unknown
+test work(files: system.Files.mock([:]), words: []) fails Unknown
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails StillNeeded, Unknown, NoSuchFile, FileError
 {
   const backups = files.inside("backups")
   for line in try work(files: backups, words: settings.words) {
     terminal.print(line)
+  }
+}
+
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
+  match run(terminal, files, settings) {
+    StillNeeded | Unknown | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

@@ -11,4 +11,4 @@ test fee(2) == 0.50
 test top_fee: fee(90) == 5
 test whole_days: fee(1) == 0.25
 
-fn main(terminal: Terminal) { terminal.print("{fee(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{fee(3)}") }

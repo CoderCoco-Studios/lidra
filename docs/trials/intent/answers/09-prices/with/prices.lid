@@ -63,7 +63,7 @@ fn coupon_of(text: Text) -> Decimal fails BadCoupon {
 test coupon_of("5") == 5
 test coupon_of("five") fails BadCoupon("five")
 
-fn main(terminal: Terminal, settings: Settings)
+fn run(terminal: system.Terminal, settings: system.Settings)
   fails NoSuchThing, BadPercent, BadCoupon
 {
   const item = try find(settings.words.first() else "")
@@ -71,4 +71,10 @@ fn main(terminal: Terminal, settings: Settings)
   const coupon = try coupon_of(settings.words[2] else "0")
   const price = on_sale(item, percent, coupon)
   terminal.print("{item.name}: {price.to_text(places: 2)}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NoSuchThing | BadPercent | BadCoupon as problem => system.exit(1, saying: problem.message)
+  }
 }

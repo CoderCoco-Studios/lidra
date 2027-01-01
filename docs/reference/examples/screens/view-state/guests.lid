@@ -42,7 +42,7 @@ view AddName(send: fn(Text) -> Action)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Type(into: "Name", text: "Ada"), Press("Add")] shows [
   "Ada",

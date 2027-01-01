@@ -39,7 +39,7 @@ fn show(alarm: Alarm) -> Text {
   if alarm.ringing { "{alarm.latest} ALARM" } else { "{alarm.latest} fine" }
 }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test until_seen: typing ["9", "9", "9", "4"] shows [
   "9 fine",

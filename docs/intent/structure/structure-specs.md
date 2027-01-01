@@ -63,8 +63,8 @@ problem and not run the program. All are in phase 3.
 ## What a program may touch
 
 - [x] **STR-050**: If code outside a test makes an access by `mock`, then the checker shall reject it.
-- [x] **STR-051**: When code uses a `Files` made by `inside(folder)` to reach a file outside that folder, the call shall fail.
-- [x] **STR-070**: When code uses a `Network` made by `only(address)` to reach another address, the call shall fail.
+- [x] **STR-051**: When code uses a `system.Files` made by `inside(folder)` to reach a file outside that folder, the call shall fail.
+- [x] **STR-070**: When code uses a `system.Network` made by `only(address)` to reach another address, the call shall fail.
 - [x] **STR-052**: Where every parameter of a function is data and it reaches no library in another language, the tool shall count its result as fixed by its values when it decides which tests to run again.
 
 ## Proof
@@ -79,4 +79,4 @@ problem and not run the program. All are in phase 3.
 - [x] **STR-067**: The tool shall try the same values each time the same test runs.
 - [x] **STR-068**: When a `for any` test fails, the tool shall show the failing values, and shall first look for simpler ones that still fail and show those instead.
 - [x] **STR-069**: A `typing` test shall run `main` with mock access of every kind it asks for: no files, no command-line words, and a clock that moves only when every task waits.
-- [x] **STR-071**: A `typing` test shall give `main` a `Network` that reaches no other machine.
+- [x] **STR-071**: A `typing` test shall give `main` a `system.Network` that reaches no other machine.

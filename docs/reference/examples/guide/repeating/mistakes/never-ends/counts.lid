@@ -6,4 +6,4 @@ recursive fn forever(n: Int) -> Int
   forever(n + 1)
 }
 
-fn main(terminal: Terminal) { terminal.print("{forever(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{forever(3)}") }

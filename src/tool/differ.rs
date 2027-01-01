@@ -35,6 +35,7 @@ struct Thing {
     /// Without the errors that a function fails with.
     shape: String,
     fails: Vec<String>,
+    exits: Vec<String>,
     /// The types of other packages in it, each with that package and the version that counts.
     others: Vec<(String, String, (u32, u32))>,
 }
@@ -91,12 +92,19 @@ impl Thing {
     fn of(code: &str, item: &tree::Item, foreign: &BTreeMap<String, (String, (u32, u32))>) -> Thing {
         let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(").replace(", )", ")").replace(" )", ")").replace(",)", ")");
         let until = |end: u32| flat(code[item.span.start as usize..end as usize].trim_start().trim_start_matches("export ").trim_end().trim_end_matches('='));
-        let mut fails = Vec::new();
+        let (mut fails, mut exits) = (Vec::new(), Vec::new());
         let shape = match &item.kind {
             ItemKind::Function(function) => {
                 let whole = shown(code, item).0;
                 fails = function.fails.iter().map(|name| name.text.clone()).collect();
-                let end = if fails.is_empty() { None } else { whole.rfind("fails ") };
+                exits = function.exits.iter().map(crate::compiler::ast::layout::exit_codes).collect();
+                let end = if !fails.is_empty() {
+                    whole.rfind("fails ")
+                } else if !exits.is_empty() {
+                    whole.rfind("exits ")
+                } else {
+                    None
+                };
                 flat(&whole[..end.unwrap_or(whole.len())])
             }
             // The words of an error are for people, and a value is what the code inside says.
@@ -115,7 +123,7 @@ impl Thing {
         };
         let named: BTreeSet<&str> = shape.split(|letter: char| !letter.is_alphanumeric() && letter != '_').chain(fails.iter().map(String::as_str)).collect();
         let others = named.into_iter().filter_map(|name| foreign.get(name).map(|(package, line)| (name.to_string(), package.clone(), *line))).collect();
-        Thing { shape, fails, others }
+        Thing { shape, fails, exits, others }
     }
 }
 
@@ -229,6 +237,11 @@ pub fn changes(old: &Offer, new: &Offer) -> Vec<Change> {
         if !less.is_empty() {
             say(Breaks, format!("{}: no longer fails {}", name(is), less.join(", ")));
         }
+        // @spec ACCESS-009
+        if was.exits != is.exits {
+            let now = if is.exits.is_empty() { "no longer exits".into() } else { format!("now exits {}", is.exits.join(", ")) };
+            say(Breaks, format!("{}: {now}", name(is)));
+        }
         for (what, package, line) in &is.others {
             if was.others.iter().any(|(known, from, before)| known == what && from == package && before != line) {
                 say(Breaks, format!("{}: its {what} is that of another {package}", name(is)));
@@ -240,7 +253,8 @@ pub fn changes(old: &Offer, new: &Offer) -> Vec<Change> {
     }
     for (_, thing) in new.things.iter().filter(|(key, _)| !old.things.contains_key(*key)) {
         let fails = if thing.fails.is_empty() { String::new() } else { format!(" fails {}", thing.fails.join(", ")) };
-        say(Adds, format!("new: {}{fails}", thing.shape));
+        let exits = if thing.exits.is_empty() { String::new() } else { format!(" exits {}", thing.exits.join(", ")) };
+        say(Adds, format!("new: {}{fails}{exits}", thing.shape));
     }
     all
 }

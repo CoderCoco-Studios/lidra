@@ -113,6 +113,11 @@ impl Surface {
         if let Some(open) = info.tree.generics.first() {
             return refuse(open.name.span, format!("its {} is left open", open.name.text), "a function for each type that is wanted");
         }
+        // @spec ACCESS-017
+        if let Some(exits) = info.tree.exits.first() {
+            let problem = Problem::new(exits.span, format!("{} can end the whole program, and a library must not end the one that calls it", info.name));
+            return Err(problem.note("instead: an error after fails, which the caller can handle"));
+        }
         let mut errors: BTreeSet<ErrorId> = known(&info.fails).collect();
         let mut given = Vec::new();
         for (param, written) in info.params.iter().zip(&info.tree.params) {
@@ -151,7 +156,7 @@ impl Surface {
         if let Some(span) = serves(world, id) {
             return refuse(span, "it can call Network.serve here, which has no end".into(), "a program of its own");
         }
-        let given_access = info.params.iter().find_map(|param| world.access(&param.of)).map(|access| format!("is given {}", access.name));
+        let given_access = info.params.iter().find_map(|param| world.access(&param.of)).map(|access| format!("is given system.{}", access.name));
         let outside = given_access.or_else(|| used(world, id).into_iter().find_map(|library| Some(format!("uses {}, {}", library.name, libraries.outside(library)?))));
         errors.extend(given.into_iter().flat_map(|of| rules_in(world, of)));
         Ok(Offered { id, name: info.name.clone(), params: info.params.clone(), result: info.result.clone(), errors: errors.into_iter().collect(), outside, deep: goes_deep(world, id), reasons: reasons(world, id) })

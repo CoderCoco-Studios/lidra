@@ -147,7 +147,7 @@ pub fn as_wasm(checked: &Checked, emitter: &mut Emitter, workshop: &Workshop, li
     let (host, suspends) = wasm::node(workshop)?;
     emitter.for_page();
     let world = &checked.world;
-    let drawn = world.main().is_some_and(|main| main.params.iter().any(|param| world.name(&param.of) == "Screen"));
+    let drawn = world.main_asks_for("Screen");
     // A program for the command line has its libraries inside it.
     // @spec WEBJS-005, WEBJS-041
     let compiled = match libraries.scripts(checked, true) {
@@ -308,6 +308,7 @@ fn quoted(words: &str) -> String {
 fn why(outcome: Outcome) -> String {
     match outcome {
         Outcome::Failed { words, .. } => words.replace('\n', " "),
+        Outcome::Exited { code, .. } => format!("it ended the program with {code}"),
         // The place in the words is in front of what matters here.
         Outcome::Stopped(why) => why.split_once(": ").map_or(why.clone(), |(_, words)| words.to_string()),
         _ => "it has no value".into(),
@@ -371,6 +372,9 @@ fn failure(files: &Files, test: &Test, outcome: Outcome) -> Problem {
     };
     let error = if let TestKind::Fails { fields, .. } = &test.kind { Some(fields.is_some()) } else { None };
     let expected = || {
+        if let TestKind::Exits { code } = test.kind {
+            return format!("expected it to end with {code}");
+        }
         let written = files.written(test.span);
         let name = written.rsplit(" fails ").next().unwrap_or_default().to_string();
         format!("expected it to fail with {}", name.split('(').next().unwrap_or_default())
@@ -405,6 +409,13 @@ fn failure(files: &Files, test: &Test, outcome: Outcome) -> Problem {
         Outcome::Failed { doing, error: name, words } => {
             let problem = problem.note(format!("{doing} gave back {name}: {}", words.replace('\n', " ")));
             if error.is_some() { problem.note(expected()) } else { problem }
+        }
+        // @spec ACCESS-016
+        Outcome::Exited { code, words } => {
+            let what = what();
+            let words = if words.is_empty() { String::new() } else { format!(": {}", words.replace('\n', " ")) };
+            let problem = problem.note(format!("{what} ended the program with {code}{words}"));
+            if let TestKind::Exits { .. } = test.kind { problem.note(expected()) } else { problem }
         }
         Outcome::Answered { line, got, wanted } => {
             problem.note(format!("after {} it showed {}", quote(&line), quote(&got))).note(format!("expected {}", quote(&wanted)))

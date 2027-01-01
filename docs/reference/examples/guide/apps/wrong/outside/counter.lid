@@ -5,4 +5,4 @@ action enter() { count += 1 }
 
 fn reset() { count = 0 }
 
-fn main(terminal: Terminal) { reset() }
+fn main(terminal: system.Terminal) { reset() }

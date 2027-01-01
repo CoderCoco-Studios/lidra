@@ -196,6 +196,8 @@ pub enum Kind {
     Try(Box<Value>),
     Fail(Box<Value>),
     Bug(Vec<TextPart>),
+    /// Ends the program with one of these codes, and says these words.
+    Exit { code: Box<Value>, words: Option<Box<Value>>, codes: u128 },
     If { test: Box<Value>, then: Body, other: Option<Body> },
     Match(Box<Match>),
     Function(Rc<Closure>),
@@ -362,6 +364,8 @@ pub enum TestKind {
     Holds,
     /// The last line gives back this error, with these values if any are given.
     Fails { error: ErrorId, fields: Option<Vec<Value>> },
+    /// The last line ends the program with this code.
+    Exits { code: i64 },
     /// The code's one parameter is the app's state after these actions.
     After { actions: Vec<Value>, written: Span },
     Typing { lines: Value, answers: Value },
@@ -402,6 +406,12 @@ impl Kind {
                     if let TextPart::Insert(value) = part {
                         visit(Value(value));
                     }
+                }
+            }
+            Kind::Exit { code, words, .. } => {
+                visit(Value(code));
+                if let Some(words) = words {
+                    visit(Value(words));
                 }
             }
             Kind::List(values) | Kind::Call { args: values, .. } | Kind::Record { fields: values, .. } | Kind::Case { fields: values, .. } | Kind::Error { fields: values, .. } => {

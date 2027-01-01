@@ -28,7 +28,7 @@ fn program(line: &str) -> Folder {
     folder.write("project.lid", format!("project Try\n  c \"tiny\" {line}\n"));
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/tiny.c.types.lid", "typings for c \"tiny\"\n\nfn doubled(a: Int32) -> Int32\n\nfn halved(a: Int32) -> Int32\n");
-    folder.write("try.lid", format!("{TOP}\nimport doubled, halved from c \"tiny\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try doubled(4)}} {{try halved(4)}}\")\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport doubled, halved from c \"tiny\"\n\nfn run(terminal: system.Terminal) fails CError {{\n  terminal.print(\"{{try doubled(4)}} {{try halved(4)}}\")\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    CError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     folder
 }
 
@@ -137,7 +137,7 @@ fn what_cannot_be_fetched_says_why() {
 #[test]
 fn the_tool_adds_and_removes_a_library() {
     let folder = Folder::new();
-    folder.write("try.lid", format!("{TOP}\nfn main(terminal: Terminal) {{\n  terminal.print(\"a\")\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nfn main(terminal: system.Terminal) {{\n  terminal.print(\"a\")\n}}\n"));
     library(&folder.0.join("tiny"), "a * 2");
     let ran = folder.lidra(&["add", "c", "tiny", "from", "tiny"]);
     assert_eq!(ran.code, 2);

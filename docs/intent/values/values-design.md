@@ -29,7 +29,7 @@ program's own type. Where a file declares or imports such a name, it means the
 file's own there. A few names mean the same in every file and cannot be reused:
 
 - the basic types, `Option`, `List`, `Map` and `Set`;
-- the kinds of access, such as `Files` and `Clock`;
+- the kinds of access, such as `system.Files` and `system.Clock`;
 - the errors that access gives back, such as `FileError`.
 
 **One job, one name.**

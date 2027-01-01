@@ -42,17 +42,25 @@ int deep(int it) { return it % 3 ? deep(it + 1) * 3 + it : deep(it + 2) ^ it; }
 void end(void) { exit(3); }
 ";
 
+/// A `main` that ends the program with the error of `run`.
+const ENDING: &str = "fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
+}
+";
+
 fn c(names: &str, says: &str, code: &str) -> Folder {
     let folder = Folder::new();
     folder.write("box.h", "int add(int a, int b);\nint counted(void);\nchar *text_of(int it);\nlong file_size(const char *name);\nvoid crash(void);\nint deep(int it);\nvoid end(void);\n");
     folder.write("box.c", BOX);
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/box.h.c.types.lid", "typings for c \"box.h\"\n\nfn add(a: Int32, b: Int32) -> Int32\nfn counted() -> Int32\nfn text_of(it: Int32) -> Text freed by free\nfn file_size(name: Text) -> Int\nfn crash()\nfn deep(it: Int32) -> Int32\nfn end()\n");
-    folder.write("try.lid", format!("{TOP}\nimport add, counted, text_of, file_size{names} from c \"box.h\"\n{says}\n{code}\nfn five() -> Int32 fails CError {{ try add(a: 2, b: 3) }}\n\ntest five() == 5\n"));
+    folder.write("try.lid", format!("{TOP}\nimport add, counted, text_of, file_size{names} from c \"box.h\"\n{says}\n{code}\n{ENDING}\nfn five() -> Int32 fails CError {{ try add(a: 2, b: 3) }}\n\ntest five() == 5\n"));
     folder
 }
 
-const CALLS: &str = "fn main(t: Terminal) fails CError {
+const CALLS: &str = "fn run(t: system.Terminal) fails CError {
   const sum = try add(a: 2, b: 40)
   const text = try text_of(sum)
   const _ = try counted()
@@ -102,13 +110,19 @@ fn rust(says: &str) -> Folder {
   try picked(all: all, keep: fn(one) { one != but })
 }
 
-fn main(t: Terminal) fails RustError {
+fn run(t: system.Terminal) fails RustError {
   t.print(try long(all: [\"a\", \"abc\", \"ab\"], but: \"a\").join(\" \"))
   match half(3) {
     RustError as why => t.print(why.message)
     _ => {}
   }
   t.print(\"{try half(84)}\")
+}
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 fn four() -> Int fails RustError { try half(8) }
@@ -171,13 +185,19 @@ func Picked(all []string, keep func(string) bool) string {
 }
 ");
     folder.write("project.lid", "project Try\n  go \"example.com/thing\" 0.0.0 from \"thing\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport half, picked from go \"example.com/thing\"\n\n{}", "fn main(t: Terminal) fails GoError {
+    folder.write("try.lid", format!("{TOP}\nimport half, picked from go \"example.com/thing\"\n\n{}", "fn run(t: system.Terminal) fails GoError {
   t.print(try picked(all: [\"a\", \"abc\", \"ab\"], keep: fn(one) { one != \"a\" }))
   match half(3) {
     GoError as why => t.print(why.message)
     _ => {}
   }
   t.print(\"{try half(84)}\")
+}
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 fn four() -> Int fails GoError { try half(8) }
@@ -206,7 +226,13 @@ fn python() -> Folder {
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/string.python.types.lid", "typings for python \"string\"\n\nfn capwords(s: Text) -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport capwords from python \"string\"\n\nfn main(t: Terminal) fails PythonError {{ t.print(try capwords(\"a b\")) }}\n\ntest capwords(\"a b\") == \"A B\"\n\ntest \"a\".uppercase() == \"A\"\n"));
+    folder.write("try.lid", format!("{TOP}\nimport capwords from python \"string\"\n\nfn run(t: system.Terminal) fails PythonError {{ t.print(try capwords(\"a b\")) }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n\ntest capwords(\"a b\") == \"A B\"\n\ntest \"a\".uppercase() == \"A\"\n"));
     folder
 }
 
@@ -249,8 +275,14 @@ fn a_test_that_only_passes_natively_is_told() {
     folder.write("wide.c", "int wide(void) { return sizeof(void *); }\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/wide.h.c.types.lid", "typings for c \"wide.h\"\n\nfn wide() -> Int32\n");
-    folder.write("try.lid", format!("{TOP}\nimport wide from c \"wide.h\"\n  unsafe \"It is tried.\"\n\nfn width() -> Int32 fails CError {{ try wide() }}\n\nfn main(t: Terminal) fails CError {{ t.print(\"{{try width()}}\") }}\n\ntest width() == 8\n"));
+    folder.write("try.lid", format!("{TOP}\nimport wide from c \"wide.h\"\n  unsafe \"It is tried.\"\n\nfn width() -> Int32 fails CError {{ try wide() }}\n\nfn run(t: system.Terminal) fails CError {{ t.print(\"{{try width()}}\") }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    CError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n\ntest width() == 8\n"));
     let tested = folder.lidra(&["test", "try.lid", "--wasm"]);
     assert_eq!(tested.code, 1, "{}{}", tested.out, tested.err);
-    assert_eq!(tested.err, "try.lid:11:1: test failed\n  test width() == 8\n  ^\n  width() gave 4\n  expected 8\n  this is only so as WebAssembly: it passes in a native program\n  module Try: Try something.\n");
+    assert_eq!(tested.err, "try.lid:17:1: test failed\n  test width() == 8\n  ^\n  width() gave 4\n  expected 8\n  this is only so as WebAssembly: it passes in a native program\n  module Try: Try something.\n");
 }

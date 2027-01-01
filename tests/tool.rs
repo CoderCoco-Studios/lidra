@@ -83,14 +83,14 @@ fn run_and_build_need_a_main() {
     let folder = Folder::with("try.lid", format!("{TOP}const one = 1\n"));
     for command in ["run", "build"] {
         let ran = folder.lidra(&[command, "try.lid"]);
-        assert_eq!((ran.code, plain(&ran.err)), (1, format!("1: there is no main to run\n  try: fn main(terminal: Terminal) {{ ... }}\n{GOAL}")));
+        assert_eq!((ran.code, plain(&ran.err)), (1, format!("1: there is no main to run\n  try: fn main(terminal: system.Terminal) {{ ... }}\n{GOAL}")));
     }
 }
 
 // @spec TOOL-007
 #[test]
 fn run_hands_the_words_to_the_program() {
-    let code = "fn main(terminal: Terminal, settings: Settings) {\n  for word in settings.words { terminal.print(\"[{word}]\") }\n}\n";
+    let code = "fn main(terminal: system.Terminal, settings: system.Settings) {\n  for word in settings.words { terminal.print(\"[{word}]\") }\n}\n";
     let folder = Folder::with("try.lid", format!("{TOP}{code}"));
     let ran = folder.lidra(&["run", "try.lid", "two words", "--all", "", "last.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "[two words]\n[--all]\n[]\n[last.lid]\n", ""));
@@ -264,7 +264,7 @@ fn suggests_a_name_that_is_nearly_the_same() {
     has(&problems("fn a(name: Text) -> Text { nmae }"), "  try: name");
     has(&problems("fn a(name: Text) -> Text { \"{nam}\" }"), "  try: name");
     has(&problems("fn a(b: text) -> Text { b }"), "  try: Text");
-    has(&problems("fn a(t: Terminal) { t.prnt(\"\") }"), "  try: print");
+    has(&problems("fn a(t: system.Terminal) { t.prnt(\"\") }"), "  try: print");
     assert!(!problems("fn a(name: Text) -> Text { nam123 }").contains("try: name"));
 }
 
@@ -343,7 +343,7 @@ fn owns_up_when_clang_rejects_its_c() {
 
 // Rules without a test
 
-const UNPROVED: &str = "module Try \"One.\"\n  rule never \"It never fails.\"\n  rule always \"It always works.\"\n  choice why \"A choice may have no test.\"\nfn main(t: Terminal) { t.print(\"ran\") }\ntest always: 1 == 1\n";
+const UNPROVED: &str = "module Try \"One.\"\n  rule never \"It never fails.\"\n  rule always \"It always works.\"\n  choice why \"A choice may have no test.\"\nfn main(t: system.Terminal) { t.print(\"ran\") }\ntest always: 1 == 1\n";
 
 fn missing(warning: &str) -> String {
     format!("try.lid:2:8: {warning}rule never has no test\n    rule never \"It never fails.\"\n         ^\n  module Try: One.\n")
@@ -389,7 +389,7 @@ fn test_fails_while_a_rule_has_no_test() {
 fn a_mistake_that_agents_made_gets_a_way_out() {
     let nothing = "error Bad \"Bad.\"\nfn go(n: Int) fails Bad {\n  if n > 0 { fail Bad }\n}\n";
     let cases = [
-        ("fn main(t: Terminal) { t.print(\"\") }\nfn a(t: Terminal) { main(t) }", "4: only Lidra itself calls main", "try: move what main does to a function that both can call"),
+        ("fn main(t: system.Terminal) { t.print(\"\") }\nfn a(t: system.Terminal) { main(t) }", "4: only Lidra itself calls main", "try: move what main does to a function that both can call"),
         ("fn a(e: List<Text>) -> Text {\n  match Int(\"x\") {\n    n => \"{n}\"\n    NotANumber as why => \"{why}\"\n  }\n}", "6: only a Text or a number can go in braces, and why is a NotANumber", "try: {why.message}"),
         ("fn a(d: Date) -> Text { \"{d}\" }", "3: only a Text or a number can go in braces, and d is a Date", "try: {d.to_text()}"),
         ("fn a(d: List<Text>) -> Text { \"{d}\" }", "3: only a Text or a number can go in braces, and d is a List<Text>", "try: a const on a line before, with d.join(\", \")"),

@@ -70,7 +70,7 @@ fn prints(names: &str, typings: &str, code: &str) -> String {
 // @spec IMP-005, IMP-006, IMP-012, JS-006
 #[test]
 fn a_program_calls_a_function_of_a_package() {
-    let said = prints("loud", "fn loud(text: Text) -> Text\n", "fn main(terminal: Terminal) fails JSError {\n  terminal.print(try loud(\"zoë \\\"x\\\"\"))\n}\n");
+    let said = prints("loud", "fn loud(text: Text) -> Text\n", "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try loud(\"zoë \\\"x\\\"\"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert_eq!(said, "ZOË \"X\"!\n");
 }
 
@@ -81,7 +81,7 @@ fn nodes_own_modules_need_no_package() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
     folder.write("project.lid", "project Try\n  needs node 22.0\n");
-    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a/b.txt\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn run(terminal: system.Terminal) fails JSError {{\n  terminal.print(try basename(\"a/b.txt\"))\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "b.txt\n", ""));
 }
@@ -89,7 +89,7 @@ fn nodes_own_modules_need_no_package() {
 // @spec JS-010
 #[test]
 fn all_libraries_share_one_node() {
-    let folder = program("pid as one", "fn pid() -> Int\n", "import pid as other from js \"node:process\"\n\nfn main(terminal: Terminal) fails JSError {\n  const same = try one() == other()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("pid as one", "fn pid() -> Int\n", "import pid as other from js \"node:process\"\n\nfn run(terminal: system.Terminal) fails JSError {\n  const same = try one() == other()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     folder.write("typings/node-process.js.types.lid", "typings for js \"node:process\"\n\nfn pid() -> Int\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""));
@@ -112,7 +112,7 @@ type Person {
 }
 ";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try join(words: [\"a\", \"b\"]))
   terminal.print(try join(words: [\"a\", \"b\"], at_end: \".\"))
   terminal.print(try join(words: [\"a\", \"b\"], between: \"+\", at_end: \"?\"))
@@ -125,6 +125,12 @@ fn main(terminal: Terminal) fails JSError {
   terminal.print(try load())
   terminal.print((try nothing()) else \"none\")
 }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ";
     assert_eq!(prints("join, swap, count, half, load, nothing, Person", typings, code), "a-b\na-b.\na+b?\nB A\n1\n2.5\nfound\nnone\n");
 }
@@ -133,12 +139,18 @@ fn main(terminal: Terminal) fails JSError {
 fn bytes_and_times_cross() {
     let typings = "fn reversed(bytes: Bytes) -> Bytes\nfn is_bytes(it: Bytes) -> Bool\nfn day(date: Time) -> Time\n";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const back = try reversed(\"abc\".bytes)
   terminal.print(back.to_hex())
   if try is_bytes(back) { terminal.print(\"bytes\") }
   const next = try day(Time(946728000.5))
   if next == Time(946814400.5) { terminal.print(\"next\") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     assert_eq!(prints("reversed, is_bytes, day", typings, code), "636261\nbytes\nnext\n");
@@ -159,10 +171,16 @@ fn told(from: fn() -> Text fails JSError) -> Text {
   }
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(told(refuse))
   terminal.print(told(plainly))
   terminal.print(try refuse())
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let ran = run("refuse, plainly", typings, code);
@@ -172,7 +190,7 @@ fn main(terminal: Terminal) fails JSError {
 // @spec ERR-040
 #[test]
 fn a_call_that_ignores_its_error_is_a_problem() {
-    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn main(terminal: Terminal) {\n  terminal.print(loud(\"a\"))\n}\n");
+    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn main(terminal: system.Terminal) {\n  terminal.print(loud(\"a\"))\n}\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains("JSError"), "{}", ran.err);
@@ -181,14 +199,14 @@ fn a_call_that_ignores_its_error_is_a_problem() {
 // @spec IMP-020
 #[test]
 fn a_value_of_the_wrong_kind_says_where() {
-    let ran = run("kinds", "fn kinds() -> List<Text>\n", "fn main(terminal: Terminal) fails JSError {\n  terminal.print((try kinds()).join(\" \"))\n}\n");
+    let ran = run("kinds", "fn kinds() -> List<Text>\n", "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print((try kinds()).join(\" \"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert_eq!((ran.code, ran.err.as_str()), (1, "kinds[1]: 2 is not a text\n"));
 }
 
 // @spec IMP-017
 #[test]
 fn a_call_that_does_not_fit_shows_the_shape() {
-    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn main(terminal: Terminal) fails JSError {\n  terminal.print(try loud(3))\n}\n");
+    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try loud(3))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert!(plain(&ran.err).starts_with("7: loud needs a Text for text, but got an Int\n") || ran.err.contains("loud needs"), "{}", ran.err);
     assert!(ran.err.contains("  its shape: fn loud(text: Text) -> Text\n"), "{}", ran.err);
@@ -198,9 +216,15 @@ fn a_call_that_does_not_fit_shows_the_shape() {
 #[test]
 fn calls_wait_for_promises_side_by_side() {
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const words = try [\"a\", \"b\", \"c\", \"d\", \"e\"].map_together(fn(word) { try later(text: word, ms: 1000) })
   terminal.print(words.join(\"\"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let folder = program("later", "fn later(text: Text, ms: Int) -> Text\n", code);
@@ -223,12 +247,18 @@ fn label(box: Box) -> Text
 type Box
 ";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const words = [\"ccc\", \"a\", \"bb\"]
   terminal.print((try sorted(words, by: fn(word) { word.bytes.count })).join(\" \"))
   terminal.print((try sorted(words, by: fn(word) { 0 - word.bytes.count }, then: fn(word, at) { \"{at}{word}\" })).join(\" \"))
   terminal.print(\"{try arity(fn(word, at) { \"{word}{at}\" })}\")
   terminal.print(try with_box(fn(box) { box }))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let code = code.replace("terminal.print(\"{try arity(fn(word, at) { \"{word}{at}\" })}\")", "const takes = try arity(fn(word, at) { \"{word}{at}\" })\n  terminal.print(\"{takes}\")");
@@ -240,7 +270,7 @@ fn main(terminal: Terminal) fails JSError {
 fn what_stays_in_a_library_may_be_missing() {
     let typings = "fn boxed(text: Text) -> Option<Box>\nfn labelled(box: Option<Box>) -> Text\nfn told_box(text: Text, what: fn(Option<Box>) -> Option<Box>) -> Text\n\ntype Box\n";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const found = try boxed(\"a\")
   terminal.print(try labelled(box: found))
   const none = try boxed(\"\")
@@ -248,6 +278,12 @@ fn main(terminal: Terminal) fails JSError {
   terminal.print(try labelled(box: none))
   terminal.print(try told_box(text: \"b\", what: fn(it) { it }))
   terminal.print(try told_box(text: \"\", what: fn(it) { it }))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     assert_eq!(prints("boxed, labelled, told_box", typings, code), "a\nnone\nno box\nb\nno box\n");
@@ -267,7 +303,7 @@ fn size(word: Text) -> Int fails TooLong {
 
 fn refuse(word: Text) -> Text fails TooLong { fail TooLong(word) }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const _ = try sorted(words: [\"a\"], by: fn(word) { word.bytes.count })
   match sorted(words: [\"a\", \"bbb\"], by: size) {
     TooLong(word) => terminal.print(\"long: {word}\")
@@ -289,6 +325,12 @@ fn main(terminal: Terminal) fails JSError {
     text => terminal.print(text)
   }
 }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ";
     assert_eq!(prints("sorted, caught, wrong, afterwards", typings, code), "long: bbb\nlater: x\ncaught a is too long\nwhat's input: 1 is not a text\n");
 }
@@ -298,12 +340,18 @@ fn main(terminal: Terminal) fails JSError {
 fn a_given_function_may_call_libraries_too() {
     let typings = "fn caught(what: fn(Text) -> Text) -> Text\nfn loud(text: Text) -> Text\nfn later(text: Text, ms: Int) -> Text\n";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try caught(fn(text) { try caught(fn(inner) { try loud(\"{text}{inner}\") }) }))
   terminal.print(try caught(fn(text) { (try [text, \"b\"].map_together(fn(it) { try loud(it) })).join(\"\") }))
   match caught(fn(text) { try later(text, ms: 1) }) {
     JSError as it => terminal.print(it.message)
     text => terminal.print(text)
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
   }
 }
 ";
@@ -315,7 +363,7 @@ fn main(terminal: Terminal) fails JSError {
 fn a_kept_function_runs_only_while_a_call_does() {
     let typings = "fn keep(what: fn(Text) -> Text)\nfn use_kept(text: Text) -> Text\nfn late(what: fn(Text) -> Text, ms: Int)\nfn later(text: Text, ms: Int) -> Text\nfn what_late() -> Text\n";
     let code = "\
-fn main(terminal: Terminal, clock: Clock) fails JSError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails JSError {
   const start = \"<\"
   try keep(fn(text) { \"{start}{text}>\" })
   terminal.print(try use_kept(\"a\"))
@@ -327,6 +375,12 @@ fn main(terminal: Terminal, clock: Clock) fails JSError {
   const _ = try later(text: \"x\", ms: 600)
   terminal.print(try what_late())
 }
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ";
     assert_eq!(prints("keep, use_kept, late, later, what_late", typings, code), "<a>\n<b>\nno call to a library is running, so the program's function cannot run\nran late\n");
 }
@@ -334,7 +388,7 @@ fn main(terminal: Terminal, clock: Clock) fails JSError {
 // @spec JS-014
 #[test]
 fn what_a_library_prints_goes_to_standard_error() {
-    let ran = run("chatty", "fn chatty(text: Text) -> Text\n", "fn main(terminal: Terminal) fails JSError {\n  terminal.print(try chatty(\"own\"))\n}\n");
+    let ran = run("chatty", "fn chatty(text: Text) -> Text\n", "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try chatty(\"own\"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert_eq!((ran.out.as_str(), ran.err.as_str()), ("own\n", "from the library\n"));
 }
 
@@ -343,7 +397,7 @@ fn what_a_library_prints_goes_to_standard_error() {
 fn a_crash_gives_an_error_and_the_next_call_a_fresh_library() {
     let typings = "fn end() -> Text\nfn again() -> Int\n\ntype Box\n\nfn Box(label: Text) -> Box\nfn Box.put(item: Text) -> Int\n";
     let code = "\
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const box = try Box(\"b\")
   terminal.print(\"{try again()} {try again()}\")
   match end() {
@@ -354,6 +408,12 @@ fn main(terminal: Terminal) fails JSError {
   match box.put(\"x\") {
     JSError(name) => terminal.print(name)
     size => terminal.print(\"{size}\")
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
   }
 }
 ";
@@ -378,11 +438,17 @@ fn filled(label: Text) -> Box fails JSError {
   box
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const box = try filled(\"one\")
   const size = try box.put(\"y\")
   const all = (try box.all()).join(\"\")
   terminal.print(\"{size} {all} {try box.fill(box)}\")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     let ran = run("Box", typings, code);
@@ -393,7 +459,7 @@ fn main(terminal: Terminal) fails JSError {
 #[test]
 fn a_held_value_is_no_data() {
     let typings = "type Box\n\nfn Box(label: Text) -> Box\n";
-    let folder = program("Box", typings, "fn main(terminal: Terminal) fails JSError {\n  const box = try Box(\"a\")\n  terminal.print(Json.write(box))\n}\n");
+    let folder = program("Box", typings, "fn run(terminal: system.Terminal) fails JSError {\n  const box = try Box(\"a\")\n  terminal.print(Json.write(box))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains("JSON holds only data, and a Box stays in its library"), "err: {}", ran.err);
@@ -402,14 +468,14 @@ fn a_held_value_is_no_data() {
 // @spec PKG-022, LIB-015
 #[test]
 fn a_program_that_calls_no_library_never_looks_for_node() {
-    let code = "fn unused() -> Text fails JSError { try loud(\"a\") }\n\nfn main(terminal: Terminal) {\n  terminal.print(\"fine\")\n}\n";
+    let code = "fn unused() -> Text fails JSError { try loud(\"a\") }\n\nfn main(terminal: system.Terminal) {\n  terminal.print(\"fine\")\n}\n";
     let folder = program("loud", "fn loud(text: Text) -> Text\n", code);
     assert_eq!(folder.lidra(&["build", "try.lid"]).err, "");
     let ran = ran(std::process::Command::new(folder.0.join("try")).env("PATH", "/nowhere"));
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "fine\n", ""));
 }
 
-const CALLS: &str = "fn main(terminal: Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n";
+const CALLS: &str = "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
 
 fn with_node(says: &str, needs: &str) -> Ran {
     with_nodes(&if says.is_empty() { vec![] } else { vec![says] }, needs, "")
@@ -518,7 +584,7 @@ fn a_library_reaches_only_what_its_import_allows() {
         folder.write("typings/node-fs.js.types.lid", "typings for js \"node:fs\"\n\nfn read_file_sync(path: Text, encoding: Text) -> Text\n");
         folder.write("project.lid", "project Try\n  needs node 22.0\n");
         folder.write("some.txt", "inside");
-        folder.write("try.lid", format!("{TOP}\nimport read_file_sync from js \"node:fs\"\n{access}\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try read_file_sync(path: \"some.txt\", encoding: \"utf8\"))\n}}\n"));
+        folder.write("try.lid", format!("{TOP}\nimport read_file_sync from js \"node:fs\"\n{access}\nfn run(terminal: system.Terminal) fails JSError {{\n  terminal.print(try read_file_sync(path: \"some.txt\", encoding: \"utf8\"))\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
         folder.lidra(&["run", "try.lid"])
     };
     let ran = write("");
@@ -530,7 +596,7 @@ fn a_library_reaches_only_what_its_import_allows() {
 // @spec ERR-042
 #[test]
 fn an_import_gives_one_of_its_errors_a_name() {
-    let folder = program("refuse, plainly", "fn refuse() -> Text\nfn plainly() -> Text\n", "error Loud \"That is too loud.\"\n\nfn main(terminal: Terminal) fails JSError, Loud {\n  match plainly() {\n    JSError as it => terminal.print(it.message)\n    Loud => terminal.print(\"loud\")\n    text => terminal.print(text)\n  }\n  terminal.print(try refuse())\n}\n");
+    let folder = program("refuse, plainly", "fn refuse() -> Text\nfn plainly() -> Text\n", "error Loud \"That is too loud.\"\n\nfn run(terminal: system.Terminal) fails JSError, Loud {\n  match plainly() {\n    JSError as it => terminal.print(it.message)\n    Loud => terminal.print(\"loud\")\n    text => terminal.print(text)\n  }\n  terminal.print(try refuse())\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError | Loud as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\"\n\nerror", "\"shout\"\n  error E_LOUD as Loud\n\nerror");
     folder.write("try.lid", code);
     let ran = folder.lidra(&["run", "try.lid"]);
@@ -541,7 +607,7 @@ fn an_import_gives_one_of_its_errors_a_name() {
 #[test]
 fn a_function_says_what_the_any_that_it_gets_is() {
     let typings = "fn sorted(words: List<Text>, by: fn(Any) -> Int) -> List<Text>\n";
-    let code = "fn main(terminal: Terminal) fails JSError {\n  terminal.print((try sorted(words: [\"bb\", \"a\"], by: fn(word: Text) { word.bytes.count })).join(\" \"))\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails JSError {\n  terminal.print((try sorted(words: [\"bb\", \"a\"], by: fn(word: Text) { word.bytes.count })).join(\" \"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     assert_eq!(prints("sorted", typings, code), "a bb\n");
 }
 
@@ -549,7 +615,7 @@ fn a_function_says_what_the_any_that_it_gets_is() {
 fn beside(names: &str, mine: &str, code: &str) -> Folder {
     let folder = Folder::new();
     folder.write("mine.js", mine);
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"./mine.js\"\n\nfn main(terminal: Terminal) fails JSError {{\n{code}}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"./mine.js\"\n\nfn run(terminal: system.Terminal) fails JSError {{\n{code}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     folder
 }
 
@@ -574,12 +640,18 @@ fn a_file_beside_the_program_is_a_library() {
 // @spec IMP-046, IMP-047, PKG-030
 #[test]
 fn a_file_uses_packages_and_other_files() {
-    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn main(terminal: Terminal) fails JSError { terminal.print(try loud(\"a\")) }\n");
+    let folder = program("loud", "fn loud(text: Text) -> Text\n", "fn run(terminal: system.Terminal) fails JSError { terminal.print(try loud(\"a\")) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     fs::create_dir(folder.0.join("more")).unwrap();
     folder.write("mine.js", "import { loud } from 'shout';\nimport { end } from './more/end.js';\n/** @param {string} it @returns {string} */\nexport const louder = (it) => loud(it) + end();\n");
     folder.write("more/end.js", "import { sign } from '../sign.cjs';\nexport const end = () => sign;\n");
     folder.write("sign.cjs", "exports.sign = '?';\n");
-    folder.write("try.lid", format!("{TOP}\nimport louder from js \"./mine.js\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try louder(\"a\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport louder from js \"./mine.js\"\n\nfn run(terminal: system.Terminal) fails JSError {{\n  terminal.print(try louder(\"a\"))\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     // Somewhere else, without the folder that it was built from.

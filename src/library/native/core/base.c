@@ -274,6 +274,18 @@ static _Thread_local const site *caller;
 static const site nowhere = {"", "", ""};
 static const site *running = &nowhere;
 
+/* What stands in place of where a bug is when the program itself wants to end: one for each
+   exit code. So an exit goes the way of a bug through the tasks that are running.
+   @spec ACCESS-007, ACCESS-015 */
+enum { EXITS = 126, EXIT_OF_BUG = 101 };
+static const site exits[EXITS];
+static bool is_exit(const site *at) { return at >= exits && at < exits + EXITS; }
+
+/* In a test: the exit code that it wants, or -1, and where to carry on with it. */
+static int wanted_exit = -1;
+static jmp_buf after_exit;
+static void (*exit_of_test)(int code, char *words);
+
 /* The machine's clock, or a mock one, which moves when every task waits.
    @spec STR-069, TOG-041 */
 /* A mock clock also has where it starts, a Decimal in parts, and what it shows. */
@@ -493,6 +505,20 @@ static void chance(const site *at, const char *what);
 /* Shows the words of the bug that ends the program, where a page is open. */
 static void (*last_words)(const char *, const char *);
 
+/* Ends the program with an exit code, once everything is closed and written out.
+   @spec ACCESS-007, ACCESS-016 */
+static _Noreturn void exited(int code, char *words) {
+  if (testing) {
+    if (code == wanted_exit) longjmp(after_exit, 1);
+    if (exit_of_test) exit_of_test(code, words);
+  }
+  close_down(0);
+  fflush(stdout);
+  if (words) fprintf(stderr, "%s\n", words);
+  free(words);
+  exit(code);
+}
+
 /* Ends the action, task or program that met a bug. `why` is made with `malloc`.
    @spec LANG-036, ERR-022, ERR-023, TOG-013 */
 static _Noreturn void carried(const site *at, char *why) {
@@ -510,6 +536,7 @@ static _Noreturn void carried(const site *at, char *why) {
   longjmp(after_bug, 1);
 #endif
   next_try();
+  if (is_exit(at)) exited(at - exits, why);
   if (testing && !catching) tell_stories();
   fflush(stdout);
   if (testing && catching) {
@@ -523,7 +550,7 @@ static _Noreturn void carried(const site *at, char *why) {
   }
   if ((testing && !catching) || !acting) {
     close_down(0);
-    exit(1);
+    exit(EXIT_OF_BUG);
   }
   bugged = true;
   longjmp(after_bug, 1);
@@ -552,6 +579,19 @@ static _Noreturn void nothing_there(const site *at, const char *what, int64_t co
 
 /* @spec FLOW-060 */
 static _Noreturn void bug_text(text *why, const site *at) { raised(at, "%s%.*s", at->where, (int)why->size, why->at); }
+
+/* `system.exit`. The codes it may have are in two numbers, 63 bits in each.
+   @spec ACCESS-007, ACCESS-013 */
+static _Noreturn void leave(int64_t code, text *words, int64_t low, int64_t high, const site *at) {
+  bool listed = code >= 0 && code < EXITS && ((code < 63 ? low >> code : high >> (code - 63)) & 1);
+  if (!listed) raised(at, "%s%s got %lld, which is not in the range after exits", at->where, at->code, (long long)code);
+  char *why = 0;
+  if (words && (why = malloc(words->size + 1))) {
+    memcpy(why, words->at, words->size);
+    why[words->size] = 0;
+  }
+  carried(exits + code, why);
+}
 
 /* Every turn of a loop and every call is a step. Only a const being worked out
    has its steps counted.
@@ -1121,24 +1161,13 @@ WHOLE(uint_multiply, uint64_t, __builtin_mul_overflow, "a UInt64, or below zero"
 
 /* ---- Where a program starts and ends ---- */
 
+/* Gives the exit code of a program that reached its end. */
 static int finish(void) {
   if (fflush(stdout) || ferror(stdout)) {
     fprintf(stderr, "This program could not print.\n");
     return 1;
   }
   return 0;
-}
-
-/* Tells of the error that the program ended with, if one is left, and gives its exit code.
-   @spec ERR-007 */
-static int end_program(void) {
-  if (!failed) return finish();
-  text *words = failed->kind->words(failed);
-  fflush(stdout);
-  fprintf(stderr, "%.*s\n", (int)words->size, words->at);
-  drop(words);
-  drop(failed);
-  return 1;
 }
 
 /* One that may be stopped shows each line as it comes. Windows has no such buffer of its own.

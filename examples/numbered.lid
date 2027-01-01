@@ -4,7 +4,7 @@ module Numbered "Copy a file of any size, with a number before each line."
 
 error NoName "Give the name of one file."
 
-fn copy(files: Files, name: Text) -> Int fails NoSuchFile, FileError
+fn copy(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError
   keeps from_one, line_by_line
 {
   var written = 0
@@ -17,12 +17,16 @@ fn copy(files: Files, name: Text) -> Int fails NoSuchFile, FileError
   written
 }
 test from_one {
-  const files = Files.mock(["notes.txt": "milk\ntea"])
+  const files = system.Files.mock(["notes.txt": "milk\ntea"])
   const lines = copy(files, name: "notes.txt")
   lines == 2 and files.read_text("notes.txt.numbered") == "1 milk\n2 tea\n"
 }
 
-fn main(terminal: Terminal, settings: Settings, files: Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoName, NoSuchFile, FileError
 {
   const name = match settings.words {
@@ -31,4 +35,19 @@ fn main(terminal: Terminal, settings: Settings, files: Files)
   }
   const lines = try copy(files, name)
   terminal.print("{lines} lines written to {name}.numbered")
+}
+
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
+  match run(terminal, settings, files) {
+    NoName | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
 }

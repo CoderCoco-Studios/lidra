@@ -3,9 +3,9 @@ title: Terminal programs
 summary: Command-line programs, and apps whose screen is drawn in a terminal as rows of characters or read as plain lines.
 ---
 
-Two kinds of Lidra program live in a terminal. A command-line program has a `main` that asks for a `Terminal`: it prints lines, reads lines and ends. An app `on terminal` has a `main` that asks for a `Screen`, and its views are drawn in rows of characters, with the keyboard and the mouse.
+Two kinds of Lidra program live in a terminal. A command-line program has a `main` that asks for a `system.Terminal`: it prints lines, reads lines and ends. An app `on terminal` has a `main` that asks for a `system.Screen`, and its views are drawn in rows of characters, with the keyboard and the mouse.
 
-This page covers running and building both, what a terminal can and cannot show, and the plain-lines mode for screen readers and agents. The elements themselves are on [Terminal views](../screens/terminal-views.md), and the functions of `Terminal` are in the [standard library](../library/terminal.md).
+This page covers running and building both, what a terminal can and cannot show, and the plain-lines mode for screen readers and agents. The elements themselves are on [Terminal views](../screens/terminal-views.md), and the functions of `system.Terminal` are in the [standard library](../library/terminal.md).
 
 ## A command-line program
 
@@ -15,7 +15,7 @@ module Greet "Greet whoever is named."
 fn greeting(name: Text) -> Text { "Hello, {name}." }
 test greeting("Ada") == "Hello, Ada."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   for name in settings.words { terminal.print(greeting(name)) }
 }
 ```
@@ -42,10 +42,11 @@ On Windows the file is `greet.exe`.
 | | A command-line program |
 | --- | --- |
 | Standard output | `terminal.print` |
-| Standard error | `terminal.complain`, the words of an error that leaves `main`, and a bug's report |
+| Standard error | `terminal.complain`, the words given to `system.exit`, and a bug's report |
 | Standard input | `terminal.ask` and `terminal.lines` |
 | Exit code 0 | `main` reached its end |
-| Exit code 1 | `main` gave back an error it lists, or met a bug |
+| Exit code 1 to 125, but 101 | The code that the program gave to `system.exit` |
+| Exit code 101 | The program met a bug |
 
 The full table of endings is in [Evaluation, errors and bugs](../reference/evaluation.md#how-a-program-ends).
 
@@ -144,7 +145,7 @@ Colors follow the terminal. `Paper` is the terminal's own background, and the ap
 
 - **Text is only text.** Words from a file, the network or a model may hold control codes that command a terminal. The app shows such characters as visible marks, and only Lidra's own drawing writes codes.
 - **The terminal is put back.** The cursor, colors, mouse and window are as before when the program ends, meets a bug or is told to stop. Only a forced kill is beyond this.
-- **Printing waits.** While a screen is shown, what the program prints or complains of is held, and written when it ends. Reading lines from the `Terminal` at that time is a bug, because the screen takes what is typed.
+- **Printing waits.** While a screen is shown, what the program prints or complains of is held, and written when it ends. Reading lines from the `system.Terminal` at that time is a bug, because the screen takes what is typed.
 
 ## Plain lines, for a screen reader or an agent
 

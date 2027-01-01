@@ -20,4 +20,4 @@ fn read(line: Text) -> Action fails NotUnderstood {
 
 fn show(crash: Crash) -> Text { "{crash.numbers.count} left" }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }

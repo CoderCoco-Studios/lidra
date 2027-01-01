@@ -8,7 +8,7 @@ fn doubled(times: Int) -> Int fails TooBig {
 test doubled(10) == 1024
 test doubled(64) fails TooBig
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for times in [62, 64] {
     const line = match doubled(times) {
       n => "{n.to_text(grouped: true)}"

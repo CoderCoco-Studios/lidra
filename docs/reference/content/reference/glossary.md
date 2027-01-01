@@ -11,7 +11,7 @@ keywords are in code type where the keyword itself is meant, and
 
 | Term | Meaning | Specified in |
 |---|---|---|
-| Access | A value that lets code reach something outside the program: `Terminal`, `Files`, `Network`, `Clock`, `Random` and the like. A function reaches the outside only through an access value that it was given as an argument. | [Access: what a program can reach](../guide/access.md) |
+| Access | A value that lets code reach something outside the program: `system.Terminal`, `system.Files`, `system.Network`, `system.Clock`, `system.Random` and the like. A function reaches the outside only through an access value that it was given as an argument. | [Access: what a program can reach](../guide/access.md) |
 | Action | A declaration that changes the state of an app, a view or a mock. Calling an action in a view gives an `Action` value that runs when the reader acts. When an action fails, every change it made is undone. | [Apps, actions and views](../reference/apps-and-views.md#actions) |
 | App | A program file that starts with an `app` line and holds state. Only its actions change the state. | [Apps, actions and views](../reference/apps-and-views.md#the-app-line) |
 | Argument | A value given in a call. Arguments are written in the declared order. Where a call must be given two or more, each carries its parameter's name unless the value is a name spelled like the parameter. | [Expressions](../reference/expressions.md#calls) |
@@ -72,7 +72,7 @@ keywords are in code type where the keyword itself is meant, and
 | Rule | Something that must always hold, declared with `rule`. A rule under a module line or a function is a sentence that a test proves. A rule in a type is a condition that the program checks when a value is made. | [Intent declarations](../reference/intent.md#rules-and-choices) |
 | Scope | The part of a file in which a name can be used. | [Names and scopes](../reference/names-and-scopes.md#scopes) |
 | Shared parameter | A parameter marked `shared`, through which a function changes a place that belongs to its caller. The caller writes `shared` too. | [Declarations](../reference/declarations.md#shared-parameters) |
-| Stand-in | A value made for tests that takes the place of an access value, such as `Files.mock(...)` or `Clock.mock()`. | [Stand-ins for files, clock and network](../testing/stand-ins.md) |
+| Stand-in | A value made for tests that takes the place of an access value, such as `system.Files.mock(...)` or `system.Clock.mock()`. | [Stand-ins for files, clock and network](../testing/stand-ins.md) |
 | State | A value that an app, a view or a mock holds between actions. Only actions change it. | [Apps, actions and views](../reference/apps-and-views.md#state) |
 | Statement | One line of a block: a `const` or `var`, an assignment, a loop, or an expression. | [Statements](../reference/statements.md) |
 | Static rule | A rule that the checker enforces before the program runs. | [Notation](../reference/notation.md#static-rules-and-run-time-behavior) |

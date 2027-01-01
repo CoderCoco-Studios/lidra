@@ -52,14 +52,20 @@ test for any people in [0, -1, -12] {
   }
 }
 
-fn main(terminal: Terminal) fails NobodyPays {
+fn run(terminal: system.Terminal) fails NobodyPays {
   for share in try split(cents: 1000, people: 3) { terminal.print("{share}") }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NobodyPays as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -184,7 +190,7 @@ test for any page: Page {
   address(page).starts_with("/")
 }
 
-fn main(terminal: Terminal) { terminal.print(slug("Hello, World")) }
+fn main(terminal: system.Terminal) { terminal.print(slug("Hello, World")) }
 ```
 
 ```console
@@ -219,18 +225,18 @@ slug.lid:48:3: test failed
 The failing `Page` is the simplest one there is: a title of one letter, since the rule
 forbids an empty one, no tags, and the negative number nearest to zero.
 
-Only data can be made up. An access such as `Files` cannot:
+Only data can be made up. An access such as `system.Files` cannot:
 
 ```console
 $ lidra check slug.lid
-slug.lid:35:20: for any makes only data, and a Files is not data
-  test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
+slug.lid:35:20: for any makes only data, and a system.Files is not data
+  test safe: for any files: system.Files, n in "abc" {
                      ^
   rule safe: A slug holds only small letters, digits and dashes.
   module Slug: Turn a title into a short name that is safe in a web address.
-slug.lid:35:39: for any picks from a range or a list, but this gives a Text
-  test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
-                                        ^
+slug.lid:35:46: for any picks from a range or a list, but this gives a Text
+  test safe: for any files: system.Files, n in "abc" {
+                                               ^
   ...
 ```
 
@@ -338,7 +344,7 @@ run is acceptable.
 
 ```console
 $ lidra test halves.lid --tries 20000
-OK: 1 module, 2 functions, 2 tests (1 run, 1 unchanged)
+OK: 1 module, 3 functions, 2 tests (1 run, 1 unchanged)
 ```
 
 With `--tries`, each `for any` test runs even when nothing changed, since the values are

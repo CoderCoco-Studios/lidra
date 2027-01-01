@@ -22,7 +22,7 @@ test never_oversold {
   sold.value.count == 1
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var twice = 0
   for _ in 1 to 20_000 {
     const sold: Locked<List<Text>> = Locked(

@@ -52,7 +52,7 @@ speed "a year of orders, added up" { total(year()) }
 
 speed "a year of orders, by day" { by_day(year()) }
 
-fn main(terminal: Terminal) { terminal.print("{total(year())}") }
+fn main(terminal: system.Terminal) { terminal.print("{total(year())}") }
 ```
 
 ```console
@@ -123,11 +123,13 @@ A speed can make [stand-ins](stand-ins.md) as a test can, so code that reads fil
 a service is timed with nothing real behind it:
 
 ```lidra
-fn count(files: Files) -> Int fails NoSuchFile, FileError {
+fn count(files: system.Files) -> Int fails NoSuchFile, FileError {
   (try files.read_text("notes.txt")).lines().count
 }
 
-speed "counting three lines" { count(Files.mock(["notes.txt": "a\nb\nc"])) }
+speed "counting three lines" {
+  count(system.Files.mock(["notes.txt": "a\nb\nc"]))
+}
 ```
 
 ```console
@@ -199,7 +201,7 @@ fn count_to(most: Int) -> Int {
 }
 test count_to(60000000000) == 60000000000
 
-fn main(terminal: Terminal) { terminal.print("{count_to(10)}") }
+fn main(terminal: system.Terminal) { terminal.print("{count_to(10)}") }
 ```
 
 ```console

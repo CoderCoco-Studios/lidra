@@ -5,11 +5,11 @@ use common::*;
 
 /// Shows a view on a mock screen, and says what went wrong in its test.
 fn shown(code: &str, run: &str) -> String {
-    app_problems(&format!("{code}\nfn main(screen: Screen) {{ {run} }}\ntest doing [] shows [\"Hi\"]\n"))
+    app_problems(&format!("{code}\nfn main(screen: system.Screen) {{ {run} }}\ntest doing [] shows [\"Hi\"]\n"))
 }
 
 fn fine(code: &str) {
-    app_passes(&format!("{code}\nfn main(screen: Screen) {{ screen.run(Front) }}\ntest doing [] shows [\"Hi\"]\n"));
+    app_passes(&format!("{code}\nfn main(screen: system.Screen) {{ screen.run(Front) }}\ntest doing [] shows [\"Hi\"]\n"));
 }
 
 /// One `Words("Hi")` with this look, in elements with these looks.
@@ -84,7 +84,7 @@ view Front(_: Try) {
   Words(\"Also\", look: away)
 }
 test Front(Try()).read() == [\"Hi\", \"Same\"]
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 test doing [Press(\"Same\")] shows [\"Hi\"]
 ",
     );
@@ -99,9 +99,9 @@ fn narrow_and_roomy_follow_the_width() {
   Words(\"slim\", look: [Roomy([Hidden])])
   Words(\"both\", look: [Narrow([Roomy([Hidden])])])
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
-    let at = |width: &str, lines: &str| format!("test {{\n  const screen = Screen.mock({width})\n  screen.run(Front)\n  screen.read() == {lines}\n}}\n");
+    let at = |width: &str, lines: &str| format!("test {{\n  const screen = system.Screen.mock({width})\n  screen.run(Front)\n  screen.read() == {lines}\n}}\n");
     app_passes(
         &[
             code.to_string(),
@@ -122,9 +122,9 @@ fn a_theme_moves_the_breaks() {
         "const ours = standard_theme().copy(narrow: 900, roomy: 1200)
 view Front(_: Try) { Words(\"Hi\")
   Words(\"wide\", look: [Narrow([Hidden])]) }
-fn main(screen: Screen) { screen.run(Front, theme: ours) }
+fn main(screen: system.Screen) { screen.run(Front, theme: ours) }
 test {
-  const screen = Screen.mock()
+  const screen = system.Screen.mock()
   screen.run(Front, theme: ours)
   screen.read() == [\"Hi\"]
 }
@@ -177,7 +177,7 @@ view Front(app_now: Try) {
 test Front(Try()).read() == [
   \"row\", \"column\", \"under\", \"over\", \"far\", \"Card\", \"Pick: off\", \"Loud: 0\", \"A cat\", \"More\", \"Cut\", \"hinted\", \"Try me\",
 ]
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 test doing [Press(\"Card\")] shows [\"Pick: on\", \"Loud: 1\"]
 test doing [Slide(label: \"Loud\", value: 4.5)] shows [\"Loud: 5\", \"Sure?\", \"asked\"]
 test doing [Slide(label: \"Loud\", value: 11), Back] shows [\"Loud: 0\"]
@@ -194,7 +194,7 @@ test doing [Slide(label: \"Loud\", value: 11), Back] shows [\"Loud: 0\"]
 fn a_slider_cannot_leave_its_ends() {
     let code = "action turn(value: Decimal) { total = if value > 4 { 5 } else { 0 } }";
     let found = app_problems(&format!(
-        "{code}\nview Front(_: Try) {{ Slider(label: \"Loud\", value: 0, most: 11, change: turn) }}\nfn main(screen: Screen) {{ screen.run(Front) }}\ntest doing [Slide(label: \"Loud\", value: 12)] shows [\"Loud: 5\"]\n"
+        "{code}\nview Front(_: Try) {{ Slider(label: \"Loud\", value: 0, most: 11, change: turn) }}\nfn main(screen: system.Screen) {{ screen.run(Front) }}\ntest doing [Slide(label: \"Loud\", value: 12)] shows [\"Loud: 5\"]\n"
     ));
     assert!(found.contains("Loud goes from 0 to 11, and 12 is outside it"), "{found}");
 }
@@ -348,7 +348,7 @@ test Front().read() == [\"Logo\", \"Far\", \"a\"]
 test logo.bytes.count == {}
 test logo != brand
 
-fn main(terminal: Terminal) {{
+fn main(terminal: system.Terminal) {{
   terminal.print(\"{{logo.bytes.count}} {{logo.bytes.count}} {{brand.bytes.count}}\")
 }}
 ",

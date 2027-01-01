@@ -1,11 +1,8 @@
 module Stock "Reserve what a customer orders."
 
-import reserve,
-  read_stock,
-  ask_supplier,
-  shut_down from python "stock.py"
+import reserve, read_stock, ask_supplier, shut_down from python "stock.py"
 
-fn main(terminal: Terminal, clock: Clock) fails PythonError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails PythonError {
   terminal.print(try reserve("kettles"))
   terminal.print(try reserve(item: "kettles", amount: 2))
 
@@ -33,4 +30,10 @@ fn main(terminal: Terminal, clock: Clock) fails PythonError {
     code => terminal.print("{code}")
   }
   terminal.print(try reserve("cups"))
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }

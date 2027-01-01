@@ -42,7 +42,7 @@ module Hello "Greet someone. The smallest useful program."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
 
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 - **With an AI agent:** ask it to run `lidra guide` and then to write what you want. The [agent file](kit/lidra-author.md) holds the steps for it to follow.

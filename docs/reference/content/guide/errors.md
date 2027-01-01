@@ -36,7 +36,7 @@ fn describe(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(describe("12"))
   terminal.print(describe("soon"))
   terminal.print(describe("90"))
@@ -75,7 +75,7 @@ You make an error like a record: `TooLate(days, most: 60)`. An error value has a
 error TooLate(days: Int, most: Int) "{days} days is more than {most}."
 error Closed "The library is closed."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const problem = TooLate(days: 90, most: 60)
   terminal.print(problem.message)
   terminal.print("{problem.days} {problem.most}")
@@ -136,7 +136,7 @@ A thrown exception is invisible at the place it is called, so a reader, or an ag
 Outside a test, a call that can fail needs `try` or `match`. Ignoring it is a problem that names the errors:
 
 ```text
-loans.lid:13:16: read_days("3") can fail with BadLine, and main does not list it
+loans.lid:13:16: read_days("3") can fail with BadLine, and main has to handle it
     const days = read_days("3")
                  ^
 ```
@@ -173,12 +173,18 @@ fn safe(lines: List<Text>) -> List<Int> {
   })
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const both = try total(first: "3", second: "4")
   const lenient = safe(["1", "x", "3"]).sum()
   terminal.print("{both} {lenient}")
   const sum = try all(["1", "x", "3"]).sum()
   terminal.print("{sum}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -271,7 +277,7 @@ fn open_door(hour: Int) fails Closed {
   if hour < 9 { fail Closed }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match open_door(7) {
     Closed as problem => terminal.print(problem.message)
   }
@@ -299,11 +305,11 @@ error BadLine(line: Text) "Cannot read \"{line}\"."
 error TooLate(days: Int) "{days} days is too many."
 error Wrapped(why: Text) "Could not check: {why}"
 
-fn log(terminal: Terminal, problem: Error) {
+fn log(terminal: system.Terminal, problem: Error) {
   terminal.print("log: {problem.message}")
 }
 
-fn again(terminal: Terminal, line: Text) -> Int fails BadLine, TooLate {
+fn again(terminal: system.Terminal, line: Text) -> Int fails BadLine, TooLate {
   match checked(line) {
     days => days
     BadLine | TooLate as problem => {
@@ -337,14 +343,20 @@ loans.lid:3:37: fails lists exactly which errors, and Error could be any
 
 There is no catch-all. A function that could give back "any error" would end the exact lists that make errors visible.
 
-## Errors from main
+## Ending the program
 
-`main` can list errors. When one leaves `main`, the program writes the error's words to standard error and ends with exit code 1:
+`main` lists no errors, since nobody is above it to handle them. It handles each one. `system.exit` ends the program with an exit code from 0 to 125, and writes its words to standard error:
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings) fails BadLine {
+fn run(terminal: system.Terminal, settings: system.Settings) fails BadLine {
   const days = try read_days(settings.words.first() else "none")
   terminal.print("{days} days")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -355,7 +367,9 @@ $ lidra run loans.lid soon
 Cannot read "soon".
 ```
 
-The first line of `main` therefore says how a command-line program can end badly.
+`exits 1` on the first line says which codes the function can end the program with. Any function can call `system.exit`, and each function above it lists the same codes, up to `main`. The first line of `main` therefore says every way a command-line program can end.
+
+An exit gives the caller no chance to do something else. Use `fail` where a caller could handle the trouble, and `system.exit` where the program cannot go on.
 
 ## Errors of a function you were given
 
@@ -373,7 +387,7 @@ fn or_zero<E>(line: Text, read: fn(Text) -> Int fails E) -> Int {
   }
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const doubled = try twice(line: "4", read: read_days)
   const plain = twice(
     line: "four",
@@ -381,6 +395,12 @@ fn main(terminal: Terminal) fails BadLine {
   )
   const counted = or_zero(line: "x", read: read_days)
   terminal.print("{doubled} {plain} {counted}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -419,7 +439,7 @@ fn share(cents: Int, people: Int) -> Decimal fails DivideByZero {
   try cents / people
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match share(cents: 1000, people: 0) {
     each => terminal.print("{each}")
     DivideByZero as problem => terminal.print(problem.message)
@@ -467,7 +487,7 @@ fn last_order(orders: List<Text>) -> Text {
   orders.last() else bug "Checkout never sends an empty list."
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(last_order(["tea"]))
   terminal.print(last_order([]))
   terminal.print("never printed")
@@ -481,7 +501,7 @@ loans.lid:4:22: Checkout never sends an empty list.
   module Loans: Tell a library what each reader owes.
 ```
 
-Like `fail`, `bug` can stand wherever a value of any type is expected. Unlike `fail`, it is not listed anywhere and cannot be handled: if it runs, the belief in its sentence was wrong, and the program reports the line, the sentence and the goal, and ends with a non-zero exit code. The sentence is required: `this bug does not say why it should be impossible`.
+Like `fail`, `bug` can stand wherever a value of any type is expected. Unlike `fail`, it is not listed anywhere and cannot be handled: if it runs, the belief in its sentence was wrong, and the program reports the line, the sentence and the goal, and ends with exit code 101. The sentence is required: `this bug does not say why it should be impossible`.
 
 A few operations are bugs by themselves: an `Int` sum too big to hold, assigning to a list position that does not exist, and recursion that goes too deep.
 

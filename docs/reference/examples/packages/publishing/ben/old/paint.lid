@@ -13,7 +13,7 @@ fn wall(brightness: Int) -> Text {
 test wall(80) == "a light wall"
 test wall(120) == "no wall as bright as 120"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(wall(80))
   terminal.print(wall(120))
   terminal.print("{both().count} shades")

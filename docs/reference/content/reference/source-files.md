@@ -159,7 +159,7 @@ $ lidra run no_main.lid
 no_main.lid:1:1: there is no main to run
   module NoMain "Show a file that cannot be run."
   ^
-  try: fn main(terminal: Terminal) { ... }
+  try: fn main(terminal: system.Terminal) { ... }
   module NoMain: Show a file that cannot be run.
 ```
 
@@ -222,7 +222,7 @@ fn line(order: Order) -> Text {
 }
 test line(Order(buyer: "Ann", payment: Cash)) == "Ann paid 1.2 in cash, VAT 0.2"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const paid: Payment = Card("4242")
   terminal.print(line(Order(buyer: "Bo", payment: paid)))
   terminal.print("The stamp is {stamp.bytes.count} bytes.")
@@ -383,7 +383,7 @@ An import from a library or a package may be followed by lines that say what the
 | Line | Says |
 | --- | --- |
 | `access none` | The library reaches nothing outside the program |
-| `access Files, Network` | The library may reach these kinds of access: `Files`, `Programs`, `Network`, `Browser` |
+| `access Files, Network` | The library may reach these kinds of access: `system.Files`, `system.Programs`, `system.Network`, `Browser` |
 | `access everything "why"` | The library is not limited. The reason is required |
 | `unsafe "why"` | The library runs directly in the program, and is not sealed off from it. The reason is required |
 | `together` | The library may run several calls at once. Without it, calls take turns |

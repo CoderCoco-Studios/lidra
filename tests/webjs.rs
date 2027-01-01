@@ -100,14 +100,14 @@ view Front(now: Try) {
   }
 }
 
-fn does(job: Text, tell: fn(Action), clock: Clock) -> Text {
+fn does(job: Text, tell: fn(Action), clock: system.Clock) -> Text {
   match tried(job, tell, clock) {
     JSError as it => \"no: {it.message}\"
     text => text
   }
 }
 
-fn main(screen: Screen, clock: Clock) {
+fn main(screen: system.Screen, clock: system.Clock) {
   screen.run(Front, jobs, work: fn(job, tell) { add(does(job, tell, clock)) })
 }
 ";
@@ -127,8 +127,8 @@ fn shout(library: &str, typings: &str) -> Folder {
 /// The app with these imports and a function `tried`, which is given only what it uses.
 fn whole(imports: &str, tried: &str) -> String {
     let mut code = format!("{}\n{tried}", APP.replace("IMPORT\n", imports));
-    for (used, taken) in [("tell(", [", tell: fn(Action)", ", tell"]), ("clock", [", clock: Clock", ", clock"])] {
-        if !tried.replace("clock: Clock) -> Text fails JSError", "").contains(used) {
+    for (used, taken) in [("tell(", [", tell: fn(Action)", ", tell"]), ("clock", [", clock: system.Clock", ", clock"])] {
+        if !tried.replace("clock: system.Clock) -> Text fails JSError", "").contains(used) {
             for part in taken {
                 code = code.replace(part, "");
             }
@@ -164,7 +164,7 @@ fn both(folder: &Folder, script: &str) {
 // @spec WEBJS-010
 #[test]
 fn values_and_errors_are_those_of_a_native_program() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       tell(add(try loud(\"zoë \\\"x\\\" 👋\")))
@@ -224,7 +224,7 @@ fn boxed() -> Text fails JSError {
 // @spec WEBJS-011
 #[test]
 fn calls_that_give_promises_wait_side_by_side() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       const start = clock.now()
@@ -273,7 +273,7 @@ fn size(word: Text) -> Int fails TooLong {
 }
 fn long(word: Text) -> Text fails TooLong { fail TooLong(word) }
 
-fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       const words = [\"ccc\", \"a\", \"bb\"]
@@ -328,7 +328,7 @@ fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
 // @spec WEBJS-012
 #[test]
 fn a_given_function_that_would_have_to_wait_fails_and_the_page_goes_on() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       tell(add(try caught(fn(text) {
@@ -355,7 +355,7 @@ fn a_given_function_that_would_have_to_wait_fails_and_the_page_goes_on() {
     }
   }
 }
-fn clock_says(clock: Clock) -> Text {
+fn clock_says(clock: system.Clock) -> Text {
   clock.wait(5.milliseconds)
   \"waited\"
 }
@@ -374,7 +374,7 @@ fn clock_says(clock: Clock) -> Text {
 // @spec WEBJS-010, VIEW-065
 #[test]
 fn a_bug_in_a_given_function_ends_that_job_alone() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   if job == \"One\" { try caught(fn(text) { if text == \"a\" { bug \"There is no a.\" } else { text } }) } else { try caught(fn(text) { \"{text} goes on\" }) }
 }
 ";
@@ -396,7 +396,7 @@ fn a_file_beside_the_program_runs_in_its_page() {
     folder.write("typings/mine.js.js.types.lid", "typings for js \"./mine.js\"\n\nfn louder(it: Text) -> Text\n");
     fs::create_dir(folder.0.join("more")).unwrap();
     folder.write("more/end.js", "export const end = () => '?';\n");
-    folder.write("try.lid", whole("import louder from js \"./mine.js\"\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try louder(job) }\n"));
+    folder.write("try.lid", whole("import louder from js \"./mine.js\"\n", "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError { try louder(job) }\n"));
     paged_in(&folder, "try", "
   const page = await open();
   await page.press('One');
@@ -411,7 +411,7 @@ fn a_file_beside_the_program_runs_in_its_page() {
 // @spec WEBJS-004
 #[test]
 fn what_a_page_does_not_have_is_named() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   if job == \"One\" { try draw() } else { \"{try pid()}\" }
 }
 ";
@@ -427,7 +427,7 @@ fn what_a_page_does_not_have_is_named() {
 // @spec WEBJS-020
 #[test]
 fn a_library_asks_a_site_only_where_its_import_says_so() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   if job == \"One\" { try ask(\"/index.html\") } else { \"has {try tools()}, {try kept_files()}\" }
 }
 ";
@@ -445,7 +445,7 @@ fn a_library_asks_a_site_only_where_its_import_says_so() {
 ");
 }
 
-const SIMPLE: &str = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try loud(job) }\n";
+const SIMPLE: &str = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError { try loud(job) }\n";
 
 /// The app with a library of this code, and what `lidra check` and `lidra build --page` say.
 fn told(library: &str, package: &str, says: &str) -> (Folder, String, Ran) {
@@ -531,7 +531,13 @@ fn with_tests(on_page: bool) -> Folder {
     let start = if on_page {
         whole(import, "fn tried(job: Text) -> Text fails JSError { try loud(job) }\n")
     } else {
-        format!("{TOP}\n{import}\nfn main(t: Terminal) fails JSError {{ t.print(try loud(\"a\")) }}\n")
+        format!("{TOP}\n{import}\nfn run(t: system.Terminal) fails JSError {{ t.print(try loud(\"a\")) }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    JSError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n")
     };
     folder.write("try.lid", format!("{start}\nfn short(words: List<Text>) -> Text fails JSError {{ (try sorted(words, by: fn(word) {{ word.bytes.count }})).join(\" \") }}\n\ntest loud(\"a\") == \"A!\"\n\ntest short([\"bb\", \"a\"]) == \"a bb\"\n\ntest later(text: \"x\", ms: 5) == \"x\"\n"));
     folder
@@ -593,7 +599,7 @@ fn packages_share_what_they_both_need_and_keep_their_names() {
     folder.write("project.lid", "project Try\n  needs node 22.0\n  js \"kind\" 1.0.0 from \"kind\"\n  js \"other\" 1.0.0 from \"other\"\n  js \"shout\" 1.0.0 from \"shout\"\n");
     folder.write("typings/other.js.types.lid", "typings for js \"other\"\n\nfn grumble() -> Text\n");
     folder.write("typings/kind.js.types.lid", "typings for js \"kind\"\n\ntype Kind\n\nfn Kind(of: Text) -> Kind\n");
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match throws() {
     JSError(name) => tell(add(name))
     _ => {}
@@ -663,7 +669,7 @@ fn shown(imports: &str, tried: &str) -> Folder {
 // @spec WEBJS-030, WEBJS-032, WEBJS-036
 #[test]
 fn a_library_runs_on_the_page_and_the_program_waits_for_it() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       const made = try mark(\"zoë 👋\")
@@ -720,7 +726,7 @@ fn cards() -> Int fails JSError {
 // @spec WEBJS-030, WEBJS-033
 #[test]
 fn a_function_given_to_the_page_is_told_what_happens() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   match job {
     \"One\" => {
       try ticks(count: 4, what: fn(at) {
@@ -821,7 +827,7 @@ import query_selector, create_element, body from js \"browser:document\"
 // @spec WEBJS-030, WEBJS-035
 #[test]
 fn what_the_page_held_is_gone_once_it_is_loaded_again() {
-    let tried = "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {
+    let tried = "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {
   const card = try Card(\"a\")
   tell(add(\"made {job}\"))
   match later(text: \"x\", ms: 60000) {
@@ -849,7 +855,7 @@ fn what_the_page_held_is_gone_once_it_is_loaded_again() {
 fn without_a_browser_such_a_call_gives_an_error() {
     let folder = shout(SHOWN, SHOWN_TYPINGS);
     let code = whole("import mark from js \"shout\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
-    folder.write("try.lid", code.replace("app Try \"", "app Try on page, terminal \"").replace("fn main(screen: Screen, clock: Clock) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n").replace("fn main(screen: Screen) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n"));
+    folder.write("try.lid", code.replace("app Try \"", "app Try on page, terminal \"").replace("fn main(screen: system.Screen, clock: system.Clock) {\n", "fn main(screen: system.Screen, t: system.Terminal) {\n  t.print(does(\"One\"))\n").replace("fn main(screen: system.Screen) {\n", "fn main(screen: system.Screen, t: system.Terminal) {\n  t.print(does(\"One\"))\n"));
     let ran = folder.lidra(&["run", "try.lid", "--on", "lines"]);
     has(&ran.out, "no: shout runs on the page, and no browser draws this program's Screen");
 }
@@ -889,7 +895,13 @@ fn an_import_that_cannot_run_on_the_page_is_refused() {
     has(&refused("import seen from js \"shout\"\n  access Browser\n", given), "typings/shout.js.types.lid:9:9: seen is given a function that gives a value back, and the page cannot wait for the program");
     has(&refused("import nowhere from js \"browser:document\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try nowhere() }\n"), "try.lid:5:8: browser:document has nothing called nowhere");
     let folder = shout(SHOWN, SHOWN_TYPINGS);
-    folder.write("try.lid", format!("{TOP}\nimport mark from js \"shout\"\n  access Browser\n\nfn main(t: Terminal) fails JSError {{ t.print(try mark(\"a\")) }}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport mark from js \"shout\"\n  access Browser\n\nfn run(t: system.Terminal) fails JSError {{ t.print(try mark(\"a\")) }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    JSError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
     has(&ran.err, "try.lid:3:1: shout runs on the page, and this program has no Screen for a browser to draw");
@@ -935,7 +947,7 @@ fn a_test_mocks_a_library_that_runs_on_the_page() {
 #[test]
 fn a_library_makes_a_worker_from_the_text_of_a_function() {
     let folder = shout("const work = () => { function twice(text) { return text + text; } onmessage = (told) => postMessage(twice(told.data)); };\nexport const doubled = (text) => new Promise((done, lost) => { const worker = new Worker(URL.createObjectURL(new Blob([`(${work})()`]))); worker.onmessage = (told) => done(told.data); worker.onerror = (why) => lost(new Error(why.message)); worker.postMessage(text); });\n", "fn doubled(text: Text) -> Text\n");
-    folder.write("try.lid", whole("import doubled from js \"shout\"\n  access Browser\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try doubled(job) }\n"));
+    folder.write("try.lid", whole("import doubled from js \"shout\"\n  access Browser\n", "fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError { try doubled(job) }\n"));
     both(&folder, "
   const page = await open();
   await page.press('One');
@@ -989,9 +1001,9 @@ fn numbers_reach_a_library_unchanged_or_not_at_all() {
   SAY("{try show(9007199254740991)} {try sign(0.0 * -1.0)} {try sign(1.0 / 0.0)}")
 "#;
     let last = "{1.0 / (try zero())}";
-    let folder = on_command_line("show, sign, zero, broken", &format!("fn main(t: Terminal) fails JSError {{\n{}  t.print(\"{last}\")\n}}\n", tries.replace("SAY(", "t.print(")));
+    let folder = on_command_line("show, sign, zero, broken", &format!("fn run(t: system.Terminal) fails JSError {{\n{}  t.print(\"{last}\")\n}}\n\nfn main(t: system.Terminal) exits 1 {{\n  match run(t) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n", tries.replace("SAY(", "t.print(")));
     assert_eq!(the_same(&folder), "9007199254740993 does not fit a JavaScript number, which is exact up to 9007199254740991\nbroken: \\ud800 is half a letter\n9007199254740991 minus zero Infinity\n-Infinity\n");
-    let tried = format!("fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError {{\n{}  \"{last} {{job}}\"\n}}\n", tries.replace("SAY(\"", "tell(add(\"").replace("0.0)}\")", "0.0)}\"))").replace("SAY(it.message)", "tell(add(it.message))").replace("SAY(text)", "tell(add(text))"));
+    let tried = format!("fn tried(job: Text, tell: fn(Action), clock: system.Clock) -> Text fails JSError {{\n{}  \"{last} {{job}}\"\n}}\n", tries.replace("SAY(\"", "tell(add(\"").replace("0.0)}\")", "0.0)}\"))").replace("SAY(it.message)", "tell(add(it.message))").replace("SAY(text)", "tell(add(text))"));
     paged_in(&app("show, sign, zero, broken", "", &tried), "try", "
   const page = await open();
   await page.press('One');
@@ -1004,7 +1016,7 @@ fn numbers_reach_a_library_unchanged_or_not_at_all() {
 fn a_file_for_the_command_line_holds_its_libraries_compiled() {
     let folder = on_command_line(
         "loud, join, swap, Person, reversed, half, large, day, refuse, plainly, kinds, fails_later, later, Box",
-        "fn main(t: Terminal) fails JSError {
+        "fn run(t: system.Terminal) fails JSError {
   t.print(try loud(\"zoë \\\"x\\\" 👋\"))
   t.print(try join(words: [\"a\", \"b\"], between: \"+\", at_end: \"?\"))
   const other = try swap(Person(first_name: \"A\", last_name: Some(\"Bé\")))
@@ -1035,6 +1047,12 @@ fn a_file_for_the_command_line_holds_its_libraries_compiled() {
   const size = try box.put(\"y\")
   t.print(\"{size}\")
 }
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ",
     );
     let out = the_same(&folder);
@@ -1059,7 +1077,7 @@ fn size(word: Text) -> Int fails TooLong {
 }
 fn long(word: Text) -> Text fails TooLong { fail TooLong(word) }
 
-fn main(t: Terminal) fails JSError {
+fn run(t: system.Terminal) fails JSError {
   const words = [\"ccc\", \"a\", \"bb\"]
   t.print((try sorted(words, by: fn(word) { word.bytes.count }, then: fn(word, at) { \"{at}{word}\" })).join(\" \"))
   match sorted(words: [\"a\", \"bbbb\"], by: size) {
@@ -1081,6 +1099,12 @@ fn main(t: Terminal) fails JSError {
     text => t.print(text)
   }
 }
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ",
     );
     assert_eq!(the_same(&folder), "0a 1bb 2ccc\nlong: bbbb\nlater: x\nAA!\n<k>\ncaught later gives its answer later, and a function given to a library cannot wait for that\n");
@@ -1091,7 +1115,7 @@ fn main(t: Terminal) fails JSError {
 fn many_calls_use_the_memory_of_earlier_ones_again() {
     let folder = on_command_line(
         "loud, Box",
-        "fn main(t: Terminal) fails JSError {
+        "fn run(t: system.Terminal) fails JSError {
   var long = \"0123456789\"
   for _ in 1 to 13 { long = \"{long}{long}\" }
   var size = 0
@@ -1101,6 +1125,12 @@ fn many_calls_use_the_memory_of_earlier_ones_again() {
     size = size + (try box.put(\"x\"))
   }
   t.print(\"{size}\")
+}
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ",
     );
@@ -1118,7 +1148,13 @@ fn check_names_a_library_that_cannot_be_compiled_or_started() {
         ("export const base = new Function('text', ['return', 'text'].join(' '));\n", "cannot start in a .wasm file: "),
     ] {
         let folder = shout(library, "fn base(text: Text) -> Text\n");
-        folder.write("try.lid", format!("{TOP}\nimport base from js \"shout\"\n\nfn main(t: Terminal) fails JSError {{ t.print(try base(\"a/b\")) }}\n"));
+        folder.write("try.lid", format!("{TOP}\nimport base from js \"shout\"\n\nfn run(t: system.Terminal) fails JSError {{ t.print(try base(\"a/b\")) }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    JSError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
         let ran = folder.lidra(&["check", "try.lid"]);
         assert_eq!(ran.code, 0, "{}", ran.err);
         assert!(ran.out.contains(&format!("wasm: no, shout {why}")), "{}", ran.out);
@@ -1133,9 +1169,15 @@ fn check_names_a_library_that_cannot_be_compiled_or_started() {
 fn a_compiled_library_says_what_is_not_there() {
     let folder = on_command_line(
         "draw, pid, ask, loud",
-        "fn main(t: Terminal) fails JSError {
+        "fn work(t: system.Terminal) fails JSError {
   for said in [heard(fn() { try draw() }), heard(fn() { \"{try pid()}\" }), heard(fn() { try ask(\"http://localhost\") })] { t.print(said) }
   t.print(try loud(\"on\"))
+}
+
+fn main(t: system.Terminal) exits 1 {
+  match work(t) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 fn heard(run: fn() -> Text fails JSError) -> Text {
@@ -1158,7 +1200,13 @@ fn tests_of_a_command_line_program_run_with_the_compiled_libraries() {
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     has(&ran.out, "wasm: 3 tests gave the same.");
     let folder = shout("export const where = () => typeof process;\n", "fn where() -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport where from js \"shout\"\n\nfn main(t: Terminal) fails JSError {{ t.print(try where()) }}\n\ntest where() == \"object\"\n"));
+    folder.write("try.lid", format!("{TOP}\nimport where from js \"shout\"\n\nfn run(t: system.Terminal) fails JSError {{ t.print(try where()) }}
+
+fn main(t: system.Terminal) exits 1 {{
+  match run(t) {{
+    JSError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n\ntest where() == \"object\"\n"));
     let ran = tested(&folder, None);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
     has(&ran.err, "  where() gave \"undefined\"");
@@ -1167,7 +1215,13 @@ fn tests_of_a_command_line_program_run_with_the_compiled_libraries() {
 // @spec WEBJS-043
 #[test]
 fn check_advises_a_test_of_a_compiled_library() {
-    let main = "fn main(t: Terminal) fails JSError { t.print(try loud(\"a\")) }\n";
+    let main = "fn run(t: system.Terminal) fails JSError { t.print(try loud(\"a\")) }
+
+fn main(t: system.Terminal) exits 1 {
+  match run(t) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}\n";
     let folder = on_command_line("loud", main);
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);

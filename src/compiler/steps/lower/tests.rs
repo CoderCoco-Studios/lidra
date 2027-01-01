@@ -45,7 +45,7 @@ impl<'w> Maker<'w> {
         let Some(id) = world.functions.iter().position(|function| function.name == "main" && function.file > 0) else { return NAME };
         let main = self.function(id, &[]);
         let params = &world.functions[id].params;
-        let names: Vec<String> = params.iter().map(|param| world.name(&param.of)).collect();
+        let names: Vec<String> = params.iter().map(|param| world.access_kind(&param.of).unwrap_or_default().to_string()).collect();
         // What the runtime uses of the library, which this program may not.
         let core = |name: &str| if let Some(Meaning::Type(id)) = world.names[0].get(name) { Type::Made(*id, vec![]) } else { Type::Wrong };
         let used = ["Terminal", "Screen", "Network", "Step", "Request", "Answer", "Ran", "Size"].map(core);

@@ -22,7 +22,7 @@ view Front(app_now: Try) {
   Sound(from: At(\"d\"), playing: false, volume: 1, again: true, tell: Some(heard))
   Words(\"{app_now.total}\")
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec MEDIA-001, MEDIA-003, MEDIA-004, MEDIA-005, MEDIA-006
@@ -61,12 +61,12 @@ fn captions_are_left_out_on_purpose() {
 fn a_screen_is_given_the_network_it_may_use() {
     app_passes(
         "view Front(_: Try) { Words(\"Hi\") }
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   screen.run(Front, net: net.only(\"films.example.com\"))
 }
 test doing [] shows [\"Hi\"]
 ",
     );
-    let found = app_problems("view Front(_: Try) { Words(\"Hi\") }\nfn main(screen: Screen, clock: Clock) { screen.run(Front, net: clock) }");
-    assert!(found.contains("run needs a Network for net, but got a Clock"), "{found}");
+    let found = app_problems("view Front(_: Try) { Words(\"Hi\") }\nfn main(screen: system.Screen, clock: system.Clock) { screen.run(Front, net: clock) }");
+    assert!(found.contains("run needs a system.Network for net, but got a system.Clock"), "{found}");
 }

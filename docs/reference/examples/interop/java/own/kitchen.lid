@@ -2,7 +2,7 @@ module Kitchen "Make tea with a Java class of our own."
 
 import Tea, Leaf, Strength, Pot from java "Tea.java"
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   terminal.print("{try Tea.cups()} cups")
 
   const leaf = try Tea.more(Leaf(name: "Assam", grams: 8))
@@ -26,4 +26,10 @@ fn main(terminal: Terminal) fails JavaError {
   terminal.print(
     "{try same.get_cups()} in {try pot.name()}: {try pot.to_text()}",
   )
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }

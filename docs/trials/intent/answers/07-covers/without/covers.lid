@@ -8,14 +8,14 @@ module Covers for Covers
 const library = "https://books.example.org/title/"
 const at_once = 8
 
-fn title_line(net: Network, number: Text) -> Text {
+fn title_line(net: system.Network, number: Text) -> Text {
   match net.get("{library}{number}") {
     title => "{number}: {title.trimmed()}"
     NetworkError => "{number}: not found"
   }
 }
 
-fn titles(net: Network, numbers: List<Text>) -> List<Text>
+fn titles(net: system.Network, numbers: List<Text>) -> List<Text>
   keeps line_per_number, asked_once, few_at_once
 {
   const wanted = numbers.without_repeats()
@@ -29,11 +29,11 @@ fn titles(net: Network, numbers: List<Text>) -> List<Text>
   numbers.map(fn(number) { by_number[number] else "{number}: not found" })
 }
 test titles(
-  net: Network.mock(["https://books.example.org/title/1": "Dune"]),
+  net: system.Network.mock(["https://books.example.org/title/1": "Dune"]),
   numbers: ["1", "2"],
 ) == ["1: Dune", "2: not found"]
 test line_per_number: titles(
-  net: Network.mock([
+  net: system.Network.mock([
     "https://books.example.org/title/1": "Dune",
     "https://books.example.org/title/3": " Emma ",
   ]),
@@ -47,12 +47,12 @@ test line_per_number: titles(
   "2: not found",
 ]
 test asked_once {
-  const net = Network.mock(["https://books.example.org/title/1": "Dune"])
+  const net = system.Network.mock(["https://books.example.org/title/1": "Dune"])
   const lines = titles(net, numbers: ["1", "2", "1", "2", "1"])
   lines.count == 5 and net.asked().count == 2
 }
 
-fn main(terminal: Terminal, net: Network, settings: Settings) {
+fn main(terminal: system.Terminal, net: system.Network, settings: system.Settings) {
   const books = net.only("books.example.org")
   for line in titles(net: books, numbers: settings.words) {
     terminal.print(line)

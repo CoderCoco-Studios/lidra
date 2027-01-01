@@ -27,7 +27,7 @@ Several operators from other languages are left out on purpose. Each has a spell
 ```lidra
 module Sums "Show how Lidra works out a line."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const n = 7
   const total = 2 + 3 * 4
   const grouped = (2 + 3) * 4
@@ -75,7 +75,7 @@ ordered
 A division whose divisor might be zero can fail with `DivideByZero`, and needs `try` or `match`. A divisor that is a written number other than zero cannot fail. The checker also follows a test you already made: after `count != 0 and`, or in the `else` branch of `if count == 0`, dividing by `count` is known to be safe.
 
 ```lidra
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const count = settings.words.count
   const few = count != 0 and 10 / count > 2
   const share = if count == 0 { 0 } else { 10 / count }
@@ -106,7 +106,7 @@ sums.lid:5:13: + adds numbers, but got a Text. To join texts, put them in braces
 `-` before a value negates it. It binds looser than a dot, so `-n.power(2)` is the negative of `n.power(2)`. Use parentheses for the other reading:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const n = 3
   terminal.print("{-n.power(2)} {(-n).power(2)} {2 - -n}")
 }
@@ -132,7 +132,7 @@ sums.lid:4:21: == compares two of the same type, but this one compares an Int wi
 `==` does not accept values that are not data, such as functions, or anything that holds a `Float`. For a `Float`, use `near`:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const a: Float = 0.1
   const b: Float = 0.2
   const sum = a + b
@@ -199,7 +199,7 @@ sums.lid:5:38: and and or do not mix. Put parentheses around one of them
 `a to b` holds every whole number from `a` up to and including `b`. `a until b` stops one short of `b`. Ranges are used in `for` loops, in patterns and after `in` in tests:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const days = 1 to 5
   var sum = 0
   for day in days { sum += day }
@@ -229,7 +229,7 @@ fn first_or_guest(names: List<Text>, nick: Option<Text>) -> Text {
   nick else names[0] else "guest"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const names = ["Ann", "Bo"]
   terminal.print(first_or_guest(names, nick: None))
   terminal.print(first_or_guest(names: [], nick: None))
@@ -296,7 +296,7 @@ sums.lid:5:32: this else gives an Int, but the Option holds a Text
 ```lidra
 type Payment = Cash | Card(last4: Text)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const payment = Card("4242")
   const names = ["Ann", "Bo"]
   const by_card = payment is Card(_)
@@ -332,7 +332,7 @@ A pattern that makes no name, such as `Card(_)`, can stand anywhere a `Bool` can
 `=` gives a `var`, or a part of one, a new value. The compound forms use the old value:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var total = 10.0
   total += 5
   total -= 1
@@ -379,7 +379,7 @@ sums.lid:5:19: try goes at the start of a value, or in parentheses
 `if` and `match` are expressions that give the value of the branch that ran:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const n = 12
   const size = if n > 9 { "big" } else { "small" }
   const doubled = (if n > 9 { 2 } else { 1 }) * n

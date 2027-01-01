@@ -1,6 +1,7 @@
 $ lidra check shop.lid
-shop.lid:3:22: Clock has nothing called now
+shop.lid:3:22: Clock comes from system, and is written with it
   fn stamp() -> Time { Clock.now() }
                        ^
+  try: system.Clock
   module Shop: Sell tea.
 [exit 1]

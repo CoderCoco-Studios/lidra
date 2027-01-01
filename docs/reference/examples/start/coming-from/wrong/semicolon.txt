@@ -1,5 +1,5 @@
 module Habit "Show a habit from another language."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("a");
 }

@@ -1,5 +1,5 @@
 $ lidra check two_mains.lid
 receipts2.lid:5:4: a program has one main, and two_mains.lid already holds it
-  fn main(terminal: Terminal) { terminal.print("{total()}") }
+  fn main(terminal: system.Terminal) { terminal.print("{total()}") }
      ^
   module Receipts2: Hold a main of its own.

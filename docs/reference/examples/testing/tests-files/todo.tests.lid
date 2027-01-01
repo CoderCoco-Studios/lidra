@@ -9,7 +9,7 @@ test fn with_tasks(names: List<Text>) -> Todo {
 test show(with_tasks(["Milk", "Bread"])) == "1 [ ] Milk\n2 [ ] Bread"
 
 test real_number {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const todo = main.start(files)
   step "Ann adds a task" {
     todo.do(Say("add Milk"))
@@ -31,7 +31,7 @@ test real_number {
 }
 
 test nothing_lost {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const first = main.start(files)
   step "Ann adds two tasks and finishes one" {
     first.do(Say("add Milk"))

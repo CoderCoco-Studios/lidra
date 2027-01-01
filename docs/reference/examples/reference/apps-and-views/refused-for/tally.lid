@@ -8,4 +8,4 @@ view Front(tally: Tally) {
   for name in tally.names { Words(name) }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

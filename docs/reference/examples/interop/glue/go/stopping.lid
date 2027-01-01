@@ -15,7 +15,7 @@ fn shout(line: Text) -> Text fails GoError, Banned {
   "{loud} ({try names.to_text()})"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match shout("hi @ann and @bo") {
     Banned(name) => terminal.print("stopped at {name}")
     GoError(said) => terminal.print(said)

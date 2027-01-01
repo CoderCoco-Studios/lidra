@@ -85,7 +85,7 @@ fn day(trouble: &str, holds: &str) -> String {
     format!(
         "test never_guesses {{
   const bank = Bank()
-  const shop = main.start(net: Network.mock(services: [bank]))
+  const shop = main.start(net: system.Network.mock(services: [bank]))
   bank.becomes({trouble})
   shop.do(Press(\"Pay\"))
   {holds}
@@ -121,7 +121,7 @@ fn each_mock_starts_afresh() {
             "test never_guesses {
   const one = Bank()
   const other = Bank()
-  const net = Network.mock(services: [one])
+  const net = system.Network.mock(services: [one])
   const answer = net.ask(Request.to(\"https://bank.example.com/payments\", method: \"POST\", body: Json.write(tea).bytes))
   answer.status == 200
   one.paid == [tea]
@@ -138,7 +138,7 @@ fn each_mock_starts_afresh() {
 fn a_service_answers_only_under_its_address() {
     has(
         "test never_guesses {
-  const net = Network.mock(services: [Bank()])
+  const net = system.Network.mock(services: [Bank()])
   net.get(\"https://bank.example.com.evil.com/payments\") == \"paid\"
 }
 ",
@@ -166,7 +166,7 @@ fn a_test_cannot_set_a_mocks_state() {
 fn an_error_in_a_mock_fails_the_test() {
     has(
         "test never_guesses {
-  const net = Network.mock(services: [Bank()])
+  const net = system.Network.mock(services: [Bank()])
   net.get(\"https://bank.example.com/payments\") == \"paid\"
 }
 ",
@@ -291,10 +291,16 @@ fn length(name: Text) -> Int fails JSError, WrongKind {
   try Any.read(any)
 }
 
-fn main(terminal: Terminal) fails JSError, WrongKind {
+fn run(terminal: system.Terminal) fails JSError, WrongKind {
   terminal.print(try receipt(\"Ann\"))
   terminal.print((try order([\"bb\", \"a\"])).join(\" \"))
   terminal.print((try length(\"Ann\")).to_text())
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError | WrongKind as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
 

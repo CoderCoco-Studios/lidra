@@ -1,6 +1,6 @@
 module Exact "Show which number types are exact."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tenth = 0.1
   const fifth = 0.2
   const approximate = Float(0.1) + Float(0.2)

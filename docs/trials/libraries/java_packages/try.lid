@@ -15,7 +15,7 @@ import XSSFWorkbook from java "org.apache.poi:poi-ooxml"
 import QRCodeWriter, BarcodeFormat from java "com.google.zxing:core"
 import ByteArrayOutputStream from java "java.io"
 
-fn web_pages_and_json(terminal: Terminal) fails JavaError {
+fn web_pages_and_json(terminal: system.Terminal) fails JavaError {
   const page = try Jsoup.parse(
     "<title>Hi</title><p class=a>One <a href=/x>two</a></p><p>Three</p>",
   )
@@ -31,7 +31,7 @@ fn web_pages_and_json(terminal: Terminal) fails JavaError {
   terminal.print(try Gson().to_json(["a": 1]))
 }
 
-fn tables_and_text(terminal: Terminal) fails JavaError {
+fn tables_and_text(terminal: system.Terminal) fails JavaError {
   const parts = try Splitter.on(",").trim_results().split_to_list("a, b")
   terminal.print(parts.join("|"))
   terminal.print("{(try Lists.partition(list: [1, 2, 3], size: 2)).count}")
@@ -58,7 +58,7 @@ fn tables_and_text(terminal: Terminal) fails JavaError {
   terminal.print(try ByteString.encode_utf8("abc").sha256().hex())
 }
 
-fn sheets_and_requests(terminal: Terminal) fails JavaError {
+fn sheets_and_requests(terminal: system.Terminal) fails JavaError {
   const book = try XSSFWorkbook()
   const sheet = try book.create_sheet("Prices")
   try sheet.create_row(0).create_cell(0).set_cell_value("tea")
@@ -77,8 +77,14 @@ fn sheets_and_requests(terminal: Terminal) fails JavaError {
   terminal.print("{try answer.code()}")
 }
 
-fn main(terminal: Terminal) fails JavaError {
+fn run(terminal: system.Terminal) fails JavaError {
   try web_pages_and_json(terminal)
   try tables_and_text(terminal)
   try sheets_and_requests(terminal)
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JavaError as problem => system.exit(1, saying: problem.message)
+  }
 }

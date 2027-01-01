@@ -20,7 +20,7 @@ test price_of("mint") fails NoSuchTea("mint")
 
 fn add_line(shared basket: List<Text>, line: Text) { basket = basket.add(line) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var basket = ["green"]
   add_line(shared basket, line: "black")
   terminal.print("{basket.count} lines")

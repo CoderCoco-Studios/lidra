@@ -9,7 +9,7 @@ fn counts(text: Text) -> Map<Text, Int> {
 }
 test counts("The cat. the dog") == ["the": 2, "cat": 1, "dog": 1]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const found = counts("the quick fox and the slow fox and the hen")
   const most = found.entries()
     .sorted_by(

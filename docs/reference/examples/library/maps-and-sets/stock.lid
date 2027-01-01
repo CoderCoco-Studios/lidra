@@ -1,6 +1,6 @@
 module Stock "Keep the count of each thing on a shelf."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var stock = ["tea": 5, "milk": 2]
   stock["jam"] = 1
   stock["tea"] = (stock["tea"] else 0) + 4

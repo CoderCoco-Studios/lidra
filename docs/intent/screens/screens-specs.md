@@ -57,7 +57,7 @@ The specs of [layers](../layers/layers-specs.md) and
 - [x] **VIEW-057**: When a step runs no action of the app, `screen.run` shall not call `save`.
 - [x] **VIEW-058**: Where `screen.run` is given `record`, it shall call it after each step that worked with a `Did` for each action the step ran, in order, holding the action's name, its values as `Json` and the place of its view, empty for an action of the app, such that the app's actions in order give the app's state and all of them give the screen.
 - [x] **VIEW-053**: If working out the views or the jobs for the starting state meets a bug, then the program shall end with that message.
-- [x] **VIEW-054**: The checker shall accept `Screen` as an access that `main` may ask for, and `screen.run` with `start` and `save` as STR-044 to STR-046 say.
+- [x] **VIEW-054**: The checker shall accept `system.Screen` as an access that `main` may ask for, and `screen.run` with `start` and `save` as STR-044 to STR-046 say.
 - [x] **VIEW-055**: If the view given to `screen.run` does not take the app as its only input, then the checker shall reject the call.
 - [x] **VIEW-056**: When the window is closed, `screen.run` shall stop every job and end.
 
@@ -80,8 +80,8 @@ The specs of [layers](../layers/layers-specs.md) and
 - [x] **VIEW-072**: `Press(label)` shall press the one element with that label that can be pressed, `Type(into:, text:)` shall give the one `Field` with that label that text and send its change, `Enter(label)` shall press Enter in that field, and `Back` shall ask to go back.
 - [x] **VIEW-073**: If a step names a label that no such element or more than one has, then the test shall fail and list the labels on the screen.
 - [x] **VIEW-074**: In a test, at the start and after each step, each job shall run until it ends or can go no further, in the order of the list and as TOG-040 says, and their actions shall run before the next step. Mock time shall move by at most a minute between two steps.
-- [x] **VIEW-075**: `screen.run` on a screen made by `Screen.mock(steps:)` shall do the steps and end when they are used up and no job can go further.
-- [x] **VIEW-076**: If a `doing` test stands in a file with no `main`, or one whose `main` asks for no `Screen`, then the checker shall reject it.
+- [x] **VIEW-075**: `screen.run` on a screen made by `system.Screen.mock(steps:)` shall do the steps and end when they are used up and no job can go further.
+- [x] **VIEW-076**: If a `doing` test stands in a file with no `main`, or one whose `main` asks for no `system.Screen`, then the checker shall reject it.
 
 ## Skipping
 

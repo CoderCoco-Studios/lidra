@@ -25,7 +25,7 @@ are in phase 4. MEDIA-042 is in phase 10.
 - [x] **MEDIA-026**: When `captions` holds a track, the platform shall draw its words over the film with the person's caption settings.
 - [x] **MEDIA-027**: When a `Sound` with `playing` true first appears, the player shall play it from its start, once, or again and again where `again` is true.
 - [x] **MEDIA-028**: When a `Video` or `Sound` is no longer shown, the player shall stop.
-- [x] **MEDIA-029**: A layer shall fetch a source named with `At` only through the `Network` given to `screen.run`, and only at the addresses that network allows.
+- [x] **MEDIA-029**: A layer shall fetch a source named with `At` only through the `system.Network` given to `screen.run`, and only at the addresses that network allows.
 - [x] **MEDIA-030**: `Video` and `Sound` shall count as substance under LAYER-021.
 - [x] **MEDIA-031**: When the view's `at` changes to another place than the last one the player sent that the program has handled, the player shall move there, though it has sent others since.
 

@@ -33,7 +33,7 @@ view Front(now: Try) {
   }
 }
 
-fn slowly(job: Text, clock: Clock) -> Action {
+fn slowly(job: Text, clock: system.Clock) -> Action {
   clock.wait(5.seconds)
   if job == \"bug\" { bug \"no such job\" }
   answered(job)
@@ -41,14 +41,14 @@ fn slowly(job: Text, clock: Clock) -> Action {
 ";
 
 const WAITS: &str = "
-fn main(screen: Screen, clock: Clock) {
+fn main(screen: system.Screen, clock: system.Clock) {
   screen.run(Front, jobs, work: fn(job) { slowly(job, clock) })
 }
 
 ";
 
 const TICKS: &str = "
-fn main(screen: Screen, clock: Clock) {
+fn main(screen: system.Screen, clock: system.Clock) {
   screen.run(Front, jobs, work: fn(job, tell) {
     for _ in 1 to 10 {
       tell(answered(\"tick\"))
@@ -84,8 +84,8 @@ fn a_job_runs_once_while_it_stays_on_the_list() {
         "test doing [Press(\"Ask\"), Press(\"Ask\"), Press(\"Ask no\")] shows [\"milk\"]
 test doing [Press(\"Ask\"), Press(\"Leave\"), Press(\"Ask\")] shows [\"milk milk\"]
 test {
-  const screen = Screen.mock(steps: [])
-  const clock = Clock.mock()
+  const screen = system.Screen.mock(steps: [])
+  const clock = system.Clock.mock()
   screen.run(Front, start: Try(wanted: [\"a\", \"b\", \"a\"]), jobs, work: fn(job) { slowly(job, clock) })
   screen.read().take(2) == [\"Asker\", \"a b\"] or screen.read().take(2) == [\"Asker\", \"b a\"]
 }
@@ -119,7 +119,7 @@ fn a_job_that_leaves_the_list_is_stopped() {
     asker_passes(
         "",
         "
-fn noted(job: Text, clock: Clock, files: Files) fails FileError {
+fn noted(job: Text, clock: system.Clock, files: system.Files) fails FileError {
   try with writer = files.create(\"{job}.txt\") {
     try writer.write(\"begun\")
     clock.wait(300.seconds)
@@ -127,15 +127,15 @@ fn noted(job: Text, clock: Clock, files: Files) fails FileError {
   }
 }
 
-fn done(job: Text, clock: Clock, files: Files) -> Action {
+fn done(job: Text, clock: system.Clock, files: system.Files) -> Action {
   match noted(job, clock, files) { FileError => {} }
   answered(job)
 }
 
 test {
-  const files = Files.mock([:])
-  const clock = Clock.mock()
-  const screen = Screen.mock(steps: [Press(\"Ask\"), Press(\"Leave\"), Press(\"Ask no\")])
+  const files = system.Files.mock([:])
+  const clock = system.Clock.mock()
+  const screen = system.Screen.mock(steps: [Press(\"Ask\"), Press(\"Leave\"), Press(\"Ask no\")])
   screen.run(Front, jobs, work: fn(job) { done(job, clock, files) })
   const milk = try files.read_text(\"milk.txt\")
   const no = try files.read_text(\"no.txt\")
@@ -148,13 +148,13 @@ test {
 // @spec VIEW-060
 #[test]
 fn jobs_and_work_fit_the_app() {
-    let run = |given: &str| asker_problems(&format!("\nfn main(screen: Screen) {{\n  screen.run(Front, {given})\n}}\nfn show_size(now: Try) -> Int {{ now.got.count }}\nfn sizes(_: Try) -> List<Float> {{ [1.5] }}\n"));
+    let run = |given: &str| asker_problems(&format!("\nfn main(screen: system.Screen) {{\n  screen.run(Front, {given})\n}}\nfn show_size(now: Try) -> Int {{ now.got.count }}\nfn sizes(_: Try) -> List<Float> {{ [1.5] }}\n"));
     has(&run("jobs"), "35: jobs and work go together, and this run is given no work");
     has(&run("work: fn(_) { leave() }"), "35: jobs and work go together, and this run is given no jobs");
     has(&run("jobs: show_size, work: fn(_) { leave() }"), "35: run needs a function that takes the app and gives a List of what to do now for jobs, and show_size is not one");
     has(&run("jobs, work: show_size"), "35: run needs a function that takes an item of jobs and gives an Action for work, and show_size is not one");
     has(&run("jobs: sizes, work: fn(_) { leave() }"), "35: jobs tells its items apart, so they need ==, and a Float has none");
-    let fails = "\nfn odd(_: Text) -> Action fails Refused { fail Refused }\nfn main(screen: Screen) {\n  screen.run(Front, jobs, work: odd)\n}\n";
+    let fails = "\nfn odd(_: Text) -> Action fails Refused { fail Refused }\nfn main(screen: system.Screen) {\n  screen.run(Front, jobs, work: odd)\n}\n";
     has(&asker_problems(fails), "36: run needs a function that takes an item of jobs and gives an Action for work, and odd is not one");
 }
 
@@ -165,7 +165,7 @@ fn show(now: Try) -> Text { \"{now.wanted.count} {shown(now)}\" }
 
 fn shown(now: Try) -> Text { now.got.join(\"-\") }
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   terminal.run(read, show, jobs, work: fn(job, tell) {
     clock.wait(0.1.seconds)
     if job == \"twice\" { tell(answered(\"once\")) }

@@ -88,7 +88,7 @@ view PlanCard(plan: Plan, picked: Bool)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test one_chosen: doing [Press("Solo, 5 a month")] shows [
   "Solo, 5 a month: on",
@@ -96,7 +96,7 @@ test one_chosen: doing [Press("Solo, 5 a month")] shows [
   "Firm, 40 a month: off",
 ]
 test wraps {
-  const screen = Screen.mock(steps: [], width: 400)
+  const screen = system.Screen.mock(steps: [], width: 400)
   screen.run(Front)
   not screen.read().contains("Every plan can be changed later.")
 }

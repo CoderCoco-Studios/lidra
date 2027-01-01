@@ -53,7 +53,7 @@ test never_oversold {
   sold.value.count == 1
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sold = none_sold()
   together {
     buy(sold, name: "Ana")
@@ -283,9 +283,15 @@ test {
   a > 0 and b > 0
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const now = try bump(by: 1)
   terminal.print("{now}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -293,7 +299,7 @@ An ordinary check passes, because the two calls happen not to collide:
 
 ```console
 $ lidra check visits.lid
-OK: 1 module, 1 function, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 counter.c runs in a helper, since its import says together, and a sealed library makes one call at a time
 native: yes. page: no, it has no Screen and 1 more. wasm: no, counter.c cannot be sealed (visits.lid:3).
 ```
@@ -317,7 +323,7 @@ a time, or make the library safe, here with a lock around `total`. After the sec
 
 ```console
 $ lidra test visits.lid --race
-OK: 1 module, 1 function, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 counter.c runs in a helper, since its import says together, and a sealed library makes one call at a time
 counter.c was watched for data races
 ```

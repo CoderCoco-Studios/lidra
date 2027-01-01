@@ -9,4 +9,4 @@ type Invoice {
   made: Text
 }
 
-fn main(terminal: Terminal) { terminal.print("x") }
+fn main(terminal: system.Terminal) { terminal.print("x") }

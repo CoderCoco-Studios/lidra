@@ -70,7 +70,7 @@ fn registry() -> &'static str {
     })
 }
 
-const PROGRAM: &str = "import loud from js \"shout\"\n\nfn main(terminal: Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n";
+const PROGRAM: &str = "import loud from js \"shout\"\n\nfn run(terminal: system.Terminal) fails JSError {\n  terminal.print(try loud(\"a\"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    JSError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
 
 /// A machine that has fetched nothing yet, with a program that uses `shout`.
 struct Machine(Folder);
@@ -205,7 +205,7 @@ fn update_lists_and_takes_one_when_asked() {
     assert_eq!(machine.read("project.lid"), before);
     // The program imports only the one.
     machine.says(&["remove", "js", "made"]);
-    assert!(machine.says(&["update", "js", "shout"]).starts_with(&"Updated shout from 1.0.0 to 1.1.0.\nOK: 1 module, 1 function, 0 tests\nNeeds Node 22.22, for shout\n".replace("22.22", &node())));
+    assert!(machine.says(&["update", "js", "shout"]).starts_with(&"Updated shout from 1.0.0 to 1.1.0.\nOK: 1 module, 2 functions, 0 tests\nNeeds Node 22.22, for shout\n".replace("22.22", &node())));
     assert_eq!(machine.locked(), ["\"echo\" 2.0.0", "\"shout\" 1.1.0"]);
     assert_eq!(machine.says(&["update"]), "Every package is at its newest version.\n");
 }

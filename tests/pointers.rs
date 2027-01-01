@@ -82,7 +82,7 @@ fn an_action_lends_a_state_and_a_part_of_one() {
 #[test]
 fn only_a_function_can_be_lent_something() {
     has(&app_problems("action more(shared by: Decimal) { by += total }"), "6: only a function can be lent something, and more is an action");
-    has(&problems("fn main(shared t: Terminal) { t.print(\"a\") }"), "3: only a function can be lent something, and main is where the program starts");
+    has(&problems("fn main(shared t: system.Terminal) { t.print(\"a\") }"), "3: only a function can be lent something, and main is where the program starts");
     has(&problems("fn a(shared n: Int = 3) { n += 1 }"), "3: n is lent by the call, so it has no value to use when none is given");
 }
 
@@ -169,8 +169,8 @@ fn a_part_that_is_not_there_is_a_bug() {
         ("  var list = [1]\n  bump(shared list[3])\n  t.print(\"{list.count}\")", "list[3]"),
         ("  var all = [\"a\": 1]\n  bump(shared all[\"b\"])\n  t.print(\"{all.count}\")", "all[\"b\"]"),
     ] {
-        let ran = Folder::with("try.lid", format!("{TOP}fn bump(shared n: Int) {{ n += 1 }}\nfn main(t: Terminal) {{\n{lines}\n}}\n")).lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{}", ran.err);
+        let ran = Folder::with("try.lid", format!("{TOP}fn bump(shared n: Int) {{ n += 1 }}\nfn main(t: system.Terminal) {{\n{lines}\n}}\n")).lidra(&["run", "try.lid"]);
+        assert_eq!((ran.code, ran.out.as_str()), (101, ""), "{}", ran.err);
         assert!(ran.err.contains(what), "{}", ran.err);
     }
 }
@@ -298,9 +298,9 @@ fn one_thing_in_a_pool_changes_alone() {
         &["a() == \"Top Southern 2 North South\""],
     );
     for line in ["stations[north] = Station(name: \"x\", next: [])", "rename(station: shared stations[north])"] {
-        let folder = Folder::with("try.lid", format!("{TOP}{LINE}fn rename(shared station: Station) {{ station.name = \"x\" }}\nfn main(t: Terminal) {{\n  var stations: Pool<Station> = Pool()\n  const north = put(name: \"North\", shared stations)\n  stations = stations.remove(north)\n  const _ = put(name: \"New\", shared stations)\n  {line}\n  t.print(names(stations))\n}}\ntest true\n"));
+        let folder = Folder::with("try.lid", format!("{TOP}{LINE}fn rename(shared station: Station) {{ station.name = \"x\" }}\nfn main(t: system.Terminal) {{\n  var stations: Pool<Station> = Pool()\n  const north = put(name: \"North\", shared stations)\n  stations = stations.remove(north)\n  const _ = put(name: \"New\", shared stations)\n  {line}\n  t.print(names(stations))\n}}\ntest true\n"));
         let ran = folder.lidra(&["run", "try.lid"]);
-        assert_eq!(ran.code, 1, "{}", ran.err);
+        assert_eq!(ran.code, 101, "{}", ran.err);
         assert!(ran.err.contains("stations[north] has nothing to change, because what this Ref points at was removed"), "{}", ran.err);
     }
 }
@@ -323,7 +323,7 @@ fn a_pool_reads_back_from_its_json() {
     );
     // What somebody wrote by hand may be wrong, and then nothing is found there.
     for json in ["{\\\"count\\\":3,\\\"items\\\":[1,2],\\\"links\\\":[{\\\"turn\\\":1,\\\"before\\\":7,\\\"after\\\":0}],\\\"first\\\":0,\\\"last\\\":0,\\\"free\\\":-1}", "{\\\"count\\\":-3,\\\"items\\\":[],\\\"links\\\":[],\\\"first\\\":5,\\\"last\\\":9,\\\"free\\\":4}"] {
-        let folder = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal) fails BadJson {{\n  const pool: Pool<Int> = try Json.read(\"{json}\")\n  var seen = 0\n  for _, item in pool {{ seen += item }}\n  t.print(\"{{seen}}\")\n}}\ntest true\n"));
+        let folder = Folder::with("try.lid", format!("{TOP}fn run(t: system.Terminal) fails BadJson {{\n  const pool: Pool<Int> = try Json.read(\"{json}\")\n  var seen = 0\n  for _, item in pool {{ seen += item }}\n  t.print(\"{{seen}}\")\n}}\n\nfn main(t: system.Terminal) exits 1 {{\n  match run(t) {{\n    BadJson as problem => system.exit(1, saying: problem.message)\n  }}\n}}\ntest true\n"));
         let ran = folder.lidra(&["run", "try.lid"]);
         assert!(ran.code < 2, "{} {}", ran.code, ran.err);
     }

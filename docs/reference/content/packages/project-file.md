@@ -238,7 +238,7 @@ What `lidra build` makes of the program, as a list with commas between its words
 |---|---|---|
 | `native` | a program for the computer that it runs on | nothing more |
 | `linux`, `mac`, `windows` | the same, on a computer with that system | what is not there on a [system](../platforms/systems.md) in the list |
-| `page` | a folder with a [web page](../platforms/browser.md), such as `todo_page` | what cannot run in a browser, and a program without a `Screen` |
+| `page` | a folder with a [web page](../platforms/browser.md), such as `todo_page` | what cannot run in a browser, and a program without a `system.Screen` |
 | `wasm` | one [`.wasm` file](../platforms/webassembly.md) for the command line, such as `todo.wasm` | what cannot run there, such as starting other programs |
 | `android` | an [app for Android](../platforms/android.md) | what cannot run on a phone, and a file with no `app` line |
 
@@ -312,7 +312,7 @@ The line does two things. `lidra export` takes the name and the `version` from t
 $ lidra check orders.lid
 OK: 1 module, 3 functions, 0 tests
 exports c: yes.
-exports js: yes, for Node only, because save is given Files (orders.lid:5).
+exports js: yes, for Node only, because save is given system.Files (orders.lid:5).
 ```
 
 The name follows the rules of the language's own registry, and one that breaks them is refused on the line. [Calling Lidra from other languages](../interop/export.md#the-packages-name-and-version) lists them. `lidra export` works without the line as well. The line is there for the name and for the early check.

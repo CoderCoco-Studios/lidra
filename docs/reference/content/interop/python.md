@@ -53,10 +53,16 @@ import naturalsize, intcomma from python "humanize"
 
 fn size(bytes: Int) -> Text fails PythonError { try naturalsize(bytes) }
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   terminal.print(try size(1000000))
   terminal.print(try naturalsize(1000000, binary: true))
   terminal.print(try intcomma(1234567))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test rounded: size(1000000) == "1.0 MB"
@@ -65,7 +71,7 @@ test rounded: size(1000000) == "1.0 MB"
 ```console
 $ lidra check sizes.lid
 Wrote typings/humanize.python.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 4 functions, 1 test (1 run)
 Needs Python 3.13, for humanize
 native: yes. page: no, it has no Screen and 1 more. wasm: no, humanize needs Python (sizes.lid:4).
 $ lidra run sizes.lid
@@ -127,8 +133,14 @@ fn preview(note: Text) -> Text fails PythonError {
   try shorten(text: note, width: 24, placeholder: " ...")
 }
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   terminal.print(try preview("Buy tea, milk and a new kettle before Friday"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -162,10 +174,16 @@ def read_stock(path: str) -> str:
 ```lidra
 import reserve, read_stock from python "stock.py"
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   terminal.print(try reserve("kettles"))
   terminal.print(try reserve(item: "kettles", amount: 2))
   ...
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -320,13 +338,19 @@ def count_slowly(item: str) -> str:
 import count_slowly from python "stock.py"
   together
 
-fn main(terminal: Terminal, clock: Clock) fails PythonError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails PythonError {
   const start = clock.now()
   const counted = try ["tea", "milk", "cups"].map_together(fn(item) {
     try count_slowly(item)
   })
   terminal.print(counted.join(", "))
   terminal.print("{(clock.now() - start).whole_seconds()} seconds")
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -362,7 +386,7 @@ fn readings(count: Int) -> List<Float> {
 
 fn total(all: List<Float>) -> Float fails PythonError { try sum(a: all) }
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   const all = readings(1000000)
   terminal.print("{try total(all)}")
   const running = try cumsum(a: all)
@@ -370,6 +394,12 @@ fn main(terminal: Terminal) fails PythonError {
   terminal.print("{last}")
   const copied = try running.tolist()
   terminal.print("{copied.count}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test total: total(readings(1000000)).near(other: 500000.0, within: 0.001)

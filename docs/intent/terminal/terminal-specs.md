@@ -7,7 +7,7 @@ A "window" is the part of the terminal the program may draw in.
 
 - [x] **TERM-001**: The checker shall accept `on` and one or more different layer names on an `app` line, after its name and `in` and before its goal, and take an app without it as one that lists no layer.
 - [x] **TERM-002**: If an app uses substance that a layer listed after `on` lacks, then the checker shall reject it and name the line and the layer.
-- [x] **TERM-003**: When a program with a `Screen` starts, it shall open on the layer that `--on` or `LIDRA_ON` names, or else on the first after `on`, or else as WINDOW-030 says.
+- [x] **TERM-003**: When a program with a `system.Screen` starts, it shall open on the layer that `--on` or `LIDRA_ON` names, or else on the first after `on`, or else as WINDOW-030 says.
 - [x] **TERM-004**: Where an app lists layers, if `--on` or `LIDRA_ON` names one that it does not list, then the program shall end with code 2, name those it lists and say how its author adds the other, if that one is on a computer, except that `lines` shall be allowed wherever `terminal` is listed.
 - [x] **TERM-005**: If the terminal layer is chosen and standard input or output is not a terminal, then the program shall say so and end with code 2 before `main` runs.
 
@@ -52,7 +52,7 @@ A "window" is the part of the terminal the program may draw in.
 - [x] **TERM-050**: The layer shall show each control character in a program's text as a visible mark, apart from line breaks and tabs, and shall never send one to the terminal.
 - [x] **TERM-051**: When the program ends, meets a bug, or is told to stop by a signal it can answer, the layer shall put back the terminal's cursor, colors, mouse, keys and window before anything else is written.
 - [x] **TERM-052**: While a screen is drawn in a terminal, `print` and `complain` shall be held, and written in order when it ends.
-- [x] **TERM-053**: If a program reads from its `Terminal` while a screen is shown there, in `lines` too, then it shall be a bug.
+- [x] **TERM-053**: If a program reads from its `system.Terminal` while a screen is shown there, in `lines` too, then it shall be a bug.
 - [x] **TERM-054**: When Ctrl+Z is pressed, the layer shall put the terminal back as TERM-051 says and pause the program, and when it goes on shall draw everything again.
 
 ## Lines

@@ -113,7 +113,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen, terminal: Terminal) {
+fn main(screen: system.Screen, terminal: system.Terminal) {
   terminal.print(\"before\")
   screen.run(Front)
   terminal.print(\"after ✓\")
@@ -169,7 +169,7 @@ fn a_console_is_left_as_it_was_after_a_bug() {
 // @spec SYS-015
 #[test]
 fn a_console_shows_every_letter_and_gives_them_back() {
-    let folder = built("module Try \"Try something.\"\n\nfn main(terminal: Terminal) {\n  terminal.print(\"héllo ✓ 世界\")\n  match terminal.ask(\"Say it. \") {\n    Some(line) => terminal.print(\"<{line}> {line.characters.count}\")\n    None => terminal.print(\"none\")\n  }\n}\n");
+    let folder = built("module Try \"Try something.\"\n\nfn main(terminal: system.Terminal) {\n  terminal.print(\"héllo ✓ 世界\")\n  match terminal.ask(\"Say it. \") {\n    Some(line) => terminal.print(\"<{line}> {line.characters.count}\")\n    None => terminal.print(\"none\")\n  }\n}\n");
     let console = Console::new(&folder, 60, 20);
     console.runs("chcp 437 > nul");
     console.runs("try.exe");
@@ -183,7 +183,7 @@ fn a_console_shows_every_letter_and_gives_them_back() {
 // @spec SYS-012, SYS-014
 #[test]
 fn closing_the_window_ends_the_program_and_what_it_started() {
-    let folder = built("module Try \"Try something.\"\n\nfn main(programs: Programs, files: Files) fails ProgramError, FileError {\n  try files.write_text(name: \"began\", text: \"\")\n  const _ = try programs.run(\"ping\", words: [\"-n\", \"60\", \"127.0.0.1\"])\n}\n");
+    let folder = built("module Try \"Try something.\"\n\nfn run(programs: system.Programs, files: system.Files) fails ProgramError, FileError {\n  try files.write_text(name: \"began\", text: \"\")\n  const _ = try programs.run(\"ping\", words: [\"-n\", \"60\", \"127.0.0.1\"])\n}\n\nfn main(programs: system.Programs, files: system.Files) exits 1 {\n  match run(programs, files) {\n    ProgramError | FileError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     fs::rename(folder.0.join("try.exe"), folder.0.join("lidra-close.exe")).unwrap();
     let console = Console::new(&folder, 60, 20);
     console.runs("lidra-close.exe");

@@ -16,7 +16,7 @@ fn squares(numbers: List<Int>) -> List<Int> fails TooLarge
 test in_order: squares([4, 1, 3]) == [16, 1, 9]
 test squares([1, 5000, 2, 9000]) fails TooLarge(5000)
 
-fn main(terminal: Terminal) fails TooLarge {
+fn run(terminal: system.Terminal) fails TooLarge {
   const all = try squares([1, 2, 3, 4])
   all.each_together(
     fn(n) { terminal.print("{n}") },
@@ -24,4 +24,10 @@ fn main(terminal: Terminal) fails TooLarge {
   )
   const doubled = all.change_each_together(fn(n) { n * 2 })
   terminal.print(doubled.map(fn(n) { "{n}" }).join(", "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    TooLarge as problem => system.exit(1, saying: problem.message)
+  }
 }

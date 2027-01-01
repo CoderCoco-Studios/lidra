@@ -117,8 +117,8 @@ When you build the page, such an import becomes a small piece of JavaScript, `br
 
 | | With `access Browser` |
 | --- | --- |
-| Where it works | Wherever a browser draws your `Screen`: a built page, and `lidra run` with the [`page` place](browser.md) |
-| Without a `Screen` | Refused |
+| Where it works | Wherever a browser draws your `system.Screen`: a built page, and `lidra run` with the [`page` place](browser.md) |
+| Without a `system.Screen` | Refused |
 | In a terminal | The call gives a `JSError` |
 | In a `.wasm` file | Not possible |
 | What stays on the page | Is held, such as an element, and calls can be made on it |
@@ -140,7 +140,7 @@ In a `.wasm` file for the command line there is no engine to borrow. A tool call
 
 ```console
 $ lidra check blog.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -166,7 +166,7 @@ The compiler is young. In a trial of 135 calls into 16 well-known packages, 123 
 
 ```console
 $ lidra test blog.lid --wasm
-OK: 1 module, 2 functions, 1 test (unchanged)
+OK: 1 module, 3 functions, 1 test (unchanged)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 wasm: 1 test gave the same.

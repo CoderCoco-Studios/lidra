@@ -6,7 +6,7 @@ fn numbers(typed: List<Text>) -> List<Int> fails NotANumber {
 test numbers(["1", "2"]) == [1, 2]
 test numbers(["1", "x", "y"]) fails NotANumber("x")
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for typed in [["4", "5"], ["4", "five"]] {
     const line = match numbers(typed) {
       all => "{all.sum()}"

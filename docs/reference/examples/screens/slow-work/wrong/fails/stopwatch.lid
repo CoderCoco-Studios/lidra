@@ -9,7 +9,7 @@ fn jobs(watch: Stopwatch) -> List<Job> {
   if watch.seconds == 0 { [Count] } else { [] }
 }
 
-fn work(job: Job, net: Network) -> Action fails NetworkError {
+fn work(job: Job, net: system.Network) -> Action fails NetworkError {
   match job {
     Count => set((try net.get("https://example.com/n")).characters.count)
   }
@@ -17,7 +17,7 @@ fn work(job: Job, net: Network) -> Action fails NetworkError {
 
 view Front(watch: Stopwatch) { Words("{watch.seconds}") }
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   screen.run(
     Front,
     jobs,

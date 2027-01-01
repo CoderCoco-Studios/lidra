@@ -5,6 +5,6 @@ type Point {
   y: Int
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   if Point(x: 1, y: 2) < Point(x: 1, y: 3) { terminal.print("Less.") }
 }

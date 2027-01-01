@@ -3,7 +3,7 @@ module Loans "Tell a library what each reader owes."
 error TooLate(days: Int, most: Int) "{days} days is more than {most}."
 error Closed "The library is closed."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const problem = TooLate(days: 90, most: 60)
   terminal.print(problem.message)
   terminal.print("{problem.days} {problem.most}")

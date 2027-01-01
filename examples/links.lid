@@ -12,7 +12,7 @@ type Finding = Alive(address: Text) | Dead(address: Text, why: Text)
 error NoList "Give the name of one file of addresses."
 error SomeDead(count: Int) "{count} addresses did not answer."
 
-fn check(net: Network, clock: Clock, address: Text) -> Finding
+fn check(net: system.Network, clock: system.Clock, address: Text) -> Finding
   keeps never_stuck
 {
   const answer = fn() { try net.get(address) }
@@ -23,15 +23,15 @@ fn check(net: Network, clock: Clock, address: Text) -> Finding
   }
 }
 test never_stuck {
-  const net = Network.mock([:], never_answers: ["https://slow.example"])
-  const clock = Clock.mock()
+  const net = system.Network.mock([:], never_answers: ["https://slow.example"])
+  const clock = system.Clock.mock()
   const address = "https://slow.example"
   check(net, clock, address) == Dead(address, why: "no answer in time")
 }
 
 fn check_all(
-  net: Network,
-  clock: Clock,
+  net: system.Network,
+  clock: system.Clock,
   addresses: List<Text>,
   found: Queue<Finding>,
 )
@@ -46,15 +46,15 @@ fn check_all(
 test every_address {
   const found: Queue<Finding> = Queue(limit: 10)
   check_all(
-    net: Network.mock(["https://a.example": "hello"]),
-    clock: Clock.mock(),
+    net: system.Network.mock(["https://a.example": "hello"]),
+    clock: system.Clock.mock(),
     addresses: ["https://a.example", "https://b.example"],
     found,
   )
   found.waiting == 2
 }
 
-fn print_all(terminal: Terminal, found: Queue<Finding>) -> Int
+fn print_all(terminal: system.Terminal, found: Queue<Finding>) -> Int
   keeps one_printer, as_they_come
 {
   var dead = 0
@@ -70,12 +70,12 @@ fn print_all(terminal: Terminal, found: Queue<Finding>) -> Int
   dead
 }
 
-fn main(
-  terminal: Terminal,
-  settings: Settings,
-  files: Files,
-  net: Network,
-  clock: Clock,
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  net: system.Network,
+  clock: system.Clock,
 )
   fails NoList, NoSuchFile, FileError, SomeDead
 {
@@ -90,4 +90,21 @@ fn main(
     const dead = print_all(terminal, found)
   }
   if dead > 0 { fail SomeDead(dead) }
+}
+
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  net: system.Network,
+  clock: system.Clock,
+)
+  exits 1
+{
+  match run(terminal, settings, files, net, clock) {
+    NoList | NoSuchFile | FileError | SomeDead as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
 }

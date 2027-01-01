@@ -21,7 +21,7 @@ fn lidra(folder: &Folder, words: &[&str]) -> Ran {
 }
 
 fn write(folder: &Folder, names: &str, code: &str) {
-    folder.write("try.lid", format!("{START}\nimport {names} from java \"org.shop:shop\"\n\nfn main(terminal: Terminal) fails JavaError {{\n{code}}}\n"));
+    folder.write("try.lid", format!("{START}\nimport {names} from java \"org.shop:shop\"\n\nfn run(terminal: system.Terminal) fails JavaError {{\n{code}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JavaError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
 }
 
 fn add(folder: &Folder) {

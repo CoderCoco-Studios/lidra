@@ -63,7 +63,7 @@ fn show(todo: Todo) -> Text {
   lines.join("\n")
 }
 
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("tasks.json") {
     text => Todo(try Json.read(text))
     NoSuchFile => Todo()
@@ -71,13 +71,15 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
   }
 }
 
-fn save(files: Files, todo: Todo) fails FileError
+fn save(files: system.Files, todo: Todo) fails FileError
   keeps nothing_lost
 {
   try files.write_text(name: "tasks.json", text: Json.write(todo.tasks))
 }
 
-fn main(terminal: Terminal, files: Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const start = try load(files)
   terminal.run(
     read,
@@ -85,6 +87,12 @@ fn main(terminal: Terminal, files: Files) fails FileError, BadJson {
     start,
     save: fn(todo: Todo) { try save(files, todo) },
   )
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -102,7 +110,7 @@ test fn with_tasks(names: List<Text>) -> Todo {
 test show(with_tasks(["Milk", "Bread"])) == "1 [ ] Milk\n2 [ ] Bread"
 
 test real_number {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const todo = main.start(files)
   step "Ann adds a task" {
     todo.do(Say("add Milk"))
@@ -124,7 +132,7 @@ test real_number {
 }
 
 test nothing_lost {
-  const files = Files.mock()
+  const files = system.Files.mock()
   const first = main.start(files)
   step "Ann adds two tasks and finishes one" {
     first.do(Say("add Milk"))
@@ -151,7 +159,7 @@ You run the program's file. The tool finds the tests file by its name:
 
 ```console
 $ lidra check todo.lid
-OK: 1 app, 7 functions, 2 actions, 4 tests (4 run)
+OK: 1 app, 8 functions, 2 actions, 4 tests (4 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra intent todo.lid
 app Todo: Keep a list of tasks in the terminal, and keep it between runs.
@@ -312,7 +320,7 @@ You hand `main.start` the accesses the test cares about, by name. Each other acc
 a clock at a fixed moment.
 
 ```lidra
-const files = Files.mock()
+const files = system.Files.mock()
 const first = main.start(files)
 ```
 
@@ -328,7 +336,7 @@ const first = main.start(files)
 After each call the program runs until every one of its tasks has ended or waits. Only then
 does the test go on, so the result is the same in every run.
 
-Starting `main` a second time with the same `Files` shows what the first run left behind.
+Starting `main` a second time with the same `system.Files` shows what the first run left behind.
 That is the whole of the `nothing_lost` test: close, start again, look.
 
 `main.start` belongs to a tests file:
@@ -361,12 +369,17 @@ fn answer(request: Request) -> Answer
   }
 }
 
-fn remind(terminal: Terminal, clock: Clock) {
+fn remind(terminal: system.Terminal, clock: system.Clock) {
   clock.wait(5.minutes)
   terminal.print("Still serving after five minutes.")
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock, settings: Settings)
+fn run(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
   fails NetworkError
 {
   if settings.words == ["--version"] {
@@ -377,6 +390,19 @@ fn main(terminal: Terminal, net: Network, clock: Clock, settings: Settings)
   together {
     try net.serve(port: 8080, answer)
     remind(terminal, clock)
+  }
+}
+
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
+  exits 1
+{
+  match run(terminal, net, clock, settings) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -409,21 +435,23 @@ test {
 }
 
 test {
-  const greeter = main.start(settings: Settings.mock(words: ["--version"]))
+  const greeter = main.start(
+    settings: system.Settings.mock(words: ["--version"]),
+  )
   greeter.ended() == Some(Ran(code: 0, printed: "greeter 1", complained: ""))
 }
 ```
 
 ```console
 $ lidra check greeter.lid
-OK: 1 module, 3 functions, 3 tests (3 run)
-native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
+OK: 1 module, 4 functions, 3 tests (3 run)
+native: yes. page: no, it has no Screen. wasm: no, it reaches the network (greeter.lid:40).
 ```
 
-No port is opened: the program serves on its mock `Network`, and `ask` hands the request
+No port is opened: the program serves on its mock `system.Network`, and `ask` hands the request
 straight to it. `Wait` moves the mock clock, so five minutes take no real time.
 
-A program whose `main` gives back an error ends with exit code 1 and the error's words on
+A program that runs `system.exit` ends with its exit code, and with its words on
 standard error, and `ended()` shows both. An example is the `says_so` test in
 [Mocks](mocks.md#a-remote-service).
 

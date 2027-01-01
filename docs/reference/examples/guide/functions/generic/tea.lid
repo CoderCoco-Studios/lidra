@@ -10,7 +10,7 @@ fn largest<T: Ordered>(items: List<T>, start: T) -> T {
 
 fn pair<T>(item: T) -> List<T> { [item, item] }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const teas = pair("tea")
   terminal.print("{largest(items: [3, 9, 4], start: 0)}")
   terminal.print(largest(items: ["pear", "apple"], start: ""))

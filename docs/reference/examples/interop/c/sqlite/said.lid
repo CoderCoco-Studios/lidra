@@ -2,7 +2,7 @@ module Said "Keep notes in a database."
 
 import sqlite3_open, sqlite3_exec from c "sqlite3"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match sqlite3_open(":memory:") {
     CError(said) => terminal.print(said)
     db => {

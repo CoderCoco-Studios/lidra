@@ -51,7 +51,7 @@ view NoteRow(note: Note) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [
   Press("Reword"),

@@ -21,7 +21,13 @@ test read_days("40") fails TooLong
 fn share(days: Float, of: Float) -> Float { days / of }
 test share(days: 1, of: 3).near(other: 0.333, within: 0.0001)
 
-fn main(terminal: Terminal) fails BadLine, TooLong {
+fn run(terminal: system.Terminal) fails BadLine, TooLong {
   const days = try read_days("12")
   terminal.print("{days} days")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine | TooLong as problem => system.exit(1, saying: problem.message)
+  }
 }

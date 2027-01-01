@@ -25,23 +25,23 @@ fn a_test_holds_or_fails_or_is_a_block() {
 // @spec STR-050
 #[test]
 fn only_a_test_has_mocks() {
-    has(&problems("fn f() -> List<Text> { Terminal.mock().printed() }\n"), "3: only a test has mocks. Code is given its Terminal by whoever calls it");
+    has(&problems("fn f() -> List<Text> { system.Terminal.mock().printed() }\n"), "3: only a test has mocks. Code is given its system.Terminal by whoever calls it");
 }
 
 // @spec STR-050
 #[test]
 fn a_mock_terminal_keeps_what_is_printed() {
     passes(
-        "fn greet(terminal: Terminal, name: Text) {
+        "fn greet(terminal: system.Terminal, name: Text) {
   terminal.print(\"Hello,\")
   terminal.print(\"{name}!\\nBye.\")
 }
 test {
-  const terminal = Terminal.mock()
+  const terminal = system.Terminal.mock()
   greet(terminal, name: \"Ann\")
   terminal.printed() == [\"Hello,\", \"Ann!\\nBye.\"]
 }
-test Terminal.mock(typed: [\"a\"]).printed() == []
+test system.Terminal.mock(typed: [\"a\"]).printed() == []
 ",
     );
 }
@@ -61,12 +61,12 @@ fn read(line: Text) -> Action fails Bad {
  }
 fn show(it: Try) -> Text { \"{it.total} {it.note}\" }
 test {
-  const terminal = Terminal.mock(typed: [\"2\", \"x\", \" 3 \"])
+  const terminal = system.Terminal.mock(typed: [\"2\", \"x\", \" 3 \"])
   terminal.run(read, show, start: Try(total: 1))
   terminal.printed() == [\"3 none\", \"What?\", \"6 none\"]
 }
 test {
-  const terminal = Terminal.mock(typed: [\"2\"])
+  const terminal = system.Terminal.mock(typed: [\"2\"])
   terminal.run(read, show, save: fn(_) { fail DiskFull })
   terminal.printed() == [\"There is no room to save.\"]
 }
@@ -75,7 +75,7 @@ test {
 }
 
 const FILES: &str = "\
-fn copy(files: Files, from: Text, new: Text) fails NoSuchFile, FileError {
+fn copy(files: system.Files, from: Text, new: Text) fails NoSuchFile, FileError {
   try files.write_text(name: new, text: files.read_text(from))
 }
 ";
@@ -85,13 +85,13 @@ fn copy(files: Files, from: Text, new: Text) fails NoSuchFile, FileError {
 fn mock_files_are_read_and_written() {
     passes(&format!(
         "{FILES}test {{
-  const files = Files.mock([\"a.txt\": \"hello\"])
+  const files = system.Files.mock([\"a.txt\": \"hello\"])
   copy(files, from: \"a.txt\", new: \"b.txt\")
   files.read_text(\"b.txt\") == \"hello\"
 }}
-test Files.mock([:]).read_text(\"a.txt\") fails NoSuchFile(\"a.txt\")
+test system.Files.mock([:]).read_text(\"a.txt\") fails NoSuchFile(\"a.txt\")
 test {{
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   files.write_text(name: \"a/b.txt\", text: \"x\")
   files.read_text(\"a/../a/./b.txt\") == \"x\"
 }}
@@ -104,15 +104,15 @@ test {{
 fn files_inside_a_folder_reach_nothing_outside_it() {
     passes(
         "test {
-  const all = Files.mock([\"in/a.txt\": \"a\", \"b.txt\": \"b\"])
+  const all = system.Files.mock([\"in/a.txt\": \"a\", \"b.txt\": \"b\"])
   all.inside(\"in\").read_text(\"a.txt\") == \"a\"
 }
-test Files.mock([\"b.txt\": \"b\"]).inside(\"in\").read_text(\"../b.txt\") fails FileError(name: \"../b.txt\", why: \"it is outside the folder in\")
-test Files.mock([\"in/b.txt\": \"b\"]).inside(\"in\").inside(\"..\").read_text(\"in/b.txt\") fails FileError
-test Files.mock([:]).inside(\"in\").read_text(\"/etc/passwd\") fails FileError
-test Files.mock([:]).inside(\"in\").write_text(name: \"../b.txt\", text: \"\") fails FileError
+test system.Files.mock([\"b.txt\": \"b\"]).inside(\"in\").read_text(\"../b.txt\") fails FileError(name: \"../b.txt\", why: \"it is outside the folder in\")
+test system.Files.mock([\"in/b.txt\": \"b\"]).inside(\"in\").inside(\"..\").read_text(\"in/b.txt\") fails FileError
+test system.Files.mock([:]).inside(\"in\").read_text(\"/etc/passwd\") fails FileError
+test system.Files.mock([:]).inside(\"in\").write_text(name: \"../b.txt\", text: \"\") fails FileError
 test {
-  const all = Files.mock([:])
+  const all = system.Files.mock([:])
   all.inside(\"in\").write_text(name: \"a.txt\", text: \"new\")
   all.read_text(\"in/a.txt\") == \"new\"
 }
@@ -126,17 +126,23 @@ fn real_files_inside_a_folder_stay_there() {
     let folder = Folder::with(
         "try.lid",
         format!(
-            "{TOP}fn tried(files: Files, name: Text) -> Text {{
+            "{TOP}fn tried(files: system.Files, name: Text) -> Text {{
   match files.read_text(name) {{
     text => text
     NoSuchFile | FileError as problem => problem.message
   }}
 }}
-fn main(terminal: Terminal, files: Files) fails FileError {{
+fn run(terminal: system.Terminal, files: system.Files) fails FileError {{
   const here = files.inside(\"in\")
   for name in [\"a.txt\", \"../out.txt\", \"link.txt\", \"none.txt\", \"bytes.txt\"] {{ terminal.print(tried(files: here, name)) }}
   try here.write_text(name: \"new.txt\", text: \"new\")
   try here.write_text(name: \"up/new.txt\", text: \"new\")
+}}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {{
+  match run(terminal, files) {{
+    FileError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "
         ),
@@ -165,7 +171,7 @@ fn a_typing_test_touches_nothing_real() {
         format!(
             "{APP}action add(n: Decimal) {{ total += n }}
 fn read(line: Text) -> Action fails NotANumber {{ add(try Decimal(line)) }}
-fn main(terminal: Terminal, files: Files, settings: Settings) fails FileError {{
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings) fails FileError {{
   const found = match files.read_text(\"try.lid\") {{
     text => text
     NoSuchFile => \"no file\"
@@ -177,6 +183,12 @@ fn main(terminal: Terminal, files: Files, settings: Settings) fails FileError {{
     show: fn(it) {{ \"{{found}} {{words}} {{it.total}}\" }},
     save: fn(_) {{ try files.write_text(name: \"saved.txt\", text: \"x\") }},
   )
+}}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {{
+  match run(terminal, files, settings) {{
+    FileError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 test typing [\"2\", \"3\"] shows [\"no file 0 2\", \"no file 0 5\"]
 "
@@ -190,11 +202,11 @@ test typing [\"2\", \"3\"] shows [\"no file 0 2\", \"no file 0 5\"]
 // @spec STR-069
 #[test]
 fn settings_hold_the_words_after_the_programs_name() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal, settings: Settings) {{ terminal.print(settings.words.join(\"|\")) }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal, settings: system.Settings) {{ terminal.print(settings.words.join(\"|\")) }}\n"));
     folder.lidra(&["build", "try.lid"]);
     let ran = ran(std::process::Command::new(folder.0.join("try")).args(["a b", "é"]));
     assert_eq!(ran.out, "a b|é\n");
-    passes("test Settings.mock(words: [\"a\"]).words == [\"a\"]\ntest Settings.mock().words == []\n");
+    passes("test system.Settings.mock(words: [\"a\"]).words == [\"a\"]\ntest system.Settings.mock().words == []\n");
 }
 
 // Tests for any value
@@ -322,7 +334,7 @@ fn for_any_tries_the_same_values_each_time() {
 // @spec STR-052
 #[test]
 fn a_test_whose_values_are_the_same_does_not_run_again() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn two() -> Int {{ 2 }}\ntest for any n: Int {{ two() != n or n == 2 }}\ntest Files.mock([:]).inside(\"a\").read_text(\"b\") fails NoSuchFile\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn two() -> Int {{ 2 }}\ntest for any n: Int {{ two() != n or n == 2 }}\ntest system.Files.mock([:]).inside(\"a\").read_text(\"b\") fails NoSuchFile\n"));
     assert!(folder.lidra(&["check", "try.lid"]).out.ends_with("2 tests (2 run)\n"));
     assert!(folder.lidra(&["check", "try.lid"]).out.ends_with("2 tests (unchanged)\n"));
 }

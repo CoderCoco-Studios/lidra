@@ -288,6 +288,7 @@ impl Typings {
             params,
             result: result.cloned(),
             fails: std::iter::once(Name { text: error.into(), span }).chain(self.fails()).chain(errors.iter().cloned()).collect(),
+            exits: vec![],
             keeps: vec![],
             ends: None,
             untested: None,

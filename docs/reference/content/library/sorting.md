@@ -36,7 +36,7 @@ fn line(order: Order) -> Text {
   "{customer} {total}  {order.placed.to_text()}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const orders = [
     Order(
       customer: "Mira",
@@ -379,7 +379,7 @@ fn names(players: List<Player>) -> Text {
   players.map(fn(player) { "{player.name} {player.score}" }).join(", ")
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const players = [
     Player(name: "Mira", score: 30, team: "red"),
     Player(name: "Ann", score: 45, team: "blue"),
@@ -430,7 +430,7 @@ fn names(cards: List<Card>) -> Text {
   cards.map(fn(card) { card.name }).join(" ")
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var cards: List<Card> = []
   for place, name in "a b c d e f g h i j k l m n o p q r s t".split(" ") {
     cards = cards.add(Card(rank: place.remainder(3), name))

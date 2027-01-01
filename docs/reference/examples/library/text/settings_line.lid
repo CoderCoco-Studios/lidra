@@ -16,7 +16,7 @@ test setting(" Color = dark blue ") == Some(Setting(
 ))
 test setting("no sign here") == None
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const file = "Color = dark blue\nsize=12\n\nnot a setting\n"
   for line in file.lines() {
     if setting(line) is Some(found) {

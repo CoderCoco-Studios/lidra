@@ -85,7 +85,13 @@ test rates_add_up: invoice([
   "to pay 0.24",
 ]
 
-fn main(terminal: Terminal, settings: Settings) fails BadLine {
+fn run(terminal: system.Terminal, settings: system.Settings) fails BadLine {
   const lines = try settings.words.map(read_line)
   for line in invoice(lines) { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

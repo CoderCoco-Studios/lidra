@@ -13,4 +13,4 @@ view Edit(title: Text) {
   Field(label: "Title", text: draft, change: Some(typed), done: Some(rename))
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

@@ -38,7 +38,7 @@ fn paid(payment: Payment) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(planned(from_day: 9, to_day: 2))
   terminal.print(planned(from_day: 1, to_day: 90))
   terminal.print(planned(from_day: 1, to_day: 5))

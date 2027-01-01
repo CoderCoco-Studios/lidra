@@ -532,5 +532,5 @@ fn missing_main(command: &Command, world: &world::World) -> Option<Problem> {
         return None;
     }
     let span = world.trees[1].module.as_ref().map_or(Span::new(1, 0, 0), |module| module.span);
-    Some(Problem::new(span, "there is no main to run").note("try: fn main(terminal: Terminal) { ... }"))
+    Some(Problem::new(span, "there is no main to run").note("try: fn main(terminal: system.Terminal) { ... }"))
 }

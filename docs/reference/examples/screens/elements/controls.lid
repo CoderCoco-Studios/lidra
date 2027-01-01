@@ -50,7 +50,7 @@ view Front(controls: Controls) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Controls()).read() == [
   "Controls",

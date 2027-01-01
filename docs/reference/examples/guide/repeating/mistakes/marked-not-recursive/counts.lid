@@ -6,4 +6,4 @@ recursive fn double(n: Int) -> Int
   n * 2
 }
 
-fn main(terminal: Terminal) { terminal.print("{double(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{double(3)}") }

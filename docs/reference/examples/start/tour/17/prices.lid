@@ -2,7 +2,7 @@ module Prices "Show a price list with tax."
 
 fn with_tax(price: Decimal) -> Decimal { price * 1.2 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const prices = [2.50, 10, 40]
   const taxed = prices.map(with_tax)
   const cheap = taxed.filter(fn(price) { price < 20 })

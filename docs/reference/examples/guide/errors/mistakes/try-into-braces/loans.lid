@@ -13,7 +13,13 @@ fn total(lines: List<Text>) -> Int fails BadLine {
   try if lines.count > 0 { read_days(lines[0] else "") } else { 0 }
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const sum = try total(["1"])
   terminal.print("{sum}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

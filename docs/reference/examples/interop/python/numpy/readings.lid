@@ -12,7 +12,7 @@ fn readings(count: Int) -> List<Float> {
 
 fn total(all: List<Float>) -> Float fails PythonError { try sum(a: all) }
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   const all = readings(1000000)
   terminal.print("{try total(all)}")
   const running = try cumsum(a: all)
@@ -20,6 +20,12 @@ fn main(terminal: Terminal) fails PythonError {
   terminal.print("{last}")
   const copied = try running.tolist()
   terminal.print("{copied.count}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test total: total(readings(1000000)).near(other: 500000.0, within: 0.001)

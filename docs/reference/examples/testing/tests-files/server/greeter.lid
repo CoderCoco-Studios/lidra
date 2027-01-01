@@ -11,12 +11,17 @@ fn answer(request: Request) -> Answer
   }
 }
 
-fn remind(terminal: Terminal, clock: Clock) {
+fn remind(terminal: system.Terminal, clock: system.Clock) {
   clock.wait(5.minutes)
   terminal.print("Still serving after five minutes.")
 }
 
-fn main(terminal: Terminal, net: Network, clock: Clock, settings: Settings)
+fn run(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
   fails NetworkError
 {
   if settings.words == ["--version"] {
@@ -27,5 +32,18 @@ fn main(terminal: Terminal, net: Network, clock: Clock, settings: Settings)
   together {
     try net.serve(port: 8080, answer)
     remind(terminal, clock)
+  }
+}
+
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
+  exits 1
+{
+  match run(terminal, net, clock, settings) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
   }
 }

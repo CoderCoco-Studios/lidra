@@ -3,17 +3,17 @@ title: Network
 summary: The Network access: requests and answers over HTTP, downloads, WebSocket lines, serving requests, narrowing to one host, mocks, and NetworkError.
 ---
 
-A Lidra program reaches the network only through a `Network` value. `Network` is an access: `main` asks for it as an input and hands it on, as [Access](../guide/access.md) describes. A function that was given no `Network` cannot send anything anywhere, and its signature shows that.
+A Lidra program reaches the network only through a `system.Network` value. `system.Network` is an access: `main` asks for it as an input and hands it on, as [Access](../guide/access.md) describes. A function that was given no `system.Network` cannot send anything anywhere, and its signature shows that.
 
-With a `Network` a program asks services over HTTP and HTTPS, keeps a WebSocket line open, and answers requests as a server. Three things hold for all of it:
+With a `system.Network` a program asks services over HTTP and HTTPS, keeps a WebSocket line open, and answers requests as a server. Three things hold for all of it:
 
 1. **It can be narrowed.** `net.only("api.example.com")` gives the same access for that host alone.
 2. **Everything can fail, and says so.** Each call lists `NetworkError`, whose message can be shown to a person as it is.
-3. **It has a mock form.** `Network.mock(...)` answers from memory, so a test reaches nothing real.
+3. **It has a mock form.** `system.Network.mock(...)` answers from memory, so a test reaches nothing real.
 
 ## How to read the signatures
 
-Signatures are shown as the library declares them in `core.lid`. `fn Network.get(address: Text) -> Text fails NetworkError` is a method: with `net: Network` you write `net.get(address)`. `fn Request..to` with two dots is a function of the type itself: `Request.to(address)`. A signature without parentheses, such as `fn Request.path -> Text`, is read without them.
+Signatures are shown as the library declares them in `core.lid`. `fn Network.get(address: Text) -> Text fails NetworkError` is a method: with `net: system.Network` you write `net.get(address)`. `fn Request..to` with two dots is a function of the type itself: `Request.to(address)`. A signature without parentheses, such as `fn Request.path -> Text`, is read without them.
 
 ## Summary
 
@@ -25,8 +25,8 @@ Signatures are shown as the library declares them in `core.lid`. `fn Network.get
 | Save a big download | [`net.download(address:, into:)`](#networkdownload) | |
 | Keep a line open (WebSocket) | [`net.connect(address)`](#networkconnect) | [`Connection`](#connection) |
 | Answer others: a server | [`net.serve(port:, answer:)`](#networkserve) | |
-| Hand on one host only | [`net.only(address)`](#networkonly) | `Network` |
-| Stand in for the network in a test | [`Network.mock(...)`](#networkmock), [`net.asked()`](#networkasked) | `Network`, `List<Request>` |
+| Hand on one host only | [`net.only(address)`](#networkonly) | `system.Network` |
+| Stand in for the network in a test | [`system.Network.mock(...)`](#networkmock), [`net.asked()`](#networkasked) | `system.Network`, `List<Request>` |
 
 | Type or error | Is |
 | --- | --- |
@@ -38,21 +38,21 @@ Signatures are shown as the library declares them in `core.lid`. `fn Network.get
 
 ## Where it runs
 
-| Place | `Network` |
+| Place | `system.Network` |
 | --- | --- |
-| Native program on Linux and macOS | Through the system's libcurl, loaded when `main` asks for a `Network` |
+| Native program on Linux and macOS | Through the system's libcurl, loaded when `main` asks for a `system.Network` |
 | Native program on Windows | Through WinHTTP, which comes with Windows |
 | Web page (`lidra build --page`) | Through the browser, to sites that allow pages to ask them. No `serve` |
 | `.wasm` file for the command line (`lidra build --wasm`) | No. The tool refuses to build it |
 | Phone | Through the phone's own network calls. No `connect` and no `serve` |
 
-Where a Linux system has no libcurl, the program says so, names the package to install, and ends before `main` starts (`OUT-007`). It needs libcurl 7.66 or newer, and says so where the system's is older, as on CentOS 7 and Debian 10. A program that uses `Network` takes the system's C library as well: see [Static programs, and programs of the system](../platforms/systems.md#static-programs-and-programs-of-the-system).
+Where a Linux system has no libcurl, the program says so, names the package to install, and ends before `main` starts (`OUT-007`). It needs libcurl 7.66 or newer, and says so where the system's is older, as on CentOS 7 and Debian 10. A program that uses `system.Network` takes the system's C library as well: see [Static programs, and programs of the system](../platforms/systems.md#static-programs-and-programs-of-the-system).
 
-`lidra check` says where a program can be built. For a program whose `main` takes a `Network`:
+`lidra check` says where a program can be built. For a program whose `main` takes a `system.Network`:
 
 ```console
 $ lidra check asker.lid
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -108,7 +108,7 @@ Gives the text of the answer to a `GET` request.
 Fails: `NetworkError(address, status, why)` when no answer comes, when its status is not from 200 to 299, and when its body is not UTF-8 text (`OUT-001`).
 
 ```lidra
-fn greeting(net: Network, name: Text) -> Text fails NetworkError {
+fn greeting(net: system.Network, name: Text) -> Text fails NetworkError {
   try net.get("{home}/hello/{name}")
 }
 ```
@@ -207,7 +207,7 @@ Fetches an address and writes the answer's body to an open file as it comes, wit
 
 Fails: `NetworkError` as `get` does, except that the body need not be text. `FileError` when the file cannot be written.
 
-Access: a `Network`, and a `Files` to open the file with.
+Access: a `system.Network`, and a `system.Files` to open the file with.
 
 ```lidra
 try with file = files.create("page.html") {
@@ -233,7 +233,7 @@ Fails: `NetworkError` when the line cannot be opened, for example when the other
 Runs on: native programs and web pages. Not on a phone, and not in a `.wasm` file for the command line.
 
 ```lidra
-fn heard(net: Network) -> List<Text> fails NetworkError {
+fn heard(net: system.Network) -> List<Text> fails NetworkError {
   var all: List<Text> = []
   try with line = net.connect("wss://shop.example.com/news") {
     try line.send("hello")
@@ -241,7 +241,7 @@ fn heard(net: Network) -> List<Text> fails NetworkError {
   }
   all
 }
-test heard(Network.mock([
+test heard(system.Network.mock([
   "wss://shop.example.com/news": "tea is in\nmilk is out",
 ])) == ["tea is in", "milk is out"]
 ```
@@ -268,7 +268,7 @@ Listens on a port and calls `answer` with a [`Request`](#request) for each reque
 
 The server speaks plain HTTP. The usual front door, a proxy or a host's own, adds the encryption.
 
-Fails: `NetworkError` when it cannot listen, with `address` set to `port` and the number: another program listens there, the port is no port, or the `Network` was made by `only` (`OUT-011`, `OUT-012`).
+Fails: `NetworkError` when it cannot listen, with `address` set to `port` and the number: another program listens there, the port is no port, or the `system.Network` was made by `only` (`OUT-011`, `OUT-012`).
 
 Runs on: native programs only.
 
@@ -295,9 +295,15 @@ test answer(
   Request.to("/search?q=tea&page=2"),
 ).body == "You asked for tea.".bytes
 
-fn main(terminal: Terminal, net: Network) fails NetworkError {
+fn run(terminal: system.Terminal, net: system.Network) fails NetworkError {
   terminal.print("Listening on http://localhost:8080")
   try net.serve(port: 8080, answer)
+}
+
+fn main(terminal: system.Terminal, net: system.Network) exits 1 {
+  match run(terminal, net) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -330,10 +336,10 @@ Not in Lidra 0.2.0: serving with encryption, and WebSockets on the serving side.
 ### Network.only
 
 ```lidra
-fn Network.only(address: Text) -> Network
+fn Network.only(address: Text) -> system.Network
 ```
 
-Gives the same access for one host alone. `address` is a host such as `api.example.com`, with or without a port. Every call that would reach another host fails with `NetworkError`, itself or by a redirect, and nothing is sent there (`OUT-004`). Narrowing an already narrowed `Network` to a different host gives one that reaches nothing.
+Gives the same access for one host alone. `address` is a host such as `api.example.com`, with or without a port. Every call that would reach another host fails with `NetworkError`, itself or by a redirect, and nothing is sent there (`OUT-004`). Narrowing an already narrowed `system.Network` to a different host gives one that reaches nothing.
 
 Hand this to code that talks to one service, so that its signature says how far it reaches.
 
@@ -354,10 +360,10 @@ https://example.com/ could not be used: only localhost:8080 may be reached here.
 ### Network.mock
 
 ```lidra
-fn mock_network(answers: Map<Text, Text> = [:], never_answers: List<Text> = [], by: fn(Request) -> Answer = no_answer, services: List<Service> = []) -> Network
+fn mock_network(answers: Map<Text, Text> = [:], never_answers: List<Text> = [], by: fn(Request) -> Answer = no_answer, services: List<Service> = []) -> system.Network
 ```
 
-Gives a `Network` that answers from memory, for tests. It is declared as `mock_network` and called as `Network.mock(...)`. Only a test can make one.
+Gives a `system.Network` that answers from memory, for tests. It is declared as `mock_network` and called as `system.Network.mock(...)`. Only a test can make one.
 
 | Input | Says |
 | --- | --- |
@@ -366,10 +372,10 @@ Gives a `Network` that answers from memory, for tests. It is declared as `mock_n
 | `by` | A function that answers every address not listed |
 | `services` | Mock services, declared with `mock Name at "https://..."` in a tests file. See [Mocks](../testing/mocks.md) |
 
-An address that nothing answers fails with `NetworkError(address, status: None, why: "nothing answers there")`. A mock `Network` cannot `serve`.
+An address that nothing answers fails with `NetworkError(address, status: None, why: "nothing answers there")`. A mock `system.Network` cannot `serve`.
 
 ```lidra
-fn price(net: Network, clock: Clock, tea: Text) -> Text
+fn price(net: system.Network, clock: system.Clock, tea: Text) -> Text
   fails TooSlow, NetworkError
 {
   try clock.within(
@@ -378,12 +384,16 @@ fn price(net: Network, clock: Clock, tea: Text) -> Text
   )
 }
 test {
-  const net = Network.mock(["https://shop.example.com/price/green": "4.50"])
-  price(net, clock: Clock.mock(), tea: "green") == "4.50"
+  const net = system.Network.mock([
+    "https://shop.example.com/price/green": "4.50",
+  ])
+  price(net, clock: system.Clock.mock(), tea: "green") == "4.50"
 }
 test price(
-  net: Network.mock(never_answers: ["https://shop.example.com/price/green"]),
-  clock: Clock.mock(),
+  net: system.Network.mock(
+    never_answers: ["https://shop.example.com/price/green"],
+  ),
+  clock: system.Clock.mock(),
   tea: "green",
 ) fails TooSlow
 ```
@@ -398,8 +408,8 @@ fn by_path(request: Request) -> Answer {
   }
 }
 test {
-  const net = Network.mock(by: by_path)
-  price(net, clock: Clock.mock(), tea: "black") == "5.00"
+  const net = system.Network.mock(by: by_path)
+  price(net, clock: system.Clock.mock(), tea: "black") == "5.00"
   net.ask(Request.to("{shop}/stock")).status == 404
   net.asked().count == 2
 }
@@ -407,7 +417,7 @@ test {
 
 ```console
 $ lidra test prices.lid
-OK: 1 module, 4 functions, 5 tests (5 run)
+OK: 1 module, 5 functions, 5 tests (5 run)
 ```
 
 ### Network.asked
@@ -416,11 +426,13 @@ OK: 1 module, 4 functions, 5 tests (5 run)
 fn Network.asked() -> List<Request>
 ```
 
-Gives the requests that a mock `Network` was asked, in order, so that a test can say what was sent.
+Gives the requests that a mock `system.Network` was asked, in order, so that a test can say what was sent.
 
 ```lidra
 test {
-  const net = Network.mock(["http://localhost:8080/hello/Ann": "Hello, Ann!"])
+  const net = system.Network.mock([
+    "http://localhost:8080/hello/Ann": "Hello, Ann!",
+  ])
   greeting(net, name: "Ann") == "Hello, Ann!"
   net.asked().count == 1
   net.asked()
@@ -591,7 +603,7 @@ Others are `no machine has that name`, `its certificate is not one that this sys
 In a test, an error is compared whole:
 
 ```lidra
-test greeting(net: Network.mock(), name: "Ann") fails NetworkError(
+test greeting(net: system.Network.mock(), name: "Ann") fails NetworkError(
   address: "http://localhost:8080/hello/Ann",
   status: None,
   why: "nothing answers there",
@@ -617,7 +629,7 @@ Not in Lidra 0.2.0: plain sockets, mail and other protocols, which are left to l
 
 ## See also
 
-- [Access: what a program can reach](../guide/access.md): how `main` hands `Network` on
+- [Access: what a program can reach](../guide/access.md): how `main` hands `system.Network` on
 - [Mocks](../testing/mocks.md): mock services that behave badly on purpose
 - [Recordings and saved results](../testing/recordings.md): tests held to what the real service says
 - [JSON](json.md): reading the text of an answer into types

@@ -69,7 +69,7 @@ fn mixed() -> List<Text> { [Json.write(Time(1.5)), Json.write(90.seconds), Json.
 #[test]
 fn refuses_what_json_cannot_hold() {
     let has_at_3 = |code: &str, line: &str| has(&problems(code), line);
-    has_at_3("fn a(files: Files) -> Text { Json.write(files) }", "3: JSON holds only data, and a Files is not data");
+    has_at_3("fn a(files: system.Files) -> Text { Json.write(files) }", "3: JSON holds only data, and a system.Files is not data");
     has_at_3("type Odd {\n  run: fn() -> Int\n}\nfn a(odd: Odd) -> Text { Json.write(odd) }", "6: JSON holds only data, and an Odd's run is a function");
     has_at_3("fn a(text: Text) -> List<Queue<Int>> fails BadJson { try Json.read(text) }", "3: JSON holds only data, and a Queue<Int> is not data");
     has_at_3("fn a(n: Option<Option<Int>>) -> Text { Json.write(n) }", "3: JSON writes None as null, so an Option<Option<Int>> would not read back as it was");
@@ -105,14 +105,14 @@ test for any tasks: List<Task> { (try back(tasks)) == tasks }
 fn back(tasks: List<Task>) -> List<Task> fails BadJson { try Json.read(Json.write(tasks)) }",
         &["whole(tree)", "whole(leaf)", "deep(tree) == leaf.name"],
     );
-    let ran = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal) {{\n  const n = Float(1) / 0\n  t.print(Json.write([n]))\n}}\n")).lidra(&["run", "try.lid"]);
-    assert!(ran.code == 1 && ran.err.contains("JSON has no way to write a Float that is not a number or is infinite"), "{}", ran.err);
+    let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  const n = Float(1) / 0\n  t.print(Json.write([n]))\n}}\n")).lidra(&["run", "try.lid"]);
+    assert!(ran.code == 101 && ran.err.contains("JSON has no way to write a Float that is not a number or is infinite"), "{}", ran.err);
 }
 
 // @spec JSON-004
 #[test]
 fn writes_tidily() {
-    let code = format!("{TYPES}fn main(t: Terminal) {{\n  const none: List<Int> = []\n  t.print(Json.write([Task(title: \"Milk\", progress: Done(day), posted_on: None)], tidy: true))\n  t.print(Json.write(none, tidy: true))\n}}\n");
+    let code = format!("{TYPES}fn main(t: system.Terminal) {{\n  const none: List<Int> = []\n  t.print(Json.write([Task(title: \"Milk\", progress: Done(day), posted_on: None)], tidy: true))\n  t.print(Json.write(none, tidy: true))\n}}\n");
     assert_eq!(printed(&code), "[\n  {\n    \"title\": \"Milk\",\n    \"progress\": {\n      \"Done\": {\n        \"on\": \"2027-01-05\"\n      }\n    }\n  }\n]\n[]\n");
 }
 

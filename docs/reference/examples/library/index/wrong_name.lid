@@ -5,4 +5,4 @@ type List {
   rest: Text
 }
 
-fn main(terminal: Terminal) { terminal.print("Hello.") }
+fn main(terminal: system.Terminal) { terminal.print("Hello.") }

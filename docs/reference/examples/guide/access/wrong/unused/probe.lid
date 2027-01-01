@@ -1,7 +1,7 @@
 module Probe "Greet."
 
-fn greeting(files: Files, name: Text) -> Text { "Hello, {name}." }
+fn greeting(files: system.Files, name: Text) -> Text { "Hello, {name}." }
 
-fn main(terminal: Terminal, files: Files) {
+fn main(terminal: system.Terminal, files: system.Files) {
   terminal.print(greeting(files, name: "Ann"))
 }

@@ -116,7 +116,7 @@ impl Reader<'_> {
             params = self.params()?;
         }
         let result = if self.eat_here("->") { Some(self.type_ref()?) } else { None };
-        let mut fails = Vec::new();
+        let (mut fails, mut exits) = (Vec::new(), Vec::new());
         let (mut keeps, mut ends, mut untested) = (Vec::new(), None, None);
         let mut own_reasons = Vec::new();
         let mut clause = false;
@@ -126,7 +126,7 @@ impl Reader<'_> {
             Role::View => "view",
             Role::Function => "fn",
         };
-        while ["fails", "goal", "rule", "choice", "keeps", "ends", "untested"].iter().any(|word| self.is(word)) {
+        while ["fails", "exits", "goal", "rule", "choice", "keeps", "ends", "untested"].iter().any(|word| self.is(word)) {
             clause |= self.fresh();
             let here = self.here();
             if self.is("goal") || self.is("rule") || self.is("choice") {
@@ -146,7 +146,16 @@ impl Reader<'_> {
                 if has_reasons || !keeps.is_empty() || ends.is_some() {
                     return Err(Problem::new(here, if has_reasons { "fails comes before goal, rule and choice" } else { "fails comes before keeps and ends" }));
                 }
+                if !exits.is_empty() {
+                    return Err(Problem::new(here, "fails comes before exits"));
+                }
                 fails = self.errors()?;
+            } else if self.eat("exits") {
+                if has_reasons || !keeps.is_empty() || ends.is_some() {
+                    let before = if has_reasons { "goal, rule and choice" } else { "keeps and ends" };
+                    return Err(Problem::new(here, format!("exits comes before {before}")));
+                }
+                exits = self.exit_codes()?;
             } else if self.eat("keeps") {
                 if ends.is_some() {
                     return Err(Problem::new(here, "keeps comes before ends"));
@@ -168,7 +177,7 @@ impl Reader<'_> {
             let words = self.words_here("a C function")?;
             let body = Block { span: words.span, lines: Vec::new() };
             let native = words.plain();
-            return Ok(Function { role, test, recursive, on, of, name, generics, params, result, fails, keeps, ends, untested, states: vec![], actions: vec![], body, native, brought: None });
+            return Ok(Function { role, test, recursive, on, of, name, generics, params, result, fails, exits, keeps, ends, untested, states: vec![], actions: vec![], body, native, brought: None });
         }
         own_reasons.append(&mut keeps);
         let keeps = own_reasons;
@@ -191,7 +200,7 @@ impl Reader<'_> {
         let body = self.block_after(open)?;
         self.view = was;
         self.within = around;
-        Ok(Function { role, test, recursive, on, of, name, generics, params, result, fails, keeps, ends, untested, states, actions, body, native: None, brought: None })
+        Ok(Function { role, test, recursive, on, of, name, generics, params, result, fails, exits, keeps, ends, untested, states, actions, body, native: None, brought: None })
     }
 
     pub(super) fn any_name(&mut self) -> Read<Name> {
@@ -265,6 +274,33 @@ impl Reader<'_> {
         Ok(names)
     }
 
+    /// The codes after `exits`, such as `2, 10 to 12`.
+    // @spec ACCESS-008
+    pub(super) fn exit_codes(&mut self) -> Read<Vec<Exits>> {
+        let mut codes = vec![self.exit_code()?];
+        while self.eat(",") {
+            codes.push(self.exit_code()?);
+        }
+        Ok(codes)
+    }
+
+    pub(super) fn exit_code(&mut self) -> Read<Exits> {
+        let start = self.here();
+        let first = self.whole_code()?;
+        let last = if self.eat_here("to") { self.whole_code()? } else { first };
+        Ok(Exits { span: start.to(self.last()), first, last })
+    }
+
+    fn whole_code(&mut self) -> Read<i64> {
+        let Kind::Number(digits) = self.kind().clone() else { return Err(self.expected("an exit code, such as 2")) };
+        if digits.contains(['.', 'e']) {
+            return Err(self.expected("an exit code, such as 2"));
+        }
+        self.step();
+        // What is too long to read is too big all the same.
+        Ok(digits.parse().unwrap_or(i64::MAX))
+    }
+
     pub(super) fn dotted_names(&mut self, wanted: &str) -> Read<Vec<Name>> {
         let mut names = vec![self.dotted_name(wanted)?];
         while self.eat(",") {
@@ -307,7 +343,11 @@ impl Reader<'_> {
             let fails = if self.eat_here("fails") { self.errors()? } else { Vec::new() };
             return Ok(TypeRef { span: start.to(self.last()), kind: TypeRefKind::Function(FunctionRef { params, result, fails }) });
         }
-        let name = self.name_here_or("a type")?;
+        let mut name = self.name_here_or("a type")?;
+        // @spec ACCESS-001
+        if name.text == SYSTEM && self.eat_here(".") {
+            name.text = format!("{SYSTEM}.{}", self.name("a kind of access")?.text);
+        }
         let mut inside = Vec::new();
         if self.eat_here("<") {
             loop {

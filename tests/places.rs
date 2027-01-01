@@ -30,7 +30,7 @@ view Front(it: Try) {
     Words(\"below\")
   }
 }
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 fn day(tests: &str) -> String {
@@ -46,7 +46,7 @@ fn drawn(program: &str, columns: u32, rows: u32) -> String {
 
 fn front(inside: &str) -> String {
     let it = if inside.contains("it.") { "it" } else { "_" };
-    format!("app Try on terminal, page \"Try something.\"\n  state on: Bool = true\n\naction flip() {{ on = not on }}\n\nview Front({it}: Try) {{ {inside} }}\nview Two() {{ Column {{ Words(\"Mon\")\nWords(\"Tue\") }} }}\nfn main(screen: Screen) {{ screen.run(Front) }}\n")
+    format!("app Try on terminal, page \"Try something.\"\n  state on: Bool = true\n\naction flip() {{ on = not on }}\n\nview Front({it}: Try) {{ {inside} }}\nview Two() {{ Column {{ Words(\"Mon\")\nWords(\"Tue\") }} }}\nfn main(screen: system.Screen) {{ screen.run(Front) }}\n")
 }
 
 // @spec PLACE-020, PLACE-021, PLACE-022

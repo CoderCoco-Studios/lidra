@@ -305,7 +305,7 @@ halfway.lid:8:18: Tied goes from one look to another bit by bit, and Hovered has
 ```lidra
 test doing [Press("Remove Emma")] shows ["Dune", "Ulysses"]
 test {
-  const screen = Screen.mock(steps: [Press("Remove Emma")])
+  const screen = system.Screen.mock(steps: [Press("Remove Emma")])
   screen.run(Front)
   not screen.read().contains("Emma")
 }

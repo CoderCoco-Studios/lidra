@@ -29,11 +29,17 @@ fn is_newer(left: Text, right: Text) -> Bool fails RustError {
   (try new.cmp_precedence(old)) > 0
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   const major = try major_of("2.7.1")
   const newer = try is_newer(left: "2.10.0", right: "2.9.0")
   terminal.print("major {major}")
   terminal.print(if newer { "newer" } else { "not newer" })
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test major: major_of("2.7.1") == 2
@@ -62,7 +68,7 @@ $ lidra check releases.lid
 Reading semver 1.0.28
 Wrote typings/semver.rust.types.lid
 Building semver
-OK: 1 module, 3 functions, 2 tests (2 run)
+OK: 1 module, 4 functions, 2 tests (2 run)
 semver is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run releases.lid
@@ -228,7 +234,7 @@ import Book,
   halves,
   later from rust "shelf.rs"
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   terminal.print("most: {try most()}")
 
   const spot = try turned(Spot(x: 1.0, y: 2.0, label: Some("door")))
@@ -249,6 +255,12 @@ fn main(terminal: Terminal) fails RustError {
 
   terminal.print("{try later(21)}")
 }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ```
 
 ```console
@@ -257,7 +269,7 @@ Reading shelf.rs
 Wrote typings/shelf.rs.rust.types.lid
 Writing glue for shelf.rs: later
 Building shelf.rs
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 shelf.rs is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run library.lid
@@ -357,8 +369,14 @@ pub fn largest_whole(of: &[i64]) -> i64 { largest(of) }
 ```lidra
 import largest_whole from rust "shelf.rs"
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   terminal.print("{try largest_whole([3, 9, 4])}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -397,7 +415,7 @@ fn used() -> Text fails RustError, NoTitle {
   "{title} and {try book.title()}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match Book.new(title: "", pages: 1) {
     NoTitle => terminal.print("no title")
     RustError(said) => terminal.print(said)

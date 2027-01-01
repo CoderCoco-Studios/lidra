@@ -19,7 +19,7 @@ mock one, apart from LOOK-034, which is in phase 4 with LOOK-040 to LOOK-059. LO
 
 - [x] **LOOK-010**: The standard library shall declare `Row` and `Column` with `gap`, an alignment and `wrap`, `Grid` with `columns`, `Stack`, `Scroll`, `Sheet`, `Menu`, `Hint`, `Tile` and `Slider` as views, and `Start` and `End` as the only words for the two sides.
 - [x] **LOOK-011**: While an element's look holds `Hidden`, a mock screen shall leave it and everything inside it out of what `read()` gives and what a step can find.
-- [x] **LOOK-012**: A mock screen shall be 800 points wide unless `Screen.mock` is given `width`, and shall count `Narrow` as holding under 600 points and `Roomy` from 840, or at the breaks of the `Theme` given.
+- [x] **LOOK-012**: A mock screen shall be 800 points wide unless `system.Screen.mock` is given `width`, and shall count `Narrow` as holding under 600 points and `Roomy` from 840, or at the breaks of the `Theme` given.
 - [x] **LOOK-013**: The width that `Narrow` and `Roomy` test shall be that of the nearest `Page`, `Sheet`, `Scroll`, grid cell or element with a `Width` above the element.
 - [x] **LOOK-014**: No element, trait or function of the standard library shall give a view the size or place of anything on the screen.
 - [x] **LOOK-015**: The step `Slide(label:, value:)` shall run the action that `change` of the one `Slider` with that label gives for the value, and shall fail the test where the value lies outside the slider's `least` and `most`.

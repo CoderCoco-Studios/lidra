@@ -125,7 +125,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
     let terminal = if lines.contains("terminal") { "terminal" } else { "_" };
-    format!("fn main({terminal}: Terminal) fails GoError {{\n{lines}}}\n")
+    format!("fn run({terminal}: system.Terminal) fails GoError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    GoError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn typings(folder: &Folder) -> String {
@@ -309,7 +309,7 @@ fn a_type_that_a_function_cannot_take_is_said() {
     let said = problems("sum", &main_of("const _ = try sum(all: [\"a\"])"));
     has(&said, "sum takes Int, Int32, UInt8 or Float here, and T is Text");
     has(&problems("sum", &main_of("const _ = try sum(all: [1.5])")), "and T is Decimal\n");
-    let said = problems("uniq", "type Spot { x: Float }\n\nfn main(terminal: Terminal) fails GoError {\n  terminal.print(\"{(try uniq([Spot(x: 1)])).count}\")\n}\n");
+    let said = problems("uniq", "type Spot { x: Float }\n\nfn run(terminal: system.Terminal) fails GoError {\n  terminal.print(\"{(try uniq([Spot(x: 1)])).count}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    GoError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     has(&said, "uniq compares what it is given, and");
     has(&problems("named", &main_of("terminal.print(try named(1))")), "it takes a type with functions of its own");
     has(&problems("clear", &main_of("try clear([1: 2])")), "it changes a map, and Lidra's maps do not change");

@@ -151,7 +151,15 @@ test for any a in -1000 to 1000, b in -1000 to 1000 {
   worth(Both(left: Number(a), sign: Plus, right: Number(b))) == a + b
 }
 
-fn main(terminal: Terminal, settings: Settings) fails BadSum, DivideByZero {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails BadSum, DivideByZero
+{
   const answer = try worth(tree(settings.words.join(" ")))
   terminal.print("{answer}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    BadSum | DivideByZero as problem => system.exit(1, saying: problem.message)
+  }
 }

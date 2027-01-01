@@ -9,7 +9,7 @@ type Unit {}
 
 type Light = Red | Green
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const corner = Point(x: 3, y: 4)
   const moved = corner.copy(y: 9)
   const unit = Unit()

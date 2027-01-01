@@ -21,7 +21,7 @@ recursive fn count_down(from: Int, so_far: Int) -> Int
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const sum = Both(
     left: Number(2),
     right: Both(left: Number(3), right: Number(4)),

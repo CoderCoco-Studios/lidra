@@ -21,7 +21,7 @@ fn boxes(count: Int, in_each: Int) -> Int {
 }
 test boxes(count: 7, in_each: 2) == 3
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const lines = [
     Line(name: "tea", price: 2.50, count: 3),
     Line(name: "sweet", price: 0.10, count: 3),

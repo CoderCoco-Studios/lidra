@@ -157,7 +157,7 @@ fn folder(of: &Of, names: &str, says: &str, code: &str) -> Folder {
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails RustError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails RustError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    RustError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn typings(folder: &Folder, of: &Of) -> String {
@@ -207,16 +207,19 @@ terminal.print(try word.text())"));
 
 const LATE: &str = "error TooLate(name: Text) \"{name} is too late.\"\n\nfn rename(name: Text) -> Text fails TooLate {\n  if name == \"b\" { fail TooLate(name) }\n  \"{name}{name}\"\n}\n\nfn one(of: Int) -> Int fails TooLate {\n  if of == 1 { fail TooLate(\"one\") }\n  of\n}\n\n";
 
+/// A `main` that ends the program with the error of `run`.
+const ENDING: &str = "fn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
+
 /// Prints what each call gives, or the error that it ends with.
 fn tells(calls: &[&str]) -> String {
     let calls: String = calls.iter().map(|call| format!("  match {call} {{\n    it => terminal.print(\"made {{it{}}}\")\n    TooLate as it => terminal.print(\"own: {{it.message}}\")\n    RustError as it => terminal.print(\"{{it.name}}: {{it.message}}\")\n  }}\n", if call.starts_with("renamed") { ".count" } else { "" })).collect();
-    format!("{LATE}fn main(terminal: Terminal) fails RustError {{\n  const word = try Word.new(\"still\")\n{calls}  terminal.print(try joined([\"it\", \"goes\", \"on\"]))\n")
+    format!("{LATE}fn run(terminal: system.Terminal) fails RustError {{\n  const word = try Word.new(\"still\")\n{calls}  terminal.print(try joined([\"it\", \"goes\", \"on\"]))\n")
 }
 
 // @spec GLUE-006, GLUE-007
 #[test]
 fn an_error_that_the_crate_lets_through_is_the_programs_own() {
-    let code = tells(&["renamed(all: [\"a\", \"b\"], by: rename)", "passed(one)", "worded(one)", "checked(all: [\"a\", \"b\", \"c\"], check: fn(it) { const _ = try rename(it) })"]) + "  terminal.print(try word.text())\n}\n";
+    let code = tells(&["renamed(all: [\"a\", \"b\"], by: rename)", "passed(one)", "worded(one)", "checked(all: [\"a\", \"b\", \"c\"], check: fn(it) { const _ = try rename(it) })"]) + "  terminal.print(try word.text())\n}\n\n" + ENDING;
     for says in PLACES {
         assert_eq!(runs(&OF_LIST, "renamed, passed, worded, checked, joined, Word", says, &code).1, "own: b is too late.\nown: one is too late.\nown: one is too late.\nmade 2\nit-goes-on\nstill\n", "{says}");
     }
@@ -225,7 +228,7 @@ fn an_error_that_the_crate_lets_through_is_the_programs_own() {
 // @spec GLUE-008, GLUE-009
 #[test]
 fn an_error_that_the_crate_has_no_room_for_stops_its_call() {
-    let code = tells(&["boxed(of: 1, by: one)"]) + "  match word.text() {\n    it => terminal.print(it)\n    RustError as it => terminal.print(\"{it.name}: {it.message}\")\n  }\n}\n";
+    let code = tells(&["boxed(of: 1, by: one)"]) + "  match word.text() {\n    it => terminal.print(it)\n    RustError as it => terminal.print(\"{it.name}: {it.message}\")\n  }\n}\n\n" + ENDING;
     for says in PLACES {
         let kept = if says.is_empty() { "LibraryRestarted: the library has restarted since this was made, so it is gone" } else { "still" };
         assert_eq!(runs(&OF_LIST, "boxed, joined, Word", says, &code).1, format!("own: one is too late.\nit-goes-on\n{kept}\n"), "{says}");
@@ -253,7 +256,7 @@ terminal.print(try kept.used(\"then\"))");
     for says in PLACES {
         assert_eq!(runs(&OF_LIST, "Keeper", says, &code).1, "now!\nthen!\n", "{says}");
     }
-    let code = format!("{LATE}fn main(terminal: Terminal) fails RustError, TooLate {{\n  const kept = try Keeper.new(rename)\n  match kept.used(\"b\") {{\n    it => terminal.print(it)\n    RustError as it => terminal.print(\"{{it.name}}: {{it.message}}\")\n  }}\n}}\n").replace("fn one(of: Int) -> Int fails TooLate {\n  if of == 1 { fail TooLate(\"one\") }\n  of\n}\n\n", "");
+    let code = format!("{LATE}fn run(terminal: system.Terminal) fails RustError, TooLate {{\n  const kept = try Keeper.new(rename)\n  match kept.used(\"b\") {{\n    it => terminal.print(it)\n    RustError as it => terminal.print(\"{{it.name}}: {{it.message}}\")\n  }}\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    RustError | TooLate as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n").replace("fn one(of: Int) -> Int fails TooLate {\n  if of == 1 { fail TooLate(\"one\") }\n  of\n}\n\n", "");
     for says in PLACES {
         assert_eq!(runs(&OF_LIST, "Keeper", says, &code).1, "TooLate: b is too late.\n", "{says}");
     }
@@ -336,7 +339,7 @@ match refused(\"no\") {
         assert_eq!(out, "4 6\n12\n2\nno\n", "{says}");
         assert!(typings.contains("fn doubled(of: Int) -> Int") && typings.contains("fn Line.send(it: Text) -> Int"), "{typings}");
     }
-    let code = "fn main(terminal: Terminal) {\n  match never() {\n    RustError as it => terminal.print(it.name)\n  }\n}\n";
+    let code = "fn main(terminal: system.Terminal) {\n  match never() {\n    RustError as it => terminal.print(it.name)\n  }\n}\n";
     assert_eq!(runs(&OF_LATER, "never", "", code).1, "Deadlock\n");
 }
 
@@ -356,7 +359,7 @@ terminal.print(all.map(fn(it) { \"{it}\" }).join(\" \"))");
 // @spec GLUE-017
 #[test]
 fn several_calls_wait_at_the_same_time() {
-    let code = "fn main(terminal: Terminal, clock: Clock) fails RustError {\n  const start = clock.now()\n  together {\n    const a = try slept(400)\n    const b = try slept(400)\n    const c = try slept(400)\n  }\n  const quick = clock.now() - start < 1.seconds\n  terminal.print(if quick { \"{a + b + c} quick\" } else { \"slow\" })\n}\n";
+    let code = "fn run(terminal: system.Terminal, clock: system.Clock) fails RustError {\n  const start = clock.now()\n  together {\n    const a = try slept(400)\n    const b = try slept(400)\n    const c = try slept(400)\n  }\n  const quick = clock.now() - start < 1.seconds\n  terminal.print(if quick { \"{a + b + c} quick\" } else { \"slow\" })\n}\n\nfn main(terminal: system.Terminal, clock: system.Clock) exits 1 {\n  match run(terminal, clock) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     assert_eq!(runs(&OF_SLOW, "slept", TOGETHER, code).1, "1200 quick\n");
 }
 
@@ -364,13 +367,13 @@ fn several_calls_wait_at_the_same_time() {
 // @spec GLUE-008
 #[test]
 fn a_bug_or_a_stop_inside_a_function_leaves_the_crate_well() {
-    let code = "fn wait(clock: Clock, all: List<Text>) -> List<Text> fails RustError {\n  try picked(all: all, keep: fn(_) {\n    clock.wait(5.seconds)\n    true\n  })\n}\n\nfn main(terminal: Terminal, clock: Clock) fails RustError {\n  match clock.within(limit: 50.milliseconds, do: fn() { try wait(clock, all: [\"a\"]) }) {\n    it => terminal.print(it.join(\"\"))\n    TooSlow => terminal.print(\"too slow\")\n    RustError as it => terminal.print(it.message)\n  }\n  terminal.print(try joined([\"still\", \"here\"]))\n  const _ = try picked(all: [\"a\"], keep: fn(_) { bug \"On purpose.\" })\n}\n";
+    let code = "fn wait(clock: system.Clock, all: List<Text>) -> List<Text> fails RustError {\n  try picked(all: all, keep: fn(_) {\n    clock.wait(5.seconds)\n    true\n  })\n}\n\nfn run(terminal: system.Terminal, clock: system.Clock) fails RustError {\n  match clock.within(limit: 50.milliseconds, do: fn() { try wait(clock, all: [\"a\"]) }) {\n    it => terminal.print(it.join(\"\"))\n    TooSlow => terminal.print(\"too slow\")\n    RustError as it => terminal.print(it.message)\n  }\n  terminal.print(try joined([\"still\", \"here\"]))\n  const _ = try picked(all: [\"a\"], keep: fn(_) { bug \"On purpose.\" })\n}\n\nfn main(terminal: system.Terminal, clock: system.Clock) exits 1 {\n  match run(terminal, clock) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     for says in PLACES {
         let folder = folder(&OF_LIST, "picked, joined", says, code);
         let checked = folder.lidra(&["check", "try.lid"]);
         assert_eq!(checked.code, 0, "{says}{}", checked.err);
         let ran = folder.lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, "too slow\nstill-here\n"), "{says}{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, "too slow\nstill-here\n"), "{says}{}", ran.err);
         same_as_wasm(&folder, &ran);
         assert!(ran.err.contains("On purpose."), "{}", ran.err);
     }
@@ -379,7 +382,7 @@ fn a_bug_or_a_stop_inside_a_function_leaves_the_crate_well() {
 // @spec GLUE-022
 #[test]
 fn a_sort_in_a_helper_is_warned_about() {
-    let code = "fn main(terminal: Terminal) fails RustError {\n  const all = try sorted(all: [\"b\", \"a\"], by: fn(one, other) { if one < other { -1 } else { 1 } })\n  terminal.print(all.join(\" \"))\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails RustError {\n  const all = try sorted(all: [\"b\", \"a\"], by: fn(one, other) { if one < other { -1 } else { 1 } })\n  terminal.print(all.join(\" \"))\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    RustError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     for says in PLACES {
         let checked = folder(&OF_LIST, "sorted", says, code).lidra(&["check", "try.lid"]);
         assert_eq!(checked.code, 0, "{}", checked.err);

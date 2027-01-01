@@ -197,8 +197,8 @@ fn files_do_not_go_round_in_a_circle() {
 // @spec STR-011
 #[test]
 fn a_program_has_one_main() {
-    let other = "module Other \"Other.\"\nexport const two = 2\nfn main(terminal: Terminal) { terminal.print(\"b\") }\n";
-    let code = shop("import two from Other\nfn main(terminal: Terminal) { terminal.print(\"{two}\") }\n");
+    let other = "module Other \"Other.\"\nexport const two = 2\nfn main(terminal: system.Terminal) { terminal.print(\"b\") }\n";
+    let code = shop("import two from Other\nfn main(terminal: system.Terminal) { terminal.print(\"{two}\") }\n");
     assert_eq!(wrong(&[("shop.lid", &code), ("other.lid", other)]), "other 3: a program has one main, and shop.lid already holds it\n");
 }
 
@@ -337,7 +337,7 @@ fn consts_are_worked_out_while_building() {
         const lines = [Line(name: long, size: Large(2), pair: Pair(a: 1, b: true), next: Some(long)), Line(name: \"\", size: Small, pair: Pair(a: 2, b: false), next: None)]\n\
         const whys: List<Error> = [Bad(7), DivideByZero]\nconst bytes = \"hé\".bytes\nconst total = added()\nconst sizes = [Small]\n\
         fn added() -> Int {\n  var sum = 0\n  for n in 1 to 1000 { sum += n }\n  sum\n}\n\
-        fn main(t: Terminal) {\n  var mine = words\n  mine = mine.add(\"new\")\n  mine[0] = \"changed\"\n  t.print(\"{mine.join(\"|\")} {words.join(\"|\")}\")\n  for n in numbers { t.print(\"{n}\") }\n  for n in floats { t.print(\"{n}\") }\n  for n in ints { t.print(\"{n}\") }\n  for n in least { t.print(\"{n}\") }\n  var older = ages\n  older[\"Cy\"] = 9\n  for name, age in older { t.print(\"{name} {age}\") }\n  t.print(\"{ages[long] else 0} {ages[\"Cy\"] else 0} {none.count} {some.count}\")\n  for line in lines {\n    const extra = match line.size {\n      Small => 0\n      Large(extra) => extra\n    }\n    const next = line.next else \"none\"\n    t.print(\"{line.name} {extra} {line.pair.a} {next}\")\n  }\n  for why in whys { t.print(why.message) }\n  t.print(\"{bytes.count} {total} {sizes.count}\")\n}\n"
+        fn main(t: system.Terminal) {\n  var mine = words\n  mine = mine.add(\"new\")\n  mine[0] = \"changed\"\n  t.print(\"{mine.join(\"|\")} {words.join(\"|\")}\")\n  for n in numbers { t.print(\"{n}\") }\n  for n in floats { t.print(\"{n}\") }\n  for n in ints { t.print(\"{n}\") }\n  for n in least { t.print(\"{n}\") }\n  var older = ages\n  older[\"Cy\"] = 9\n  for name, age in older { t.print(\"{name} {age}\") }\n  t.print(\"{ages[long] else 0} {ages[\"Cy\"] else 0} {none.count} {some.count}\")\n  for line in lines {\n    const extra = match line.size {\n      Small => 0\n      Large(extra) => extra\n    }\n    const next = line.next else \"none\"\n    t.print(\"{line.name} {extra} {line.pair.a} {next}\")\n  }\n  for why in whys { t.print(why.message) }\n  t.print(\"{bytes.count} {total} {sizes.count}\")\n}\n"
         .replace("{mine.join(\"|\")} {words.join(\"|\")}\")", "{one} {two}\")")
         .replace("  t.print(\"{one}", "  const one = mine.join(\"|\")\n  const two = words.join(\"|\")\n  t.print(\"{one}")
         .replace("{ages[long] else 0} {ages[\"Cy\"] else 0} {none.count}", "{known} {unknown} {none.count}")

@@ -3,24 +3,28 @@ module Covers "Fetch the titles of a list of books."
 
 const library = "https://books.example.org/title/"
 
-fn title_line(net: Network, number: Text) -> Text {
+fn title_line(net: system.Network, number: Text) -> Text {
   match net.get("{library}{number}") {
     title => "{number}: {title.trimmed()}"
     NetworkError => "{number}: not found"
   }
 }
 
-fn titles(net: Network, numbers: List<Text>) -> List<Text>
+fn titles(net: system.Network, numbers: List<Text>) -> List<Text>
   keeps one_at_a_time
 {
   numbers.map(fn(number) { title_line(net, number) })
 }
 test one_at_a_time: titles(
-  net: Network.mock(["https://books.example.org/title/1": "Dune"]),
+  net: system.Network.mock(["https://books.example.org/title/1": "Dune"]),
   numbers: ["1", "2"],
 ) == ["1: Dune", "2: not found"]
 
-fn main(terminal: Terminal, net: Network, settings: Settings) {
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  settings: system.Settings,
+) {
   const books = net.only("books.example.org")
   for line in titles(net: books, numbers: settings.words) {
     terminal.print(line)

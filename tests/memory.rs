@@ -77,7 +77,7 @@ fn used(code: &str) -> Used {
 
 /// The code of a `main` with these lines.
 fn main(lines: &str) -> String {
-    format!("fn main(t: Terminal) {{\n{lines}\n}}\n")
+    format!("fn main(t: system.Terminal) {{\n{lines}\n}}\n")
 }
 
 const BIG: &str = "fn big(letter: Text) -> Text {\n  var text = letter\n  for _ in 1 to 20 { text = \"{text}{text}\" }\n  text\n}\n";
@@ -266,7 +266,7 @@ fn a_pool_frees_a_circle_and_changes_where_it_is() {
 #[test]
 fn an_action_copies_only_what_it_changes() {
     let of = |lines: usize| {
-        let code = "app Try \"Try something.\"\n  state big: List<Text> = []\n  state count: Int = 0\n\naction grow() { for n in 1 to 1000 { big = big.add(\"item {n}\") } }\naction step() { count += 1 }\nfn read(line: Text) -> Action { if line == \"grow\" { grow() } else { step() } }\nfn show(it: Try) -> Text { \"{it.count} {it.big.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
+        let code = "app Try \"Try something.\"\n  state big: List<Text> = []\n  state count: Int = 0\n\naction grow() { for n in 1 to 1000 { big = big.add(\"item {n}\") } }\naction step() { count += 1 }\nfn read(line: Text) -> Action { if line == \"grow\" { grow() } else { step() } }\nfn show(it: Try) -> Text { \"{it.count} {it.big.count}\" }\nfn main(t: system.Terminal) { t.run(read, show) }\n";
         let folder = Folder::with("try.lid", code);
         folder.write("typed.txt", format!("grow\n{}", "step\n".repeat(lines)));
         let input = std::fs::File::open(folder.0.join("typed.txt")).unwrap();
@@ -288,14 +288,14 @@ fn calls_nested_too_deep_are_a_bug() {
     let run = |count: u32| Folder::with("try.lid", format!("{TOP}{COUNT_DOWN}{}", main(&format!("  t.print(\"{{long(made({count}))}}\")")))).lidra(&["run", "try.lid"]);
     assert_eq!(run(9_999).out, "9999\n");
     let deep = run(10_000);
-    assert_eq!((deep.code, deep.out.as_str()), (1, ""));
+    assert_eq!((deep.code, deep.out.as_str()), (101, ""));
     assert_eq!(deep.err, format!("try.lid:4:14: long calls itself more than 10,000 calls deep. Use a loop\n{GOAL}"));
 }
 
 // @spec MEM-030, ERR-022
 #[test]
 fn an_action_that_calls_too_deep_changes_nothing() {
-    let code = format!("app Try \"Try something.\"\n  state n: Int = 0\n\n{COUNT_DOWN}action set(count: Int) {{\n  n = 5\n  n = long(made(count))\n}}\nfn read(line: Text) -> Action fails NotANumber {{ set(try Int(line)) }}\nfn show(it: Try) -> Text {{ \"{{it.n}}\" }}\nfn main(t: Terminal) {{ t.run(read, show) }}\n");
+    let code = format!("app Try \"Try something.\"\n  state n: Int = 0\n\n{COUNT_DOWN}action set(count: Int) {{\n  n = 5\n  n = long(made(count))\n}}\nfn read(line: Text) -> Action fails NotANumber {{ set(try Int(line)) }}\nfn show(it: Try) -> Text {{ \"{{it.n}}\" }}\nfn main(t: system.Terminal) {{ t.run(read, show) }}\n");
     let ran = Folder::with("try.lid", code).typed("3\n20000\n9999\n");
     assert_eq!((ran.code, ran.out.as_str()), (0, "3\n9999\n"));
     has(&plain(&ran.err), "5: long calls itself more than 10,000 calls deep. Use a loop");
@@ -304,7 +304,7 @@ fn an_action_that_calls_too_deep_changes_nothing() {
 // @spec MEM-033
 #[test]
 fn running_out_of_memory_in_an_action_changes_nothing() {
-    let code = "app Try \"Try something.\"\n  state text: Text = \"a\"\n\naction grow(count: Int) {\n  for _ in 1 to count { text = \"{text}{text}\" }\n}\nfn read(line: Text) -> Action fails NotANumber { grow(try Int(line)) }\nfn show(it: Try) -> Text { \"{it.text.bytes.count}\" }\nfn main(t: Terminal) { t.run(read, show) }\n";
+    let code = "app Try \"Try something.\"\n  state text: Text = \"a\"\n\naction grow(count: Int) {\n  for _ in 1 to count { text = \"{text}{text}\" }\n}\nfn read(line: Text) -> Action fails NotANumber { grow(try Int(line)) }\nfn show(it: Try) -> Text { \"{it.text.bytes.count}\" }\nfn main(t: system.Terminal) { t.run(read, show) }\n";
     let folder = Folder::with("try.lid", code);
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let ran = ran(Command::new("sh").current_dir(&folder.0).args(["-c", "printf '2\\n60\\n1\\n' | (ulimit -v 1500000; ./try)"]));
@@ -316,7 +316,7 @@ fn running_out_of_memory_in_an_action_changes_nothing() {
 #[test]
 fn files_let_go_of_their_memory() {
     let of = |turns: u32| {
-        used(&format!("error Odd \"Odd.\"\nfn copy(files: Files, n: Int) -> Int fails NoSuchFile, FileError, Odd {{\n  try with from = files.open(\"try.lid\"), copied = files.create(\"copy.txt\") {{\n    for at, line in try from.lines() {{\n      try copied.write_line(\"{{at}} {{line}}\")\n      if n / 2 == 1 {{ return at }}\n      if at == 3 and n > 5 {{ fail Odd }}\n    }}\n  }}\n  0\n}}\nfn main(t: Terminal, files: Files) {{\n  var total = 0\n  for n in 1 to {turns} {{\n    total += match copy(files, n) {{\n      at => at\n      NoSuchFile | FileError => 0\n      Odd => 1\n    }}\n  }}\n  t.print(\"{{total}}\")\n}}\n").replace("NoSuchFile | FileError => 0", "NoSuchFile => 0\n      FileError => 0"))
+        used(&format!("error Odd \"Odd.\"\nfn copy(files: system.Files, n: Int) -> Int fails NoSuchFile, FileError, Odd {{\n  try with from = files.open(\"try.lid\"), copied = files.create(\"copy.txt\") {{\n    for at, line in try from.lines() {{\n      try copied.write_line(\"{{at}} {{line}}\")\n      if n / 2 == 1 {{ return at }}\n      if at == 3 and n > 5 {{ fail Odd }}\n    }}\n  }}\n  0\n}}\nfn main(t: system.Terminal, files: system.Files) {{\n  var total = 0\n  for n in 1 to {turns} {{\n    total += match copy(files, n) {{\n      at => at\n      NoSuchFile | FileError => 0\n      Odd => 1\n    }}\n  }}\n  t.print(\"{{total}}\")\n}}\n").replace("NoSuchFile | FileError => 0", "NoSuchFile => 0\n      FileError => 0"))
     };
     let (few, many) = (of(10), of(100));
     assert_eq!((few.out.as_str(), many.out.as_str()), ("5\n", "95\n"));
@@ -327,7 +327,7 @@ fn files_let_go_of_their_memory() {
 #[test]
 fn a_value_that_tasks_have_let_go_of_is_changed_where_it_is_again() {
     let of = |turns: usize| {
-        used(&format!("fn numbers(count: Int) -> List<Int> {{\n  var list: List<Int> = []\n  for n in 1 to count {{ list = list.add(n) }}\n  list\n}}\nfn main(t: Terminal) {{\n  var list = numbers(1000)\n  together {{\n    const a = list.count\n    const b = list[0] else 0\n  }}\n  for n in 0 until {turns} {{ list[n] = a + b }}\n  t.print(\"{{list.count}}\")\n}}\n"))
+        used(&format!("fn numbers(count: Int) -> List<Int> {{\n  var list: List<Int> = []\n  for n in 1 to count {{ list = list.add(n) }}\n  list\n}}\nfn main(t: system.Terminal) {{\n  var list = numbers(1000)\n  together {{\n    const a = list.count\n    const b = list[0] else 0\n  }}\n  for n in 0 until {turns} {{ list[n] = a + b }}\n  t.print(\"{{list.count}}\")\n}}\n"))
     };
     let (few, many) = (of(1), of(900));
     // The two threads are kept for the next tasks.

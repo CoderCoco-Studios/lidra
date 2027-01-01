@@ -308,7 +308,7 @@ A `guess` is used like any other line, with two differences:
     fn tag(word: Text) -> Text
     ^
   Wrote typings/tag.js.js.types.lid
-  OK: 1 module, 1 function, 0 tests
+  OK: 1 module, 2 functions, 0 tests
   ```
 
 - **The tool may replace a guess** when a better source appears or the library's version changes (`TYPING-006`).
@@ -317,7 +317,7 @@ A guessed or `ai` result is checked when it comes back, like every result. When 
 
 ```console
 $ lidra test numbers.lid
-numbers.lid:20:1: test failed
+numbers.lid:26:1: test failed
   test third: written(3) == "三"
   ^
   written(3) gave back JSError: to_words: "三" is not a list. The typings line came from an AI.

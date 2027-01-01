@@ -26,13 +26,13 @@ recursive fn odd(count: Int) -> Bool {
   if count == 0 { false } else { even(count - 1) }
 }
 
-fn greet(terminal: Terminal)
+fn greet(terminal: system.Terminal)
   untested "It only prints, and a test of main covers the words."
 {
   terminal.print("Sums")
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   greet(terminal)
   terminal.print("{worth(Both(left: Number(1), right: Number(2)))}")
   if even(10) and odd(7) { terminal.print("10 is even and 7 is odd") }

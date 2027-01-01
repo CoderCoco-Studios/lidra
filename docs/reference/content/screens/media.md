@@ -104,7 +104,7 @@ view Front(film: Film) {
   }
 }
 
-fn main(screen: Screen, network: Network) {
+fn main(screen: system.Screen, network: system.Network) {
   screen.run(Front, net: network.only("films.example.com"))
 }
 ```
@@ -242,18 +242,18 @@ An action reaches nothing outside the program, so there is no `play(sound)` to c
 | `Packed(file)` | A file named by `import rain from file "rain.mp4"`. It is packed into the program, and a missing file fails the build |
 | `At(address)` | A file or a stream on the network |
 
-A source named with `At` is fetched only through the `Network` given to `screen.run` as `net:`, and only at the addresses that network allows. The example hands on a network narrowed to one host:
+A source named with `At` is fetched only through the `system.Network` given to `screen.run` as `net:`, and only at the addresses that network allows. The example hands on a network narrowed to one host:
 
 ```lidra
-fn main(screen: Screen, network: Network) {
+fn main(screen: system.Screen, network: system.Network) {
   screen.run(Front, net: network.only("films.example.com"))
 }
 ```
 
-With no `net`, nothing is fetched and the player sends `Failed`. So the first line of `main` still lists everything the program can reach, and the film cannot be used to reach anything else. `net` takes a `Network` and no other access:
+With no `net`, nothing is fetched and the player sends `Failed`. So the first line of `main` still lists everything the program can reach, and the film cannot be used to reach anything else. `net` takes a `system.Network` and no other access:
 
 ```text
-nowords.lid:19:64: run needs a Network for net, but got a Files
+nowords.lid:20:26: run needs a system.Network for net, but got a system.Files
 ```
 
 Which kinds of file and stream play is the system's matter. `Failed` says when one does not.
@@ -329,7 +329,7 @@ nowords.lid:8:5: Video cannot be shown on terminal, which this app says it runs 
 
 - [Elements](elements.md#video), for `Video` and `Sound` among the other elements
 - [A view's own state](view-state.md), where the place in a film belongs
-- [Network](../library/network.md), for `only` and what a `Network` allows
+- [Network](../library/network.md), for `only` and what a `system.Network` allows
 - [Access](../guide/access.md)
 - [Testing a screen](testing.md), for `Tell`
 - Next: [Drag, files and keys](input.md)

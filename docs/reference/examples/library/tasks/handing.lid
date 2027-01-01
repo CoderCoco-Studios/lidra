@@ -60,7 +60,7 @@ fn marks(places: List<Int>) -> List<Int> {
 }
 test marks([0, 2, 2, 1, 2]) == [1, 1, 3]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{sum_of_squares([1, 2, 3, 4])}")
   const letters = counted(["tea", "milk", "rye"])
   terminal.print("{letters}")

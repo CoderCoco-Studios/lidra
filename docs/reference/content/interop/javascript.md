@@ -72,7 +72,7 @@ fn dear(prices: List<Int>) -> List<Int> fails JSError {
   )
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const left = try dear([4, 8, 12, 3, 20])
   terminal.print(left.map(fn(price) { "{price}" }).join(" "))
   const pairs = try chunk(array: left, size: 2)
@@ -82,6 +82,12 @@ fn main(terminal: Terminal) fails JSError {
     by: fn(name) { name.characters.count },
   )
   terminal.print(names.join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test cheap_first: dear([4, 12, 3]) == [12, 3]
@@ -129,7 +135,15 @@ fn next(text: Text) -> Text fails JSError {
   try after.format()
 }
 
-fn main(terminal: Terminal) fails JSError { terminal.print(try next("1.2.3")) }
+fn run(terminal: system.Terminal) fails JSError {
+  terminal.print(try next("1.2.3"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
+}
 
 test minor: next("1.2.3") == "1.3.0"
 ```
@@ -138,7 +152,7 @@ test minor: next("1.2.3") == "1.3.0"
 $ lidra check cart.lid
 Fetching @types/semver, if there is one
 Wrote typings/semver.js.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Node 22.24, for semver
 Node here cannot refuse the network, so nothing holds semver back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (cart.lid:4).
@@ -187,8 +201,14 @@ import basename from js "node:path"
 
 fn name_of(path: Text) -> Text fails JSError { try basename(path) }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try name_of("photos/cat.png"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test short: name_of("photos/cat.png") == "cat.png"
@@ -234,8 +254,14 @@ fn name_of(text: Text) -> Text fails JSError {
   try made.label()
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   terminal.print(try name_of("1.2.3"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test named: name_of("1.2.3") == "Release 1.2.3"
@@ -318,7 +344,7 @@ module Prices "Ask a supplier what things cost."
 
 import price_of, each from js "./supplier.js"
 
-fn main(terminal: Terminal, clock: Clock) fails JSError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails JSError {
   const start = clock.now()
   terminal.print(try price_of("tea"))
   const all = try ["milk", "cups", "kettle"].map_together(fn(item) {
@@ -333,6 +359,12 @@ fn main(terminal: Terminal, clock: Clock) fails JSError {
   ) {
     JSError(said) => terminal.print(said)
     answers => terminal.print(answers.join(", "))
+  }
+}
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    JSError as problem => system.exit(1, saying: problem.message)
   }
 }
 ```
@@ -377,8 +409,8 @@ A package with a native part, such as a database driver, needs `access everythin
 Three limits apply:
 
 - This guards against accidents. Node says of its permission mode that it does not stop malicious code.
-- Node 22 cannot refuse the network. `lidra check` says so for each import that does not list `Network`, as in the output above. Node 25 can.
-- One Node serves every JavaScript import, so what one import may do, the others can do too. `lidra intent` shows the sum: `js together may reach: Files`.
+- Node 22 cannot refuse the network. `lidra check` says so for each import that does not list `system.Network`, as in the output above. Node 25 can.
+- One Node serves every JavaScript import, so what one import may do, the others can do too. `lidra intent` shows the sum: `js together may reach: system.Files`.
 
 [Access, crashes and unsafe](access-and-safety.md) has the full account. A JavaScript import cannot be `unsafe`.
 

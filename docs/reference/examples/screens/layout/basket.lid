@@ -34,6 +34,6 @@ view Front(basket: Basket) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Pay")] shows ["Paid"]

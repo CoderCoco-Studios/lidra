@@ -67,7 +67,7 @@ fn rejects_names_that_start_with_the_wrong_kind_of_letter() {
 // @spec LANG-005
 #[test]
 fn allows_a_function_to_be_used_above_its_definition() {
-    assert_eq!(printed("fn main(t: Terminal) { t.print(late()) }\nfn late() -> Text { \"late\" }"), "late\n");
+    assert_eq!(printed("fn main(t: system.Terminal) { t.print(late()) }\nfn late() -> Text { \"late\" }"), "late\n");
 }
 
 // @spec LANG-006
@@ -121,7 +121,7 @@ fn rejects_names_that_do_not_exist() {
     has(&problems("fn a() -> Text { nowhere }"), "3: nothing here is called nowhere");
     has(&problems("fn a() -> Text { nowhere() }"), "3: there is no function called nowhere");
     has(&problems("fn a() { nowhere.print(\"\") }"), "3: nothing here is called nowhere");
-    has(&problems("fn a(t: Terminal) { t.shout(\"\") }"), "3: a Terminal cannot shout");
+    has(&problems("fn a(t: system.Terminal) { t.shout(\"\") }"), "3: a system.Terminal cannot shout");
     has(&problems("fn a(b: Text) { b.print(\"\") }"), "3: a Text cannot print");
 }
 
@@ -137,10 +137,10 @@ fn rejects_calls_that_do_not_fit() {
     let two = "fn two(a: Text, b: Text) -> Text { \"{a}{b}\" }\n";
     has(&problems(&format!("{two}test two(\"\") == \"\"")), "4: two needs 2 values, but got 1");
     has(&problems(&format!("{two}test two(a: \"\", b: \"\", \"\") == \"\"")), "4: two needs 2 values, but got 3");
-    has(&problems(&format!("{two}fn b(t: Terminal) -> Text {{ two(a: \"\", b: t) }}")), "4: two needs a Text for b, but got a Terminal");
-    has(&problems(&format!("{two}fn b(t: Terminal) -> Text {{ two(a: t.print(\"\"), b: \"\") }}")), "4: two needs a Text for a, but got nothing");
-    has(&problems("fn a(t: Terminal) { t.print() }"), "3: print needs 1 value, but got 0");
-    has(&problems("fn a(t: Terminal) { t.print(t) }"), "3: print needs a Text, but got a Terminal");
+    has(&problems(&format!("{two}fn b(t: system.Terminal) -> Text {{ two(a: \"\", b: t) }}")), "4: two needs a Text for b, but got a system.Terminal");
+    has(&problems(&format!("{two}fn b(t: system.Terminal) -> Text {{ two(a: t.print(\"\"), b: \"\") }}")), "4: two needs a Text for a, but got nothing");
+    has(&problems("fn a(t: system.Terminal) { t.print() }"), "3: print needs 1 value, but got 0");
+    has(&problems("fn a(t: system.Terminal) { t.print(t) }"), "3: print needs a Text, but got a system.Terminal");
 }
 
 // @spec LANG-022
@@ -153,7 +153,7 @@ fn rejects_types_that_do_not_exist() {
 #[test]
 fn gives_back_the_last_expression() {
     assert_eq!(
-        printed("fn say(t: Terminal) -> Text {\n  t.print(\"first\")\n  \"last\"\n}\nfn main(t: Terminal) { t.print(say(t)) }"),
+        printed("fn say(t: system.Terminal) -> Text {\n  t.print(\"first\")\n  \"last\"\n}\nfn main(t: system.Terminal) { t.print(say(t)) }"),
         "first\nlast\n"
     );
 }
@@ -161,8 +161,8 @@ fn gives_back_the_last_expression() {
 // @spec LANG-024
 #[test]
 fn rejects_a_result_that_differs_from_the_declared_one() {
-    has(&problems("fn a(t: Terminal) -> Text { t }"), "3: a should give a Text, but its last line gives a Terminal");
-    has(&problems("fn a(t: Terminal) -> Text { t.print(\"\") }"), "3: a should give a Text, but its last line gives nothing");
+    has(&problems("fn a(t: system.Terminal) -> Text { t }"), "3: a should give a Text, but its last line gives a system.Terminal");
+    has(&problems("fn a(t: system.Terminal) -> Text { t.print(\"\") }"), "3: a should give a Text, but its last line gives nothing");
     has(&problems("fn a() { \"x\" }"), "3: a gives a Text, but does not say so");
 }
 
@@ -210,7 +210,7 @@ fn inserts_values_into_text() {
 #[test]
 fn rejects_anything_else_in_braces() {
     has(&problems("fn a() -> Text { \"{b}\" }"), "3: nothing here is called b");
-    has(&problems("fn a(t: Terminal) -> Text { \"{t}\" }"), "3: only a Text or a number can go in braces, and t is a Terminal");
+    has(&problems("fn a(t: system.Terminal) -> Text { \"{t}\" }"), "3: only a Text or a number can go in braces, and t is a system.Terminal");
     let only = "3: braces in a text hold a value, without quotes. For a plain brace, write \\{ or \\}";
     for text in ["{}", "{b c}", "{b(}", "{b", "}", "{{b}}", "{\"x\"}", "{//}"] {
         has(&problems(&format!("fn a(b: Text) -> Text {{ \"{text}\" }}")), only);
@@ -221,7 +221,7 @@ fn rejects_anything_else_in_braces() {
 // @spec LANG-032
 #[test]
 fn reads_escapes() {
-    assert_eq!(printed("fn main(t: Terminal) { t.print(\"\\\" \\\\ \\{ \\}\\nnext\") }"), "\" \\ { }\nnext\n");
+    assert_eq!(printed("fn main(t: system.Terminal) { t.print(\"\\\" \\\\ \\{ \\}\\nnext\") }"), "\" \\ { }\nnext\n");
 }
 
 // @spec LANG-033
@@ -235,7 +235,7 @@ fn rejects_other_escapes_and_open_quotes() {
 // @spec LANG-034
 #[test]
 fn prints_any_character_as_utf8() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal) {{ t.print(\"é 👋 \0 ??/ %s\") }}"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{ t.print(\"é 👋 \0 ??/ %s\") }}"));
     assert_eq!(folder.lidra(&["run", "try.lid"]).out, "é 👋 \0 ??/ %s\n");
 }
 
@@ -244,9 +244,9 @@ fn prints_any_character_as_utf8() {
 fn works_out_values_from_left_to_right() {
     assert_eq!(
         printed(
-            "fn say(t: Terminal, what: Text) -> Text {\n  t.print(what)\n  what\n}\n\
+            "fn say(t: system.Terminal, what: Text) -> Text {\n  t.print(what)\n  what\n}\n\
              fn both(a: Text, b: Text) -> Text { \"{a}{b}\" }\n\
-             fn main(t: Terminal) { t.print(both(a: say(t, what: \"1\"), b: both(a: say(t, what: \"2\"), b: say(t, what: \"3\")))) }"
+             fn main(t: system.Terminal) { t.print(both(a: say(t, what: \"1\"), b: both(a: say(t, what: \"2\"), b: say(t, what: \"3\")))) }"
         ),
         "1\n2\n3\n123\n"
     );
@@ -261,10 +261,10 @@ fn too_big() -> String {
 #[cfg(target_os = "linux")]
 #[test]
 fn says_when_it_runs_out_of_memory() {
-    let folder = Folder::with("try.lid", format!("{TOP}{}fn main(t: Terminal) {{ t.print(huge()) }}", too_big()));
+    let folder = Folder::with("try.lid", format!("{TOP}{}fn main(t: system.Terminal) {{ t.print(huge()) }}", too_big()));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let ran = ran(std::process::Command::new("sh").current_dir(&folder.0).args(["-c", "ulimit -v 500000; ./try"]));
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "", "this program ran out of memory\n"));
+    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (101, "", "this program ran out of memory\n"));
 }
 
 // @spec TOOL-018
@@ -283,15 +283,15 @@ fn reports_a_test_that_stops_before_it_finishes() {
 // @spec LANG-040
 #[test]
 fn rejects_a_main_with_the_wrong_shape() {
-    has(&problems("fn main() -> Text { \"\" }"), "3: main gives nothing back. It ends well, or with an error that it lists");
-    has(&problems("fn main(a: Text) { b(a) }\nfn b(_: Text) { c() }\nfn c() { bug \"No.\" }"), "3: main asks for what the program may touch, such as a Terminal, and a Text is not that");
-    has(&problems("fn main(t: Terminal, u: Terminal) {\n  t.print(\"\")\n  u.print(\"\")\n}"), "3: main already asks for a Terminal");
+    has(&problems("fn main() -> Text { \"\" }"), "3: main gives nothing back. system.exit(2) ends the program with an exit code");
+    has(&problems("fn main(a: Text) { b(a) }\nfn b(_: Text) { c() }\nfn c() { bug \"No.\" }"), "3: main asks for what the program may touch, and a Text is not that");
+    has(&problems("fn main(t: system.Terminal, u: system.Terminal) {\n  t.print(\"\")\n  u.print(\"\")\n}"), "3: main already asks for a system.Terminal");
 }
 
 // @spec LANG-041
 #[test]
 fn rejects_a_call_to_main() {
-    has(&problems("fn main(t: Terminal) { t.print(\"\") }\nfn a(t: Terminal) { main(t) }"), "4: only Lidra itself calls main");
+    has(&problems("fn main(t: system.Terminal) { t.print(\"\") }\nfn a(t: system.Terminal) { main(t) }"), "4: only Lidra itself calls main");
 }
 
 // @spec LANG-042

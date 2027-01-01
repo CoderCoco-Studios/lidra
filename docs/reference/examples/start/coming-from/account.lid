@@ -23,6 +23,6 @@ test never_overdrawn: typing ["9"] shows ["Only 5.5 is there."]
 
 fn read(line: Text) -> Action fails NotANumber { withdraw(try Decimal(line)) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.run(read, show: summary, start: Account(balance: 5.50))
 }

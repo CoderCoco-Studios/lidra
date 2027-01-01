@@ -30,6 +30,6 @@ test no_guest_names: overview(people) == [
   "2 guests",
 ]
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   for line in overview(people) { terminal.print(line) }
 }

@@ -73,7 +73,7 @@ fn said(folder: &Folder) -> String {
     ran.out
 }
 
-const TRIED: &str = r#"fn tried<R>(t: Terminal, name: Text, do: fn() -> R fails NetworkError) {
+const TRIED: &str = r#"fn tried<R>(t: system.Terminal, name: Text, do: fn() -> R fails NetworkError) {
   match do() {
     _ => t.print("{name}: well")
     NetworkError(status, why) => {
@@ -102,7 +102,7 @@ fn asks_for_text() {
     let free = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let at = format!("http://127.0.0.1:{}", server.port);
     let folder = built(&format!(
-        r#"{TRIED}fn main(t: Terminal, net: Network) fails NetworkError {{
+        r#"{TRIED}fn run(t: system.Terminal, net: system.Network) fails NetworkError {{
   t.print(try net.get("{at}/h%C3%A9"))
   t.print(try net.post(address: "{at}/send", body: "bödy"))
   t.print(try net.get("{at}/moved"))
@@ -115,6 +115,12 @@ fn asks_for_text() {
   tried(t, name: "file", do: fn() {{ try net.get("file:///etc/passwd") }})
   tried(t, name: "name", do: fn() {{ try net.get("http://me:secret@127.0.0.1/") }})
   tried(t, name: "space", do: fn() {{ try net.get("http://127.0.0.1/a b") }})
+}}
+
+fn main(t: system.Terminal, net: system.Network) exits 1 {{
+  match run(t, net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#
     ));
@@ -150,7 +156,7 @@ fn asks_with_any_method_and_headers() {
     });
     let at = format!("http://127.0.0.1:{}", server.port);
     let folder = built(&format!(
-        r#"{TRIED}fn main(t: Terminal, net: Network) fails NetworkError {{
+        r#"{TRIED}fn run(t: system.Terminal, net: system.Network) fails NetworkError {{
   const asked = Request.to(address: "{at}/x", method: "PUT", headers: ["X-Mine": "yes", "User-Agent": "me"], body: "ab".bytes)
   const answer = try net.ask(asked)
   const one = answer.headers["x-one"] else ""
@@ -160,6 +166,12 @@ fn asks_with_any_method_and_headers() {
   t.print("{{head.status}} {{head.body.count}}")
   tried(t, name: "header", do: fn() {{ try net.ask(Request.to(address: "{at}/z", headers: ["a": "b\nc: d"])) }})
   tried(t, name: "method", do: fn() {{ try net.ask(Request.to(address: "{at}/z", method: "GET /")) }})
+}}
+
+fn main(t: system.Terminal, net: system.Network) exits 1 {{
+  match run(t, net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#
     ));
@@ -180,7 +192,7 @@ fn trusts_no_unknown_certificate() {
     let port = free_port();
     let _server = Ended(Command::new("openssl").current_dir(&folder.0).args(["s_server", "-www", "-key", "key", "-cert", "cert", "-accept", &port.to_string()]).stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null()).spawn().unwrap());
     drop(reached(port));
-    let folder = built(&format!("{TRIED}fn main(t: Terminal, net: Network) {{ tried(t, name: \"a\", do: fn() {{ try net.get(\"https://localhost:{port}/\") }}) }}\n"));
+    let folder = built(&format!("{TRIED}fn main(t: system.Terminal, net: system.Network) {{ tried(t, name: \"a\", do: fn() {{ try net.get(\"https://localhost:{port}/\") }}) }}\n"));
     assert_eq!(said(&folder), "a: none, its certificate is not one that this system trusts\n");
 }
 
@@ -218,7 +230,7 @@ fn reaches_only_what_it_may() {
     let to = there.clone();
     let first = server(move |_, stream| send(stream, "302 Found", &format!("Location: {to}\r\n"), b""));
     let folder = built(&format!(
-        r#"{TRIED}fn main(t: Terminal, net: Network) fails NetworkError {{
+        r#"{TRIED}fn run(t: system.Terminal, net: system.Network) fails NetworkError {{
   const here = net.only("127.0.0.1")
   tried(t, name: "moved", do: fn() {{ try here.get("http://127.0.0.1:{first}/") }})
   tried(t, name: "other", do: fn() {{ try here.get("{there}") }})
@@ -226,6 +238,12 @@ fn reaches_only_what_it_may() {
   tried(t, name: "port", do: fn() {{ try net.only("localhost:1").get("{there}") }})
   tried(t, name: "line", do: fn() {{ try with line = here.connect("ws://localhost:{other}/") {{ try line.send("x") }} }})
   t.print(try net.only("LocalHost:{other}").get("{there}"))
+}}
+
+fn main(t: system.Terminal, net: system.Network) exits 1 {{
+  match run(t, net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#,
         first = first.port,
@@ -243,10 +261,16 @@ fn keeps_secrets_from_the_next_host() {
     let to = format!("http://localhost:{}/", other.port);
     let first = server(move |asked, stream| if asked.contains(" /same ") { send(stream, "200 OK", "", b"") } else if asked.starts_with("PUT") { send(stream, "307 No", "Location: /same\r\n", b"") } else { send(stream, "303 No", &format!("Location: {to}\r\n"), b"") });
     let folder = built(&format!(
-        r#"fn main(t: Terminal, net: Network) fails NetworkError {{
+        r#"fn run(t: system.Terminal, net: system.Network) fails NetworkError {{
   const one = try net.ask(Request.to(address: "http://127.0.0.1:{port}/", method: "POST", headers: ["Authorization": "me", "X-Key": "me"], body: "me".bytes))
   const two = try net.ask(Request.to(address: "http://127.0.0.1:{port}/", method: "PUT", headers: ["Authorization": "me"], body: "me".bytes))
   t.print("{{one.status}} {{two.status}}")
+}}
+
+fn main(t: system.Terminal, net: system.Network) exits 1 {{
+  match run(t, net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#,
         port = first.port
@@ -283,7 +307,7 @@ fn passes_a_large_answer_on_as_it_comes() {
     folder.write(
         "try.lid",
         format!(
-            r#"{TOP}{TRIED}fn main(t: Terminal, net: Network, files: Files) fails NetworkError, FileError {{
+            r#"{TOP}{TRIED}fn run(t: system.Terminal, net: system.Network, files: system.Files) fails NetworkError, FileError {{
   try with file = files.create("big") {{ try net.download(address: "http://127.0.0.1:{port}/", into: file) }}
   try with file = files.create("small") {{ tried(t, name: "none", do: fn() {{
     match net.download(address: "http://127.0.0.1:{port}/none", into: file) {{
@@ -291,6 +315,12 @@ fn passes_a_large_answer_on_as_it_comes() {
       NetworkError as problem => fail problem
     }}
   }}) }}
+}}
+
+fn main(t: system.Terminal, net: system.Network, files: system.Files) exits 1 {{
+  match run(t, net, files) {{
+    NetworkError | FileError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#
         ),
@@ -383,7 +413,7 @@ fn keeps_a_line_open() {
         assert_eq!(frame(stream), (0x88, vec![3, 0xe8]));
     });
     let folder = built(&format!(
-        r#"{TRIED}fn talk(t: Terminal, net: Network, name: Text) fails NetworkError {{
+        r#"{TRIED}fn talk(t: system.Terminal, net: system.Network, name: Text) fails NetworkError {{
   try with line = net.connect("ws://127.0.0.1:{}/{{name}}") {{
     try line.send("hé")
     for message in try line.messages() {{
@@ -392,11 +422,17 @@ fn keeps_a_line_open() {
     }}
   }}
 }}
-fn main(t: Terminal, net: Network) fails NetworkError {{
+fn run(t: system.Terminal, net: system.Network) fails NetworkError {{
   try talk(t, net, name: "well")
   tried(t, name: "bad", do: fn() {{ try talk(t, net, name: "bad") }})
   tried(t, name: "plain", do: fn() {{ try talk(t, net, name: "plain") }})
   tried(t, name: "liar", do: fn() {{ try talk(t, net, name: "liar") }})
+}}
+
+fn main(t: system.Terminal, net: system.Network) exits 1 {{
+  match run(t, net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
 }}
 "#,
         server.port
@@ -411,7 +447,7 @@ fn main(t: Terminal, net: Network) fails NetworkError {{
 #[test]
 #[cfg(unix)]
 fn says_what_to_install() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(t: Terminal, net: Network) fails NetworkError {{\n  t.print(\"begins\")\n  t.print(try net.get(\"http://localhost/\"))\n}}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn run(t: system.Terminal, net: system.Network) fails NetworkError {{\n  t.print(\"begins\")\n  t.print(try net.get(\"http://localhost/\"))\n}}\n\nfn main(t: system.Terminal, net: system.Network) exits 1 {{\n  match run(t, net) {{\n    NetworkError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     // Stands before what opens libraries, and finds none.
     folder.write("none.c", "void *dlopen(const char *name, int how) { return 0; }\n");
@@ -432,19 +468,19 @@ fn stops_waiting_when_time_is_up() {
         std::thread::sleep(Duration::from_secs(60));
     });
     let folder = built(&format!(
-        r#"fn limited<R>(t: Terminal, clock: Clock, do: fn() -> R fails NetworkError) {{
+        r#"fn limited<R>(t: system.Terminal, clock: system.Clock, do: fn() -> R fails NetworkError) {{
   match clock.within(limit: 200.milliseconds, do) {{
     _ => t.print("done")
     TooSlow => t.print("too slow")
     NetworkError as problem => t.print(problem.message)
   }}
 }}
-fn wait(net: Network) fails NetworkError {{
+fn wait(net: system.Network) fails NetworkError {{
   try with line = net.connect("ws://127.0.0.1:{port}/") {{
     for message in try line.messages() {{ try line.send(message) }}
   }}
 }}
-fn main(t: Terminal, net: Network, clock: Clock) {{
+fn main(t: system.Terminal, net: system.Network, clock: system.Clock) {{
   limited(t, clock, do: fn() {{ try net.get("http://127.0.0.1:{port}/") }})
   limited(t, clock, do: fn() {{ try wait(net) }})
 }}
@@ -492,7 +528,13 @@ fn body(answer: &str) -> &str {
 // @spec OUT-010, OUT-011
 #[test]
 fn answers_what_is_asked() {
-    let (_folder, _child, port) = serving(&format!("{SITE}fn main(net: Network) fails NetworkError {{ try net.serve(port: PORT, answer, largest: 1000) }}\n"));
+    let (_folder, _child, port) = serving(&format!("{SITE}fn run(net: system.Network) fails NetworkError {{ try net.serve(port: PORT, answer, largest: 1000) }}
+
+fn main(net: system.Network) exits 1 {{
+  match run(net) {{
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n"));
     let get = |path: &str| heard(port, format!("GET {path} HTTP/1.1\r\nHost: here\r\nX-One: 1\r\nConnection: close\r\n\r\n").as_bytes());
     let hello = get("/hello/J%C3%B6");
     assert!(hello.starts_with("HTTP/1.1 200 OK\r\n") && hello.to_lowercase().contains("content-type: text/plain; charset=utf-8\r\n"), "{hello}");
@@ -547,7 +589,7 @@ fn listens(port: u16) -> Vec<String> {
 // @spec OUT-010
 #[test]
 fn answers_several_at_once_and_anyone_if_told() {
-    let code = r#"fn main(net: Network, clock: Clock) fails NetworkError {
+    let code = r#"fn run(net: system.Network, clock: system.Clock) fails NetworkError {
   try net.serve(
     port: PORT,
     answer: fn(_) {
@@ -557,6 +599,12 @@ fn answers_several_at_once_and_anyone_if_told() {
     to: Everyone,
     at_once: 4,
   )
+}
+
+fn main(net: system.Network, clock: system.Clock) exits 1 {
+  match run(net, clock) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }
 }
 "#;
     let (_folder, _child, port) = serving(code);
@@ -580,16 +628,16 @@ fn says_why_it_cannot_serve_and_stops_when_told() {
     let taken = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = free_port();
     let folder = built(&format!(
-        r#"{SITE}fn tried(t: Terminal, do: fn() fails NetworkError) {{
+        r#"{SITE}fn tried(t: system.Terminal, do: fn() fails NetworkError) {{
   match do() {{ NetworkError as problem => t.print(problem.message) }}
 }}
-fn short(t: Terminal, net: Network, clock: Clock) {{
+fn short(t: system.Terminal, net: system.Network, clock: system.Clock) {{
   match clock.within(limit: 200.milliseconds, do: fn() {{ try net.serve(port: {port}, answer) }}) {{
     TooSlow => t.print("stopped")
     NetworkError as problem => t.print(problem.message)
   }}
 }}
-fn main(t: Terminal, net: Network, clock: Clock) {{
+fn main(t: system.Terminal, net: system.Network, clock: system.Clock) {{
   tried(t, do: fn() {{ try net.serve(port: {taken}, answer) }})
   tried(t, do: fn() {{ try net.serve(port: 70000, answer) }})
   tried(t, do: fn() {{ try net.only("a.example").serve(port: {port}, answer) }})
@@ -627,7 +675,7 @@ test Request.to(\"/?a=1&b&a=2\").query == [\"a\": \"2\", \"b\": \"\"]
 fn mocks_the_network() {
     passes(
         r#"const a = "https://a.example/x"
-fn lines(net: Network) -> List<Text> fails NetworkError {
+fn lines(net: system.Network) -> List<Text> fails NetworkError {
   var made: List<Text> = []
   try with line = net.connect("wss://a.example/x") {
     try line.send("hi")
@@ -635,38 +683,38 @@ fn lines(net: Network) -> List<Text> fails NetworkError {
   }
   made
 }
-fn saved(net: Network, files: Files) -> Text fails NetworkError, FileError, NoSuchFile {
+fn saved(net: system.Network, files: system.Files) -> Text fails NetworkError, FileError, NoSuchFile {
   try with file = files.create("a") { try net.download(address: a, into: file) }
   try files.read_text("a")
 }
-test Network.mock([a: "hello"]).get(a) == "hello"
-test Network.mock([a: "hello"]).get("https://b.example") fails NetworkError(address: "https://b.example", status: None, why: "nothing answers there")
-test Network.mock([a: "hello"]).only("b.example").get(a) fails NetworkError(address: a, status: None, why: "only b.example may be reached here")
-test Network.mock([a: "one\ntwo"]).post(address: a, body: "x") == "one\ntwo"
-test lines(Network.mock(["wss://a.example/x": "one\ntwo"])) == ["one", "two"]
-test saved(net: Network.mock([a: "all"]), files: Files.mock([:])) == "all"
+test system.Network.mock([a: "hello"]).get(a) == "hello"
+test system.Network.mock([a: "hello"]).get("https://b.example") fails NetworkError(address: "https://b.example", status: None, why: "nothing answers there")
+test system.Network.mock([a: "hello"]).only("b.example").get(a) fails NetworkError(address: a, status: None, why: "only b.example may be reached here")
+test system.Network.mock([a: "one\ntwo"]).post(address: a, body: "x") == "one\ntwo"
+test lines(system.Network.mock(["wss://a.example/x": "one\ntwo"])) == ["one", "two"]
+test saved(net: system.Network.mock([a: "all"]), files: system.Files.mock([:])) == "all"
 fn lost(_: Request) -> Answer { Answer.text(text: "", status: 500) }
 fn told(request: Request) -> Answer { Answer.text("{request.method} {request.path}") }
-test Network.mock([:], by: lost).get(a) fails NetworkError(address: a, status: Some(500), why: "it answered 500, internal server error")
-test Network.mock([:], by: told).post(address: a, body: "") == "POST /x"
+test system.Network.mock([:], by: lost).get(a) fails NetworkError(address: a, status: Some(500), why: "it answered 500, internal server error")
+test system.Network.mock([:], by: told).post(address: a, body: "") == "POST /x"
 test {
-  const net = Network.mock([a: "hello"])
+  const net = system.Network.mock([a: "hello"])
   match net.only("a.example").post(address: a, body: "b") {
     _ => {}
     NetworkError => {}
   }
   net.asked().map(fn(request) { [request.method, request.address] }) == [["POST", a]]
 }
-fn late(net: Network, clock: Clock) -> Text {
+fn late(net: system.Network, clock: system.Clock) -> Text {
   match clock.within(limit: 10.seconds, do: fn() { try net.get(a) }) {
     text => text
     TooSlow => "too slow"
     NetworkError => "none"
   }
 }
-test late(net: Network.mock([:], never_answers: [a]), clock: Clock.mock()) == "too slow"
+test late(net: system.Network.mock([:], never_answers: [a]), clock: system.Clock.mock()) == "too slow"
 "#,
     );
-    let stuck = problems("fn b(net: Network) -> Text fails NetworkError { try net.get(\"https://a.example\") }\ntest b(Network.mock([:], never_answers: [\"https://a.example\"])) == \"\"");
-    assert!(stuck.contains("waiting at try.lid:3:53: net.get(\"https://a.example\")"), "{stuck}");
+    let stuck = problems("fn b(net: system.Network) -> Text fails NetworkError { try net.get(\"https://a.example\") }\ntest b(system.Network.mock([:], never_answers: [\"https://a.example\"])) == \"\"");
+    assert!(stuck.contains("waiting at try.lid:3:60: net.get(\"https://a.example\")"), "{stuck}");
 }

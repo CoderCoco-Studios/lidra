@@ -5,7 +5,7 @@ summary: Every date and time type in the standard library, with its math, its te
 
 Lidra has one type for each idea of time: a day on the calendar, a moment, what a wall clock shows, a length of time, and so on. The checker keeps them apart, so a birthday is never stored as a moment and a number of minutes is never taken for a number of seconds.
 
-Everything on this page is plain data and plain functions: the same inputs give the same result on every run and every system. The two things that are not, the time now and the rules of a named time zone, come only from a [`Clock`](system.md#clock), which is an access that `main` hands on.
+Everything on this page is plain data and plain functions: the same inputs give the same result on every run and every system. The two things that are not, the time now and the rules of a named time zone, come only from a [`system.Clock`](system.md#clock), which is an access that `main` hands on.
 
 :::why
 Most mistakes with time come from one type doing several jobs. A date stored as a moment moves by a day when someone travels. With a type for each idea, the checker refuses the mix before the program runs.
@@ -1317,7 +1317,7 @@ A `Zone` holds a place's rules for its clocks: its difference from UTC, and when
 `Zone.utc` and `Zone.fixed` need nothing. A named zone such as `Europe/Paris` comes from [`clock.zone_of(name)`](system.md#clockzone_of), and the person's own zone from [`clock.zone()`](system.md#clockzone). The rules are the system's own, read once into the `Zone`. After that, `time.at(zone)` is a plain function of its values.
 
 :::why
-Governments change zone rules several times a year. Rules packed into a program would go stale, and rules reachable from any function would let the same test pass today and fail after a system update. So they come through a `Clock`, which tests replace.
+Governments change zone rules several times a year. Rules packed into a program would go stale, and rules reachable from any function would let the same test pass today and fail after a system update. So they come through a `system.Clock`, which tests replace.
 :::
 
 Runs on: `Zone.utc` and `Zone.fixed` everywhere. For named zones, see [`clock.zone_of`](system.md#clockzone_of).
@@ -1614,8 +1614,8 @@ Not in Lidra 0.2.0: calendars other than the Gregorian one, names of months and 
 
 ## See also
 
-- [Clock, random, environment and the rest](system.md): the `Clock` that gives the time now, zones, waiting and limits
+- [Clock, random, environment and the rest](system.md): the `system.Clock` that gives the time now, zones, waiting and limits
 - [JSON](json.md): how dates and times are written in JSON
-- [Stand-ins for files, clock and network](../testing/stand-ins.md): `Clock.mock` in tests
+- [Stand-ins for files, clock and network](../testing/stand-ins.md): `system.Clock.mock` in tests
 - [Numbers](numbers.md): `Decimal`, which `Duration` and `Time` are made of
 - [Types](../guide/types.md): named types and rules, which these types use

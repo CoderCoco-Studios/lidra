@@ -85,7 +85,7 @@ module Hello "Greet someone. The smallest useful program."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
 
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 A library:
@@ -110,7 +110,7 @@ A word it does not know. The long lists are cut short here with `...`:
 $ lidra guide Lisst
 Lidra has nothing called Lisst.
   try: lidra guide List
-Pages: screens tests libraries typings
+Pages: system screens tests libraries typings
 Types: Decimal Int Float Text Option List Map Set Bytes Terminal Files ...
 Elements: Words Readout Prose Button Picker Shortcut Toggle Field Tabs ...
 Errors: DivideByZero NotANumber TooBig NoSuchItem NotText NotBytes ...

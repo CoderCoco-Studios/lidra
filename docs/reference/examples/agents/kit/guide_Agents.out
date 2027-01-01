@@ -1,5 +1,5 @@
-export type Agents
-  Agents.mock() -> Agents
+export type system.Agents
+  system.Agents.mock() -> system.Agents
 .run(tools: [Tool(...)], show, start: saved, save: keep)    lets an AI app use this app, over MCP
 .serve(tools: [Tool(...)])                                  the same for a program without an app
 Only what is in tools can be used. See Tool, asking, and the example reading_list.

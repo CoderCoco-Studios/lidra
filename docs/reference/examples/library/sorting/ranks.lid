@@ -17,7 +17,7 @@ fn names(players: List<Player>) -> Text {
   players.map(fn(player) { "{player.name} {player.score}" }).join(", ")
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const players = [
     Player(name: "Mira", score: 30, team: "red"),
     Player(name: "Ann", score: 45, team: "blue"),

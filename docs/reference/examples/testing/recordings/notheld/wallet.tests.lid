@@ -6,7 +6,7 @@ test tells_truth {
     at: "http://127.0.0.1:8765",
     keys: ["BANK_KEY"],
   )
-  const net = Network.mock(services: [real])
+  const net = system.Network.mock(services: [real])
   balance(net, key: "\{BANK_KEY\}") == 10
   pay(net, amount: 5) == 200
   balance(net, key: "\{BANK_KEY\}") == 7
@@ -37,7 +37,7 @@ type Taken {
 
 test {
   const bank = Bank()
-  const net = Network.mock(services: [bank])
+  const net = system.Network.mock(services: [bank])
   pay(net, amount: 4) == 200
   balance(net, key: "any") == 6
   bank.taken == 4

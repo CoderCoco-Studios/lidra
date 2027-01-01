@@ -42,7 +42,7 @@ fn total(items: List<Item>, stock: Map<Text, Int>, note: Option<Text>, none: Opt
   if note is Some and none is None { sum + count } else { sum }
 }
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const items = [Item(name: "Tea", price: 2.5, sizes: [Small, Large(extra: 3)]), Item(name: "Cup", price: 10, sizes: [])]
   const all = total(items, stock: ["Tea": 3, "Cup": 0], note: Some("hi"), none: None, seen: Set([4, 5]))
   const who = settings.words.join(" ")
@@ -63,7 +63,7 @@ test doubled(2) == 4
 
 const ASK: &str = r#"module Ask "Greet by name."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = terminal.ask("Name? ") else "nobody"
   terminal.print("Hello, {name}!")
 }
@@ -80,7 +80,7 @@ type Suit { case: Int, of: Int }
 type Mark = Plain | Marked(case: Int, of: Int)
 type Scan { digits: Option<Int>, power: Int, minus: Bool }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const code = Code(digits: 7)
   const note = Note(letters: "abc", size: 2)
   const whole = Whole(from: 1, end: 2, whole: true)
@@ -104,7 +104,7 @@ view Front(it: Two) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 "#;
 
 /// An editor with a session of `lidra debug --editor`.

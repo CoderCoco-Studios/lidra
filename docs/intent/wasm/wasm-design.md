@@ -25,7 +25,7 @@ lidra run calculator.lid --on web     shows the built page on this machine
 
 | | `--page` | `--wasm` |
 |---|---|---|
-| For | A program with a `Screen` | A program for the command line |
+| For | A program with a `system.Screen` | A program for the command line |
 | Runs in | Chrome 137, Firefox 153 or Safari 27, and later ones, phones included | Wasmtime, Node, and other hosts of WASI |
 | Is | A folder of plain files for any web host. No server of its own | One file |
 | Several tasks | Take turns. What waits, waits at the same time | One after another |
@@ -35,11 +35,11 @@ lidra run calculator.lid --on web     shows the built page on this machine
 | | `--page` | `--wasm` |
 |---|---|---|
 | Values, dates, errors, rules, limits | The same | The same |
-| `Clock`, random numbers | Yes | Yes |
-| `Terminal` | Prints to the browser's console | Yes, without terminal views |
-| `Screen` | Yes, all of it | No |
-| `Files` | A private folder that the browser keeps for this page | The folders that the host was told to give |
-| `Network` | Yes, to sites that allow pages to ask them | No |
+| `system.Clock`, random numbers | Yes | Yes |
+| `system.Terminal` | Prints to the browser's console | Yes, without terminal views |
+| `system.Screen` | Yes, all of it | No |
+| `system.Files` | A private folder that the browser keeps for this page | The folders that the host was told to give |
+| `system.Network` | Yes, to sites that allow pages to ask them | No |
 | `Queue`, jobs beside a screen | Yes | No |
 | Serving, other programs, MCP | No | No |
 | C, Rust and Go libraries | Sealed inside | Sealed inside |
@@ -75,8 +75,8 @@ flowchart LR
 - **An older browser** gets a page that says which versions it needs.
 - **A bug** shows its words on the page, as from a native program.
 - **Loading the page again starts the program anew**, since the program lives in the page. A native one goes on. What should last is saved, as always.
-- **The browser follows redirects by itself.** Where `Network` is limited to some sites, a redirect is therefore an error, because it could lead to another.
-- **The folder has a policy** that lets the page load only its own files, and ask only the sites that the program's `Network` allows.
+- **The browser follows redirects by itself.** Where `system.Network` is limited to some sites, a redirect is therefore an error, because it could lead to another.
+- **The folder has a policy** that lets the page load only its own files, and ask only the sites that the program's `system.Network` allows.
 
 ## Libraries
 

@@ -12,7 +12,7 @@ test before_stays {
   before == [0] and after == [0, 1, 2, 3]
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const big = grown(start: [], more: 1000000)
   terminal.print("{big.count} items, the last is {big.last() else 0}")
 }

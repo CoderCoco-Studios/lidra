@@ -171,7 +171,7 @@ const FILE: &str = "typings/example.com-thing.go.types.lid";
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails GoError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails GoError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    GoError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 /// Checks and runs a program, and gives what it prints and its typings.
@@ -278,14 +278,14 @@ terminal.print(try new_text(\"kept\").whole())"));
 #[test]
 fn errors_come_back_by_name() {
     let says = "  access Network\n  error ErrEmpty as Nothing\n";
-    let code = "error Nothing(why: Text) \"There is nothing: {why}\"\n\nfn shown(text: Text) -> Text {\n  const version = match new_version(text) {\n    good => good\n    Nothing as it => return it.message\n    GoError as it => return \"{it.library} {it.name}: {it.message}\"\n  }\n  match version.to_text() {\n    said => said\n    GoError | Nothing => \"?\"\n  }\n}\n\nfn main(terminal: Terminal) {\n  terminal.print(shown(\"\"))\n  terminal.print(shown(\"1.x\"))\n  terminal.print(shown(\"3.0\"))\n}\n";
+    let code = "error Nothing(why: Text) \"There is nothing: {why}\"\n\nfn shown(text: Text) -> Text {\n  const version = match new_version(text) {\n    good => good\n    Nothing as it => return it.message\n    GoError as it => return \"{it.library} {it.name}: {it.message}\"\n  }\n  match version.to_text() {\n    said => said\n    GoError | Nothing => \"?\"\n  }\n}\n\nfn main(terminal: system.Terminal) {\n  terminal.print(shown(\"\"))\n  terminal.print(shown(\"1.x\"))\n  terminal.print(shown(\"3.0\"))\n}\n";
     assert_eq!(runs("new_version", says, code).0, "There is nothing: reading: there is nothing\nexample.com/thing BadPart: x is no number\n3.0\n");
 }
 
 // @spec GO-004
 #[test]
 fn a_nil_is_an_error_unless_the_shape_says_it_may_come() {
-    let code = "fn major(of: UInt64) -> Text {\n  const one = match new_version(\"1.2\") {\n    it => it\n    GoError as it => return it.message\n  }\n  match find_version(among: [one], major: of) {\n    _ => \"found\"\n    GoError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn main(terminal: Terminal) {\n  terminal.print(major(1))\n  terminal.print(major(5))\n}\n";
+    let code = "fn major(of: UInt64) -> Text {\n  const one = match new_version(\"1.2\") {\n    it => it\n    GoError as it => return it.message\n  }\n  match find_version(among: [one], major: of) {\n    _ => \"found\"\n    GoError as it => \"{it.name}: {it.message}\"\n  }\n}\n\nfn main(terminal: system.Terminal) {\n  terminal.print(major(1))\n  terminal.print(major(5))\n}\n";
     let folder = folder("new_version, find_version", NETWORK, code);
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.lines().filter(|line| !line.starts_with("Wrote")).collect::<Vec<_>>().join("\n").as_str()), (0, "found\nNil: find_version gave nil. If it may, write -> Option<Version> in its typings, with own"), "{}", ran.err);
@@ -301,7 +301,7 @@ fn a_nil_is_an_error_unless_the_shape_says_it_may_come() {
 // @spec GO-009, GO-010, GO-011, GO-012, LIB-024
 #[test]
 fn a_panic_ends_the_call_and_not_the_program() {
-    let code = "fn said(it: GoError) -> Text { \"{it.name}: {it.message}\" }\n\nfn main(terminal: Terminal) {\n  match give_up(\"broken\") {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n  match give_up_with_error(\"odd\") {\n    GoError as it => terminal.print(said(it))\n  }\n  match out_of_range(5) {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n  match out_of_range(1) {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n}\n";
+    let code = "fn said(it: GoError) -> Text { \"{it.name}: {it.message}\" }\n\nfn main(terminal: system.Terminal) {\n  match give_up(\"broken\") {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n  match give_up_with_error(\"odd\") {\n    GoError as it => terminal.print(said(it))\n  }\n  match out_of_range(5) {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n  match out_of_range(1) {\n    made => terminal.print(\"{made}\")\n    GoError as it => terminal.print(said(it))\n  }\n}\n";
     for says in ["", "  unsafe \"It is tried.\"\n", NETWORK] {
         let folder = folder("give_up, give_up_with_error, out_of_range", says, code);
         let checked = folder.lidra(&["check", "try.lid"]);
@@ -319,7 +319,7 @@ fn a_panic_ends_the_call_and_not_the_program() {
 // @spec GO-011
 #[test]
 fn a_panic_aside_ends_the_helper_and_not_the_program() {
-    let code = "fn main(terminal: Terminal) {\n  match give_up_aside() {\n    GoError as it => terminal.print(it.message)\n  }\n  match slugify(\"A B\") {\n    it => terminal.print(it)\n    GoError as it => terminal.print(it.message)\n  }\n}\n";
+    let code = "fn main(terminal: system.Terminal) {\n  match give_up_aside() {\n    GoError as it => terminal.print(it.message)\n  }\n  match slugify(\"A B\") {\n    it => terminal.print(it)\n    GoError as it => terminal.print(it.message)\n  }\n}\n";
     let folder = folder("give_up_aside, slugify", NETWORK, code);
     let ran = folder.lidra(&["run", "try.lid"]);
     assert!(ran.out.ends_with("while it ran give_up_aside\na-b\n"), "{}{}", ran.out, ran.err);
@@ -328,12 +328,30 @@ fn a_panic_aside_ends_the_helper_and_not_the_program() {
 // @spec GO-002
 #[test]
 fn what_cannot_be_called_is_said() {
-    let said = problems("named", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try named(\"a\")) }\n");
+    let said = problems("named", NETWORK, "fn run(terminal: system.Terminal) fails GoError { terminal.print(try named(\"a\")) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: example.com/thing's named cannot be called directly: it takes a type with functions of its own");
     has(&said, "  try: a small Go file beside the program with a function that calls it");
-    let said = problems("channel", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try channel()) }\n");
+    let said = problems("channel", NETWORK, "fn run(terminal: system.Terminal) fails GoError { terminal.print(try channel()) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: example.com/thing's channel cannot be called directly: it gives a channel");
-    let said = problems("slugfy", NETWORK, "fn main(terminal: Terminal) fails GoError { terminal.print(try slugfy(\"a\")) }\n");
+    let said = problems("slugfy", NETWORK, "fn run(terminal: system.Terminal) fails GoError { terminal.print(try slugfy(\"a\")) }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    GoError as problem => system.exit(1, saying: problem.message)
+  }
+}\n");
     has(&said, "try.lid:3:8: example.com/thing has nothing called slugfy. Did you mean slugify?");
 }
 

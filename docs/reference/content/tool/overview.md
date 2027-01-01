@@ -135,7 +135,7 @@ Options start with `--` and stand after the file's name. An option that takes a 
 
 Three commands pass on a status that is not their own:
 
-- `lidra run` ends with the exit status of the program it ran. A program ends with 0 when `main` reaches its end, and with 1 when `main` gives back an error or meets a bug. A program that a signal stopped counts as 1.
+- `lidra run` ends with the exit status of the program it ran. A program ends with 0 when `main` reaches its end, with the code it gives to `system.exit`, and with 101 when it meets a bug. A program that a signal stopped counts as 1.
 - `lidra debug` ends with the exit status of the debugger.
 - `lidra update js name` and `lidra update lidra name` run `lidra test` on the program after a change, and end with its status.
 
@@ -147,7 +147,7 @@ Check a program, then run it:
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.

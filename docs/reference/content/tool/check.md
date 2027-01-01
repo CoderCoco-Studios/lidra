@@ -34,7 +34,7 @@ When there is no problem and every test that ran passes, the summary goes to sta
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -42,9 +42,9 @@ native: yes. page: no, it has no Screen. wasm: yes.
 
 | Line | Says | Printed when |
 | --- | --- | --- |
-| `OK: 1 module, 2 functions, 2 tests (2 run)` | What the program holds: its app and modules, functions, actions and views if it is an app, and tests. In brackets: how many tests ran, how many were unchanged since they last passed, and how many were left out | Always |
+| `OK: 1 module, 3 functions, 2 tests (2 run)` | What the program holds: its app and modules, functions, actions and views if it is an app, and tests. In brackets: how many tests ran, how many were unchanged since they last passed, and how many were left out | Always |
 | `Not proved yet:` | Each rule and choice that no test is named for, and each rule whose tests never run the code that keeps it | There is one |
-| `Layers: page yes. terminal yes. ...` | Which places the app's screen can be shown in | The program has a `Screen` |
+| `Layers: page yes. terminal yes. ...` | Which places the app's screen can be shown in | The program has a `system.Screen` |
 | `Needs Node 22.24, for slugify` | The runtimes that the program's libraries need, and what holds each library back from the network and the disk | The program imports a library |
 | `native: yes. page: no, it has no Screen. wasm: yes.` | Whether the program can be built as a native program, as a page and as a `.wasm` file, and the line that is in the way if not | The file has a `main` |
 
@@ -111,12 +111,12 @@ module Shop "Take a share off a price."
 fn off(price: Int,share: Int) -> Int {
       price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
-fn main(terminal: Terminal) { terminal.print("{off(price: 200, share: 50)}") }
+fn main(terminal: system.Terminal) { terminal.print("{off(price: 200, share: 50)}") }
 ```
 
 ```console
 $ lidra check shop.lid
-Put shop.lid in Lidra's layout: 2 lines changed.
+Put shop.lid in Lidra's layout: 6 lines changed.
 OK: 1 module, 2 functions, 1 test (unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
@@ -128,7 +128,10 @@ module Shop "Take a share off a price."
 
 fn off(price: Int, share: Int) -> Int { price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
-fn main(terminal: Terminal) { terminal.print("{off(price: 200, share: 50)}") }
+
+fn main(terminal: system.Terminal) {
+  terminal.print("{off(price: 200, share: 50)}")
+}
 ```
 
 ### Problems
@@ -163,12 +166,12 @@ A second run finds every test remembered. `--all` runs them all the same:
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 2 tests (unchanged)
+OK: 1 module, 3 functions, 2 tests (unchanged)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra check bill.lid --all
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.

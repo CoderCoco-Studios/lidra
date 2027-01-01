@@ -47,7 +47,7 @@ view Front(review: Review) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 The file `stars.js` lies beside it:
@@ -101,12 +101,12 @@ import view Stars(
 | The file exports a function `view` | That is what Lidra calls |
 | The file needs nothing a page lacks | It runs in a browser, so a part of Node cannot be imported |
 
-"Data" is what [JSON](../library/json.md) can carry: numbers, text, booleans, lists, maps, records, choice types and options of those. An access such as `Screen`, and a function of two values, are not:
+"Data" is what [JSON](../library/json.md) can carry: numbers, text, booleans, lists, maps, records, choice types and options of those. An access such as `system.Screen`, and a function of two values, are not:
 
 ```lidra
 import view Dial(
   level: Int,
-  screen: Screen,
+  screen: system.Screen,
   tell: fn(Int, Int) -> Action,
 ) from file "bad.js"
   device "webcam" "To look at the dial."
@@ -118,8 +118,8 @@ broken.lid:4:13: Dial needs an input label: Text, which tells people who cannot 
   import view Dial(
               ^
   app Broken: Show a dial.
-broken.lid:6:3: screen is a Screen, and JavaScript is given only data, or a function from one value of data to an Action
-    screen: Screen,
+broken.lid:6:3: screen is a system.Screen, and JavaScript is given only data, or a function from one value of data to an Action
+    screen: system.Screen,
     ^
   app Broken: Show a dial.
 broken.lid:7:3: tell is a function, and JavaScript is given only data, or a function from one value of data to an Action
@@ -272,7 +272,7 @@ JavaScript that ran in the page itself could change what other views show, read 
 A view with a `device` line can also reach the page around it. Browsers give a device only to a frame that counts as part of the same site, and such a frame is not sealed off. A `device` line therefore guards against accidents and not against harmful code. Read the JavaScript of a view that asks for a device, or trust who wrote it.
 :::
 
-A view cannot use the network in Lidra 0.2.0, so a map that loads its tiles from a server cannot be written this way yet. Data the view needs is fetched by the program, with its `Network` access, and handed in as an input.
+A view cannot use the network in Lidra 0.2.0, so a map that loads its tiles from a server cannot be written this way yet. Data the view needs is fetched by the program, with its `system.Network` access, and handed in as an input.
 
 ## Devices
 
@@ -458,7 +458,7 @@ Views drawn by JavaScript were tried in Chromium. Firefox and Safari have not be
 | `export default` in place of `export function view` | "it has no function view to call" |
 | Keeping state in the JavaScript and expecting it to survive | The frame loads anew when the element moves. Keep it in the program and hand it in |
 | `fetch` in the JavaScript | The browser refuses it. Fetch in the program and hand the data in |
-| Naming a type like one of Lidra's, such as `Settings` | "Lidra already has a type called Settings" |
+| Naming a type like one of Lidra's, such as `system.Settings` | "Lidra already has a type called Settings" |
 
 ## See also
 

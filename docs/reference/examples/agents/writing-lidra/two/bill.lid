@@ -7,6 +7,6 @@ fn owed(lines: List<Line>) -> Text {
 }
 test owed([Line(name: "tea", cost: 2.50)]) == "You owe 2.50."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(owed([Line(name: "tea", cost: 2.50)]))
 }

@@ -15,7 +15,13 @@ test between: for any low: Int, high: Int {
   }
 }
 
-fn main(terminal: Terminal) fails TooBig {
+fn run(terminal: system.Terminal) fails TooBig {
   const mid = try middle(low: 2, high: 6)
   terminal.print("{mid}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    TooBig as problem => system.exit(1, saying: problem.message)
+  }
 }

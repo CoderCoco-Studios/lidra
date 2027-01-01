@@ -16,8 +16,14 @@ fn years(line: Text) -> Text fails RustError {
   )
 }
 
-fn main(terminal: Terminal) fails RustError {
+fn run(terminal: system.Terminal) fails RustError {
   terminal.print(try years("from 2027-01 to 2028-02"))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    RustError as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test years: years("from 2027-01 to 2028-02") == "from 2027 to 2028"

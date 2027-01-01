@@ -2,7 +2,7 @@ module Boxes "Pack things into named boxes."
 
 import Box, each from python "boxes.py"
 
-fn main(terminal: Terminal) fails PythonError {
+fn run(terminal: system.Terminal) fails PythonError {
   const box = try Box(name: "kitchen", room: 2)
   const _ = try box.put("kettle")
   const _ = try box.put("cups")
@@ -16,4 +16,10 @@ fn main(terminal: Terminal) fails PythonError {
     change: fn(word) { word.uppercase() },
   )
   terminal.print(loud.join(" "))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    PythonError as problem => system.exit(1, saying: problem.message)
+  }
 }

@@ -104,7 +104,7 @@ back the same error, as running its tasks one after the other in the order of th
 (`TOG-014`). Timing decides a result only through a wait, a `Locked`, a `Queue`, or
 something outside the program.
 
-When several tasks use one `Terminal`, `Files`, `Reader` or `Writer` at once, each call
+When several tasks use one `system.Terminal`, `system.Files`, `Reader` or `Writer` at once, each call
 is done whole, as if one came after another (`TOG-045`). Two lines printed by two tasks
 never mix, though either may come first.
 
@@ -195,25 +195,25 @@ module Race "Show which error a together block gives back."
 
 error Failed(who: Text) "{who} failed."
 
-fn slow(terminal: Terminal) -> Int fails Failed {
+fn slow(terminal: system.Terminal) -> Int fails Failed {
   var sum = 0
   for n in 1 to 30_000_000 { sum += n.remainder(7) }
   terminal.print("first fails, after a long sum of {sum}")
   fail Failed("first")
 }
 
-fn quick(terminal: Terminal) -> Int fails Failed {
+fn quick(terminal: system.Terminal) -> Int fails Failed {
   terminal.print("second fails at once")
   fail Failed("second")
 }
 
-fn waiting(terminal: Terminal, clock: Clock) -> Int {
+fn waiting(terminal: system.Terminal, clock: system.Clock) -> Int {
   clock.wait(2.seconds)
   terminal.print("third is never printed")
   3
 }
 
-fn all(terminal: Terminal, clock: Clock) -> Int fails Failed {
+fn all(terminal: system.Terminal, clock: system.Clock) -> Int fails Failed {
   together {
     const first = try slow(terminal)
     const second = try quick(terminal)
@@ -222,7 +222,7 @@ fn all(terminal: Terminal, clock: Clock) -> Int fails Failed {
   first + second + third
 }
 
-fn main(terminal: Terminal, clock: Clock) {
+fn main(terminal: system.Terminal, clock: system.Clock) {
   match all(terminal, clock) {
     sum => terminal.print("{sum}")
     Failed as problem => terminal.print("The block gave back: {problem.message}")
@@ -251,13 +251,13 @@ acting on a bug means.
 ```lidra
 module Halves "Show a bug in one task of a block."
 
-fn left(terminal: Terminal, pieces: Int, eaten: Int) -> Int {
+fn left(terminal: system.Terminal, pieces: Int, eaten: Int) -> Int {
   terminal.print("eating {eaten} of {pieces}")
   if eaten > pieces { bug "Nobody eats more than there is." }
   pieces - eaten
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   together {
     const first = left(terminal, pieces: 8, eaten: 2)
     const second = left(terminal, pieces: 8, eaten: 9)
@@ -277,7 +277,7 @@ halves.lid:5:23: Nobody eats more than there is.
 ```
 
 The three `eating` lines can come in any order. The last two lines go to the error
-stream, and the program ends with status 1.
+stream, and the program ends with status 101.
 
 ## How a task is stopped
 
@@ -310,7 +310,7 @@ passes first, the work is stopped as a task is, and the call fails with `TooSlow
 ```lidra
 module Patience "Show work that is given a time limit."
 
-fn answer(clock: Clock, takes: Duration) -> Text {
+fn answer(clock: system.Clock, takes: Duration) -> Text {
   const work = fn() {
     clock.wait(takes)
     "done"
@@ -321,8 +321,8 @@ fn answer(clock: Clock, takes: Duration) -> Text {
   }
 }
 
-test answer(clock: Clock.mock(), takes: 200.milliseconds) == "done"
-test answer(clock: Clock.mock(), takes: 5.seconds) == "gave up"
+test answer(clock: system.Clock.mock(), takes: 200.milliseconds) == "done"
+test answer(clock: system.Clock.mock(), takes: 5.seconds) == "gave up"
 ```
 
 With a mock clock neither test takes any real time (`TOG-041`). In a WebAssembly
@@ -358,7 +358,7 @@ A `put` after `finish` (`TOG-032`):
 ```lidra
 module Finished "Show a put after finish."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const line: Queue<Int> = Queue(limit: 2)
   line.put(1)
   line.finish()
@@ -378,7 +378,7 @@ back an error (`TOG-033`). The message names the line that each task waits on:
 ```lidra
 module Stuck "Show a program whose tasks all wait."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const line: Queue<Int> = Queue(limit: 1)
   var sum = 0
   for number in line { sum += number }
@@ -392,7 +392,7 @@ stuck.lid:6:17: every task is waiting on a queue, so none can go on
   waiting at stuck.lid:6:17: line
 ```
 
-Both end the program with status 1.
+Both end the program with status 101.
 
 ## Locked values
 
@@ -437,7 +437,7 @@ x.lid:6:15: a change only computes, and this one uses other, a Locked<Int>
 ```
 
 ```text
-x.lid:5:15: a change only computes, and this one uses terminal, a Terminal
+x.lid:5:15: a change only computes, and this one uses terminal, a system.Terminal
     seen.change(fn(n) {
                 ^
 ```

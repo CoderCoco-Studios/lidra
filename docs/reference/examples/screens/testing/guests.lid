@@ -94,7 +94,7 @@ view Front(guests: Guests) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test Front(Guests()).read() == [
   "Guests",
@@ -136,7 +136,7 @@ test doing [
 ] shows ["Ada: off"]
 
 test {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New guest", text: "Ada"),
     Enter("New guest"),
     Press("Ada"),
@@ -154,12 +154,12 @@ test {
   ]
 }
 test {
-  const screen = Screen.mock(steps: [], width: 400)
+  const screen = system.Screen.mock(steps: [], width: 400)
   screen.run(Front)
   not screen.read().contains("Swipe is not needed here.")
 }
 test {
-  const screen = Screen.mock(steps: [Press("Add")])
+  const screen = system.Screen.mock(steps: [Press("Add")])
   screen.run(Front)
   screen.drawn(columns: 44, rows: 9) == [
     "  Guests",

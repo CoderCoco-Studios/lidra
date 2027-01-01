@@ -2,7 +2,7 @@ module Tea "Tell people what their tea costs."
 
 const vat = 0.2
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = 2.50
   var total = 0
   total += 1

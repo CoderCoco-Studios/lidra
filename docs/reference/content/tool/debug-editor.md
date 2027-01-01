@@ -124,7 +124,7 @@ To always start the same program, name its file in `program` in place of the fil
 
 ## The program's terminal
 
-A program whose `main` takes a `Terminal` runs in the editor's own terminal, where you answer its questions. So does an app that is shown in the terminal. What any other program prints goes to the debug console.
+A program whose `main` takes a `system.Terminal` runs in the editor's own terminal, where you answer its questions. So does an app that is shown in the terminal. What any other program prints goes to the debug console.
 
 On Windows, and in an editor without a terminal, everything goes to the debug console, and a question gets no answer.
 

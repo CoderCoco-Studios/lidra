@@ -8,7 +8,7 @@ fn stocked(label: Text) -> Shelf fails JSError {
   shelf
 }
 
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const top = try stocked("top")
   const low = try empty_shelf()
   const size = try low.take_from(other: top)
@@ -19,4 +19,10 @@ fn main(terminal: Terminal) fails JSError {
   terminal.print(if found is Some(_) { "found" } else { "not found" })
   const missing = try find(shelves: [top, low], label: "middle")
   terminal.print(if missing is Some(_) { "found" } else { "not found" })
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }

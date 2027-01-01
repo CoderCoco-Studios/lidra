@@ -39,7 +39,7 @@ fn a_program_brings_its_c_library_along() {
         return;
     }
     let code = format!(
-        "{TOP}fn main(terminal: Terminal, files: Files) fails FileError, NoSuchFile {{\n  const all = [1, 2, 3].map_together(fn(n) {{ n * 2 }})\n  try files.write_text(name: \"said.txt\", text: \"{{all.count}}\")\n  terminal.print(try files.read_text(\"said.txt\"))\n}}\n"
+        "{TOP}fn run(terminal: system.Terminal, files: system.Files) fails FileError, NoSuchFile {{\n  const all = [1, 2, 3].map_together(fn(n) {{ n * 2 }})\n  try files.write_text(name: \"said.txt\", text: \"{{all.count}}\")\n  terminal.print(try files.read_text(\"said.txt\"))\n}}\n\nfn main(terminal: system.Terminal, files: system.Files) exits 1 {{\n  match run(terminal, files) {{\n    FileError | NoSuchFile as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"
     );
     let folder = Folder::with("try.lid", code);
     let built = folder.lidra(&["build", "try.lid"]);
@@ -50,7 +50,7 @@ fn a_program_brings_its_c_library_along() {
     assert_eq!(ran(Command::new(&program).current_dir(&folder.0)).out, "3\n");
 }
 
-const REACHES: &str = "fn main(terminal: Terminal, net: Network) fails NetworkError {\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n";
+const REACHES: &str = "fn run(terminal: system.Terminal, net: system.Network) fails NetworkError {\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n\nfn main(terminal: system.Terminal, net: system.Network) exits 1 {\n  match run(terminal, net) {\n    NetworkError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
 
 // @spec LINUX-020, LINUX-021, LINUX-022
 #[test]
@@ -76,7 +76,7 @@ fn running_and_building_decide_by_the_same_rule() {
         return;
     }
     // A program is told the path of its own file, and copies itself before that is gone.
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(files: Files) fails FileError, NoSuchFile {{\n  try files.write_bytes(name: \"own\", bytes: files.read_bytes(\"/proc/self/exe\"))\n}}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn run(files: system.Files) fails FileError, NoSuchFile {{\n  try files.write_bytes(name: \"own\", bytes: files.read_bytes(\"/proc/self/exe\"))\n}}\n\nfn main(files: system.Files) exits 1 {{\n  match run(files) {{\n    FileError | NoSuchFile as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let run = folder.lidra(&["run", "try.lid"]);
     assert_eq!((run.code, run.err.as_str()), (0, ""));
     assert_eq!(loader(&folder.0.join("own")), None);
@@ -93,7 +93,7 @@ fn an_old_chip_and_large_pages_run_a_program() {
         return;
     }
     let code = format!(
-        "{TOP}fn main(terminal: Terminal) {{\n  const all = [1, 2, 3].map_together(fn(n) {{\n    var made: List<Text> = []\n    for at in 1 to 200000 {{ made = made.add(\"{{at}} {{n}}\") }}\n    made.count\n  }})\n  terminal.print(\"{{all.count}}\")\n}}\n"
+        "{TOP}fn main(terminal: system.Terminal) {{\n  const all = [1, 2, 3].map_together(fn(n) {{\n    var made: List<Text> = []\n    for at in 1 to 200000 {{ made = made.add(\"{{at}} {{n}}\") }}\n    made.count\n  }})\n  terminal.print(\"{{all.count}}\")\n}}\n"
     );
     let folder = Folder::with("try.lid", code);
     let built = folder.lidra(&["build", "try.lid"]);

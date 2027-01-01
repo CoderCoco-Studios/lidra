@@ -16,7 +16,7 @@ fn head(of: Chain) -> Int {
 }
 test head(chain(3)) == 3
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const long = chain(1000000)
   terminal.print("The chain starts with {head(long)}.")
 }

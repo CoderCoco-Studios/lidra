@@ -143,7 +143,7 @@ view NoteRow(note: Note)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test stays_put: after [
   pin("Call Sam"),
@@ -168,7 +168,7 @@ test gone_at_once {
     Enter("New note"),
     Press("Unpin note 1"),
   ]
-  const screen = Screen.mock(steps)
+  const screen = system.Screen.mock(steps)
   screen.run(Front)
   not screen.read().contains("Call Sam")
 }

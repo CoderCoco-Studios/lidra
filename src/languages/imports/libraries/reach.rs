@@ -151,7 +151,7 @@ impl Libraries {
     pub fn look_at_page(&mut self, checked: &Checked) -> Vec<Problem> {
         let Some(scripts) = self.scripts_of(checked, true, PAGE) else { return vec![] };
         let world = &checked.world;
-        let drawn = world.main().is_none_or(|main| main.params.iter().any(|param| world.name(&param.of) == "Screen"));
+        let drawn = world.main().is_none() || world.main_asks_for("Screen");
         if !drawn {
             let says = |script: &Script| Problem::new(script.span, format!("{} runs on the page, and this program has no Screen for a browser to draw", script.name));
             return scripts.all.iter().map(says).collect();

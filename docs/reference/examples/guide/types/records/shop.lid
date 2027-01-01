@@ -17,7 +17,7 @@ fn describe(order: Order) -> Text {
   "{order.buyer} pays by {how}"
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const first = Order(buyer: "Ann", note: None, payment: Cash)
   const second = Order(
     buyer: "Bo",

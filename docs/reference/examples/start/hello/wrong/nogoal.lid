@@ -1,1 +1,1 @@
-fn main(terminal: Terminal) { terminal.print("Hello, world!") }
+fn main(terminal: system.Terminal) { terminal.print("Hello, world!") }

@@ -113,7 +113,7 @@ view TaskRow(task: Task) {
   }
 }
 
-fn load(files: Files) -> Todo fails FileError, BadJson {
+fn load(files: system.Files) -> Todo fails FileError, BadJson {
   match files.read_text("todo.json") {
     text => restored(try Json.read(text))
     NoSuchFile => Todo()
@@ -123,26 +123,32 @@ fn load(files: Files) -> Todo fails FileError, BadJson {
 
 fn restored(kept: Kept) -> Todo { Todo(tasks: kept.tasks, made: kept.made) }
 
-fn save(files: Files, todo: Todo) fails FileError {
+fn save(files: system.Files, todo: Todo) fails FileError {
   const kept = Kept(tasks: todo.tasks, made: todo.made)
   try files.write_text(name: "todo.json", text: Json.write(kept))
 }
 test {
-  const files = Files.mock([:])
+  const files = system.Files.mock([:])
   const task = Task(id: 1, title: "Milk", done: true)
   save(files, todo: Todo(tasks: [task], made: 1))
   load(files).tasks == [task]
   load(files).made == 1
 }
-test load(Files.mock([:])) == Todo()
+test load(system.Files.mock([:])) == Todo()
 
-fn main(screen: Screen, files: Files) fails FileError, BadJson {
+fn run(screen: system.Screen, files: system.Files) fails FileError, BadJson {
   const here = files.inside(".")
   screen.run(
     Front,
     start: try load(here),
     save: fn(todo) { try save(files: here, todo) },
   )
+}
+
+fn main(screen: system.Screen, files: system.Files) exits 1 {
+  match run(screen, files) {
+    FileError | BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }
 
 test doing [
@@ -170,7 +176,7 @@ test draft_kept: doing [
   Press("Add"),
 ] shows ["Type what there is to do first.", "New task:   "]
 test shown_is_saved {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
   ])
@@ -184,7 +190,10 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(
+    into: "New task",
+    text: "Milk",
+  )])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },
@@ -192,7 +201,7 @@ test draft_in_view {
   screen.read().contains("New task: Milk")
 }
 test {
-  const screen = Screen.mock(steps: [
+  const screen = system.Screen.mock(steps: [
     Type(into: "New task", text: "Milk"),
     Press("Add"),
     Type(into: "New task", text: "Eggs"),
@@ -203,7 +212,7 @@ test {
   screen.drawn(columns: 50, rows: 10) == []
 }
 test {
-  const screen = Screen.mock(steps: [Press("Add")])
+  const screen = system.Screen.mock(steps: [Press("Add")])
   screen.run(Front)
   screen.drawn(columns: 50, rows: 10) == []
 }

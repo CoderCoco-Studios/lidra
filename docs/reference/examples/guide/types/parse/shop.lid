@@ -1,6 +1,6 @@
 module Shop "Take orders for tea."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const typed = "42"
   const number = match Int(typed) {
     n => n

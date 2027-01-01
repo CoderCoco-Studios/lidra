@@ -27,4 +27,4 @@ fn fee(days: Int) -> Decimal
 test top_fee: fee(90) == 5
 test has_reader: Loan(reader: "Ann", late: Days(2)).reader == "Ann"
 
-fn main(terminal: Terminal) { terminal.print("{fee(3)}") }
+fn main(terminal: system.Terminal) { terminal.print("{fee(3)}") }

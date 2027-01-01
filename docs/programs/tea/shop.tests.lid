@@ -4,7 +4,7 @@ import Bank from tests Payments
 
 test paid_once: for any trouble: Trouble {
   const bank = Bank()
-  const shop = main.start(net: Network.mock(services: [bank]))
+  const shop = main.start(net: system.Network.mock(services: [bank]))
 
   step "the bank has a bad day, and Ann presses Pay" {
     bank.becomes(trouble)

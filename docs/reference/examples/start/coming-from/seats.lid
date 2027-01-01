@@ -20,8 +20,14 @@ fn card(name: Text, table: Int) -> Text fails NotInvited {
   "{name}: table {table}, seat {chair.value}"
 }
 
-fn main(terminal: Terminal) fails NotInvited {
+fn run(terminal: system.Terminal) fails NotInvited {
   if seats["Bo"] is Some(found) { terminal.print("Bo sits on {found.value}") }
   terminal.print(try card(name: "Ann", table: 2))
   terminal.print(try card(name: "Cy", table: 2))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NotInvited as problem => system.exit(1, saying: problem.message)
+  }
 }

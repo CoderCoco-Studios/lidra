@@ -56,7 +56,7 @@ view AddName(send: fn(Text) -> Action)
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Type(into: "Name", text: "Ada"), Press("Add")] shows [
   "Ada",
@@ -110,7 +110,7 @@ A view's action is narrower than an action of the app.
 | Reads | The view's inputs and states |
 | Fails | Never. It cannot list `fails` or use `try` or `fail` |
 | Gives back | Nothing, an `Action`, or an `Option<Action>` |
-| Access | None. It cannot be given `Files`, `Network` or any other access |
+| Access | None. It cannot be given `system.Files`, `system.Network` or any other access |
 
 The checker enforces each row. An action of a view that tries to fail:
 

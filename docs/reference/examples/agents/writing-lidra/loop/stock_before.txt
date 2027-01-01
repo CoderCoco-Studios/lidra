@@ -38,7 +38,7 @@ fn read_tea(line: Text) -> Tea fails BadLine {
 test read_tea("Assam, 5") == Tea(name: "Assam", left: 5, kind: Loose)
 test read_tea("Assam") fails BadLine("Assam")
 
-fn orders(files: Files, name: Text) -> List<Text>
+fn orders(files: system.Files, name: Text) -> List<Text>
   fails BadLine, NoSuchFile, FileError
 {
   const text = try files.read_text(name)
@@ -47,13 +47,19 @@ fn orders(files: Files, name: Text) -> List<Text>
     .map(fn(tea) { "{tea.name}: {boxes(tea)}" })
 }
 test {
-  const files = Files.mock(["shelf.csv": "Assam, 5\nSencha, 40"])
+  const files = system.Files.mock(["shelf.csv": "Assam, 5\nSencha, 40"])
   orders(files, name: "shelf.csv") == ["Assam: 3"]
 }
 
-fn main(terminal: Terminal, files: Files, settings: Settings)
+fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "shelf.csv"
   for line in try orders(files, name) { terminal.print(line) }
+}
+
+fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+  match run(terminal, files, settings) {
+    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }

@@ -1,10 +1,7 @@
 app Door on page "See who is at the door."
   state note: Text = "Waiting"
 
-import CameraView,
-  Which,
-  Seen,
-  takes from lidra "codercoco-studios/camera"
+import CameraView, Which, Seen, takes from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 
 action heard(seen: Seen) {
@@ -30,4 +27,4 @@ test doing [takes(
   picture: "four".bytes,
 )] shows ["Picture: 4 bytes"]
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }

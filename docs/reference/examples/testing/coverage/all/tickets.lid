@@ -60,14 +60,20 @@ fn refund(cents: Int, days_before: Int) -> Int {
 test refund(cents: 1000, days_before: 10) == 1000
 test refund(cents: 1000, days_before: 1) == 750
 
-fn beep(terminal: Terminal)
+fn beep(terminal: system.Terminal)
   untested "Only a person can hear the bell."
 {
   terminal.print("\u{7}")
 }
 
-fn main(terminal: Terminal) fails SoldOut {
+fn run(terminal: system.Terminal) fails SoldOut {
   const sold = try sell(sold: 0, wanted: 2)
   terminal.print("{sold} sold for {shown(total([Adult, Child]))}")
   beep(terminal)
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    SoldOut as problem => system.exit(1, saying: problem.message)
+  }
 }

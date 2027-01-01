@@ -10,6 +10,6 @@ view Front(clicker: Clicker) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 
 test doing [Press("Press"), Press("Press")] shows ["Pressed 2 times", "Press"]

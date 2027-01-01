@@ -1,16 +1,17 @@
 //! Checks calls, the making of records and cases, and what stands after a dot.
 
 use crate::compiler::check::types::agree::is_literal;
-use crate::compiler::check::checker::{home, promise, Checker, PlaceKind};
+use crate::compiler::check::checker::{home, promise, Checker, Place, PlaceKind};
 use crate::compiler::check::declare::owner_in;
 use crate::compiler::ast::guesses;
 use crate::compiler::ast::problem::{quote, Problem};
 use crate::compiler::ast::source::Span;
-use crate::compiler::ast::tree::{self, Arg, ExprKind, Name, Role};
+use crate::compiler::ast::tree::{self, Arg, Exits, ExprKind, Name, Role, SYSTEM};
 use crate::compiler::check::typed::*;
 use crate::compiler::check::world::*;
 
 mod capital;
+pub(crate) mod exits;
 mod given;
 mod making;
 mod methods;
@@ -57,6 +58,11 @@ impl<'a> Checker<'a> {
                 }
             }
             ExprKind::Field { on: owner, name } if self.is_main(owner) => self.start_main(span, name, args),
+            ExprKind::Field { on: owner, name } if self.is_system(owner) && name.text == "exit" => self.exit(span, args),
+            ExprKind::Field { on: owner, name } if self.is_system(owner) => {
+                self.only_named(span, name);
+                self.ignored(args)
+            }
             ExprKind::Field { on: owner, name } => {
                 if let Some(id) = self.of_basic(owner, name) {
                     return self.call_function(span, id, None, args, wanted);
@@ -252,6 +258,7 @@ impl<'a> Checker<'a> {
         if !safe {
             self.can_fail(span, &fails);
         }
+        self.may_exit(span, id);
         Value::new(Kind::Call { function: id, generics, args: given, safe }, result, span)
     }
 
@@ -271,9 +278,25 @@ impl<'a> Checker<'a> {
         file > 0 && self.world.trees[file].library.is_none()
     }
 
+    /// Something in `system` that stands where a value does.
+    // @spec ACCESS-002
+    fn only_named(&mut self, span: Span, name: &Name) -> Value {
+        if name.text == "exit" {
+            self.report(span, "system.exit needs the code that the program ends with, such as system.exit(2)");
+        } else if self.kind_of_access(&name.text).is_some() {
+            self.report(span, format!("{SYSTEM}.{} is a kind of access, and only main is given one", name.text));
+        } else {
+            self.not_in_system(name.span, &name.text);
+        }
+        Value::wrong(span)
+    }
+
     // @spec DATA-001, DATA-002, TYPE-021
     pub fn field(&mut self, tree: &'a tree::Expr, on: &'a tree::Expr, name: &Name, wanted: Option<&Type>) -> Value {
         let span = tree.span;
+        if self.is_system(on) {
+            return self.only_named(span, name);
+        }
         if let Some(id) = self.type_named(on) {
             return self.of_type(span, id, name, None, wanted);
         }

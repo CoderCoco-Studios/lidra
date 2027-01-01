@@ -15,7 +15,7 @@ module Hello "Greet someone. The smallest useful program."
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
 
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 Run it:
@@ -35,7 +35,7 @@ A file's name follows from its module: `Hello` lives in `hello.lid`, and `LateFe
 
 **`test greeting("world") == "Hello, world!"`** is a test. It stands on the line under the function it tests and needs no name, no import and no test framework. It passes when the condition is true.
 
-**`fn main(terminal: Terminal) { ... }`** is where the program starts. `main` asks for a `Terminal` in its parameters. That is an access: the only way this program can print or read lines. A program whose `main` asks only for a `Terminal` cannot touch files or the network, and anyone can see that from this one line. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` and `Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for.
+**`fn main(terminal: system.Terminal) { ... }`** is where the program starts. `main` asks for a `system.Terminal` in its parameters. That is an access: the only way this program can print or read lines. `system` is Lidra's own name for what lies outside the program, and `lidra guide system` lists what is in it. A program whose `main` asks only for a `system.Terminal` cannot touch files or the network, and anyone can see that from this one line. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` and `system.Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for.
 
 **`terminal.print(greeting("world"))`** prints one line.
 
@@ -57,9 +57,9 @@ When something is wrong, the message gives the file, line and column, the line i
 
 ```console
 $ lidra check hello.lid
-hello.lid:6:55: greeting needs a Text for name, but got an Int
-  fn main(terminal: Terminal) { terminal.print(greeting(42)) }
-                                                        ^
+hello.lid:6:62: greeting needs a Text for name, but got an Int
+  fn main(terminal: system.Terminal) { terminal.print(greeting(42)) }
+                                                               ^
   module Hello: Greet someone. The smallest useful program.
 ```
 
@@ -68,7 +68,7 @@ Leaving out the module line:
 ```console
 $ lidra check nogoal.lid
 nogoal.lid:1:1: a file starts with its module or app line
-  fn main(terminal: Terminal) { terminal.print("Hello, world!") }
+  fn main(terminal: system.Terminal) { terminal.print("Hello, world!") }
   ^
   try: module Shop "What this file is for."
 ```
@@ -120,7 +120,7 @@ module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
-fn main(terminal: Terminal) { terminal.print(greeting("world")) }
+fn main(terminal: system.Terminal) { terminal.print(greeting("world")) }
 ```
 
 Because `check` changes the file, read it again before you edit it further. Only `check` does this: `test`, `run` and `build` leave the file as it is. [Layout and naming conventions](../guide/style.md) describes the layout.
@@ -176,7 +176,7 @@ fn greetings(names: List<Text>) -> List<Text>
 }
 test greetings(["Ann", "Bo"]) == ["Hello, Ann!", "Hello, Bo!"]
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   for line in greetings(settings.words) { terminal.print(line) }
 }
 ```
@@ -186,7 +186,7 @@ What is new:
 - **`rule somebody "..."`** stands under the module line, indented. A rule has a name and a sentence, and states something that must always hold.
 - **`keeps somebody`** on `greetings` links the function to the rule. Whoever opens this function sees which rule it upholds, and the checker prints the rule under every problem in it.
 - **`return`** leaves a function early. The last line, `names.map(greeting)`, is the result otherwise. `map` calls `greeting` for each name and gives the list of results.
-- **`settings: Settings`** is a second access. `settings.words` holds the words that follow the program's name on the command line.
+- **`settings: system.Settings`** is a second access. `settings.words` holds the words that follow the program's name on the command line.
 - **`for line in ...`** goes through a list.
 
 Check it:

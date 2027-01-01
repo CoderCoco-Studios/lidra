@@ -4,7 +4,7 @@ type Mail {
   send: fn(Text) -> Text fails NetworkError
 }
 
-fn real(net: Network) -> Mail {
+fn real(net: system.Network) -> Mail {
   Mail(send: fn(body) {
     try net.post(address: "https://mail.example.com/send", body)
   })
@@ -21,6 +21,6 @@ test tell(
   name: "Ann",
 ) == "Told Ann."
 
-fn main(terminal: Terminal, net: Network) {
+fn main(terminal: system.Terminal, net: system.Network) {
   terminal.print(tell(mail: real(net), name: "Ann"))
 }

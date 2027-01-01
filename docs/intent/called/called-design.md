@@ -103,14 +103,14 @@ An error has its values as fields and its words as the message. A bug has the wo
 A function that needs access asks its caller for it:
 
 ```
-export fn save(order: Order, files: Files) fails FileError { ... }
+export fn save(order: Order, files: system.Files) fails FileError { ... }
 ```
 
 ```js
 await save({ order, files: Files.inside("orders") });
 ```
 
-The package brings `Files`, `Network`, `Clock`, `Random`, `Terminal`, `Settings` and `Programs`, each whole or limited as in Lidra: `Files.all` or
+The package brings `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Terminal`, `system.Settings` and `system.Programs`, each whole or limited as in Lidra: `Files.all` or
 `Files.inside("orders")`. What its imports may reach stands in its documentation.
 
 **In JavaScript such a function gives a promise**, and Node carries on meanwhile. So does one that uses a library that may reach outside or needs a helper. All others answer at once. In the other languages a call waits.
@@ -153,7 +153,7 @@ Libraries in other languages that the Lidra library imports [come along](../carr
 | `Option` within `Option`, or of `Json` | A type with cases |
 | For Java, `Bytes` as a key of a `Map` or in a `Set` | A list of records |
 | For Python, a list, a map or a set as a key of a `Map` or in a `Set` | A list of records |
-| `Screen`, `View`, or a call to `Network.serve` | A program of its own |
+| `system.Screen`, `View`, or a call to `Network.serve` | A program of its own |
 | A file with an `app` | A module with its types and functions |
 
 ## Limits

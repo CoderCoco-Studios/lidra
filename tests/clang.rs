@@ -97,7 +97,7 @@ const UNSAFE: &str = "  unsafe \"It is tried.\"\n";
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails CError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails CError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    CError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 /// Runs a program both ways, and gives what it prints.
@@ -205,7 +205,7 @@ fn use() -> Int32 fails CError {
   try box_put(it, item: 4)
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   terminal.print(\"{try use()} {try freed()}\")
   match open_box(\"bad\") {
     CError(code) as it => terminal.print(\"{code}: {it.message}\")
@@ -215,6 +215,12 @@ fn main(terminal: Terminal) fails CError {
   const name = try label_of(try_inner())
   terminal.print(name else \"\")
 }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ".replace("try label_of(try_inner())", "try label_of(inner())");
     assert_eq!(prints("Box, open_box, box_in, label_of, box_put, freed", BOXES, &code), "2 11\n5: that is a bad box\n12\ninner in outer\n");
 }
@@ -222,7 +228,7 @@ fn main(terminal: Terminal) fails CError {
 // @spec ERR-042
 #[test]
 fn an_import_gives_a_code_of_the_header_a_name() {
-    let folder = program("open_box, box_put", "  error THING_BUSY as Busy\n", BOXES, "error Busy \"Try again later.\"\n\nfn main() fails CError, Busy {\n  const it = try open_box(\"a\")\n  const _ = try box_put(it, item: -1)\n}\n");
+    let folder = program("open_box, box_put", "  error THING_BUSY as Busy\n", BOXES, "error Busy \"Try again later.\"\n\nfn run() fails CError, Busy {\n  const it = try open_box(\"a\")\n  const _ = try box_put(it, item: -1)\n}\n\nfn main() exits 1 {\n  match run() {\n    CError | Busy as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (1, "Try again later.\n"));
     same_as_wasm(&folder, &ran);
@@ -261,7 +267,9 @@ terminal.print(name else \"\")").replace("CError as why => terminal.print(\"stop
 // @spec LIB-019
 #[test]
 fn a_number_that_does_not_fit_fails_the_call() {
-    let code = main_of("match tiny(300) {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}\nmatch huge() {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}").replace(" fails CError", "");
+    let code = main_of("match tiny(300) {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}\nmatch huge() {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}")
+        .replace("fn run(terminal: system.Terminal) fails CError", "fn main(terminal: system.Terminal)");
+    let code = code.split_once("\n\n").unwrap().0.to_string() + "\n";
     assert_eq!(prints("tiny, huge", "fn tiny(a: Int) -> Int\nfn huge() -> Int\n", &code), "tiny's a: 300 does not fit an unsigned char\nhuge gave a number too big for an Int\n");
 }
 
@@ -367,12 +375,18 @@ fn run(db: Sqlite3, sql: Text, value: Text = \"\") -> Option<Text> fails CError 
   if try sqlite3_step(it) == 100 { try sqlite3_column_text(stmt: it, i_col: 0) } else { None }
 }
 
-fn main(terminal: Terminal) fails CError {
+fn work(terminal: system.Terminal) fails CError {
   const db = try sqlite3_open(\":memory:\")
   const _ = try run(db, sql: \"create table notes (title text)\")
   const _ = try run(db, sql: \"insert into notes values (?)\", value: \"héllo 👋\")
   terminal.print(try run(db, sql: \"select title from notes\") else \"\")
   const _ = try run(db, sql: \"selec\")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match work(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     folder.write("try.lid", format!("{TOP}\nimport Sqlite3, sqlite3_open, sqlite3_prepare_v2, sqlite3_bind_text, sqlite3_step, sqlite3_column_text from c \"sqlite3\"\n  access Files\n\n{code}"));
@@ -393,7 +407,7 @@ fn check_names_a_system_that_a_library_is_not_there_on() {
     folder.write("project.lid", "project Try\n  c \"zlib\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn zlibVersion() -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport zlibVersion from c \"zlib\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(try zlibVersion())\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport zlibVersion from c \"zlib\"\n\nfn run(terminal: system.Terminal) fails CError {{\n  terminal.print(try zlibVersion())\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    CError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     let line = 1 + fs::read_to_string(folder.0.join("try.lid")).unwrap().lines().position(|line| line.starts_with("import zlib")).unwrap();
@@ -412,8 +426,8 @@ fn a_built_program_has_its_helper_beside_it() {
     folder.write("project.lid", "project Try\n  c \"zlib\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn compress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\nfn uncompress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\n");
-    let code = "fn main(terminal: Terminal) fails CError, NotText {\n  const small = try compress(room: 100, source: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\".bytes)\n  const again = try uncompress(room: 100, source: small)\n  terminal.print(\"{small.count} {again.count}\")\n}\n";
-    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\"\n\n{}", code.replace(", NotText", "")));
+    let code = "fn run(terminal: system.Terminal) fails CError, NotText {\n  const small = try compress(room: 100, source: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\".bytes)\n  const again = try uncompress(room: 100, source: small)\n  terminal.print(\"{small.count} {again.count}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    CError | NotText as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
+    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\"\n\n{}", code.replace(", NotText", "").replace(" | NotText", "")));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert!(ran.out.contains("Another machine needs zlib, and the file try.zlib beside the program."), "{}", ran.out);
@@ -447,7 +461,7 @@ fn a_c_file_beside_the_program_is_a_library() {
 #[test]
 fn calls_take_turns_unless_the_import_says_together() {
     let folder = slow();
-    let code = "fn main(terminal: Terminal) fails CError {\n  together {\n    const a = try overlap()\n    const b = try overlap()\n  }\n  terminal.print(\"{a} {b} {try overlap()}\")\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails CError {\n  together {\n    const a = try overlap()\n    const b = try overlap()\n  }\n  terminal.print(\"{a} {b} {try overlap()}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    CError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     for (says, most) in [("", '1'), ("  together\n", '2'), ("  together\n  unsafe \"Tried.\"\n", '2')] {
         folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\"\n{says}\n{code}"));
         let ran = folder.lidra(&["run", "try.lid"]);
@@ -469,7 +483,7 @@ fn a_call_that_is_stopped_starts_the_library_afresh() {
 #[test]
 fn a_task_inside_an_unsafe_library_is_waited_for() {
     let folder = slow();
-    let code = "fn main(terminal: Terminal, clock: Clock) {\n  const work = fn() { try overlap() }\n  const start = clock.now()\n  match clock.within(limit: 10.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n    _ => terminal.print(\"in time\")\n  }\n  const waited = (clock.now() - start).in_seconds() >= 0.1\n  terminal.print(if waited { \"waited\" } else { \"left\" })\n}\n";
+    let code = "fn main(terminal: system.Terminal, clock: system.Clock) {\n  const work = fn() { try overlap() }\n  const start = clock.now()\n  match clock.within(limit: 10.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n    _ => terminal.print(\"in time\")\n  }\n  const waited = (clock.now() - start).in_seconds() >= 0.1\n  terminal.print(if waited { \"waited\" } else { \"left\" })\n}\n";
     folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\"\n  unsafe \"Tried.\"\n\n{code}"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
@@ -479,7 +493,7 @@ fn a_task_inside_an_unsafe_library_is_waited_for() {
 
 fn stopped(says: &str, name: &str) {
     let folder = slow();
-    let code = "fn main(terminal: Terminal, clock: Clock) fails CError {\n  const work = fn() { try NAME() }\n  match clock.within(limit: 100.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n  }\n  terminal.print(\"{try overlap()}\")\n}\n".replace("NAME", name);
+    let code = "fn run(terminal: system.Terminal, clock: system.Clock) fails CError {\n  const work = fn() { try NAME() }\n  match clock.within(limit: 100.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n  }\n  terminal.print(\"{try overlap()}\")\n}\n\nfn main(terminal: system.Terminal, clock: system.Clock) exits 1 {\n  match run(terminal, clock) {\n    CError as problem => system.exit(1, saying: problem.message)\n  }\n}\n".replace("NAME", name);
     folder.write("try.lid", format!("{TOP}\nimport {name}, overlap from c \"slow.c\"\n{says}\n{code}"));
     // How long the library takes to build says nothing.
     let built = folder.lidra(&["build", "try.lid"]);
@@ -513,7 +527,7 @@ fn with(c: &str, names: &str, says: &str, typings: &str, code: &str) -> Folder {
 #[cfg(target_os = "linux")]
 #[test]
 fn a_program_with_a_c_library_says_whose_c_library_it_needs() {
-    let main = "fn main(terminal: Terminal, net: Network) fails NetworkError, CError {\n  terminal.print(\"{try add(a: 2, b: 3)}\")\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n";
+    let main = "fn run(terminal: system.Terminal, net: system.Network) fails NetworkError, CError {\n  terminal.print(\"{try add(a: 2, b: 3)}\")\n  terminal.print(try net.get(\"http://127.0.0.1:1/\"))\n}\n\nfn main(terminal: system.Terminal, net: system.Network) exits 1 {\n  match run(terminal, net) {\n    NetworkError | CError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     let folder = with("int add(int a, int b) { return a + b; }\n", "add", UNSAFE, "fn add(a: Int32, b: Int32) -> Int32\n", main);
     let built = folder.lidra(&["build", "try.lid"]);
     assert_eq!(built.code, 0, "{}", built.err);
@@ -840,13 +854,13 @@ fn whether_a_library_keeps_a_function_is_asked_once() {
 fn a_function_is_kept_as_long_as_the_shape_says() {
     // Each function holds a bell of its own, so how many were freed tells who let go.
     let code = "\
-fn hears(bell: Bell, terminal: Terminal) fails CError {
+fn hears(bell: Bell, terminal: system.Terminal) fails CError {
   const inner = try new_bell(\"inner\")
   try on_ring(it: bell, run: fn(_, _, _) { terminal.print(named(inner)) })
   const _ = try ring(it: bell, word: \"a\")
 }
 
-fn once(terminal: Terminal) fails CError {
+fn once(terminal: system.Terminal) fails CError {
   const bell = try new_bell(\"outer\")
   try hears(bell, terminal)
   terminal.print(\"{try freed()}\")
@@ -858,7 +872,7 @@ fn uses() fails CError {
   const _ = try count_to(n: 1, run: fn(_) { const _ = named(inner) })
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   try once(terminal)
   terminal.print(\"{try freed()}\")
   try uses()
@@ -871,6 +885,12 @@ fn main(terminal: Terminal) fails CError {
   try log_it(\"one\")
   try log_it(\"two\")
 }
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ";
     for says in PLACES {
         assert_eq!(rings("Bell, new_bell, name_of, on_ring, ring, freed, count_to, log_with, log_it", says, &(NAMED.to_string() + code)), "inner\n0\n2\n3\nlog one\nlog two\n", "{says}");
@@ -881,7 +901,7 @@ fn main(terminal: Terminal) fails CError {
 #[test]
 fn a_function_runs_while_what_keeps_it_is_freed() {
     let code = "\
-fn once(terminal: Terminal) fails CError {
+fn once(terminal: system.Terminal) fails CError {
   const bell = try new_bell(\"outer\")
   try on_end(it: bell, run: fn(rung) {
     terminal.print(\"rung {rung}\")
@@ -890,9 +910,15 @@ fn once(terminal: Terminal) fails CError {
   const _ = try ring(it: bell, word: \"a\")
 }
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   try once(terminal)
   terminal.print(\"{try freed()}\")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     for says in PLACES {
@@ -903,7 +929,7 @@ fn main(terminal: Terminal) fails CError {
 // @spec CLIB-035
 #[test]
 fn a_function_that_fails_gives_the_library_the_value_of_its_shape() {
-    let code = format!("{LATE}fn main(terminal: Terminal) fails CError {{
+    let code = format!("{LATE}fn run(terminal: system.Terminal) fails CError {{
   const _ = try stepped()
   match total(ask: fn(n) {{
     terminal.print(\"{{n}}\")
@@ -921,6 +947,12 @@ fn a_function_that_fails_gives_the_library_the_value_of_its_shape() {
   }}
   terminal.print(\"{{try stepped()}} {{try freed()}}\")
 }}
+
+fn main(terminal: system.Terminal) exits 1 {{
+  match run(terminal) {{
+    CError as problem => system.exit(1, saying: problem.message)
+  }}
+}}
 ");
     for says in PLACES {
         assert_eq!(rings("total, stepped, freed, made_with", says, &code), "0\n1\nown: one is too late.\nown: bell is too late.\n2 1\n", "{says}");
@@ -930,7 +962,7 @@ fn a_function_that_fails_gives_the_library_the_value_of_its_shape() {
 // @spec CLIB-036
 #[test]
 fn a_function_that_fails_without_such_a_value_stops_the_library() {
-    let code = format!("{LATE}fn main(terminal: Terminal) fails CError {{
+    let code = format!("{LATE}fn run(terminal: system.Terminal) fails CError {{
   const bell = try new_bell(\"old\")
   const _ = try stepped()
   match step_with(run: fn(n) {{
@@ -947,6 +979,12 @@ fn a_function_that_fails_without_such_a_value_stops_the_library() {
     CError as it => terminal.print(it.name)
   }}
 }}
+
+fn main(terminal: system.Terminal) exits 1 {{
+  match run(terminal) {{
+    CError as problem => system.exit(1, saying: problem.message)
+  }}
+}}
 ");
     for says in &PLACES[..2] {
         assert_eq!(rings("new_bell, name_of, step_with, stepped", says, &code), "own: seven is too late.\n1\nLibraryRestarted\n", "{says}");
@@ -958,14 +996,14 @@ fn a_function_that_fails_without_such_a_value_stops_the_library() {
 #[test]
 fn a_bug_or_a_stop_inside_a_function_waits_for_c() {
     let code = "\
-fn wait(clock: Clock) -> Int32 fails CError {
+fn wait(clock: system.Clock) -> Int32 fails CError {
   try total(ask: fn(n) {
     clock.wait(5.seconds)
     n
   }, n: 3)
 }
 
-fn main(terminal: Terminal, clock: Clock) fails CError {
+fn run(terminal: system.Terminal, clock: system.Clock) fails CError {
   match clock.within(limit: 50.milliseconds, do: fn() { try wait(clock) }) {
     it => terminal.print(\"{it}\")
     TooSlow => terminal.print(\"too slow\")
@@ -974,10 +1012,16 @@ fn main(terminal: Terminal, clock: Clock) fails CError {
   terminal.print(\"{try freed()}\")
   const _ = try total(ask: fn(_) { bug \"On purpose.\" }, n: 1)
 }
+
+fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
+  match run(terminal, clock) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
+}
 ";
     for says in PLACES {
         let ran = with(BELLS_C, "total, freed", says, BELLS, code).lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, "too slow\n0\n"), "{says}{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, "too slow\n0\n"), "{says}{}", ran.err);
         assert!(ran.err.contains("On purpose."), "{says}{}", ran.err);
     }
 }
@@ -994,7 +1038,7 @@ fn a_library_that_cannot_be_stopped_takes_no_function_that_can_fail() {
 // @spec CLIB-038
 #[test]
 fn a_library_holds_64_functions_for_an_input() {
-    let code = "fn main(terminal: Terminal) fails CError {\n  for at in 1 to 65 {\n    match log_with(fn(text) { terminal.print(\"{at} {text}\") }) {\n      CError as it => terminal.print(\"{at}: {it.message}\")\n    }\n  }\n  try log_it(\"last\")\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails CError {\n  for at in 1 to 65 {\n    match log_with(fn(text) { terminal.print(\"{at} {text}\") }) {\n      CError as it => terminal.print(\"{at}: {it.message}\")\n    }\n  }\n  try log_it(\"last\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    CError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     for says in PLACES {
         assert_eq!(rings("log_with, log_it", says, code), "65: log_with's run: the library already holds 64 functions for it\n64 last\n", "{says}");
     }
@@ -1004,7 +1048,7 @@ fn a_library_holds_64_functions_for_an_input() {
 #[test]
 fn what_is_over_says_that_it_ended() {
     let code = "\
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const now = try keep_late(run: fn(n) { n }, n: 1)
   terminal.print(\"{now}\")
   match use_late(2) {
@@ -1024,6 +1068,12 @@ fn main(terminal: Terminal) fails CError {
   })
   const _ = try ring(it: bell, word: \"a\")
   try log_it(\"later\")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ";
     for says in PLACES {
@@ -1059,7 +1109,13 @@ fn a_shape_with_a_function_is_held_to_the_header() {
 fn a_mock_runs_the_function_that_a_c_library_would() {
     for (says, name) in [("", "total"), (UNSAFE, "total"), (UNSAFE, "step_with")] {
         let input = if name == "total" { "ask" } else { "run" };
-        let code = format!("fn whole() -> Int32 fails CError {{ try {name}({input}: fn(n) {{ if n == 1 {{ 6 }} else {{ 0 }} }}, n: 3) }}\n\nfn main(terminal: Terminal) fails CError {{ terminal.print(\"{{try whole()}}\") }}\n");
+        let code = format!("fn whole() -> Int32 fails CError {{ try {name}({input}: fn(n) {{ if n == 1 {{ 6 }} else {{ 0 }} }}, n: 3) }}\n\nfn work(terminal: system.Terminal) fails CError {{ terminal.print(\"{{try whole()}}\") }}
+
+fn main(terminal: system.Terminal) exits 1 {{
+  match work(terminal) {{
+    CError as problem => system.exit(1, saying: problem.message)
+  }}
+}}\n");
         let folder = with(BELLS_C, name, says, BELLS, &code);
         folder.write("try.tests.lid", format!("tests for Try\n\nmock Own for c \"own.c\" {{\n  action {name}({input}: fn(Int32) -> Int32, _: Int32) -> Int32 {{ {input}(1) }}\n}}\n\ntest {{\n  swap c \"own.c\" with Own()\n  whole() == 6\n}}\n"));
         let ran = folder.lidra(&["test", "try.lid"]);
@@ -1078,7 +1134,7 @@ fn sqlite_asks_the_program() {
     let code = "\
 error Forbidden(table: Text) \"{table} is not to be made.\"
 
-fn main(terminal: Terminal) fails CError {
+fn run(terminal: system.Terminal) fails CError {
   const db = try sqlite3_open(\":memory:\")
   try sqlite3_set_authorizer(db, x_auth: fn(what, first, _, _, _) { if what == 2 and first is Some(name) and name == \"bad\" { 1 } else { 0 } })
   try sqlite3_exec(db, sql: \"create table good (a, b)\", each: fn(_) { 0 })
@@ -1092,6 +1148,12 @@ fn main(terminal: Terminal) fails CError {
   }) {
     Forbidden as it => terminal.print(it.message)
     CError as it => terminal.print(it.message)
+  }
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    CError as problem => system.exit(1, saying: problem.message)
   }
 }
 ";

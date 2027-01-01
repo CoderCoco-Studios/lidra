@@ -257,7 +257,7 @@ no_type.lid:18:18: JSON writes None as null, so an Option<Option<Int>> would not
     terminal.print(Json.write(Maybe(twice: None)))
                    ^
   module NoType: Show JSON that the checker refuses.
-no_type.lid:19:18: JSON holds only data, and a Terminal is not data
+no_type.lid:19:18: JSON holds only data, and a system.Terminal is not data
     terminal.print(Json.write(terminal))
                    ^
   module NoType: Show JSON that the checker refuses.

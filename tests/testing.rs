@@ -136,7 +136,7 @@ fn a_tests_file_uses_what_another_exports() {
 // @spec TEST-006
 #[test]
 fn a_program_holds_nothing_of_its_tests() {
-    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: Terminal) {{ terminal.print(\"hi\") }}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}fn main(terminal: system.Terminal) {{ terminal.print(\"hi\") }}\n"));
     let before = folder.written();
     folder.write("try.tests.lid", "tests for Try\n\nconst far = 123456\n\ntest far == 123456\n");
     assert_eq!(folder.written(), before);

@@ -34,4 +34,4 @@ speed "a year of orders, added up" { total(year()) }
 
 speed "a year of orders, by day" { by_day(year()) }
 
-fn main(terminal: Terminal) { terminal.print("{total(year())}") }
+fn main(terminal: system.Terminal) { terminal.print("{total(year())}") }

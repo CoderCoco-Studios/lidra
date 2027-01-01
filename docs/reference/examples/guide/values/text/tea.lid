@@ -1,6 +1,6 @@
 module Tea "Tell people what their tea costs."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Ann"
   const count = 3
   terminal.print("Hello, {name}. You have {count + 1} teas.")

@@ -119,7 +119,7 @@ fn sum(readings: List<Reading>) -> Int {
   total
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const double = fn(amount: Int) { amount * 2 }
   terminal.print("{double(sum([Value(2), Missing, Value(9)]))}")
 }
@@ -246,7 +246,7 @@ A file may declare or import a name that the standard library also has. In that 
 | --- | --- |
 | Basic types | `Bool` `Text` `Error` `Int` `Int8` `Int16` `Int32` `UInt8` `UInt16` `UInt32` `UInt64` `Decimal` `Float` `Float32` |
 | Collections | `Option` `List` `Map` `Set` `Bytes` |
-| Kinds of access | `Terminal` `Screen` `Files` `Network` `Clock` `Random` `Settings` `Programs` `Agents` |
+| Kinds of access | `system.Terminal` `system.Screen` `system.Files` `system.Network` `system.Clock` `system.Random` `system.Settings` `system.Programs` `system.Agents` |
 | Errors of an access | `NoSuchFile` `FileError` `TooSlow` `ProgramError` `NetworkError` |
 
 ```console

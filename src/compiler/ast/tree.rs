@@ -2,6 +2,9 @@
 
 use crate::compiler::ast::source::Span;
 
+/// Where access comes from, and the call that ends the program.
+pub const SYSTEM: &str = "system";
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Name {
     pub text: String,
@@ -224,6 +227,15 @@ pub enum Role {
     View,
 }
 
+/// An exit code after `exits`, or a range of them.
+// @spec ACCESS-008
+#[derive(Debug, Clone)]
+pub struct Exits {
+    pub span: Span,
+    pub first: i64,
+    pub last: i64,
+}
+
 #[derive(Debug, Clone)]
 pub struct Function {
     pub role: Role,
@@ -242,6 +254,8 @@ pub struct Function {
     pub params: Vec<Param>,
     pub result: Option<TypeRef>,
     pub fails: Vec<Name>,
+    /// The codes it can end the program with.
+    pub exits: Vec<Exits>,
     pub keeps: Vec<Name>,
     pub ends: Option<Words>,
     /// Why no test runs it, if none can.
@@ -396,6 +410,8 @@ pub struct Test {
 pub enum Claim {
     Holds(Expr),
     Fails { call: Expr, error: Expr },
+    /// The call ends the program with this code.
+    Exits { call: Expr, code: Exits },
     After { actions: Vec<Expr>, span: Span, holds: Expr },
     Typing { lines: Expr, answers: Expr },
     Doing { steps: Expr, lines: Expr },

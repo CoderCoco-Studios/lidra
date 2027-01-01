@@ -343,7 +343,7 @@ impl Checker<'_> {
 
     pub fn settle_test(&mut self, kind: &mut TestKind) {
         match kind {
-            TestKind::Holds => {}
+            TestKind::Holds | TestKind::Exits { .. } => {}
             TestKind::Speed { gives, .. } => *gives = self.settled(gives),
             TestKind::Fails { fields, .. } => fields.iter_mut().flatten().for_each(|field| self.settle_value(field)),
             TestKind::After { actions, .. } => actions.iter_mut().for_each(|action| self.settle_value(action)),

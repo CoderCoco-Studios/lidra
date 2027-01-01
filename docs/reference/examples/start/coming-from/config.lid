@@ -3,7 +3,7 @@ module Config "Read the port a server listens on from its settings file."
 
 error BadPort(line: Text) "\"{line}\" is not a port."
 
-fn port(files: Files) -> Int fails BadPort, FileError
+fn port(files: system.Files) -> Int fails BadPort, FileError
   keeps has_default
 {
   match files.read_text("server.conf") {
@@ -12,9 +12,9 @@ fn port(files: Files) -> Int fails BadPort, FileError
     FileError as problem => fail problem
   }
 }
-test has_default: port(Files.mock([:])) == 8080
-test port(Files.mock(["server.conf": "9000\n"])) == 9000
-test port(Files.mock(["server.conf": "http"])) fails BadPort("http")
+test has_default: port(system.Files.mock([:])) == 8080
+test port(system.Files.mock(["server.conf": "9000\n"])) == 9000
+test port(system.Files.mock(["server.conf": "http"])) fails BadPort("http")
 
 fn parsed(line: Text) -> Int fails BadPort {
   match Int(line) {
@@ -23,7 +23,15 @@ fn parsed(line: Text) -> Int fails BadPort {
   }
 }
 
-fn main(terminal: Terminal, files: Files) fails BadPort, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails BadPort, FileError
+{
   const found = try port(files)
   terminal.print("Listening on {found}")
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match run(terminal, files) {
+    BadPort | FileError as problem => system.exit(1, saying: problem.message)
+  }
 }

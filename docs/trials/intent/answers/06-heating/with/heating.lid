@@ -59,7 +59,7 @@ fn show(heating: Heating) -> Text
   if heating.now < target { "heater on" } else { "heater off" }
 }
 
-fn main(terminal: Terminal) { terminal.run(read, show) }
+fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test pipes_safe: after [want(-3)] wanted == 5
 test typing ["want 20", "now 15", "now 21"] shows [

@@ -11,7 +11,7 @@ fn read_days(line: Text) -> Int fails BadLine {
 
 fn strict(line: Text, read: fn(Text) -> Int) -> Int { read(line) }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const days = strict(line: "3", read: read_days)
   terminal.print("{days}")
 }

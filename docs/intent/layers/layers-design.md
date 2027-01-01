@@ -66,7 +66,7 @@ Layers: page yes. drawn yes. native no: Video (orbit.lid:41).
 Finish dropped on native: Blur (orbit.lid:12).
 ```
 
-- `check` prints this for every program whose `main` asks for a `Screen`.
+- `check` prints this for every program whose `main` asks for a `system.Screen`.
 - An app lists the layers it must run on, as in `on terminal, page` ([terminal
   design](../terminal/terminal-design.md)). Substance a declared layer lacks is then an error that
   names the line.
@@ -86,7 +86,7 @@ memory and builds only those rows; the layer leaves room for the rest. The view'
 drops or pastes on it, and `Picker(label:, given:)` is a button that opens the
 system's file chooser. Each hands an action a list of `Given`, with a name, a kind
 such as `image/png`, and `Bytes`. In a test the step `Give(label:, files:)` does. No
-`Files` access is needed: the person handed over that file and no other.
+`system.Files` access is needed: the person handed over that file and no other.
 
 **The clipboard.** `Button(copies: Some(text))` puts text on the clipboard at the
 press, which is when systems allow it. Pasting into a field is the field's own
@@ -146,7 +146,7 @@ technology, and has a notice announced.
 | The link | Data both ways, never awaited in a frame | Calls that the other side must answer at once | They cannot cross a pipe, and a busy program would freeze the screen |
 | What a layer has | Declared, and checked from the views | Asked while running | A program would behave differently by system, and nobody would know before a person met it |
 | Something missing | Finish is dropped and listed; substance is an error where a layer was declared | Fail while running; draw nothing | The author hears of it at `check`, and a person never sees a blank |
-| A dropped file | Handed over with the act | `Files` access for the screen | The person chose one file, not a folder |
+| A dropped file | Handed over with the act | `system.Files` access for the screen | The person chose one file, not a folder |
 | Reading the clipboard | Not offered | An access | It holds passwords, and systems ask the person each time |
 | A long list | The view builds the stretch in sight | A function from a position to a view | A function cannot give a `View`, and rows keep their memory this way |
 

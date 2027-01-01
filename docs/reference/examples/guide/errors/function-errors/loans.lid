@@ -20,7 +20,7 @@ fn or_zero<E>(line: Text, read: fn(Text) -> Int fails E) -> Int {
   }
 }
 
-fn main(terminal: Terminal) fails BadLine {
+fn run(terminal: system.Terminal) fails BadLine {
   const doubled = try twice(line: "4", read: read_days)
   const plain = twice(
     line: "four",
@@ -28,4 +28,10 @@ fn main(terminal: Terminal) fails BadLine {
   )
   const counted = or_zero(line: "x", read: read_days)
   terminal.print("{doubled} {plain} {counted}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadLine as problem => system.exit(1, saying: problem.message)
+  }
 }

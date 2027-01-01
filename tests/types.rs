@@ -46,7 +46,7 @@ fn program(names: &str, code: &str) -> Folder {
 
 fn main_of(lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: Terminal) fails JSError {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails JSError {{\n{lines}}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    JSError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
 }
 
 fn typings(folder: &Folder) -> String {

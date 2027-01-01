@@ -2,4 +2,4 @@ module Shop "Sell paint."
 
 import price from Prices
 
-fn main(terminal: Terminal) { terminal.print("{price(2)}") }
+fn main(terminal: system.Terminal) { terminal.print("{price(2)}") }

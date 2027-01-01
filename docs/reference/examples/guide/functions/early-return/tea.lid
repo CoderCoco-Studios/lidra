@@ -7,12 +7,12 @@ fn first_long(words: List<Text>) -> Text {
   "none"
 }
 
-fn greet(terminal: Terminal, name: Text) {
+fn greet(terminal: system.Terminal, name: Text) {
   if name == "" { return }
   terminal.print("Hello, {name}")
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(first_long(["tea", "biscuit", "cake"]))
   greet(terminal, name: "")
   greet(terminal, name: "Ann")

@@ -13,7 +13,7 @@ and the checker keeps them apart.
 
 A function that is given only data must give the same answer every time. So the
 time now, and the rules of a time zone, which governments change, come only from
-a `Clock`.
+a `system.Clock`.
 
 ## The types
 
@@ -107,7 +107,7 @@ The zone rules are the system's own, which its updates keep right: the files in
 `zoneinfo` on Linux and macOS, and the system's ICU library on Windows [R2]. They are read once,
 into the `Zone`. After that, `time.at(zone)` is a plain function of its values.
 
-In a test, `Clock.mock(now: noon, zone: Zone.fixed(hours: 2))` starts where it is
+In a test, `system.Clock.mock(now: noon, zone: Zone.fixed(hours: 2))` starts where it is
 told and moves only when every task waits. Without `now` it starts at noon UTC on 1 January 2000.
 
 ## As text

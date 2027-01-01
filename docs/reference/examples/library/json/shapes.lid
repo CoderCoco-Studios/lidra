@@ -24,7 +24,7 @@ fn user_in(text: Text) -> Text {
   "{read.name}, {read.age else 0}"
 }
 
-fn main(terminal: Terminal) fails BadJson {
+fn run(terminal: system.Terminal) fails BadJson {
   const answer: Json = try Json.read(
     "\{\"user\": \{\"name\": \"Ann\", \"age\": 9\}, \"tags\": [\"a\", true, null, 2.50]\}",
   )
@@ -51,4 +51,10 @@ fn main(terminal: Terminal) fails BadJson {
   terminal.print(user_in("\{\"name\": \"Bo\""))
   terminal.print(user_in("hello"))
   terminal.print(user_in(""))
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    BadJson as problem => system.exit(1, saying: problem.message)
+  }
 }

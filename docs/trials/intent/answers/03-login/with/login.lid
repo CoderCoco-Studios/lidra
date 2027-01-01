@@ -35,7 +35,7 @@ test typing_hints: answer(
 test typing_hints: answer(address: "", password: "") == missing
 test answer(address: "ann@example.com", password: "") == missing
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const address = settings.words.first() else ""
   const password = settings.words[1] else ""
   terminal.print(answer(address, password))

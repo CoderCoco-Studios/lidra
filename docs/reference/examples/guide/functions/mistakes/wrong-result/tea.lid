@@ -2,4 +2,4 @@ module Tea "Tell people what their tea costs."
 
 fn price(tea: Decimal) -> Decimal { "{tea}" }
 
-fn main(terminal: Terminal) { terminal.print("{price(2.50)}") }
+fn main(terminal: system.Terminal) { terminal.print("{price(2.50)}") }

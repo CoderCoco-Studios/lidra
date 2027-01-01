@@ -227,7 +227,7 @@ The answer has up to three texts: what the program printed, then `Standard error
 ```lidra
 module Echo "Say back what was typed, and the words it was started with."
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   for line in terminal.lines() { terminal.print("heard {line}") }
   for word in settings.words { terminal.print("word {word}") }
   terminal.complain("done")
@@ -247,7 +247,7 @@ With `{"file": "echo.lid", "words": ["x y", "--z"], "input": "one\ntwo\n"}`, the
 | What happens | The answer |
 |---|---|
 | The program ends with exit code 0 | Not an error |
-| It ends with another code, such as 1 for an error that leaves `main` | Marked as an error. With `late_fees.lid` and the words `["none.csv"]`: an empty text, `Standard error:\nThere is no file called none.csv.`, and `Exit code 1` |
+| It ends with another code, such as `system.exit(1)` | Marked as an error. With `late_fees.lid` and the words `["none.csv"]`: an empty text, `Standard error:\nThere is no file called none.csv.`, and `Exit code 1` |
 | It is still running after its limit | It is stopped, with everything that it started. Marked as an error, with what it had printed and, for a limit of 0.5: `It was still running after 0.5 seconds, so it was stopped.` |
 | The file does not check, or a test fails | The program does not start. The answer is the checker's message alone, marked as an error, as for `check` |
 | It prints more than 100,000 bytes to one stream | The start is given, and a line says how many bytes were left out |

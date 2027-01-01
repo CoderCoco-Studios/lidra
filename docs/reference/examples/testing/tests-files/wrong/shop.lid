@@ -6,4 +6,4 @@ type Cup {
 
 fn price(cup: Cup) -> Int { cup.size * 2 }
 
-fn main(terminal: Terminal) { terminal.print("{price(Cup(size: 1))}") }
+fn main(terminal: system.Terminal) { terminal.print("{price(Cup(size: 1))}") }

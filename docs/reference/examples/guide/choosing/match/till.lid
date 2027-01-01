@@ -12,7 +12,7 @@ fn said(payment: Payment) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(said(Cash))
   terminal.print(said(Card("0000")))
   terminal.print(said(Card("4242")))

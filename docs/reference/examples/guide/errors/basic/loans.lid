@@ -24,7 +24,7 @@ fn describe(line: Text) -> Text {
   }
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(describe("12"))
   terminal.print(describe("soon"))
   terminal.print(describe("90"))

@@ -72,16 +72,22 @@ fn refund(cents: Int, days_before: Int) -> Int {
   cents - kept
 }
 
-fn beep(terminal: Terminal)
+fn beep(terminal: system.Terminal)
   untested "Only a person can hear the bell."
 {
   terminal.print("\u{7}")
 }
 
-fn main(terminal: Terminal) fails SoldOut {
+fn run(terminal: system.Terminal) fails SoldOut {
   const sold = try sell(sold: 0, wanted: 2)
   terminal.print("{sold} sold for {shown(total([Adult, Child]))}")
   beep(terminal)
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    SoldOut as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 
@@ -89,7 +95,7 @@ Every rule and choice has a test, and all three pass:
 
 ```console
 $ lidra test tickets.lid
-OK: 1 module, 7 functions, 3 tests (3 run)
+OK: 1 module, 8 functions, 3 tests (3 run)
 ```
 
 ## The report
@@ -97,8 +103,8 @@ OK: 1 module, 7 functions, 3 tests (3 run)
 ```console
 $ lidra cover tickets.lid
 Rules     2 of 2 have a test that runs the code that keeps them
-Lines     35%    6 of 17
-Branches  33%    4 of 12
+Lines     31%    6 of 19
+Branches  30%    4 of 13
 
 Never run:
   tickets.lid:23 fn total
@@ -111,7 +117,8 @@ Never run:
   tickets.lid:39 fn shown
     Nothing here gives it a reason. Test it, or remove it.
   tickets.lid:48 fn refund
-  tickets.lid:60 fn main
+  tickets.lid:60 fn run
+  tickets.lid:66 fn main
 
 Untested:
   tickets.lid:54 fn beep: Only a person can hear the bell.
@@ -156,7 +163,7 @@ Suppose the test of `cheaper_young` were `test cheaper_young: full_price.quotien
 
 ```console
 $ lidra check tickets.lid
-OK: 1 module, 7 functions, 3 tests (3 run)
+OK: 1 module, 8 functions, 3 tests (3 run)
 Not proved yet:
   tickets.lid:13  no test of rule cheaper_young runs fn price, which keeps it
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -368,12 +375,13 @@ merge, give one to `lidra test`. This run is of the program with the tests added
 
 ```console
 $ lidra test tickets.lid --lines 60
-Tests run 58% of the lines (10 of 17), and 60% was asked for.
+Tests run 52% of the lines (10 of 19), and 60% was asked for.
 
 Never run:
   tickets.lid:45 fn shown
     Nothing here gives it a reason. Test it, or remove it.
-  tickets.lid:69 fn main
+  tickets.lid:69 fn run
+  tickets.lid:75 fn main
 
 Untested:
   tickets.lid:63 fn beep: Only a person can hear the bell.

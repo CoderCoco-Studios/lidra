@@ -1,6 +1,6 @@
 module Numbers "Show that sums come out exact."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print("{0.1 + 0.2}")
   if 0.1 + 0.2 == 0.3 { terminal.print("0.1 + 0.2 is 0.3") }
   terminal.print("{7 / 2}")

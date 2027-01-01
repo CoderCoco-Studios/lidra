@@ -2,11 +2,13 @@ module Asker "Ask a service, and show what it says."
 
 const home = "http://localhost:8080"
 
-fn greeting(net: Network, name: Text) -> Text fails NetworkError {
+fn greeting(net: system.Network, name: Text) -> Text fails NetworkError {
   try net.get("{home}/hello/{name}")
 }
 test {
-  const net = Network.mock(["http://localhost:8080/hello/Ann": "Hello, Ann!"])
+  const net = system.Network.mock([
+    "http://localhost:8080/hello/Ann": "Hello, Ann!",
+  ])
   greeting(net, name: "Ann") == "Hello, Ann!"
   net.asked().count == 1
   net.asked()
@@ -14,13 +16,13 @@ test {
       "{request.method} {request.path}"
     }) == ["GET /hello/Ann"]
 }
-test greeting(net: Network.mock(), name: "Ann") fails NetworkError(
+test greeting(net: system.Network.mock(), name: "Ann") fails NetworkError(
   address: "http://localhost:8080/hello/Ann",
   status: None,
   why: "nothing answers there",
 )
 
-fn main(terminal: Terminal, net: Network, files: Files)
+fn run(terminal: system.Terminal, net: system.Network, files: system.Files)
   fails NetworkError, FileError, NoSuchFile, NotText
 {
   terminal.print(try greeting(net, name: "Ann"))
@@ -68,5 +70,16 @@ fn main(terminal: Terminal, net: Network, files: Files)
   match net.get("http://localhost:9/") {
     text => terminal.print(text)
     NetworkError as problem => terminal.print(problem.message)
+  }
+}
+
+fn main(terminal: system.Terminal, net: system.Network, files: system.Files)
+  exits 1
+{
+  match run(terminal, net, files) {
+    NetworkError | FileError | NoSuchFile | NotText as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

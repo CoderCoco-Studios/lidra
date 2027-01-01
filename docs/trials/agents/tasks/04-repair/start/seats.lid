@@ -43,7 +43,7 @@ fn read_seats(line: Text) -> List<Int> {
 test read_seats("1, 2,3") == [1, 2, 3]
 test read_seats("") == []
 
-fn main(terminal: Terminal, settings: Settings) {
+fn main(terminal: system.Terminal, settings: system.Settings) {
   const sold = read_seats(settings.words[0] else "")
   const sale = sell(sold, count: Int(settings.words[1] else "1"))
   terminal.print("Seats {sale.seats}: {sale.cost.to_text(places: 2)}")

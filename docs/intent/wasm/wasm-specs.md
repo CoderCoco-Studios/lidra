@@ -23,16 +23,16 @@ Design: [wasm-design.md](wasm-design.md). `[x]` implemented, `[ ]` to do, `[D]` 
 - [x] **WASM-020**: The page shall draw the program's screen with no other program running.
 - [x] **WASM-021**: The page shall answer the person while the program works.
 - [x] **WASM-022**: In a page, tasks that wait shall wait at the same time, and a `Queue`, jobs beside a screen and time limits shall work.
-- [x] **WASM-023**: In a page, `Files` shall be a folder that the browser keeps for that page and no other site can read.
-- [x] **WASM-024**: In a page, `Network` shall reach what its limits allow, and a site that refuses pages shall give a network error that says so.
+- [x] **WASM-023**: In a page, `system.Files` shall be a folder that the browser keeps for that page and no other site can read.
+- [x] **WASM-024**: In a page, `system.Network` shall reach what its limits allow, and a site that refuses pages shall give a network error that says so.
 - [x] **WASM-025**: If the browser cannot suspend a call, then the page shall say which browsers can.
 - [x] **WASM-026**: When a bug ends the program, the page shall show its words.
-- [x] **WASM-027**: The page shall load only its own files, and ask only the sites that the program's `Network` allows.
+- [x] **WASM-027**: The page shall load only its own files, and ask only the sites that the program's `system.Network` allows.
 
 ## For the command line
 
 - [x] **WASM-030**: In a program built with `--wasm`, the tasks of a block shall run one after the other, in the order of the code.
-- [x] **WASM-031**: In a program built with `--wasm`, `Files` shall reach only the folders that the host gives.
+- [x] **WASM-031**: In a program built with `--wasm`, `system.Files` shall reach only the folders that the host gives.
 
 ## Libraries
 

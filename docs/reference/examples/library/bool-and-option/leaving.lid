@@ -37,7 +37,7 @@ fn shown(found: Option<Int>) -> Text {
 test shown(None) == "something else"
 test "a".bytes == "a".bytes
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   terminal.print(first_word("tea time") else "nothing")
   terminal.print(values(["a=1", "nothing", "b=2"]).join(" "))
   terminal.print("{top([])}")

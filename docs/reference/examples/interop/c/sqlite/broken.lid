@@ -5,7 +5,7 @@ import sqlite3_open, sqlite3_exec from c "sqlite3"
 
 error BadQuestion "the question makes no sense"
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match sqlite3_open(":memory:") {
     BadQuestion => terminal.print("a bad question")
     CError(said) => terminal.print(said)

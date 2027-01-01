@@ -39,9 +39,20 @@ fn percent_of(text: Text) -> Decimal fails BadPercent {
   }
 }
 
-fn main(terminal: Terminal, settings: Settings) fails NoSuchThing, BadPercent {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails NoSuchThing, BadPercent
+{
   const item = try find(settings.words.first() else "")
   const percent = try percent_of(settings.words[1] else "0")
   const price = on_sale(item, percent)
   terminal.print("{item.name}: {price.to_text(places: 2)}")
+}
+
+fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
+  match run(terminal, settings) {
+    NoSuchThing | BadPercent as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
+  }
 }

@@ -12,7 +12,7 @@ module Tea "Tell people what their tea costs."
 
 const vat = 0.2
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const tea = 2.50
   var total = 0
   total += 1
@@ -106,7 +106,7 @@ const prices = [2.50, 3.00, 4.25]
 const dearest = prices.largest() else 0
 export const vat = 0.2
 
-fn main(terminal: Terminal) { terminal.print("{dearest} {vat}") }
+fn main(terminal: system.Terminal) { terminal.print("{dearest} {vat}") }
 ```
 
 ```console
@@ -142,7 +142,7 @@ Assignment is a statement and gives no value, so it cannot stand inside an expre
 Giving a value to another name, or passing it to a function, gives the receiver its own value. A later change to one never shows through the other.
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var first = ["tea"]
   const second = first
   first = first.add("cake")
@@ -213,12 +213,12 @@ tea.lid:6:3: this gives an Int that nothing uses
 When you do want to run something and drop its result, say so with `const _ =`:
 
 ```lidra
-fn loud(terminal: Terminal) -> Int {
+fn loud(terminal: system.Terminal) -> Int {
   terminal.print("working")
   7
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const _ = loud(terminal)
   terminal.print("done")
 }
@@ -274,7 +274,7 @@ The names of the basic types, of `Option`, `List`, `Map` and `Set`, and of the k
 ## Numbers
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const million = 1_000_000
   const mask = 0xFF
   const bits = 0b1010
@@ -310,7 +310,7 @@ An underscore between digits is ignored and helps the reader. A literal with a d
 A `Text` is written between double quotes. Braces inside it hold an expression whose value is inserted:
 
 ```lidra
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   const name = "Ann"
   const count = 3
   terminal.print("Hello, {name}. You have {count + 1} teas.")

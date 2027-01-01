@@ -38,7 +38,7 @@ fn shown(language: &str, file: &str, code: &str, typings: &str, imports: &str, c
         let (call, shown) = call.split_once(" => ").unwrap_or((call, "{it}"));
         format!("  match {call} {{\n    {error} as why => terminal.print(\"failed: {{why.message}}\")\n    it => terminal.print(\"{shown}\")\n  }}\n")
     }).collect();
-    folder.write("try.lid", format!("{START}\nimport {imports} from {language} \"{from}\"\n\nfn main(terminal: Terminal) {{\n{lines}}}\n"));
+    folder.write("try.lid", format!("{START}\nimport {imports} from {language} \"{from}\"\n\nfn main(terminal: system.Terminal) {{\n{lines}}}\n"));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     let ran = folder.lidra(&["run", "try.lid"]);
@@ -174,14 +174,14 @@ fn a_number_that_would_lose_digits_is_converted_by_the_program() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tried.py", "def kind(n: float) -> str:\n    return str(n)\n");
-    folder.write("try.lid", format!("{START}\nimport kind from python \"tried.py\"\n\nfn price() -> Decimal {{ 0.1 }}\n\nfn main(terminal: Terminal) fails PythonError {{\n  terminal.print(try kind(price()))\n}}\n"));
+    folder.write("try.lid", format!("{START}\nimport kind from python \"tried.py\"\n\nfn price() -> Decimal {{ 0.1 }}\n\nfn run(terminal: system.Terminal) fails PythonError {{\n  terminal.print(try kind(price()))\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    PythonError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 1);
     assert!(checked.err.contains("kind needs a Float for n, but got a Decimal\n") || checked.err.contains("kind needs a Float, but got a Decimal\n"), "{}", checked.err);
     let folder = Folder::new();
     folder.write("tried.h", "float same(float n);\nunsigned long count(const char *text);\n");
     folder.write("tried.c", "#include \"tried.h\"\n#include <string.h>\nfloat same(float n) { return n; }\nunsigned long count(const char *text) { return strlen(text); }\n");
-    folder.write("try.lid", format!("{START}\nimport same from c \"tried.h\"\n\nfn third() -> Float {{ 1.0 / 3.0 }}\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try same(third())}}\")\n}}\n"));
+    folder.write("try.lid", format!("{START}\nimport same from c \"tried.h\"\n\nfn third() -> Float {{ 1.0 / 3.0 }}\n\nfn run(terminal: system.Terminal) fails CError {{\n  terminal.print(\"{{try same(third())}}\")\n}}\n\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    CError as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n"));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 1);
     assert!(checked.err.contains("same needs a Float32"), "{}", checked.err);
@@ -205,7 +205,7 @@ fn text_with_a_zero_inside_is_not_cut_short_for_c() {
     let folder = Folder::new();
     folder.write("tried.h", "unsigned long count(const char *text);\n");
     folder.write("tried.c", "#include \"tried.h\"\n#include <string.h>\nunsigned long count(const char *text) { return strlen(text); }\n");
-    let code = "fn main(terminal: Terminal) fails CError {\n  const two = try count(\"ab\")\n  terminal.print(\"{two}\")\n  const three = try count(\"a\\u{0}b\")\n  terminal.print(\"{three}\")\n}\n";
+    let code = "fn run(terminal: system.Terminal) fails CError {\n  const two = try count(\"ab\")\n  terminal.print(\"{two}\")\n  const three = try count(\"a\\u{0}b\")\n  terminal.print(\"{three}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    CError as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
     folder.write("try.lid", format!("{START}\nimport count from c \"tried.h\"\n\n{code}"));
     folder.lidra(&["check", "try.lid"]);
     let ran = folder.lidra(&["run", "try.lid"]);

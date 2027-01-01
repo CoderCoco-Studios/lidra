@@ -198,7 +198,7 @@ view Front(it: Try) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ";
 
 // @spec PHONE-043
@@ -244,7 +244,7 @@ fn the_check_says_what_a_phone_lacks() {
 fn a_bug_that_ends_the_program_is_shown_until_the_app_is_closed() {
     let folder = built(&SLOW.replace("Words(\"kept {it.note}\")", "Words(broken(\"x\"))").replace("view Front", "fn broken(n: Text) -> Text {\n  if not n.is_empty() { bug \"one is bad\" }\n  \"fine\"\n}\n\nview Front"));
     let ran = seen(&folder, "wait(lambda: any('one is bad' in one.name for one in see())); print('shown', app.poll()); close(); print(app.wait())");
-    assert_eq!(ran.out, "shown None\n1\n", "{}", ran.err);
+    assert_eq!(ran.out, "shown None\n101\n", "{}", ran.err);
 }
 
 const DESK: &str = include_str!("native/desk.lid");

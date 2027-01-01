@@ -30,7 +30,7 @@ view Front(studio: Studio) {
   }
 }
 
-fn main(screen: Screen) { screen.run(Front) }
+fn main(screen: system.Screen) { screen.run(Front) }
 ```
 
 The file `studio.lid` holds this view with its app, and draws like this:
@@ -106,11 +106,11 @@ A view's inputs alone decide what it shows. An input is one of three things:
 - a `View`
 - a function that takes data and gives data or an `Action`, and lists no errors
 
-A view cannot be given an access such as `Files` or `Screen`, so it cannot read a file or the clock while it is worked out:
+A view cannot be given an access such as `system.Files` or `system.Screen`, so it cannot read a file or the clock while it is worked out:
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:5:11: screen is a Screen, and a view is given only data, a View, or a function from data to data or an Action
+wrong.lid:5:11: screen is a system.Screen, and a view is given only data, a View, or a function from data to data or an Action
 ```
 
 Only the view given to `screen.run` has to take the whole app. Give the views below it the part they show, as `Names(title: "To do", names: board.todo)` does. A view with narrow inputs is skipped more often, as [Only what changed is worked out](#only-what-changed-is-worked-out) explains.

@@ -30,9 +30,15 @@ fn record(shared rounds: List<Round>, round: Round) {
   rounds = rounds.add(round)
 }
 
-fn main(terminal: Terminal) fails NoRounds {
+fn run(terminal: system.Terminal) fails NoRounds {
   var rounds = [Won(3), Skipped("rain")]
   record(shared rounds, round: Won(8))
   const top = try best(rounds)
   terminal.print("{rounds.count} rounds, best {top}")
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    NoRounds as problem => system.exit(1, saying: problem.message)
+  }
 }

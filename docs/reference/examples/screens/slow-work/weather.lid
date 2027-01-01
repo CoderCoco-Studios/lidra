@@ -31,7 +31,7 @@ test jobs(Weather()) == [Fetch("Oslo")]
 test asks_once: jobs(Weather().after(refresh())) == jobs(Weather())
 test jobs(Weather().after(loaded("Rain"))) == []
 
-fn work(job: Job, net: Network) -> Action {
+fn work(job: Job, net: system.Network) -> Action {
   match job {
     Fetch(town) => match net.get(address(town)) {
       words => loaded(words)
@@ -40,7 +40,7 @@ fn work(job: Job, net: Network) -> Action {
   }
 }
 test {
-  const net = Network.mock([address("Oslo"): "Rain, 4 degrees"])
+  const net = system.Network.mock([address("Oslo"): "Rain, 4 degrees"])
   work(job: Fetch("Oslo"), net) == loaded("Rain, 4 degrees")
 }
 
@@ -71,7 +71,7 @@ test never_blank: Front(Weather()).read() == [
   "Refresh",
 ]
 
-fn main(screen: Screen, net: Network) {
+fn main(screen: system.Screen, net: system.Network) {
   const weather = net.only("weather.example.com")
   screen.run(
     Front,
@@ -81,11 +81,11 @@ fn main(screen: Screen, net: Network) {
 }
 
 test {
-  const net = Network.mock([
+  const net = system.Network.mock([
     address("Oslo"): "Rain, 4 degrees",
     address("Lima"): "Sun, 22 degrees",
   ])
-  const screen = Screen.mock(steps: [Press("Lima")])
+  const screen = system.Screen.mock(steps: [Press("Lima")])
   screen.run(
     Front,
     jobs,

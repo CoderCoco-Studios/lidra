@@ -13,4 +13,4 @@ test {
   came.value == ["Ana", "Ben"]
 }
 
-fn main(terminal: Terminal) { terminal.print("{door().value.count}") }
+fn main(terminal: system.Terminal) { terminal.print("{door().value.count}") }

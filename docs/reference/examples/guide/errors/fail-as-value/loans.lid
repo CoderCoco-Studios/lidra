@@ -7,7 +7,7 @@ fn fee(days: Int) -> Decimal fails Negative {
   rate * days
 }
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   match fee(-2) {
     amount => terminal.print("{amount}")
     Negative(days) => terminal.print("negative: {days}")

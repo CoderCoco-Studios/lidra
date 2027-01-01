@@ -60,7 +60,7 @@ export const describe = (it) => typeof it === 'object' ? (it === null ? 'null' :
 ```
 
 ```lidra
-fn main(terminal: Terminal) fails JSError {
+fn run(terminal: system.Terminal) fails JSError {
   const nothing: Option<Text> = None
   const price: Decimal = 0.10
   terminal.print(try describe(7))
@@ -76,6 +76,12 @@ fn main(terminal: Terminal) fails JSError {
   terminal.print(try describe(price))
   terminal.print(try describe(Person(first_name: "Ann", last_name: None)))
   ...
+}
+
+fn main(terminal: system.Terminal) exits 1 {
+  match run(terminal) {
+    JSError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

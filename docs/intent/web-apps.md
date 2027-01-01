@@ -39,7 +39,7 @@ how it works.
 | Act on keyboard shortcuts | `Shortcut` | Works |
 | Edit styled text, as a word processor does | A library through `import view` | Works; Lidra's own is not designed |
 | Show a map or another library's widget | `import view` | Works. Its network is not designed |
-| Keep data on the device, work with no network | `Files` | Works |
+| Keep data on the device, work with no network | `system.Files` | Works |
 | Send notices, use place, sensors, Bluetooth | An access for each | Not designed |
 | Work for screen readers, keyboards, large letters, right to left | Required labels, scaled letters, `Start` and `End` | Works |
 | Print, use several windows | | Not designed |

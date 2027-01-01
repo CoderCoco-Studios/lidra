@@ -7,7 +7,7 @@ type Point {
 
 type Shape = Dot | Box(side: Int)
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   var copy = [1, 2]
   const first = copy
   copy[0] = 9
