@@ -54,8 +54,8 @@ lidra add lidra ann/colors
 ```
 
 ```
-import shade, Shade from lidra "ann/colors" for Paint
-import warm from lidra "ann/colors" module "Palettes" for Paint
+import shade, Shade from lidra "ann/colors"
+import warm from lidra "ann/colors" module "Palettes"
   rule gentle "No color of the page is brighter than the background."
 ```
 
@@ -78,7 +78,7 @@ Self-spreading attacks on npm in 2025 and 2026 used install scripts and stolen p
 let in and listed. For the rest, the program's own import must say what the package's import says:
 
 ```
-import thumbnail from lidra "ann/photos" for Album
+import thumbnail from lidra "ann/photos"
   access everything "It uses sharp, which runs in Node."
 ```
 

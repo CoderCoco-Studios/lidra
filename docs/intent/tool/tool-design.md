@@ -28,7 +28,7 @@ wrong, where, how to fix it, and what the code is for.
 | `lidra debug --editor` | The same, for an [editor](../editors/editors-design.md) that starts it |
 | `lidra build file.lid --debug` | Writes a native program for a debugger |
 | `lidra cover file.lid` | Runs the tests, then lists what they never ran, or with `--break` what they would not notice, as the [coverage design](../coverage/coverage-design.md) says |
-| `lidra intent file.lid` | Checks, then prints the goals, rules and choices |
+| `lidra intent file.lid` | Checks, then prints the modules with their goals, rules and choices |
 | `lidra record file.lid name` | Runs the tests that use a [recording](../testing/testing-design.md) with its real service, and keeps what it says |
 | `lidra speed file.lid` | Times each [`speed`](../testlib/testlib-design.md), beside its last time on this machine |
 | `lidra guide word` | Teaches Lidra, or looks up one word, as the [kit design](../kit/kit-design.md) says |
@@ -59,10 +59,10 @@ it. Tests run side by side to shorten that.
 
 ```
 $ lidra check hello.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 
 $ lidra check hello.lid
-OK: 1 goal, 2 functions, 1 test (unchanged)
+OK: 1 module, 2 functions, 1 test (unchanged)
 
 $ lidra run hello.lid
 Hello, world!
@@ -76,11 +76,11 @@ hello.lid:6:6: test failed
        ^
   greeting("world") gave "Hello world!"
   expected "Hello, world!"
-  goal Hello: Greet someone. The smallest useful program.
+  module Hello: Greet someone. The smallest useful program.
 ```
 
 The first line has the file, line, position in the line and problem, and the line
-itself follows with a mark under that position. The last names the module's goal,
+itself follows with a mark under that position. The last gives the file's `module` or `app` and its goal,
 when one could be read. Where the tool knows a likely fix, such as a close name,
 a `try:` line gives it.
 

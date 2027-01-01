@@ -15,7 +15,7 @@ prefix: PKG
 - [x] **PKG-010**: The tool shall fetch packages without running anything in them, unless the package's line has `scripts`.
 - [x] **PKG-011**: If `scripts` has no reason, then the checker shall reject it.
 - [x] **PKG-012**: If a language's installer or compiler is missing, then the tool shall name it and say how to install it.
-- [x] **PKG-013**: `lidra intent` shall list each package with the goals that its imports serve, and mark those with `scripts`.
+- [ ] **PKG-013**: `lidra intent` shall list each package with the modules that import it, and mark those with `scripts`.
 - [x] **PKG-014**: The tool shall keep fetched packages once for the machine, outside the program's folder.
 - [x] **PKG-020**: The tool shall read `needs` lines from `project.lid`, each with a runtime, its lowest version and, where given, `exactly`.
 - [x] **PKG-021**: When `lidra add` adds the first package of a language that needs a runtime, it shall write a `needs` line with the version on the machine.

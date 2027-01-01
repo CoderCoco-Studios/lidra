@@ -15,7 +15,7 @@ Figures come from [trials](../../trials/libraries/README.md).
 ## An example
 
 ```
-import Jsoup from java "org.jsoup:jsoup" for Reader
+import Jsoup from java "org.jsoup:jsoup"
 
 fn title(page: Text) -> Text fails JavaError {
   const document = try Jsoup.parse(html: page)

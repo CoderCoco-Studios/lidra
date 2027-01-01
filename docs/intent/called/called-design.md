@@ -13,10 +13,8 @@ users who have neither Lidra nor Clang. A value arrives exactly or the call fail
 ## An example
 
 ```
-goal Prices "Work out what an order costs."
+module Prices "Work out what an order costs."
   rule never_negative "A total is never below zero."
-
-module Prices for Prices
 
 export type Line { name: Text, price: Decimal, count: Int }
 export type Order { lines: List<Line>, code: Option<Text> }

@@ -1,6 +1,6 @@
 # High-Level Design: Lidra
 
-Status: approved by the owner.
+Status: approved by the owner, except for the form of `module` and `app` lines, which waits for approval.
 
 Lidra is a small typed language, written and read mainly by AI agents, in which
 the reason for the code is part of the code. It compiles to native programs,
@@ -17,9 +17,9 @@ so the agent guesses, and "fixes" things that were done on purpose.
 
 ## Approach
 
-1. **Intent is code.** A `goal` says what a part is for, a `rule` what must
-   always hold, a `choice` what was decided and what lost. Code links to them,
-   and the checker enforces the links.
+1. **Intent is code.** A file's first line says what it is for, a `goal` what one
+   function or type is for, a `rule` what must always hold, a `choice` what was
+   decided and what lost. The checker enforces the links.
 2. **Functions, plus one way to remember.** Most code is plain functions. A
    program that must remember something is an `app`: its `state`, and the only
    `action`s that can change it. There are no classes.
@@ -36,11 +36,9 @@ so the agent guesses, and "fixes" things that were done on purpose.
    those languages can call Lidra libraries too.
 
 ```
-goal Calculator "Quick sums in the terminal, with a running total."
+app Calculator "Quick sums in the terminal, with a running total."
   rule safe_divide "Dividing by zero shows a message and keeps the total."
   choice in_order "2, then + 3, then * 4 gives 20. Math-class order (14) lost: people expect a running total."
-
-app Calculator for Calculator
   state total: Decimal = 0
 
 error CannotDivide(total: Decimal) "Can't divide by 0. Still {total}."
@@ -138,7 +136,7 @@ reported for another look.
 usual package name. From there it is used like Lidra code:
 
 ```
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
   access none
   rule plain_address "A page address has only small letters, digits and dashes."
 
@@ -178,8 +176,8 @@ What crosses to a library:
 
 In trials, a call to a helper took 24–63 µs, and to a sealed library 0.05–5 µs.
 
-**Intent of a library.** Lidra cannot see a library's reasons. `for` says why it
-is here, and each `rule` states what this program relies on, proved only as far
+**Intent of a library.** Lidra cannot see a library's reasons. It serves the goal of
+the file that imports it, and each `rule` states what this program relies on, proved only as far
 as its tests go. The tests run again whenever its version changes.
 
 **Access of a library.** The import lists what a library is expected to reach,

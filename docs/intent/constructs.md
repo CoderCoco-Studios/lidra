@@ -166,7 +166,7 @@ Design: [structure-design.md](structure/structure-design.md).
 | Program state | `app`, `state`, `action` | Works |
 | State that is saved | `terminal.run(read, show, start: ..., save: ...)` | Works |
 | Reasons in the code | `goal`, `rule`, `choice`, `keeps` | Works |
-| Goals under goals | `goal Receipts in Shop` | Works |
+| Goals under goals | `module Receipts in Shop` | Works |
 | Tests | `test`, beside the code | Works |
 | Tests over many values | `for any order: Order` | Works |
 | Test doubles, mocks | `Files.mock(...)` | Works |

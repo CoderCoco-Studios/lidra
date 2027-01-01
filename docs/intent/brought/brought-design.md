@@ -26,7 +26,7 @@ export import view CameraView(
   label: Text,
   which: Which,
   tell: fn(Seen) -> Action,
-) from file "camera.js" for Camera
+) from file "camera.js"
   device "camera" "It shows what the camera sees, and takes a picture at a press."
 ```
 
@@ -77,7 +77,7 @@ against malice, as `access` does for libraries in Node.
 program that imports the package repeats the line, and `lidra check` refuses it until it does:
 
 ```
-import CameraView, Which, Seen from lidra "ann/camera" for Photos
+import CameraView, Which, Seen from lidra "ann/camera"
   device "camera" "People photograph the parcel at the door."
 ```
 

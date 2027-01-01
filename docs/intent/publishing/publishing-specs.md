@@ -30,7 +30,7 @@ Design: [publishing-design.md](publishing-design.md). `[x]` implemented, `[ ]` t
 - [x] **PUB-024**: Where a library of another language is used by a package and not by the program, the tool shall take its typings from the package, and write none for the program. Where both use it, the program's typings shall come first.
 - [x] **PUB-025**: If a package brings a file of Python or Java of its own, then the tool shall refuse it.
 - [x] **PUB-026**: If a test of the program can reach the network through a library that a package brings, and the program's import of the package has no `test real` with a reason, then the checker shall reject the test.
-- [x] **PUB-023**: `lidra intent` shall list each Lidra package with the goal that its import serves and every library of another language that it brings.
+- [ ] **PUB-023**: `lidra intent` shall list each Lidra package with the modules that import it and every library of another language that it brings.
 
 ## Versions
 
