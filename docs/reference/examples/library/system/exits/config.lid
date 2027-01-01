@@ -1,6 +1,4 @@
-goal Config "Read the settings of an app."
-
-module Config for Config
+module Config "Read the settings of an app."
 
 fn read_config(files: system.Files) -> Text exits 2 {
   match files.read_text("app.txt") {

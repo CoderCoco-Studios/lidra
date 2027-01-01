@@ -230,9 +230,7 @@ fn a_library_cannot_exit() {
     assert!(end.err.contains("a can end the whole program, and a library must not end the one that calls it"), "{}", end.err);
 }
 
-const COUNTER: &str = r#"goal Counter "Count until a job has had enough."
-
-app Counter for Counter
+const COUNTER: &str = r#"app Counter "Count until a job has had enough."
   state count: Int = 0
 
 type Work {
