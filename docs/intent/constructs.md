@@ -156,8 +156,8 @@ Design: [structure-design.md](structure/structure-design.md).
 | Elsewhere | Lidra | Status |
 |---|---|---|
 | Functions | `fn` | Works |
-| Main | `fn main(terminal: Terminal, files: Files)` | Works |
-| Exit code | 0, or 1 when `main` gives back an error it lists | Works |
+| Main | `fn main(terminal: system.Terminal, files: system.Files)` | Works |
+| Exit code | `system.exit(2, saying: "...")` in a function that says `exits 2` | Works |
 | Modules and files | One `module` or `app` in a file | Works |
 | Import, export | `import total from Orders`, `export fn` | Works |
 | Public and private | Private unless `export` | Works |

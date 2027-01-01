@@ -3,7 +3,7 @@ prefix: ACCESS
 ---
 # Access
 
-Status: waits for the owner's approval. Examples in the other designs take this form when it is built.
+Status: approved by the owner and built.
 
 ## Context and Design Philosophy
 

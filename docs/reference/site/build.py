@@ -22,7 +22,7 @@ OUT = ROOT / "site" / "out"
 STATIC = ROOT / "site" / "static"
 
 KEYWORDS = set("""access action after ai and app as asking break bug choice const continue device doing
-else ends error exactly export fail fails fn for freed from goal guess if import in include is jobs keeps
+else ends error exactly exits export fail fails fn for freed from goal guess if import in include is jobs keeps
 keyed like match mock module needs not on or own packages project recursive return rule saved scripts shared
 shows skipped speed state step swap test tests to together try type typing typings unsafe untested until var
 view while with work real any by builds publishes version exports features""".split())
