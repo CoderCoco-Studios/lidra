@@ -1,7 +1,5 @@
-goal Shop "Add up what a basket costs."
+module Shop "Add up what a basket costs."
   rule whole_basket "The total counts every item once."
-
-module Shop for Shop
 
 type Item {
   name: Text

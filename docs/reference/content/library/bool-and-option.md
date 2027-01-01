@@ -38,10 +38,10 @@ Only a `Bool` is a condition. A number, a text, a list or an `Option` is never t
 
 ```console
 $ lidra check wrong_truthy.lid
-wrong_truthy.lid:7:6: if needs a Bool, but got an Int
+wrong_truthy.lid:5:6: if needs a Bool, but got an Int
     if names.count { terminal.print("Some names.") }
        ^
-  goal WrongTruthy: Show a mistake that the checker refuses.
+  module WrongTruthy: Show a mistake that the checker refuses.
 ```
 
 A `Bool` cannot go in the braces of a text, because "true" is rarely the word a reader should see. Choose the words with `if`:
@@ -64,9 +64,7 @@ Two `Bool` values compare with `==` and `!=`. A `Bool` has no order: `true < fal
 `and` and `or` work out their right side only when it is needed: when the left side of `and` is false, or the left side of `or` is true, the right side is not run (`EXPR-014`). So a test on the left can make the right side safe. The checker follows this. In the program below, `stock.sum() / count` needs no `try`, because it runs only when `count > 0`.
 
 ```lidra
-goal Logic "Show that and and or stop as soon as the answer is known."
-
-module Logic for Logic
+module Logic "Show that and and or stop as soon as the answer is known."
 
 fn main(terminal: Terminal) {
   const stock: List<Int> = []
@@ -94,10 +92,10 @@ Ready: yes
 
 ```console
 $ lidra check wrong_mixed.lid
-wrong_mixed.lid:8:14: and and or do not mix. Put parentheses around one of them
+wrong_mixed.lid:6:14: and and or do not mix. Put parentheses around one of them
     if a and b or a { terminal.print("Yes.") }
                ^
-  goal WrongMixed: Show a mistake that the checker refuses.
+  module WrongMixed: Show a mistake that the checker refuses.
 ```
 
 The signs of other languages are refused with Lidra's word: `Lidra writes && as and`, and likewise for `||` and `!`.
@@ -144,21 +142,21 @@ A null that any value may be is a mistake waiting at every use. With `Option`, t
 
 ```console
 $ lidra check wrong_plain.lid
-wrong_plain.lid:6:30: found holds an Option<Int>, but this gives an Int
+wrong_plain.lid:4:30: found holds an Option<Int>, but this gives an Int
     const found: Option<Int> = 5
                                ^
   try: Some(5)
-  goal WrongPlain: Show a mistake that the checker refuses.
+  module WrongPlain: Show a mistake that the checker refuses.
 ```
 
 `None` alone does not say what it is an option of. Where its place does not say either, put the type on the name (`EXPR-005`):
 
 ```console
 $ lidra check wrong_none.lid
-wrong_none.lid:6:17: nothing here says what None is an Option of. Give the name a type, such as const found: Option<Text> = None
+wrong_none.lid:4:17: nothing here says what None is an Option of. Give the name a type, such as const found: Option<Text> = None
     const found = None
                   ^
-  goal WrongNone: Show a mistake that the checker refuses.
+  module WrongNone: Show a mistake that the checker refuses.
 ```
 
 An option can hold an option. `Some(None)` and `None` are then different values: the first says that there was an answer and the answer was nothing.
@@ -169,10 +167,10 @@ An option cannot be used as the value it may hold:
 
 ```console
 $ lidra check wrong_missing.lid
-wrong_missing.lid:8:20: * needs numbers, but got an Option<Decimal>
+wrong_missing.lid:6:20: * needs numbers, but got an Option<Decimal>
     terminal.print("{price * 2}")
                      ^
-  goal WrongMissing: Show a mistake that the checker refuses.
+  module WrongMissing: Show a mistake that the checker refuses.
 ```
 
 There are three ways to open one. Each makes the code say what happens for `None`.
@@ -184,9 +182,7 @@ There are three ways to open one. Each makes the code say what happens for `None
 | `match` | Both cases need their own code |
 
 ```lidra
-goal Lookup "Show the ways to use a value that may not be there."
-
-module Lookup for Lookup
+module Lookup "Show the ways to use a value that may not be there."
 
 error NoPrice(item: Text) "There is no price for {item}."
 
@@ -279,8 +275,8 @@ Calling `top([])` runs the `bug`, which reports its words with the line and the 
 $ lidra run leaving.lid
 TEA
 1 2
-leaving.lid:19:21: The stack is never empty here.
-  goal Leaving: Show what else can do when there is nothing.
+leaving.lid:17:21: The stack is never empty here.
+  module Leaving: Show what else can do when there is nothing.
 ```
 
 ```lidra
@@ -293,10 +289,10 @@ test ([1, 2, 3][7] else [1, 2, 3][1] else 0) == 2
 
 ```console
 $ lidra check wrong_else.lid
-wrong_else.lid:7:20: else gives what to use for None, but count is an Int, which is always there
+wrong_else.lid:5:20: else gives what to use for None, but count is an Int, which is always there
     terminal.print("{count else 0}")
                      ^
-  goal WrongElse: Show a mistake that the checker refuses.
+  module WrongElse: Show a mistake that the checker refuses.
 ```
 
 This `else` is an operator on an option. The `else` of an `if` is a different thing and is always followed by `{` or `if`.
@@ -309,10 +305,10 @@ A name that the pattern makes can be used after an `and` in the same condition a
 
 ```console
 $ lidra check wrong_name.lid
-wrong_name.lid:7:11: found is Some(n) may not fit, so n could not be used here. Use it in the condition of an if or while, joined by and
+wrong_name.lid:5:11: found is Some(n) may not fit, so n could not be used here. Use it in the condition of an if or while, joined by and
     if not (found is Some(n)) { terminal.print("Nothing.") }
             ^
-  goal WrongName: Show a mistake that the checker refuses.
+  module WrongName: Show a mistake that the checker refuses.
 ```
 
 To ask only whether a value is there, use a pattern that makes no name: `found is None`, `found is Some(_)`, or `found != None`.
@@ -421,10 +417,10 @@ Nothing else has an order. A record, a choice type, a list, a `Bool` and an `Opt
 
 ```console
 $ lidra check wrong_order.lid
-wrong_order.lid:11:6: < puts numbers or texts in order, but got a Point
+wrong_order.lid:9:6: < puts numbers or texts in order, but got a Point
     if Point(x: 1, y: 2) < Point(x: 1, y: 3) { terminal.print("Less.") }
        ^
-  goal WrongOrder: Show a mistake that the checker refuses.
+  module WrongOrder: Show a mistake that the checker refuses.
 ```
 
 To order records, say by what: `points.sorted_by(fn(point) { point.x })`, or several keys with `sorted_by_each`. See [Sorting](sorting.md).
@@ -433,11 +429,11 @@ Comparisons do not chain (`EXPR-012`):
 
 ```console
 $ lidra check wrong_chain.lid
-wrong_chain.lid:7:12: comparisons do not chain
+wrong_chain.lid:5:12: comparisons do not chain
     if 1 < n < 5 { terminal.print("Between.") }
              ^
   try: 1 < n and n < 5
-  goal WrongChain: Show a mistake that the checker refuses.
+  module WrongChain: Show a mistake that the checker refuses.
 ```
 
 ```lidra
@@ -480,9 +476,7 @@ The library asks these promises in its own signatures:
 Your own functions ask the same way:
 
 ```lidra
-goal Promises "Show a function that asks a promise of its type."
-
-module Promises for Promises
+module Promises "Show a function that asks a promise of its type."
 
 fn count_of<T: Equal>(items: List<T>, wanted: T) -> Int {
   var count = 0
@@ -520,21 +514,21 @@ Using `==` on a `T` that promises nothing is refused, with the promise to add (`
 
 ```console
 $ lidra check wrong_unpromised.lid
-wrong_unpromised.lid:7:8: == needs to know that every T can be compared
+wrong_unpromised.lid:5:8: == needs to know that every T can be compared
       if item == wanted { return true }
          ^
   try: <T: Equal>
-  goal WrongUnpromised: Show a mistake that the checker refuses.
+  module WrongUnpromised: Show a mistake that the checker refuses.
 ```
 
 And a call that gives a type which does not keep the promise is refused, with the reason (`DATA-034`):
 
 ```console
 $ lidra check wrong_promise.lid
-wrong_promise.lid:19:6: top needs a type that < works on, and a Point is a record
+wrong_promise.lid:17:6: top needs a type that < works on, and a Point is a record
     if top([Point(x: 1, y: 2)]) is Some(point) { terminal.print("{point.x}") }
        ^
-  goal WrongPromise: Show a mistake that the checker refuses.
+  module WrongPromise: Show a mistake that the checker refuses.
 ```
 
 [Types](../reference/types.md) defines the promises in full.

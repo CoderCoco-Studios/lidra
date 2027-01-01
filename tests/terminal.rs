@@ -3,10 +3,8 @@
 mod common;
 use common::*;
 
-/// An app with a list of notes, where `ON` stands for what follows its goal.
-const NOTES: &str = "goal Try \"Try something.\"
-
-app Try for TryON
+/// An app with a list of notes, where `ON` stands for what follows its name.
+const NOTES: &str = "app TryON \"Try something.\"
   state notes: List<Text> = []
 
 action note(words: Text) { notes = notes.add(words) }
@@ -28,11 +26,11 @@ fn an_app_lists_the_layers_it_works_on() {
         whole_file_passes(&notes(on, PLAIN));
     }
     let wrong = |on: &str| whole_file_problems(&notes(on, PLAIN));
-    has(&wrong(" on paper"), "3: there is no layer called paper. An app runs on page, terminal, window, phone or native window");
-    has(&wrong(" on lines"), "3: there is no layer called lines. An app runs on page, terminal, window, phone or native window");
-    has(&wrong(" on page, page"), "3: page is already in this list");
-    has(&wrong(" on"), "3: expected the name of a layer, but found the end of the line");
-    has(&whole_file_problems("goal Try \"Try.\"\n\nmodule Try for Try on page\n\nconst a = 1\n"), "3: expected a line break, but found on");
+    has(&wrong(" on paper"), "1: there is no layer called paper. An app runs on page, terminal, window, phone or native window");
+    has(&wrong(" on lines"), "1: there is no layer called lines. An app runs on page, terminal, window, phone or native window");
+    has(&wrong(" on page, page"), "1: page is already in this list");
+    has(&wrong(" on"), "1: expected the name of a layer, but found \"Try something.\"");
+    has(&whole_file_problems("module Try on page \"Try.\"\n\nconst a = 1\n"), "1: a module has no screen, so only an app says on and its layers");
 }
 
 // @spec TERM-001
@@ -41,7 +39,7 @@ fn the_layers_stand_in_the_layout() {
     let folder = Folder::with("try.lid", notes(" on   terminal ,page", PLAIN));
     assert_eq!(folder.lidra(&["check", "try.lid"]).code, 0);
     let laid = std::fs::read_to_string(folder.0.join("try.lid")).unwrap();
-    assert!(laid.contains("app Try for Try on terminal, page\n"), "{laid}");
+    assert!(laid.contains("app Try on terminal, page \"Try something.\"\n"), "{laid}");
 }
 
 // @spec TERM-002
@@ -52,7 +50,7 @@ fn a_listed_layer_can_show_all_that_the_app_uses() {
 }
 action heard(event: Played) { if event is Ended { notes = notes.add(\"over\") } }
 ";
-    has(&whole_file_problems(&notes(" on page, terminal", film)), "9: Video cannot be shown on terminal, which this app says it runs on");
+    has(&whole_file_problems(&notes(" on page, terminal", film)), "7: Video cannot be shown on terminal, which this app says it runs on");
     whole_file_passes(&notes("", film));
     let blurred = "view Front(_: Try) { Words(\"Hi\", look: [Blur(2), Fill(Panel)]) }\n";
     whole_file_passes(&notes(" on terminal", blurred));
@@ -129,7 +127,7 @@ fn an_app_that_lists_no_layer_is_run_on_any_that_shows_it() {
     let refused = on(&["native", "window"]);
     assert!(refused.code == 1 && refused.err.contains("Picker cannot be shown on native window, which --on asks for"), "{}", refused.err);
     let kept = std::fs::read_to_string(folder.0.join("try.lid")).unwrap();
-    assert!(kept.contains("app Try for Try\n"), "{kept}");
+    assert!(kept.contains("app Try \"Try something.\"\n"), "{kept}");
 }
 
 // @spec TOOL-007
@@ -174,7 +172,7 @@ fn colors_are_tried_as_on_one_layer_at_a_time() {
 view Front(_: Try) { Words(\"Hi\", look: tag) }
 ";
     whole_file_passes(&notes("", &look.replace("INK", "InTerminal([Inked(Tint(light: 0xFFFFFF, dark: 0xFFFFFF))]), InWindow([Inked(Tint(light: 0, dark: 0))])")));
-    has(&whole_file_problems(&notes("", &look.replace("INK", "Inked(Tint(light: 0, dark: 0))"))), "8: words in this look cannot be read well while InTerminal, in light: 0x000000 on 0x000000 is 1 to 1, and they need 4.5");
+    has(&whole_file_problems(&notes("", &look.replace("INK", "Inked(Tint(light: 0, dark: 0))"))), "6: words in this look cannot be read well while InTerminal, in light: 0x000000 on 0x000000 is 1 to 1, and they need 4.5");
 }
 
 // New elements
@@ -199,7 +197,7 @@ fn a_feed_and_a_progress_are_read() {
 #[test]
 fn keys_that_a_terminal_cannot_send_are_named() {
     let front = |keys: &str| format!("view Front(_: Try) {{\n  Shortcut(label: \"Go\", keys: [{keys}], press: note(\"a\"))\n}}\n");
-    let closes = "9: Control and c always close an app in a terminal, so no Shortcut can have them there";
+    let closes = "7: Control and c always close an app in a terminal, so no Shortcut can have them there";
     has(&whole_file_problems(&notes(" on terminal", &front("ControlKey, Character(\"c\")"))), closes);
     whole_file_passes(&notes("", &front("ControlKey, Character(\"c\")")));
     let said = |on: &str, keys: &str| {
@@ -416,9 +414,7 @@ fn read_as_lines(folder: &Folder, typed: &str) -> String {
 // @spec TERM-060, TERM-061, TERM-036, TERM-050
 #[test]
 fn an_app_can_be_used_in_lines() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"
-
-app Try for Try on terminal, page
+    let folder = Folder::with("try.lid", "app Try on terminal, page \"Try something.\"
   state said: List<Text> = [\"start\"]
 
 action say(words: Text) { said = said.add(words) }
@@ -483,9 +479,7 @@ fn main(screen: Screen) { screen.run(Front) }
 // @spec TERM-053
 #[test]
 fn a_program_shown_in_lines_cannot_read_them_too() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"
-
-app Try for Try on terminal
+    let folder = Folder::with("try.lid", "app Try on terminal \"Try something.\"
   state name: Text = \"\"
 
 action called(words: Text) { name = words }
@@ -508,9 +502,7 @@ fn main(screen: Screen, terminal: Terminal) {
 // @spec TERM-030
 #[test]
 fn a_packed_picture_is_drawn_in_blocks() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"
-
-app Try for Try on terminal
+    let folder = Folder::with("try.lid", "app Try on terminal \"Try something.\"
   state count: Int = 0
 
 import waves from file \"waves.jpg\"

@@ -1,6 +1,4 @@
-goal Bench "Time everyday work."
-
-module Bench for Bench
+module Bench "Time everyday work."
 
 fn numbers(count: Int) -> Int {
   var made: List<Int> = []

@@ -1,6 +1,4 @@
-goal Orders "Add up what a table ordered."
-
-module Orders for Orders
+module Orders "Add up what a table ordered."
 
 type Item {
   name: Text

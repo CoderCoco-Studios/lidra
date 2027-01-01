@@ -1,6 +1,4 @@
-goal Blank "Show the name that stands for nothing."
-
-module Blank for Blank
+module Blank "Show the name that stands for nothing."
 
 fn first(pair: List<Int>) -> Int {
   match pair {

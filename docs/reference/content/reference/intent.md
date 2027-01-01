@@ -1,15 +1,15 @@
 ---
 title: Intent declarations
-summary: The exact form of goal, rule, choice and keeps, where each may stand, and what the checker requires of them.
+summary: The exact form of a goal, rule, choice and keeps, where each may stand, and what the checker requires of them.
 ---
 
-Intent is the part of a Lidra program that says why the code exists. It is written in three declarations, `goal`, `rule` and `choice`, and referred to by `keeps` clauses and by tests. Together these are called reasons. The checker reads them, the tool reports them, and every checker message quotes the ones that apply.
+Intent is the part of a Lidra program that says why the code exists. It is written as goals, rules and choices, and referred to by `keeps` clauses and by tests. Together these are called reasons. The checker reads them, the tool reports them, and every checker message quotes the ones that apply.
 
 This page defines their syntax and static rules. [Intent: goals, rules and choices](../guide/intent.md) explains how to write good ones.
 
-| Declaration | Says | Needs |
+| Reason | Says | Needs |
 | --- | --- | --- |
-| `goal` | What a file, function or type is for | To be used |
+| A goal | What a file, function or type is for | Nothing |
 | `rule` | Something that must always hold | A test that proves it |
 | `choice` | What was picked, and what lost | Nothing |
 
@@ -18,65 +18,95 @@ Reasons have no effect on what a program computes. A program with its reasons ch
 ## Goals
 
 ```grammar
-GoalDecl = "goal" upper_name [ "in" upper_name ] plain_text newline { Reason } .
-Reason   = ( "rule" | "choice" ) lower_name plain_text newline .
+Reason = ( "rule" | "choice" ) lower_name plain_text newline .
 ```
 
-A goal at the top of a file has a name, a reason in quotes, and under it any number of rules and choices. A file has one or more goals, and they are the first thing in it. See [Program files](source-files.md#program-files).
+The goal of a file is the text on its `module` or `app` line, which is the first line of the file. Any number of rules and choices stand under it. [The module line](source-files.md#the-module-line) gives the grammar of the line.
 
 ```lidra
-goal Fees "Tell a library what each reader owes."
+module Fees "Tell a library what each reader owes."
   rule top_fee "One book never costs more than 5."
   choice whole_days "Counts whole days. Hours lost: the desk writes down only dates."
-
-module Fees for Fees
 ```
 
 Static rules:
 
-- A goal's name starts with a capital (`LANG-004`).
-- No two goals in the files of one program share a name (`LANG-003`, `STR-021`).
-- The reason is a `plain_text` that is not empty and not only spaces. It holds no value in braces (`LANG-012`).
-- Every goal is used. A goal is used when the file's `module` or `app` line names it after `for`, or when another goal is written `in` it (`LANG-011`).
-- The `module` or `app` line names a goal of its own file (`LANG-010`).
-- Each line stands on a line of its own. The rules and choices of a goal follow it directly. The standard layout indents them by two spaces, but the indentation is not required.
+- A file has one goal, and the goal has no name of its own. It is known by the name of the module or app (`LANG-010`).
+- The goal is a `plain_text` that is not empty and not only spaces. It holds no value in braces (`LANG-012`).
+- A module or app without a goal is written `in` a larger one, whose goal it serves (`LANG-010`).
+- Each rule and choice stands on a line of its own. They follow the `module` or `app` line directly. The standard layout indents them by two spaces, but the indentation is not required.
 
 ```console
-$ lidra check spare.lid
-spare.lid:3:6: no code uses goal Extra
-  goal Extra "Print labels."
-       ^
-  goal Spare: Show a goal that nothing uses.
+$ lidra check unsaid.lid
+unsaid.lid:1:1: Unsaid says neither what it is for nor which module it is in
+  module Unsaid
+  ^
+  try: module Unsaid "What it is for."
 ```
+
+A `goal` with a name is refused, with the line to write in its place:
 
 ```console
-$ lidra check no_such_goal.lid
-no_such_goal.lid:1:6: no code uses goal NoSuchGoal
-  goal NoSuchGoal "Show a module line that names no goal of the file."
-       ^
-no_such_goal.lid:3:23: there is no goal called Labels
-  module NoSuchGoal for Labels
-                        ^
+$ lidra check named.lid
+named.lid:1:1: a file starts with its module or app line, which holds its goal
+  goal Labels "Print labels."
+  ^
+  try: module Named "Print labels."
 ```
 
-### Goals under goals
+### Modules in a larger one
 
-`goal Receipts in Shop` says that the goal `Receipts` serves the larger goal `Shop`. `Shop` is then a goal above `Receipts`, and so is every goal above `Shop`.
+`module Receipts in Shop "Print what was paid."` says that the goal of `Receipts` serves the larger goal of `Shop`. `module Prices in Shop` has no goal of its own: it serves that of `Shop`. `Shop` is then above both, and so is every module or app that `Shop` is in.
 
 Static rules:
 
-- The goal named after `in` is a goal of a file in the same folder (`STR-020`). The file that holds it does not have to be imported.
-- Goals do not form a circle: no goal is above itself (`STR-020`).
+- The name after `in` is the module or app of a file in the same folder (`STR-020`). That file does not have to be imported.
+- Modules do not form a circle: none is above itself (`STR-020`).
+- A file that only holds a goal for others, with no declarations, needs at least one module that is `in` it (`LANG-011`). See [A goal above several files](#a-goal-above-several-files).
 
 ```console
 $ lidra check inside.lid
-inside.lid:1:16: there is no goal called Outside in this folder
-  goal Inside in Outside "Show a goal under one that does not exist."
-                 ^
-  goal Inside: Show a goal under one that does not exist.
+inside.lid:1:18: there is no module or app called Outside in this folder
+  module Inside in Outside "Show a goal under one that does not exist."
+                   ^
+  module Inside: Show a goal under one that does not exist.
 ```
 
-Code in a file can keep the rules and choices of the goals above its own, and its tests can prove them. See [Naming a reason](#naming-a-reason).
+Code in a file can keep the rules and choices of the modules above its own, and its tests can prove them. See [Naming a reason](#naming-a-reason).
+
+### A goal above several files
+
+A goal that several files share, and that no one file carries out, is a file of its own without declarations:
+
+```lidra
+module Library "People can borrow books without a librarian."
+  rule one_reader "A book is lent to one reader at a time."
+```
+
+The modules under it are written `in` it. Checking such a file, testing it or showing its intent takes in every module of its folder that is under it (`STR-025`). At most one of those modules holds `main` (`STR-011`).
+
+```console
+$ lidra intent library.lid
+module Library: People can borrow books without a librarian.
+  rule one_reader: A book is lent to one reader at a time.
+    kept by fn can_lend
+    proved by the test on line 8 of shelf.lid
+  module Loans: Say when a book is due.
+    choice three_weeks: Two lost: slow readers brought books back unread.
+      no code says it keeps this
+      not proved yet
+  module Shelf
+```
+
+A file without declarations that no module is `in` says nothing about any code, and is refused:
+
+```console
+$ lidra check library.lid
+library.lid:1:8: Library holds no code, and no other module is in it
+  module Library "People can borrow books without a librarian."
+         ^
+  module Library: People can borrow books without a librarian.
+```
 
 ## Rules and choices
 
@@ -85,15 +115,15 @@ A `rule` is a promise about the program: something that must hold whatever else 
 Static rules:
 
 - The name starts with a small letter (`LANG-004`).
-- No two reasons of one file share a name, wherever they stand: under a goal, on a function, on a type or on a value. A rule and a choice cannot share a name either (`STR-084`).
+- No two reasons of one file share a name, wherever they stand: under the `module` or `app` line, on a function, on a type or on a value. A rule and a choice cannot share a name either (`STR-084`).
 - The reason is a `plain_text` that is not empty.
 
 ```console
 $ lidra check same_name.lid
-same_name.lid:7:10: there is already a rule called capped
+same_name.lid:5:10: there is already a rule called capped
     choice capped "Five is the top. Ten lost: readers stopped coming."
            ^
-  goal SameName: Show two reasons with one name.
+  module SameName: Show two reasons with one name.
 ```
 
 ```console
@@ -101,7 +131,7 @@ $ lidra check silent.lid
 silent.lid:2:21: choice whole_days does not say why
     choice whole_days ""
                       ^
-  goal Silent: Show a reason that says nothing.
+  module Silent: Show a reason that says nothing.
 ```
 
 ### A rule needs a test
@@ -114,7 +144,7 @@ A rule is proved by a test that names it: `test top_fee: fee(90) == 5`. [Test de
 
 ```console
 $ lidra check unproved.lid
-OK: 1 goal, 1 function, 1 test (1 run)
+OK: 1 module, 1 function, 1 test (1 run)
 Not proved yet:
   rule never_negative: A fee is never below zero.
   choice whole_days: Counts whole days. Hours lost: the desk writes only dates.
@@ -125,7 +155,7 @@ $ lidra test unproved.lid
 unproved.lid:2:8: rule never_negative has no test
     rule never_negative "A fee is never below zero."
          ^
-  goal Unproved: Show a rule that no test proves.
+  module Unproved: Show a rule that no test proves.
 ```
 
 A choice can be proved by a test in the same way, and is listed under `Not proved yet` until one does, but `lidra test` never fails for a choice. A choice that stands on a `const`, `var` or `state` is never listed (`STR-086`).
@@ -140,9 +170,9 @@ A reason stands at the top of a file, or on the declaration that it is about.
 
 | Place | What it takes |
 | --- | --- |
-| The top of a file | `goal` with a name, and under it `rule` and `choice` |
-| A `fn`, `action` or `view` | One `goal` without a name, then `rule` and `choice` lines |
-| A record or choice `type` | One `goal` without a name, then `rule` and `choice` lines |
+| The `module` or `app` line | The goal, as the text that ends the line, and under it `rule` and `choice` |
+| A `fn`, `action` or `view` | One `goal`, then `rule` and `choice` lines |
+| A record or choice `type` | One `goal`, then `rule` and `choice` lines |
 | A `type` made of one other type | Its reason in quotes on the first line, then `choice` lines |
 | Inside a `type` | `rule` with a block of code. See [Rules of a type](declarations.md#rules-of-a-type) |
 | A `const`, `var` or `state` | `choice` lines |
@@ -178,32 +208,32 @@ Static rules:
 - A declaration has at most one `goal`. The goal has a reason and no name, since the declaration's name is its name.
 - The `goal` comes first, then `rule` and `choice` lines in any order.
 - On a function, reasons come after `fails` and before `keeps`, `ends` and `untested`. [Clauses](declarations.md#clauses) gives the whole order.
-- A rule that stands on a declaration needs a test, like a rule under a goal (`STR-085`).
-- Only the declaration that a reason stands on keeps it. Another declaration that names it in `keeps` is refused: a reason that several declarations keep stands under a goal at the top of the file (`STR-083`).
+- A rule that stands on a declaration needs a test, like a rule at the top of the file (`STR-085`).
+- Only the declaration that a reason stands on keeps it. Another declaration that names it in `keeps` is refused: a reason that several declarations keep stands at the top of the file, under the `module` or `app` line (`STR-083`).
 
 ```console
 $ lidra check named_goal.lid
-named_goal.lid:6:8: a goal on a function has only its reason, and no name
+named_goal.lid:4:8: a goal on a function has only its reason, and no name
     goal Fee "What a late book costs."
          ^
-  goal NamedGoal: Show a goal with a name on a function.
+  module NamedGoal: Show a goal with a name on a function.
 ```
 
 ```console
 $ lidra check order.lid
-order.lid:8:3: goal, rule and choice come before keeps and ends
+order.lid:6:3: goal, rule and choice come before keeps and ends
     choice whole_days "Counts whole days."
     ^
-  goal Order: Show reasons after keeps.
+  module Order: Show reasons after keeps.
 ```
 
 ```console
 $ lidra check borrowed.lid
-borrowed.lid:13:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
+borrowed.lid:11:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
     keeps top_fee
           ^
   rule top_fee: One book never costs more than 5.
-  goal Borrowed: Show keeps of a reason that stands on another function.
+  module Borrowed: Show keeps of a reason that stands on another function.
 ```
 
 The reasons of a type follow the same form. A type made of one other type has its goal on its first line, as the text after the type it is made of, and takes `choice` lines after that:
@@ -236,10 +266,10 @@ A `const`, a `var` and a `state` take `choice` lines on the lines after them. Th
 
 ```console
 $ lidra check on_const.lid
-on_const.lid:6:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used
+on_const.lid:4:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used
     rule top "Never more than five."
     ^
-  goal OnConst: Show a rule on a const.
+  module OnConst: Show a rule on a const.
 ```
 
 :::why
@@ -253,7 +283,7 @@ KeepsClause = "keeps" ReasonName { "," ReasonName } .
 ReasonName  = [ upper_name "." ] lower_name .
 ```
 
-A `keeps` clause on a function, action, view or type names rules and choices that stand under a goal. It says that this code is where the reason is upheld.
+A `keeps` clause on a function, action, view or type names rules and choices that stand under the `module` or `app` line. It says that this code is where the reason is upheld.
 
 On a function, action or view, `keeps` is one of the clauses before the block. On a type it stands after the type's name and generics, on the first line or after the type's own reasons:
 
@@ -272,11 +302,11 @@ Static rules:
 
 ```console
 $ lidra check unknown.lid
-unknown.lid:7:9: there is no rule or choice called top_fe
+unknown.lid:5:9: there is no rule or choice called top_fe
     keeps top_fe
           ^
   try: top_fee
-  goal Unknown: Show keeps with a name that is not there.
+  module Unknown: Show keeps with a name that is not there.
 ```
 
 What `keeps` does:
@@ -295,16 +325,14 @@ A `ReasonName` is used after `keeps` and at the start of a test that proves a re
 
 | Form | Names |
 | --- | --- |
-| `top_fee` | A rule or choice of this file: under one of its goals, or on one of its declarations |
-| `Shop.fair` | The rule or choice `fair` of the goal `Shop`, where `Shop` is a goal above one of this file's goals |
+| `top_fee` | A rule or choice of this file: under its `module` or `app` line, or on one of its declarations |
+| `Shop.fair` | The rule or choice `fair` of the module or app `Shop`, where `Shop` is above this file's own |
 
-A dotted name is accepted only for a goal above one of the file's own. Naming a reason of any other goal is refused (`STR-022`).
+A dotted name is accepted only for a module or app above the file's own. Naming a reason of any other is refused (`STR-022`).
 
 ```lidra
-goal Receipts in Shop "Print what was paid."
+module Receipts in Shop "Print what was paid."
   rule adds_up "Lines add up to the total."
-
-module Receipts for Receipts
 
 import base from Shop
 
@@ -319,34 +347,34 @@ test adds_up: total(3) == 6
 
 ```console
 $ lidra intent receipts.lid
-goal Shop: Sell tea.
+module Shop: Sell tea.
   rule fair: Every customer pays the same price.
     kept by fn total
-    proved by the tests on lines 13 of receipts.lid and 7
-  goal Receipts: Print what was paid.
+    proved by the tests on lines 11 of receipts.lid and 5
+  module Receipts: Print what was paid.
     rule adds_up: Lines add up to the total.
       kept by fn total
-      proved by the test on line 14
+      proved by the test on line 12
 ```
 
 ```console
 $ lidra check not_above.lid
-not_above.lid:8:9: Shop is not a goal above this file's own, so its rules are not kept here
+not_above.lid:6:9: this file is not in Shop, so its rules are not kept here
     keeps Shop.fair
           ^
-  goal NotAbove: Show keeps of a goal that is not above this one.
+  module NotAbove: Show keeps of a module that this one is not in.
 ```
 
 ## Seeing the intent of a program
 
-`lidra intent` prints every goal of a program with its rules and choices, the code that keeps each one, and the tests that prove it. Goals that are `in` another are printed under it, across files (`STR-024`). Declarations with reasons of their own are printed under the goal of their file (`STR-086`).
+`lidra intent` prints every module and app of a program with its goal, its rules and choices, the code that keeps each one, and the tests that prove it. Modules that are `in` another are printed under it, across files (`STR-024`). Declarations with reasons of their own are printed under their file's module or app (`STR-086`).
 
 ```console
 $ lidra intent fees.lid
-goal Fees: Tell a library what each reader owes.
+module Fees: Tell a library what each reader owes.
   rule top_fee: One book never costs more than 5.
     kept by fn fee
-    proved by the test on line 17
+    proved by the test on line 15
   choice whole_days: Counts whole days. Hours lost: the desk writes down only dates.
     kept by fn fee
     not proved yet
@@ -354,14 +382,14 @@ goal Fees: Tell a library what each reader owes.
     choice quarter: The desk has only quarters.
   fn fee: What one late book costs its reader.
     rule never_negative: A fee is never below zero.
-      proved by the test on line 18
+      proved by the test on line 16
 ```
 
 [lidra intent](../tool/intent.md) describes the command.
 
 ## Tests files
 
-A tests file has no reasons: no goal, and no `goal`, `rule` or `choice` on anything it declares (`STR-088`). Its tests prove the reasons of its program file, by the names that file can use.
+A tests file has no reasons: no `goal`, `rule` or `choice`, at its top or on anything it declares (`STR-088`). Its tests prove the reasons of its program file, by the names that file can use.
 
 ## See also
 

@@ -1,6 +1,4 @@
-goal Album "Show a list of photos, and one photo at an address that can be shared."
-
-app Album for Album
+app Album "Show a list of photos, and one photo at an address that can be shared."
   state photos: List<Text> = ["sea", "hill"]
   state showing: Option<Text> = None
 

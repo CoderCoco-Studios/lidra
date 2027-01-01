@@ -30,7 +30,7 @@ why = fails(NoSuchCode, "No offer has the code 🍵.", lambda: total(Order(lines
 assert why.code == "🍵"
 assert twice(n=21) == 42
 assert twice(n=21, times=3) == 63
-fails(LidraBug, "prices.lid:44:50: n * times is too big for an Int\n  goal Prices: Work out what an order costs.", lambda: twice(n=2**62, times=5000))
+fails(LidraBug, "prices.lid:42:50: n * times is too big for an Int\n  module Prices: Work out what an order costs.", lambda: twice(n=2**62, times=5000))
 fails(LidraBug, None, wait_forever)
 
 # What is not of the right kind goes no further.

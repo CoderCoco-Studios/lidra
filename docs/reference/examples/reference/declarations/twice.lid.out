@@ -1,6 +1,6 @@
 $ lidra check twice.lid
-twice.lid:7:4: there is already a function called area
+twice.lid:5:4: there is already a function called area
   fn area(width: Int, height: Int) -> Int { width * height }
      ^
-  goal Twice: Show two functions with one name.
+  module Twice: Show two functions with one name.
 [exit 1]

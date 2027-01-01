@@ -1,6 +1,4 @@
-goal ClauseOrder "Show clauses out of order."
-
-module ClauseOrder for ClauseOrder
+module ClauseOrder "Show clauses out of order."
 
 error TooFar "That is too far."
 

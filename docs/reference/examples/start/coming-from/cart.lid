@@ -1,7 +1,5 @@
-goal Cart "Add up a shopping cart to the cent."
+module Cart "Add up a shopping cart to the cent."
   rule to_the_cent "A total is exact: ten items at 0.10 cost 1."
-
-module Cart for Cart
 
 type Line {
   name: Text

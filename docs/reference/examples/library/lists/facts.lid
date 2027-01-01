@@ -1,6 +1,4 @@
-goal Facts "State what each function of List gives."
-
-module Facts for Facts
+module Facts "State what each function of List gives."
 
 error Negative(n: Int) "{n} is below zero."
 

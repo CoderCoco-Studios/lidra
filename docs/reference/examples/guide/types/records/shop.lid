@@ -1,6 +1,4 @@
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 type Payment = Cash | Card(last4: Text) | Voucher(code: Text, worth: Decimal)
 

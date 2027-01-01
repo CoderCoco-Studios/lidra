@@ -1,6 +1,4 @@
-goal Pages "Count the words of several files at once."
-
-module Pages for Pages
+module Pages "Count the words of several files at once."
 
 fn words(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)

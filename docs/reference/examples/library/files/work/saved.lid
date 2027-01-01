@@ -1,6 +1,4 @@
-goal Saved "Show the folder that the system keeps for an app."
-
-module Saved for Saved
+module Saved "Show the folder that the system keeps for an app."
 
 fn remember(files: Files, note: Text) fails FileError {
   try files.of_app("notes-example").write_text(name: "last.txt", text: note)

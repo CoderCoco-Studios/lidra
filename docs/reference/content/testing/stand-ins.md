@@ -19,12 +19,10 @@ This program keeps a dated journal in a file. Its function `add` takes the two a
 needs:
 
 ```lidra
-goal Journal "Keep a dated line a day in a file, and never lose one."
+module Journal "Keep a dated line a day in a file, and never lose one."
   rule dated "Every line starts with the day it was written."
   rule kept "Earlier lines stay when a new one is added."
   rule says_full "When the disk is full, the person is told and nothing is half written."
-
-module Journal for Journal
 
 error NotSaved(why: Text) "The line was not saved: {why}"
 
@@ -73,7 +71,7 @@ fn main(terminal: Terminal, files: Files, clock: Clock) fails NotSaved {
 
 ```console
 $ lidra check journal.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -167,11 +165,9 @@ use. See [Time and dates](../library/time.md).
 This program asks a weather service, and gives up after five seconds:
 
 ```lidra
-goal Forecast "Tell a person whether to take an umbrella."
+module Forecast "Tell a person whether to take an umbrella."
   rule patient "A weather service that takes more than five seconds counts as no answer."
   rule honest "With no answer, the person is told so, and never given a guess."
-
-module Forecast for Forecast
 
 const service = "https://weather.example.com/today"
 
@@ -308,12 +304,12 @@ number that came:
 
 ```console
 $ lidra check dice.lid
-dice.lid:63:3: test failed
+dice.lid:61:3: test failed
     terminal.printed() == ["Hello, stranger.", "Roll? ", "You rolled 3."]
     ^
   terminal.printed() gave ["Hello, stranger.", "Roll? ", "You rolled 6."]
   expected ["Hello, stranger.", "Roll? ", "You rolled 3."]
-  goal Dice: Roll for a turn, and greet the player by name.
+  module Dice: Roll for a turn, and greet the player by name.
 ```
 
 To test a property of every roll and not one roll, use
@@ -377,10 +373,10 @@ checker refuses it:
 
 ```console
 $ lidra check hello.lid
-hello.lid:6:17: only a test has mocks. Code is given its Files by whoever calls it
+hello.lid:4:17: only a test has mocks. Code is given its Files by whoever calls it
     const files = Files.mock()
                   ^
-  goal Hello: Greet someone.
+  module Hello: Greet someone.
 ```
 
 Stand-ins work in every test: a short test in the program's own file, a test in a

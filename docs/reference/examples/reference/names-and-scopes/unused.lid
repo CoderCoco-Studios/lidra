@@ -1,6 +1,4 @@
-goal Unused "Show names that are never used."
-
-module Unused for Unused
+module Unused "Show names that are never used."
 
 fn area(width: Int, height: Int) -> Int {
   const depth = 2

@@ -1,6 +1,6 @@
 $ lidra check underscore.lid
-underscore.lid:5:21: _ in a number stands between two digits
+underscore.lid:3:21: _ in a number stands between two digits
   fn size() -> Int { 1__000 }
                       ^
-  goal Underscore: Show a misplaced underscore.
+  module Underscore: Show a misplaced underscore.
 [exit 1]

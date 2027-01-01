@@ -1,6 +1,4 @@
-goal WrongCompare "Show a mistake that the checker refuses."
-
-module WrongCompare for WrongCompare
+module WrongCompare "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const sizes = [3, 1, 2].sorted_by(fn(a, b) { a < b })

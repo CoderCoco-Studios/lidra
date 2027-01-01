@@ -1,6 +1,4 @@
-goal Studio "Keep the list of people in a studio."
-
-app Studio for Studio
+app Studio "Keep the list of people in a studio."
   state names: List<Name> = [
     Name(id: 1, text: "Ada", role: Lead),
     Name(id: 2, text: "Grace", role: Guest),

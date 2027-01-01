@@ -1,10 +1,10 @@
 $ lidra check from_app.lid
-from_app.lid:5:1: Counter is an app, and nothing is imported from an app
+from_app.lid:3:1: Counter is an app, and nothing is imported from an app
   import double from Counter
   ^
-  goal FromApp: Show an import from the file of an app.
-from_app.lid:7:20: there is no function called double
+  module FromApp: Show an import from the file of an app.
+from_app.lid:5:20: there is no function called double
   fn four() -> Int { double(2) }
                      ^
-  goal FromApp: Show an import from the file of an app.
+  module FromApp: Show an import from the file of an app.
 [exit 1]

@@ -1,7 +1,5 @@
-goal Todo "A to-do list on a screen that is still there tomorrow."
+app Todo "A to-do list on a screen that is still there tomorrow."
   rule needs_words "A task with no words is not added."
-
-app Todo for Todo
   state tasks: List<Task> = []
 
 type Task {

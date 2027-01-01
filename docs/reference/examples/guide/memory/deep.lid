@@ -1,7 +1,5 @@
-goal Deep "Add up the numbers from 1 to n in two ways."
+module Deep "Add up the numbers from 1 to n in two ways."
   rule same "Both ways give the same sum."
-
-module Deep for Deep
 
 recursive fn sum_to(n: Int) -> Int
   ends "At zero."

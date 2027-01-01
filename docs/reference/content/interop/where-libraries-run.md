@@ -102,7 +102,7 @@ Without the tools a library still works. It runs in a helper, and `lidra check` 
 ```text
 semver runs in a helper, since the tools that seal a library are not all here
   try: sudo apt install wabt lld wasi-libc libclang-rt-dev-wasm32
-native: yes. page: no, it has no Screen and 1 more. wasm: no, semver cannot be sealed (releases.lid:7).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, semver cannot be sealed (releases.lid:5).
 ```
 
 ```text
@@ -121,8 +121,8 @@ c "miniz" 3.0.2 "sha256-ada38db0b703a56d3dd6d57bf84a9c5d664921d870d8fea4db153979
 If the library can no longer be sealed, after an update or on a machine without the tools, the check stops:
 
 ```text
-sums.lid:6:36: miniz was sealed into the program, and now cannot be, since the tools that seal a library are not all here
-  import mz_crc32, mz_version from c "miniz" for Sums
+sums.lid:4:36: miniz was sealed into the program, and now cannot be, since the tools that seal a library are not all here
+  import mz_crc32, mz_version from c "miniz"
                                      ^
   try: sudo apt install wabt lld wasi-libc libclang-rt-dev-wasm32
   or, to run it in a helper: take the word sealed out of its line in packages.lock
@@ -177,7 +177,7 @@ Starting Node at the first call makes that call 40 times slower than the ones af
 ## Direct
 
 ```lidra
-import counted, fall from c "shaky.h" for Shaky
+import counted, fall from c "shaky.h"
   unsafe "It runs for every frame."
 ```
 
@@ -204,11 +204,9 @@ void fall(void) { volatile int *nowhere = (int *)0xFFFFFFF0u; *nowhere = 1; }
 ```
 
 ```lidra
-goal Shaky "Carry on when a library crashes."
+module Sealed "Carry on when a library crashes."
 
-module Sealed for Shaky
-
-import counted, fall from c "shaky.h" for Shaky
+import counted, fall from c "shaky.h"
 
 fn main(terminal: Terminal) fails CError {
   terminal.print("call {try counted()}")
@@ -280,28 +278,28 @@ The last line of every `lidra check` says which outputs the program can build fo
 
 ```text
 native: yes. page: no, it has no Screen. wasm: yes.
-native: yes. page: no, it has no Screen and 1 more. wasm: no, shelf.rs cannot be sealed (place_access.lid:5).
-native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:6).
-native: linux, mac. not windows: c "sqlite3" is not there (notes.lid:6). page: no, it has no Screen and 1 more. wasm: no, sqlite3 cannot be sealed (notes.lid:6).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, shelf.rs cannot be sealed (place_access.lid:3).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:4).
+native: linux, mac. not windows: c "sqlite3" is not there (notes.lid:4). page: no, it has no Screen and 1 more. wasm: no, sqlite3 cannot be sealed (notes.lid:4).
 ```
 
 `lidra build` refuses with the same reason:
 
 ```text
-words.lid:5:1: java.util needs Java, which a .wasm file for the command line does not have
-  import ArrayDeque from java "java.util" for Words
+words.lid:3:1: java.util needs Java, which a .wasm file for the command line does not have
+  import ArrayDeque from java "java.util"
   ^
 ```
 
 ```text
-game.lid:6:1: dice.h is in machine code, which Lidra does not build for phones yet
-  import ways, die_name, highest from c "dice.h" for Game
+game.lid:4:1: dice.h is in machine code, which Lidra does not build for phones yet
+  import ways, die_name, highest from c "dice.h"
   ^
 ```
 
 ```text
-titles.lid:6:1: org.jsoup:jsoup needs Java, which an app on a phone does not have
-  import Jsoup from java "org.jsoup:jsoup" for Reader
+titles.lid:4:1: org.jsoup:jsoup needs Java, which an app on a phone does not have
+  import Jsoup from java "org.jsoup:jsoup"
   ^
 ```
 
@@ -309,7 +307,7 @@ Inside WebAssembly a sealed library keeps memory of its own, and a crash in it i
 
 ```console
 $ lidra test game.lid --wasm
-OK: 1 goal, 2 functions, 1 test (unchanged)
+OK: 1 module, 2 functions, 1 test (unchanged)
 dice.h is sealed into the program
 wasm: 1 test gave the same.
 ```

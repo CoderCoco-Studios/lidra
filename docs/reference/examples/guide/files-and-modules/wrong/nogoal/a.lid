@@ -1,4 +1,4 @@
-goal B "B."
+goal A "A."
 
 module A for A
 

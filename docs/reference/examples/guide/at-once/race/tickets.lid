@@ -1,7 +1,5 @@
-goal Tickets "Sell the seats of a small hall."
+module Tickets "Sell the seats of a small hall."
   rule never_oversold "No more tickets are sold than there are seats."
-
-module Tickets for Tickets
 
 const seats = 1
 

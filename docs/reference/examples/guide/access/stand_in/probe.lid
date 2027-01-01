@@ -1,6 +1,4 @@
-goal Probe "Greet."
-
-module Probe for Probe
+module Probe "Greet."
 
 type Mail {
   send: fn(Text) -> Text fails NetworkError

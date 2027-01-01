@@ -1,5 +1,3 @@
-goal Counter "Count."
-
-app Counter for Counter
+app Counter "Count."
 
 fn main(terminal: Terminal) { terminal.print("x") }

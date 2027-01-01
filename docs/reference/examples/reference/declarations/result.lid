@@ -1,6 +1,4 @@
-goal Result "Show results that do not fit."
-
-module Result for Result
+module Result "Show results that do not fit."
 
 fn nothing() -> Int {}
 

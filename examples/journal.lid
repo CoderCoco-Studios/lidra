@@ -1,9 +1,7 @@
-goal Journal "Write down what happens, without leaving the terminal."
+app Journal on terminal, page "Write down what happens, without leaving the terminal."
   rule no_blanks "A note without words is not kept."
   rule newest_last "Notes stay in the order they were written."
   choice clears "/clear is a word to type and not a button. A button lost: one wrong press would empty the journal."
-
-app Journal for Journal on terminal, page
   state notes: List<Text> = []
 
 error NoWords "Write something first."

@@ -1,6 +1,4 @@
-goal Notes "Show what a Files access does."
-
-module Notes for Notes
+module Notes "Show what a Files access does."
 
 fn shout(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   const text = try files.read_text(name)

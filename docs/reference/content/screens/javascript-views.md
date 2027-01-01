@@ -12,17 +12,15 @@ The JavaScript draws in a frame of its own. It is given plain data and reports p
 The file `review.lid` shows five stars that a file `stars.js` draws:
 
 ```lidra
-goal Review "Rate something from one to five stars."
+app Review "Rate something from one to five stars."
   rule in_range "A rating is from 1 to 5."
-
-app Review for Review
   state count: Int = 0
 
 import view Stars(
   label: Text,
   count: Int,
   tell: fn(Int) -> Action,
-) from file "stars.js" for Review
+) from file "stars.js"
 
 error OutOfRange "A rating is from 1 to 5."
 
@@ -79,9 +77,9 @@ export function view(place) {
 
 ```console
 $ lidra check review.lid
-OK: 1 goal, 1 function, 1 action, 2 views, 3 tests (3 run)
-Layers: page yes. terminal no: a view drawn by JavaScript (review.lid:24). window no: a view drawn by JavaScript (review.lid:24). phone no: a view drawn by JavaScript (review.lid:24). native window no: a view drawn by JavaScript (review.lid:24).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (review.lid:4).
+OK: 1 app, 1 function, 1 action, 2 views, 3 tests (3 run)
+Layers: page yes. terminal no: a view drawn by JavaScript (review.lid:22). window no: a view drawn by JavaScript (review.lid:22). phone no: a view drawn by JavaScript (review.lid:22). native window no: a view drawn by JavaScript (review.lid:22).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (review.lid:1).
 ```
 
 ### The declaration
@@ -91,10 +89,10 @@ import view Stars(
   label: Text,
   count: Int,
   tell: fn(Int) -> Action,
-) from file "stars.js" for Review
+) from file "stars.js"
 ```
 
-`import view Name(inputs) from file "path" for Goal` declares a view named `Name`. The path is relative to the Lidra file. The declaration lists the inputs and their types, and that list is the whole contract between the two languages.
+`import view Name(inputs) from file "path"` declares a view named `Name`. The path is relative to the Lidra file. The declaration lists the inputs and their types, and that list is the whole contract between the two languages.
 
 | Rule | Why |
 | --- | --- |
@@ -110,33 +108,33 @@ import view Dial(
   level: Int,
   screen: Screen,
   tell: fn(Int, Int) -> Action,
-) from file "bad.js" for Broken
+) from file "bad.js"
   device "webcam" "To look at the dial."
 ```
 
 ```console
 $ lidra check broken.lid
-broken.lid:6:13: Dial needs an input label: Text, which tells people who cannot see it what it is
+broken.lid:4:13: Dial needs an input label: Text, which tells people who cannot see it what it is
   import view Dial(
               ^
-  goal Broken: Show a dial.
-broken.lid:8:3: screen is a Screen, and JavaScript is given only data, or a function from one value of data to an Action
+  app Broken: Show a dial.
+broken.lid:6:3: screen is a Screen, and JavaScript is given only data, or a function from one value of data to an Action
     screen: Screen,
     ^
-  goal Broken: Show a dial.
-broken.lid:9:3: tell is a function, and JavaScript is given only data, or a function from one value of data to an Action
+  app Broken: Show a dial.
+broken.lid:7:3: tell is a function, and JavaScript is given only data, or a function from one value of data to an Action
     tell: fn(Int, Int) -> Action,
     ^
-  goal Broken: Show a dial.
-broken.lid:9:9: a function type with 2 values names each one, such as fn(count: Int, size: Int)
+  app Broken: Show a dial.
+broken.lid:7:9: a function type with 2 values names each one, such as fn(count: Int, size: Int)
     tell: fn(Int, Int) -> Action,
           ^
-  goal Broken: Show a dial.
-broken.lid:11:10: no browser has a device called webcam
+  app Broken: Show a dial.
+broken.lid:9:10: no browser has a device called webcam
     device "webcam" "To look at the dial."
            ^
   it has camera, microphone, geolocation, accelerometer, gyroscope, magnetometer, bluetooth, usb, serial, hid, midi, gamepad, display-capture, xr-spatial-tracking
-  goal Broken: Show a dial.
+  app Broken: Show a dial.
 ```
 
 The file is checked as well. A file with no function `view` is refused with "it has no function view to call", and one that imports `node:fs` with "That is a part of Node, which no page has".
@@ -204,7 +202,7 @@ import view Wave(
   samples: List<Float32>,
   pen_set: Pen,
   tell: fn(Told) -> Action,
-) from file "wave.js" for Scope
+) from file "wave.js"
 
 ```
 
@@ -286,7 +284,7 @@ import view Level(
   limit: Int,
   tell: fn(Int) -> Action,
   failed: fn(Text) -> Action,
-) from file "level.js" for Noise
+) from file "level.js"
   device "microphone" "It measures how loud the room is. Nothing is recorded."
 ```
 
@@ -336,7 +334,7 @@ Any other name is refused: "no browser has a device called webcam". A view may h
 
 ```console
 $ lidra intent noise.lid
-goal Noise: Warn when the room gets loud.
+app Noise: Warn when the room gets loud.
 app Noise
   state loudest: Int
   state trouble: Text
@@ -416,21 +414,21 @@ test doing [Hears(
 
 ```console
 $ lidra check deaf.lid
-deaf.lid:23:1: this test stopped before it finished
+deaf.lid:21:1: this test stopped before it finished
   test doing [Hears(
   ^
   Your stars cannot take this. tell was given what does not fit its type. the top: "four" is not a number
-  goal Deaf: Rate something from one to five stars.
-deaf.lid:28:1: this test stopped before it finished
+  app Deaf: Rate something from one to five stars.
+deaf.lid:26:1: this test stopped before it finished
   test doing [Hears(
   ^
   Your stars cannot take this. it has no function called rated
-  goal Deaf: Rate something from one to five stars.
-deaf.lid:33:1: this test stopped before it finished
+  app Deaf: Rate something from one to five stars.
+deaf.lid:31:1: this test stopped before it finished
   test doing [Hears(
   ^
   no view here that a file draws is called Stars. The screen has: Your stars
-  goal Deaf: Rate something from one to five stars.
+  app Deaf: Rate something from one to five stars.
 ```
 
 So the contract is tested from the Lidra side: every action the view can cause, with every shape of value. What the JavaScript draws is tested with the tools of JavaScript.

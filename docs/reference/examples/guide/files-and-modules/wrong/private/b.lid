@@ -1,5 +1,3 @@
-goal B "B."
-
-module B for B
+module B "B."
 
 fn secret() -> Text { "x" }

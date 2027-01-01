@@ -1,6 +1,4 @@
-goal More "More layout."
-
-module More for More
+module More "More layout."
 
 type Weather = Sunny | Cloudy(cover: Decimal) | Rain(millimeters: Decimal) | Snow(centimeters: Decimal) | Storm(name: Text)
 

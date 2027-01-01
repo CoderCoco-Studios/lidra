@@ -1,7 +1,5 @@
-goal Log "Add a line to a log, and say plainly when that did not work."
+module Log "Add a line to a log, and say plainly when that did not work."
   rule says_so "A line that could not be written is reported, not lost in silence."
-
-module Log for Log
 
 fn note(files: Files, line: Text) -> Text
   keeps says_so

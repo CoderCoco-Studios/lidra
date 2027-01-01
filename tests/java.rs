@@ -6,7 +6,7 @@ use common::*;
 use std::fs;
 use std::path::Path;
 
-const START: &str = "goal Try \"Try something.\"\nmodule Try for Try\n";
+const START: &str = "module Try \"Try something.\"\n";
 
 /// A Java file beside the program.
 const TOOLS: &str = r#"import java.math.*;
@@ -136,7 +136,7 @@ fn program(names: &str, says: &str, code: &str) -> Folder {
     folder.write("project.lid", "project Try\n  needs java 17\n");
     folder.write("Tools.java", TOOLS);
     let says = if says.is_empty() { String::new() } else { format!("\n  {says}") };
-    folder.write("try.lid", format!("{START}\nimport {names} from java \"Tools.java\" for Try{says}\n\n{code}"));
+    folder.write("try.lid", format!("{START}\nimport {names} from java \"Tools.java\"{says}\n\n{code}"));
     // Writes the typings first, which the tool says.
     let checked = lidra(&folder, &["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}\n{}", checked.out, checked.err, typings(&folder));
@@ -173,7 +173,7 @@ fn a_program_calls_a_class_of_a_file() {
 // @spec JAVA-007, JAVA-010
 #[test]
 fn all_libraries_share_one_java_and_its_own_classes_need_no_package() {
-    let folder = program("Tools", "", "import ProcessHandle from java \"java.lang\" for Try\n\nfn main(terminal: Terminal) fails JavaError {\n  const same = try Tools.pid() == ProcessHandle.current().pid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("Tools", "", "import ProcessHandle from java \"java.lang\"\n\nfn main(terminal: Terminal) fails JavaError {\n  const same = try Tools.pid() == ProcessHandle.current().pid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
     let ran = lidra(&folder, &["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""), "{}", text_of(&folder, "typings/java.lang.java.types.lid"));
 }
@@ -248,7 +248,7 @@ fn a_function_with_several_forms_goes_by_the_call_and_a_second_form_gets_a_name(
     let folder = program("Tools", "", &main_of("  terminal.print(try Tools.show([\"a\"]))\n"));
     assert!(typings(&folder).ends_with("fn Tools..show(texts: List<Text>) -> Text\n"), "{}", typings(&folder));
     assert_eq!(lidra(&folder, &["run", "try.lid"]).out, "list [a]\n");
-    let code = |more: &str| folder.write("try.lid", format!("{START}\nimport Tools from java \"Tools.java\" for Try\n\n{}", main_of(&format!("  terminal.print(try Tools.show([\"a\"]))\n{more}"))));
+    let code = |more: &str| folder.write("try.lid", format!("{START}\nimport Tools from java \"Tools.java\"\n\n{}", main_of(&format!("  terminal.print(try Tools.show([\"a\"]))\n{more}"))));
     code("  terminal.print(try Tools.show(4))\n");
     let said = lidra(&folder, &["check", "try.lid"]).err;
     let line = "fn Tools..show_with_number \"show\"(number: Int32) -> Text";
@@ -353,7 +353,7 @@ fn access_is_not_enforced_and_unsafe_is_refused() {
     assert!(ran.code == 0 && ran.out.contains("nothing holds Tools.java to what its import says of access"), "{}", ran.out);
     let said = lidra(&folder, &["intent", "try.lid"]).out;
     assert!(said.ends_with("\n  java together may reach: anything, since nothing holds it back\n"), "{said}");
-    folder.write("try.lid", text_of(&folder, "try.lid").replace("for Try\n\nfn", "for Try\n  unsafe \"It is quick.\"\n\nfn"));
+    folder.write("try.lid", text_of(&folder, "try.lid").replace("\"Tools.java\"\n\nfn", "\"Tools.java\"\n  unsafe \"It is quick.\"\n\nfn"));
     let ran = lidra(&folder, &["check", "try.lid"]);
     assert!(ran.code == 1 && ran.err.contains("Java runs beside the program, so its import cannot be unsafe"), "{}{}", ran.out, ran.err);
 }
@@ -458,7 +458,7 @@ const HELLO: &str = "package org.greet;\npublic class Greeter {\n  private Greet
 fn with_package(says: &str, files: &[(&str, &str)]) -> Folder {
     let folder = Folder::new();
     jar(&folder, "big-greet-1.2.jar", files);
-    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\" for Try{says}\n\n{}", main_of("  terminal.print(try Greeter.hello(\"zoë\"))\n")));
+    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\"{says}\n\n{}", main_of("  terminal.print(try Greeter.hello(\"zoë\"))\n")));
     let ran = lidra(&folder, &["add", "java", "org.greet:big-greet", "from", "big-greet-1.2.jar"]);
     assert_eq!((ran.code, ran.out.as_str()), (0, "Added org.greet:big-greet 1.2.\n"), "{}", ran.err);
     folder
@@ -507,7 +507,7 @@ fn a_package_that_others_find_by_themselves_needs_no_import() {
 fn an_input_takes_a_class_of_a_library_that_is_imported_later() {
     let folder = with_package("", &[("org/greet/Greeter.java", &HELLO.replace("public static", "public static void send(java.io.OutputStream out) throws java.io.IOException { out.write(65); }\n  public static"))]);
     let main = main_of("  const out = try ByteArrayOutputStream()\n  try Greeter.send(out)\n  terminal.print(try out.to_text())\n");
-    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\" for Try\nimport ByteArrayOutputStream from java \"java.io\" for Try\n\n{main}"));
+    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\"\nimport ByteArrayOutputStream from java \"java.io\"\n\n{main}"));
     let checked = lidra(&folder, &["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}", checked.err);
     let ran = lidra(&folder, &["run", "try.lid"]);
@@ -532,7 +532,7 @@ fn a_name_that_several_packages_have_needs_the_whole_one() {
 fn a_built_program_has_its_packages_beside_it() {
     let folder = with_package("", &[("org/greet/Greeter.java", HELLO)]);
     folder.write("Mine.java", "import org.greet.Greeter;\n\npublic class Mine {\n  public static String twice(String name) { return Greeter.hello(Greeter.hello(name)); }\n}\n");
-    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\" for Try\nimport Mine from java \"Mine.java\" for Try\n\n{}", main_of("  terminal.print(try Greeter.hello(Mine.twice(\"a\")))\n")));
+    folder.write("try.lid", format!("{START}\nimport Greeter from java \"org.greet:big-greet\"\nimport Mine from java \"Mine.java\"\n\n{}", main_of("  terminal.print(try Greeter.hello(Mine.twice(\"a\")))\n")));
     let ran = lidra(&folder, &["build", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     assert!(ran.out.contains("or newer, and the folder try.java beside the program."), "{}", ran.out);
@@ -561,7 +561,7 @@ fn what_is_missing_says_how_to_get_it() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs java 17\n");
     folder.write("Tools.java", TOOLS);
-    folder.write("try.lid", format!("{START}\nimport Tools from java \"Tools.java\" for Try\n\n{}", main_of("  try Tools.say(\"a\")\n")));
+    folder.write("try.lid", format!("{START}\nimport Tools from java \"Tools.java\"\n\n{}", main_of("  try Tools.say(\"a\")\n")));
     let ran = quiet(folder.command().args(["check", "try.lid"]).env("PATH", folder.0.join("nowhere")));
     assert!(ran.code != 0 && format!("{}{}", ran.out, ran.err).contains("Lidra needs Java for Java libraries, and it is not installed.\n  try: install a JDK from adoptium.net"), "{}{}", ran.out, ran.err);
 }

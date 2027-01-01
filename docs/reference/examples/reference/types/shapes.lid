@@ -1,6 +1,4 @@
-goal Shapes "Show each kind of type a program can declare."
-
-module Shapes for Shapes
+module Shapes "Show each kind of type a program can declare."
 
 type Trip {
   from_day: Int

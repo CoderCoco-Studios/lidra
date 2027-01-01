@@ -40,12 +40,12 @@ no code: No offer has the code OLD. [OLD]
 not a number: what it was given is not a Decimal such as 2.50, of at most 34 digits [bug]
 not a text: what it was given is not UTF-8 text [bug]
 twice: worked
-too big: prices.lid:44:50: n * times is too big for an Int
-  goal Prices: Work out what an order costs. [bug]
+too big: prices.lid:42:50: n * times is too big for an Int
+  module Prices: Work out what an order costs. [bug]
 deep: worked
 9999
-too deep: prices.lid:46:21: deep calls itself more than 10,000 calls deep. Use a loop
-  goal Prices: Work out what an order costs. [bug]
+too deep: prices.lid:44:21: deep calls itself more than 10,000 calls deep. Use a loop
+  module Prices: Work out what an order costs. [bug]
 keep: worked
 1 of 2: Tea \u{1f375}
 fine: worked
@@ -58,9 +58,9 @@ none: worked
 0 20
 0 no price
 0 It is 5 days too old.
-stuck: prices.lid:82:3: every task is waiting on a queue, so none can go on
-  waiting at prices.lid:82:3: never.put(2)
-  goal Prices: Work out what an order costs. [bug]
+stuck: prices.lid:80:3: every task is waiting on a queue, so none can go on
+  waiting at prices.lid:80:3: never.put(2)
+  module Prices: Work out what an order costs. [bug]
 wrong: 0
 more memory: 0
 signals: 0
@@ -186,7 +186,7 @@ fn a_package_holds_what_its_library_needs() {
     let folder = Folder::with("orders.lid", ORDERS);
     folder.write("project.lid", "project Orders\n  exports js \"orders\"\n");
     let ran = folder.lidra(&["check", "orders.lid"]);
-    assert!(ran.out.ends_with("exports js: yes, for Node only, because save is given Files (orders.lid:7).\n"), "{}{}", ran.out, ran.err);
+    assert!(ran.out.ends_with("exports js: yes, for Node only, because save is given Files (orders.lid:5).\n"), "{}{}", ran.out, ran.err);
     exported(&folder, "orders.lid", "js");
     let other = folder.0.join("orders_js/plan9-mips");
     std::fs::create_dir(&other).unwrap();
@@ -198,7 +198,7 @@ fn a_package_holds_what_its_library_needs() {
     folder.write("orders.lid", ORDERS.replace("n + 1", "n + 2"));
     let again = folder.lidra(&["export", "orders.lid", "js"]);
     assert!(again.out.contains("\nIts folder plan9-mips holds another version of the library. Run lidra export on that system again.\n"), "{}", again.out);
-    let plain = "goal Orders \"Keep the orders of a shop.\"\n\nmodule Orders for Orders\n\nexport fn plain(n: Int) -> Int { n + 1 }\n";
+    let plain = "module Orders \"Keep the orders of a shop.\"\n\nexport fn plain(n: Int) -> Int { n + 1 }\n";
     folder.write("orders.lid", plain);
     exported(&folder, "orders.lid", "js");
     assert_eq!(names(&folder.0.join("orders_js")), ["README.md", "index.d.ts", "index.js", "library.js", "library.wasm", "lidra.js", "node.js", "package.json", "wasm.js"]);
@@ -348,7 +348,7 @@ fn a_wheel_has_its_name_its_version_and_its_system() {
 
     folder.write("prices.lid", PRICES.replace("export fn twice", "export fn many(_: Map<List<Int>, Text>) -> Int { 1 }\n\nexport fn twice"));
     let ran = folder.lidra(&["export", "prices.lid", "python"]);
-    assert!(ran.code == 1 && plain(&ran.err).contains("44: many cannot go to Python, because a key of a Map<List<Int>, Text> cannot be a list, a map or a set there\n  instead: a list of records, each with the key and its value"), "{}", plain(&ran.err));
+    assert!(ran.code == 1 && plain(&ran.err).contains("42: many cannot go to Python, because a key of a Map<List<Int>, Text> cannot be a list, a map or a set there\n  instead: a list of records, each with the key and its value"), "{}", plain(&ran.err));
     folder.write("project.lid", "project Prices\n  version 1.2.0-new\n  exports python\n");
     let ran = folder.lidra(&["check", "prices.lid"]);
     assert!(ran.code == 1 && plain(&ran.err).contains("a package for Python cannot have the version 1.2.0-new\n  instead: a version such as 1.2.0 or 1.2.0-beta.1"), "{}", plain(&ran.err));
@@ -430,7 +430,7 @@ fn a_jar_has_its_name_its_reasons_and_its_systems() {
 
     folder.write("prices.lid", PRICES.replace("export fn twice", "export fn many(_: Set<Bytes>) -> Int { 1 }\n\nexport fn twice"));
     let ran = folder.lidra(&["export", "prices.lid", "java"]);
-    assert!(ran.code == 1 && plain(&ran.err).contains("44: many cannot go to Java, because a value of a Set<Bytes> cannot be Bytes there\n  instead: a list"), "{}", plain(&ran.err));
+    assert!(ran.code == 1 && plain(&ran.err).contains("42: many cannot go to Java, because a value of a Set<Bytes> cannot be Bytes there\n  instead: a list"), "{}", plain(&ran.err));
 }
 
 /// Builds a program with crates that stand beside it, and runs it. No warning is let pass.
@@ -627,8 +627,8 @@ words: worked
 it is 42
 fits: worked
 4, 0 open
-too big: packs.lid:14:17: It is too big.
-  goal Packs: Say how much fits in a box. [bug]
+too big: packs.lid:12:17: It is too big.
+  module Packs: Say how much fits in a box. [bug]
 0 open
 inside itself: worked
 6, 0 open
@@ -648,7 +648,7 @@ signals: 0
 #[test]
 fn a_package_brings_c_libraries_along() {
     let folder = packs();
-    folder.write("more.lid", "goal More \"Fill a box.\"\n\nmodule More for More\n\nimport box_new, box_size, boxes from c \"box.h\" for More\n\nexport fn filled() -> Int32 fails CError {\n  const it = try box_new(3)\n  const all = try boxes()\n  if (try box_size(it)) != 3 { bug \"It is another.\" }\n  all\n}\n");
+    folder.write("more.lid", "module More \"Fill a box.\"\n\nimport box_new, box_size, boxes from c \"box.h\"\n\nexport fn filled() -> Int32 fails CError {\n  const it = try box_new(3)\n  const all = try boxes()\n  if (try box_size(it)) != 3 { bug \"It is another.\" }\n  all\n}\n");
     exported(&folder, "packs.lid", "c");
     exported(&folder, "more.lid", "c");
     let header = std::fs::read_to_string(folder.0.join("packs_c/packs.h")).unwrap();
@@ -663,7 +663,7 @@ fn a_package_brings_c_libraries_along() {
 #[test]
 fn a_package_brings_a_c_library_along_that_nothing_guards() {
     let folder = packs();
-    let code = PACKS.replace("import box_new, box_size, boxes, text_of, crash, deep from c \"box.h\" for Packs\n", "import box_new, box_size, boxes, text_of from c \"box.h\" for Packs\n  unsafe \"It is tried.\"\n");
+    let code = PACKS.replace("import box_new, box_size, boxes, text_of, crash, deep from c \"box.h\"\n", "import box_new, box_size, boxes, text_of from c \"box.h\"\n  unsafe \"It is tried.\"\n");
     folder.write("packs.lid", code.replace("try crash()", "const _ = try boxes()").replace("try deep(1)", "try boxes()"));
     exported(&folder, "packs.lid", "c");
     let ran = with_c(&folder, include_str!("called/packs.c"), &["-Ipacks_c", &format!("packs_c/{}/libpacks.a", system())]);
@@ -674,20 +674,20 @@ fn a_package_brings_a_c_library_along_that_nothing_guards() {
 #[test]
 fn a_javascript_package_brings_c_libraries_along() {
     let folder = packs();
-    let says = "it is 3 171\n9 0\nLidraBug packs.lid:14:17: It is too big. 0\nCError box.h reached outside its memory while it ran crash 0\nCError box.h called itself without end while it ran deep 0\nTypeError mine 0\n";
+    let says = "it is 3 171\n9 0\nLidraBug packs.lid:12:17: It is too big. 0\nCError box.h reached outside its memory while it ran crash 0\nCError box.h called itself without end while it ran deep 0\nTypeError mine 0\n";
     let of = "export fn size_of(name: Text) -> Int fails CError { try file_size(name) }\n";
     folder.write("project.lid", "project Packs\n  exports js \"packs\"\n");
     let ran = folder.lidra(&["check", "packs.lid"]);
-    assert!(ran.out.ends_with("exports js: yes, for Node only, because size_of uses file.h, which may reach Files (packs.lid:25).\n"), "{}{}", ran.out, ran.err);
+    assert!(ran.out.ends_with("exports js: yes, for Node only, because size_of uses file.h, which may reach Files (packs.lid:23).\n"), "{}{}", ran.out, ran.err);
     exported(&folder, "packs.lid", "js");
     let ran = with_js(&folder, include_str!("called/packs.mjs"), &["packs"]);
     assert_eq!((ran.out.as_str(), ran.err.as_str()), (says, ""));
     assert!(!folder.0.join("packs_js/library.wasm").exists());
 
-    folder.write("packs.lid", PACKS.replace(of, "export fn size_of(_: Text) -> Int { 171 }\n").replace("import file_size from c \"file.h\" for Packs\n  access Files\n", ""));
+    folder.write("packs.lid", PACKS.replace(of, "export fn size_of(_: Text) -> Int { 171 }\n").replace("import file_size from c \"file.h\"\n  access Files\n", ""));
     exported(&folder, "packs.lid", "js");
     let ran = with_js(&folder, include_str!("called/packs.mjs"), &["packs"]);
-    assert_eq!((ran.out.as_str(), ran.err.as_str()), (says.replace(":14:", ":12:").as_str(), ""));
+    assert_eq!((ran.out.as_str(), ran.err.as_str()), (says.replace(":12:", ":10:").as_str(), ""));
     assert!(folder.0.join("packs_js/library.wasm").exists());
 }
 
@@ -701,7 +701,7 @@ fn brings(language: &str, name: &str, error: &str, files: &[(&str, &str)]) {
         folder.write(&format!("list/{name}"), what);
     }
     folder.write("project.lid", format!("project Words\n  {language} \"{name}\" 0.1.0 from \"list\"\n"));
-    folder.write("words.lid", format!("goal Words \"Pick words.\"\n\nmodule Words for Words\n\nimport picked, renamed from {language} \"{name}\" for Words\n\nexport error Unnamed(word: Text) \"There is no name for {{word}}.\"\n\nexport fn chosen(all: List<Text>, keep: fn(Text) -> Bool) -> List<Text> fails {error} {{\n  try picked(all: all, keep: keep)\n}}\n\nexport fn named(all: List<Text>, by: fn(Text) -> Text fails Unnamed) -> List<Text> fails {error}, Unnamed {{\n  try renamed(all: all, by: by)\n}}\n"));
+    folder.write("words.lid", format!("module Words \"Pick words.\"\n\nimport picked, renamed from {language} \"{name}\"\n\nexport error Unnamed(word: Text) \"There is no name for {{word}}.\"\n\nexport fn chosen(all: List<Text>, keep: fn(Text) -> Bool) -> List<Text> fails {error} {{\n  try picked(all: all, keep: keep)\n}}\n\nexport fn named(all: List<Text>, by: fn(Text) -> Text fails Unnamed) -> List<Text> fails {error}, Unnamed {{\n  try renamed(all: all, by: by)\n}}\n"));
     let checked = folder.lidra(&["check", "words.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     exported(&folder, "words.lid", "python");
@@ -773,7 +773,7 @@ fn refused(code: &str) -> String {
     let ran = folder.lidra(&["export", "try.lid", "c"]);
     assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{code}");
     assert_eq!(folder.names().iter().filter(|name| *name == "try_c").count(), 0);
-    plain(&ran.err).lines().take_while(|line| !line.starts_with("  goal")).collect::<Vec<_>>().join("\n")
+    plain(&ran.err).lines().take_while(|line| !line.starts_with("  module")).collect::<Vec<_>>().join("\n")
 }
 
 // @spec CALLED-009
@@ -787,7 +787,7 @@ fn what_cannot_cross_is_named() {
     of("export fn draw(_: Screen) -> Int { 1 }\n", "3: draw cannot be exported, because for its _, a Screen belongs to a program\n  instead: a program of its own");
     of("export fn run(net: Network, answer: fn(request: Request) -> Answer) fails NetworkError {\n  try net.serve(port: 80, answer)\n}\n", "4: run cannot be exported, because it can call Network.serve here, which has no end\n  instead: a program of its own");
     of("export fn both(it: Option<Option<Int>>) -> Bool { it is None }\n", "3: both cannot be exported, because for its it, an Option<Option<Int>> cannot say which of the two holds nothing\n  instead: a type with cases");
-    of("fn own() -> Int { 1 }\n", "2: this file exports nothing, so there is nothing for another language\n  try: export fn ...");
+    of("fn own() -> Int { 1 }\n", "1: this file exports nothing, so there is nothing for another language\n  try: export fn ...");
     let app = Folder::with("try.lid", APP);
     let ran = app.lidra(&["export", "try.lid", "c"]);
     assert!(ran.err.contains("an app cannot be exported"), "{}", ran.err);
@@ -799,9 +799,9 @@ fn a_library_that_a_package_cannot_bring_is_named() {
     let folder = packs();
     folder.write("box.h", format!("#pragma once\n{}", include_str!("called/box.h")));
     folder.write("project.lid", "project Packs\n  c \"zlib\" from system\n");
-    folder.write("packs.lid", "goal Packs \"Look up a name.\"\n\nmodule Packs for Packs\n\nimport zlibVersion from c \"zlib\" for Packs\n  unsafe \"It is tried.\"\n\nexport fn version() -> Option<Text> fails CError { try zlibVersion() }\n");
+    folder.write("packs.lid", "module Packs \"Look up a name.\"\n\nimport zlibVersion from c \"zlib\"\n  unsafe \"It is tried.\"\n\nexport fn version() -> Option<Text> fails CError { try zlibVersion() }\n");
     let ran = folder.lidra(&["export", "packs.lid", "c"]);
-    assert_eq!((ran.code, plain(&ran.err).as_str()), (1, "5: a package cannot bring zlib for C along, since its import says unsafe and it is the system's own and there is no source to seal\n  instead: a function that the caller gives, which does that work\n  goal Packs: Look up a name.\n"));
+    assert_eq!((ran.code, plain(&ran.err).as_str()), (1, "3: a package cannot bring zlib for C along, since its import says unsafe and it is the system's own and there is no source to seal\n  instead: a function that the caller gives, which does that work\n  module Packs: Look up a name.\n"));
 }
 
 /// A library that needs one of another language, which runs in a helper, and what its
@@ -809,7 +809,7 @@ fn a_library_that_a_package_cannot_bring_is_named() {
 fn helped(language: &str, name: &str, error: &str, files: &[(&str, &str)], needs: &str) -> Folder {
     // Java's functions belong to a class.
     let (class, names) = if language == "java" { ("Tools.", "Tools") } else { ("", "up, each, kept") };
-    let folder = Folder::with("up.lid", format!("goal Up \"Add one.\"\n\nmodule Up for Up\n\nimport {names} from {language} \"{name}\" for Up\n\nexport error Unlucky(n: Int) \"{{n}} is unlucky.\"\n\nexport fn more(n: Int) -> Int fails {error} {{ try {class}up(n) }}\n\nexport fn all_of(all: List<Int>, by: fn(Int) -> Int fails Unlucky) -> List<Int> fails {error}, Unlucky {{\n  try {class}each(all: all, by: by)\n}}\n\nexport fn spoiled() -> Int fails {error} {{\n  const it = try {class}kept(3)\n  if (try it.size()) > 2 {{ bug \"It is too big.\" }}\n  try it.size()\n}}\n"));
+    let folder = Folder::with("up.lid", format!("module Up \"Add one.\"\n\nimport {names} from {language} \"{name}\"\n\nexport error Unlucky(n: Int) \"{{n}} is unlucky.\"\n\nexport fn more(n: Int) -> Int fails {error} {{ try {class}up(n) }}\n\nexport fn all_of(all: List<Int>, by: fn(Int) -> Int fails Unlucky) -> List<Int> fails {error}, Unlucky {{\n  try {class}each(all: all, by: by)\n}}\n\nexport fn spoiled() -> Int fails {error} {{\n  const it = try {class}kept(3)\n  if (try it.size()) > 2 {{ bug \"It is too big.\" }}\n  try it.size()\n}}\n"));
     for (name, what) in files {
         std::fs::create_dir_all(folder.0.join(name).parent().unwrap()).unwrap();
         folder.write(name, what);
@@ -865,7 +865,7 @@ fn a_package_brings_a_python_library_along() {
 // @spec CALLED-044, CARRIED-006, CARRIED-007, CARRIED-008, PY-018
 #[test]
 fn a_package_gives_back_the_big_lists_of_a_call() {
-    let folder = Folder::with("big.lid", "goal Big \"Add many up.\"\n\nmodule Big for Big\n\nimport first, forget, halves, keep, total from python \"sums.py\" for Big\n\nfn numbers(count: Int) -> List<Float> {\n  var made: List<Float> = []\n  for at in 1 to count { made = made.add(Float(at) + 0.5) }\n  made\n}\n\nexport fn sum(count: Int) -> Float fails PythonError { try total(numbers(count)) }\n\nexport fn half(count: Int) -> List<Float> fails PythonError { try halves(count) }\n\nexport fn kept(count: Int) -> Float fails PythonError {\n  const all = numbers(count)\n  try keep(all)\n  try first()\n}\n\nexport fn still() -> Float fails PythonError { try first() }\n\nexport fn gone() fails PythonError { try forget() }\n\nexport fn spoiled(count: Int) -> Int fails PythonError {\n  const all = numbers(count)\n  const more = try halves(count)\n  if (try total(all)) > 1.0 and more.count > 1 { bug \"It is too big.\" }\n  all.count\n}\n\nexport fn around(count: Int, by: fn() -> Int) -> Float fails PythonError {\n  const all = numbers(count)\n  const _ = by()\n  try total(all)\n}\n");
+    let folder = Folder::with("big.lid", "module Big \"Add many up.\"\n\nimport first, forget, halves, keep, total from python \"sums.py\"\n\nfn numbers(count: Int) -> List<Float> {\n  var made: List<Float> = []\n  for at in 1 to count { made = made.add(Float(at) + 0.5) }\n  made\n}\n\nexport fn sum(count: Int) -> Float fails PythonError { try total(numbers(count)) }\n\nexport fn half(count: Int) -> List<Float> fails PythonError { try halves(count) }\n\nexport fn kept(count: Int) -> Float fails PythonError {\n  const all = numbers(count)\n  try keep(all)\n  try first()\n}\n\nexport fn still() -> Float fails PythonError { try first() }\n\nexport fn gone() fails PythonError { try forget() }\n\nexport fn spoiled(count: Int) -> Int fails PythonError {\n  const all = numbers(count)\n  const more = try halves(count)\n  if (try total(all)) > 1.0 and more.count > 1 { bug \"It is too big.\" }\n  all.count\n}\n\nexport fn around(count: Int, by: fn() -> Int) -> Float fails PythonError {\n  const all = numbers(count)\n  const _ = by()\n  try total(all)\n}\n");
     folder.write("numpy.py", "class ndarray:\n    def __init__(self, view) -> None:\n        self.view = view\n\n\ndef frombuffer(buffer, dtype='f8', count=-1, offset=0) -> ndarray:\n    return ndarray(memoryview(buffer)[offset:offset + count * 8].cast('B').cast('d'))\n");
     folder.write("sums.py", "from typing import Union\n\nimport numpy\n\nNumbers = Union[numpy.ndarray, list[float]]\nkept: list = []\n\n\ndef total(all: Numbers) -> float:\n    return sum(all.view)\n\n\ndef halves(count: int) -> list[float]:\n    return [number / 2 for number in range(count)]\n\n\ndef keep(all: Numbers) -> None:\n    kept.append(all)\n\n\ndef first() -> float:\n    return kept[0].view[0] + kept[0].view[15000]\n\n\ndef forget() -> None:\n    kept.clear()\n");
     folder.write("project.lid", "project Big\n  needs python 3.9\n");
@@ -887,7 +887,7 @@ fn a_package_brings_a_java_library_along() {
 // @spec CARRIED-001, CARRIED-003, CARRIED-005, CALLED-070
 #[test]
 fn a_package_brings_a_helper_along() {
-    let folder = Folder::with("own.lid", "goal Own \"Add on a thread.\"\n\nmodule Own for Own\n\nimport add, crash from c \"own.c\" for Own\n\nexport fn sum(a: Int32, b: Int32) -> Int32 fails CError { try add(a: a, b: b) }\n\nexport fn broken() fails CError { try crash() }\n");
+    let folder = Folder::with("own.lid", "module Own \"Add on a thread.\"\n\nimport add, crash from c \"own.c\"\n\nexport fn sum(a: Int32, b: Int32) -> Int32 fails CError { try add(a: a, b: b) }\n\nexport fn broken() fails CError { try crash() }\n");
     folder.write("own.c", "#include <pthread.h>\nstatic void *run(void *it) { ((int *)it)[0] += ((int *)it)[1]; return 0; }\nint add(int a, int b) { int both[2] = {a, b}; pthread_t it; pthread_create(&it, 0, run, both); pthread_join(it, 0); return both[0]; }\nvoid crash(void) { *(volatile int *)8 = 1; }\n");
     std::fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/own.c.c.types.lid", "typings for c \"own.c\"\n\nfn add(a: Int32, b: Int32) -> Int32\nfn crash()\n");
@@ -943,7 +943,7 @@ fn the_packages_file_names_what_is_exported() {
 // @spec CALLED-010
 #[test]
 fn values_that_are_hard_to_carry_come_back() {
-    let code = "goal Hard \"Hold what is hard to carry.\"\n\nmodule Hard for Hard\n\nexport type Even: Int\n  rule is_even \"It is even.\" { value.remainder(2) == 0 }\n\nexport type Chain = End | Link(next: Chain, by: Option<Even>)\n\nexport fn json(it: Json) -> Json { it }\n\nexport fn chain(_: Option<Chain>) -> List<Map<Even, Chain>> { [] }\n\nexport fn keys(_: Set<Decimal>, _: Map<Date, Set<UInt64>>) -> Map<Duration, Time> { [:] }\n";
+    let code = "module Hard \"Hold what is hard to carry.\"\n\nexport type Even: Int\n  rule is_even \"It is even.\" { value.remainder(2) == 0 }\n\nexport type Chain = End | Link(next: Chain, by: Option<Even>)\n\nexport fn json(it: Json) -> Json { it }\n\nexport fn chain(_: Option<Chain>) -> List<Map<Even, Chain>> { [] }\n\nexport fn keys(_: Set<Decimal>, _: Map<Date, Set<UInt64>>) -> Map<Duration, Time> { [:] }\n";
     let folder = Folder::with("hard.lid", code);
     for language in ["c", "js", "python", "java", "rust", "go"] {
         let ran = folder.lidra(&["export", "hard.lid", language]);

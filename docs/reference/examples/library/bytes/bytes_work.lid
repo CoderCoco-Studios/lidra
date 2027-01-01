@@ -1,6 +1,4 @@
-goal BytesWork "Show what Bytes do."
-
-module BytesWork for BytesWork
+module BytesWork "Show what Bytes do."
 
 fn width(files: Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
   try with file = files.open(name) {

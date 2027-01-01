@@ -1,6 +1,4 @@
-goal Stuck "Show a program in which every task waits on a queue."
-
-module Stuck for Stuck
+module Stuck "Show a program in which every task waits on a queue."
 
 fn main(terminal: Terminal) {
   const found: Queue<Int> = Queue(limit: 1)

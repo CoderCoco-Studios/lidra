@@ -82,8 +82,7 @@ type Person {
 ";
 
 /// An app whose buttons each start a job of that name, which `does` runs.
-const APP: &str = "goal Try \"Try something.\"
-app Try for Try
+const APP: &str = "app Try \"Try something.\"
   state wanted: List<Text> = []
   state said: List<Text> = []
 
@@ -142,7 +141,7 @@ fn whole(imports: &str, tried: &str) -> String {
 /// The app with these names from the library, and a function `tried` that does a job.
 fn app(names: &str, says: &str, tried: &str) -> Folder {
     let folder = shout(SHOUT, TYPINGS);
-    let import = format!("import {names} from js \"shout\" for Try\n{says}");
+    let import = format!("import {names} from js \"shout\"\n{says}");
     folder.write("try.lid", whole(&import, tried));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
@@ -397,7 +396,7 @@ fn a_file_beside_the_program_runs_in_its_page() {
     folder.write("typings/mine.js.js.types.lid", "typings for js \"./mine.js\"\n\nfn louder(it: Text) -> Text\n");
     fs::create_dir(folder.0.join("more")).unwrap();
     folder.write("more/end.js", "export const end = () => '?';\n");
-    folder.write("try.lid", whole("import louder from js \"./mine.js\" for Try\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try louder(job) }\n"));
+    folder.write("try.lid", whole("import louder from js \"./mine.js\"\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try louder(job) }\n"));
     paged_in(&folder, "try", "
   const page = await open();
   await page.press('One');
@@ -406,7 +405,7 @@ fn a_file_beside_the_program_runs_in_its_page() {
     // What it says now counts, not what it said then.
     folder.write("more/end.js", "import 'node:fs';\nexport const end = () => '.';\n");
     let ran = folder.lidra(&["check", "try.lid"]);
-    assert!(ran.out.contains("page: no, ./mine.js needs Node's fs (try.lid:7)"), "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("page: no, ./mine.js needs Node's fs (try.lid:5)"), "{}{}", ran.out, ran.err);
 }
 
 // @spec WEBJS-004
@@ -454,7 +453,7 @@ fn told(library: &str, package: &str, says: &str) -> (Folder, String, Ran) {
     if !package.is_empty() {
         folder.write("shout/package.json", package);
     }
-    folder.write("try.lid", whole(&format!("import loud from js \"shout\" for Try\n{says}"), SIMPLE));
+    folder.write("try.lid", whole(&format!("import loud from js \"shout\"\n{says}"), SIMPLE));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     let built = folder.lidra(&["build", "try.lid", "--page"]);
@@ -475,21 +474,21 @@ fn the_tool_says_that_a_library_fits_a_page() {
 #[test]
 fn the_tool_names_what_a_library_needs_of_node() {
     let (_, line, built) = told("import fs from 'fs';\nimport { spawn } from 'node:child_process';\nexport const loud = (text) => typeof fs + typeof spawn;\n", "", "  access Files, Programs\n");
-    has(&line, "native: yes. page: no, shout needs Node's child_process and fs (try.lid:7). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
+    has(&line, "native: yes. page: no, shout needs Node's child_process and fs (try.lid:5). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
     assert_eq!(built.code, 1);
-    has(&built.err, "try.lid:7:1: shout needs Node's child_process and fs, which a web page does not have");
+    has(&built.err, "try.lid:5:1: shout needs Node's child_process and fs, which a web page does not have");
 }
 
 // @spec WEBJS-001, WEBJS-002
 #[test]
 fn a_library_that_cannot_start_in_a_page_does_not_fit() {
     let (_, line, built) = told("const home = process.cwd();\nexport const loud = (text) => home + text;\n", "", "");
-    has(&line, "native: yes. page: no, shout needs Node's process (try.lid:7). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
+    has(&line, "native: yes. page: no, shout needs Node's process (try.lid:5). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
     assert_eq!(built.code, 1);
     let (_, line, _) = told("document.title = '';\nexport const loud = (text) => text;\n", "", "  access everything \"It is tried.\"\n");
-    has(&line, "native: yes. page: no, shout needs the page's document (try.lid:7). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
+    has(&line, "native: yes. page: no, shout needs the page's document (try.lid:5). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
     let (_, line, _) = told("if (typeof process === 'undefined') throw new Error('not here');\nexport const loud = (text) => text;\n", "", "");
-    has(&line, "native: yes. page: no, shout cannot start in a page: not here (try.lid:7). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
+    has(&line, "native: yes. page: no, shout cannot start in a page: not here (try.lid:5). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
 }
 
 // @spec WEBJS-003
@@ -511,8 +510,8 @@ fn a_page_takes_the_files_that_a_package_has_for_browsers() {
 #[test]
 fn a_library_that_may_reach_files_keeps_a_program_out_of_a_page() {
     let (_, line, built) = told("export const loud = (text) => text;\n", "", "  access Files\n");
-    has(&line, "native: yes. page: no, shout may reach files (try.lid:7). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
-    has(&built.err, "try.lid:7:1: the import of shout says access Files, and a library in a web page has no way to files");
+    has(&line, "native: yes. page: no, shout may reach files (try.lid:5). wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
+    has(&built.err, "try.lid:5:1: the import of shout says access Files, and a library in a web page has no way to files");
 }
 
 /// Runs `lidra test --wasm` with this Node first on the path.
@@ -528,7 +527,7 @@ fn tested(folder: &Folder, node: Option<&str>) -> Ran {
 /// A program for the command line, or an app on a page, with tests of its library.
 fn with_tests(on_page: bool) -> Folder {
     let folder = shout(SHOUT, TYPINGS);
-    let import = "import loud, sorted, later from js \"shout\" for Try\n";
+    let import = "import loud, sorted, later from js \"shout\"\n";
     let start = if on_page {
         whole(import, "fn tried(job: Text) -> Text fails JSError { try loud(job) }\n")
     } else {
@@ -541,7 +540,7 @@ fn with_tests(on_page: bool) -> Folder {
 /// An app on a page that calls one function of its library, and these tests.
 fn one_call(library: &str, typings: &str, name: &str, call: &str, tests: &str) -> Folder {
     let folder = shout(library, typings);
-    let start = whole(&format!("import {name} from js \"shout\" for Try\n"), &format!("fn tried(job: Text) -> Text fails JSError {{ try {call} }}\n"));
+    let start = whole(&format!("import {name} from js \"shout\"\n"), &format!("fn tried(job: Text) -> Text fails JSError {{ try {call} }}\n"));
     folder.write("try.lid", format!("{start}\n{tests}"));
     folder
 }
@@ -608,7 +607,7 @@ fn packages_share_what_they_both_need_and_keep_their_names() {
   if job == \"One\" and same { \"the same kind\" } else { \"another kind\" }
 }
 ";
-    let import = "import make, is_one, throws from js \"shout\" for Try\nimport grumble from js \"other\" for Try\nimport Kind from js \"kind\" for Try\n";
+    let import = "import make, is_one, throws from js \"shout\"\nimport grumble from js \"other\"\nimport Kind from js \"kind\"\n";
     folder.write("try.lid", whole(import, tried));
     both(&folder, "
   const page = await open();
@@ -702,7 +701,7 @@ fn cards() -> Int fails JSError {
   try card.put(\"y\")
 }
 ";
-    both(&shown("import mark, reversed, refuse, later, Card, style, pressed from js \"shout\" for Try\n  access Browser\n", tried), "
+    both(&shown("import mark, reversed, refuse, later, Card, style, pressed from js \"shout\"\n  access Browser\n", tried), "
   const page = await open();
   await page.press('One');
   await page.shows('made P', '3 bytes', 'RangeError E_LOUD too loud');
@@ -748,7 +747,7 @@ fn a_function_given_to_the_page_is_told_what_happens() {
   }
 }
 ";
-    both(&shown("import ticks, Card, each_card, seen from js \"shout\" for Try\n  access Browser\n", tried), "
+    both(&shown("import ticks, Card, each_card, seen from js \"shout\"\n  access Browser\n", tried), "
   const page = await open();
   await page.press('One');
   await page.shows('begun', 'tick 1', 'tick 2', 'tick 3', 'tick 4');
@@ -795,13 +794,13 @@ fn the_browsers_own_functions_are_there_by_name() {
   }
 }
 ";
-    let imports = "import get_item, set_item from js \"browser:localStorage\" for Try
+    let imports = "import get_item, set_item from js \"browser:localStorage\"
   access Browser
 
-import match_media, add_event_listener from js \"browser:window\" for Try
+import match_media, add_event_listener from js \"browser:window\"
   access Browser
 
-import query_selector, create_element, body from js \"browser:document\" for Try
+import query_selector, create_element, body from js \"browser:document\"
   access Browser
 ";
     let tried = tried.replace("    _ => try write_text(\"copied\")\n", "    _ => \"\"\n");
@@ -836,7 +835,7 @@ fn what_the_page_held_is_gone_once_it_is_loaded_again() {
   try later(text: \"goes on\", ms: 1)
 }
 ";
-    driven_in(&shown("import Card, later from js \"shout\" for Try\n  access Browser\n", tried), "try", "
+    driven_in(&shown("import Card, later from js \"shout\"\n  access Browser\n", tried), "try", "
   const page = await open();
   await page.press('One');
   await page.shows('made One');
@@ -849,8 +848,8 @@ fn what_the_page_held_is_gone_once_it_is_loaded_again() {
 #[test]
 fn without_a_browser_such_a_call_gives_an_error() {
     let folder = shout(SHOWN, SHOWN_TYPINGS);
-    let code = whole("import mark from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
-    folder.write("try.lid", code.replace("app Try for Try\n", "app Try for Try on page, terminal\n").replace("fn main(screen: Screen, clock: Clock) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n").replace("fn main(screen: Screen) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n"));
+    let code = whole("import mark from js \"shout\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
+    folder.write("try.lid", code.replace("app Try \"", "app Try on page, terminal \"").replace("fn main(screen: Screen, clock: Clock) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n").replace("fn main(screen: Screen) {\n", "fn main(screen: Screen, t: Terminal) {\n  t.print(does(\"One\"))\n"));
     let ran = folder.lidra(&["run", "try.lid", "--on", "lines"]);
     has(&ran.out, "no: shout runs on the page, and no browser draws this program's Screen");
 }
@@ -859,7 +858,7 @@ fn without_a_browser_such_a_call_gives_an_error() {
 #[test]
 fn an_app_with_such_an_import_that_names_no_place_is_for_the_browser() {
     let folder = shout(SHOWN, SHOWN_TYPINGS);
-    folder.write("try.lid", whole("import mark from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n"));
+    folder.write("try.lid", whole("import mark from js \"shout\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n"));
     let built = folder.lidra(&["build", "try.lid"]);
     assert_eq!(built.code, 0, "{}", built.err);
     let ran = ran(std::process::Command::new(folder.0.join(PROGRAM)).env("LIDRA_ON", "window"));
@@ -882,34 +881,34 @@ fn refused(imports: &str, tried: &str) -> String {
 #[test]
 fn an_import_that_cannot_run_on_the_page_is_refused() {
     let plain = "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n";
-    has(&refused("import mark from js \"shout\" for Try\n  access Browser, Network\n", plain), "try.lid:8:10: what runs on the page may reach all of it and the network, so access Browser says it all");
-    let bare = refused("import title from js \"browser:document\" for Try\n", "fn tried(job: Text) -> Text fails JSError { try title() }\n");
-    has(&bare, "try.lid:7:1: browser:document is the page's own, so its import needs access Browser");
+    has(&refused("import mark from js \"shout\"\n  access Browser, Network\n", plain), "try.lid:6:10: what runs on the page may reach all of it and the network, so access Browser says it all");
+    let bare = refused("import title from js \"browser:document\"\n", "fn tried(job: Text) -> Text fails JSError { try title() }\n");
+    has(&bare, "try.lid:5:1: browser:document is the page's own, so its import needs access Browser");
     has(&bare, "  try: access Browser");
     let given = "fn tried(job: Text) -> Text fails JSError { try seen(fn(text) { text.bytes.count }) }\n";
-    has(&refused("import seen from js \"shout\" for Try\n  access Browser\n", given), "typings/shout.js.types.lid:9:9: seen is given a function that gives a value back, and the page cannot wait for the program");
-    has(&refused("import nowhere from js \"browser:document\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try nowhere() }\n"), "try.lid:7:8: browser:document has nothing called nowhere");
+    has(&refused("import seen from js \"shout\"\n  access Browser\n", given), "typings/shout.js.types.lid:9:9: seen is given a function that gives a value back, and the page cannot wait for the program");
+    has(&refused("import nowhere from js \"browser:document\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try nowhere() }\n"), "try.lid:5:8: browser:document has nothing called nowhere");
     let folder = shout(SHOWN, SHOWN_TYPINGS);
-    folder.write("try.lid", format!("{TOP}\nimport mark from js \"shout\" for Try\n  access Browser\n\nfn main(t: Terminal) fails JSError {{ t.print(try mark(\"a\")) }}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport mark from js \"shout\"\n  access Browser\n\nfn main(t: Terminal) fails JSError {{ t.print(try mark(\"a\")) }}\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
-    has(&ran.err, "try.lid:5:1: shout runs on the page, and this program has no Screen for a browser to draw");
+    has(&ran.err, "try.lid:3:1: shout runs on the page, and this program has no Screen for a browser to draw");
 }
 
 // @spec WEBJS-030, WEBJS-002
 #[test]
 fn a_library_for_the_page_needs_no_node() {
     let folder = shout("import fs from 'node:fs';\nexport const mark = (text) => typeof fs + text;\n", "fn mark(text: Text) -> Text\n");
-    let code = whole("import mark from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
+    let code = whole("import mark from js \"shout\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
     folder.write("try.lid", code);
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
-    has(&ran.err, "try.lid:7:1: shout needs Node's fs, which a web page does not have");
+    has(&ran.err, "try.lid:5:1: shout needs Node's fs, which a web page does not have");
     folder.write("shout/index.js", SHOWN);
     folder.write("project.lid", "project Try\n  js \"shout\" 1.0.0 from \"shout\"\n");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
-    has(&ran.out, "native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:3) and 1 more.");
+    has(&ran.out, "native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (try.lid:1) and 1 more.");
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str()), (0, format!("Built {PROGRAM}\n").as_str()), "{}", ran.err);
 }
@@ -918,7 +917,7 @@ fn a_library_for_the_page_needs_no_node() {
 #[test]
 fn a_test_mocks_a_library_that_runs_on_the_page() {
     let folder = shout(SHOWN, "fn mark(text: Text) -> Text\n");
-    let app = whole("import mark from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
+    let app = whole("import mark from js \"shout\"\n  access Browser\n", "fn tried(job: Text) -> Text fails JSError { try mark(job) }\n");
     folder.write("try.lid", format!("{app}\ntest does(\"a\") == \"P\"\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
@@ -936,7 +935,7 @@ fn a_test_mocks_a_library_that_runs_on_the_page() {
 #[test]
 fn a_library_makes_a_worker_from_the_text_of_a_function() {
     let folder = shout("const work = () => { function twice(text) { return text + text; } onmessage = (told) => postMessage(twice(told.data)); };\nexport const doubled = (text) => new Promise((done, lost) => { const worker = new Worker(URL.createObjectURL(new Blob([`(${work})()`]))); worker.onmessage = (told) => done(told.data); worker.onerror = (why) => lost(new Error(why.message)); worker.postMessage(text); });\n", "fn doubled(text: Text) -> Text\n");
-    folder.write("try.lid", whole("import doubled from js \"shout\" for Try\n  access Browser\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try doubled(job) }\n"));
+    folder.write("try.lid", whole("import doubled from js \"shout\"\n  access Browser\n", "fn tried(job: Text, tell: fn(Action), clock: Clock) -> Text fails JSError { try doubled(job) }\n"));
     both(&folder, "
   const page = await open();
   await page.press('One');
@@ -954,7 +953,7 @@ process.exitCode = wasi.start(instance);
 /// A program for the command line, with these names from the library.
 fn on_command_line(names: &str, code: &str) -> Folder {
     let folder = shout(SHOUT, TYPINGS);
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"shout\" for Try\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"shout\"\n\n{code}"));
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}", checked.out, checked.err);
     folder
@@ -1119,7 +1118,7 @@ fn check_names_a_library_that_cannot_be_compiled_or_started() {
         ("export const base = new Function('text', ['return', 'text'].join(' '));\n", "cannot start in a .wasm file: "),
     ] {
         let folder = shout(library, "fn base(text: Text) -> Text\n");
-        folder.write("try.lid", format!("{TOP}\nimport base from js \"shout\" for Try\n\nfn main(t: Terminal) fails JSError {{ t.print(try base(\"a/b\")) }}\n"));
+        folder.write("try.lid", format!("{TOP}\nimport base from js \"shout\"\n\nfn main(t: Terminal) fails JSError {{ t.print(try base(\"a/b\")) }}\n"));
         let ran = folder.lidra(&["check", "try.lid"]);
         assert_eq!(ran.code, 0, "{}", ran.err);
         assert!(ran.out.contains(&format!("wasm: no, shout {why}")), "{}", ran.out);
@@ -1159,7 +1158,7 @@ fn tests_of_a_command_line_program_run_with_the_compiled_libraries() {
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     has(&ran.out, "wasm: 3 tests gave the same.");
     let folder = shout("export const where = () => typeof process;\n", "fn where() -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport where from js \"shout\" for Try\n\nfn main(t: Terminal) fails JSError {{ t.print(try where()) }}\n\ntest where() == \"object\"\n"));
+    folder.write("try.lid", format!("{TOP}\nimport where from js \"shout\"\n\nfn main(t: Terminal) fails JSError {{ t.print(try where()) }}\n\ntest where() == \"object\"\n"));
     let ran = tested(&folder, None);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
     has(&ran.err, "  where() gave \"undefined\"");
@@ -1173,7 +1172,7 @@ fn check_advises_a_test_of_a_compiled_library() {
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(ran.out.contains("wasm: yes.\nNo test calls shout, and not every call of a compiled library works.\n  try: add a test that calls it, and run lidra test try.lid --wasm\n"), "{}", ran.out);
-    folder.write("try.lid", format!("{TOP}\nimport loud from js \"shout\" for Try\n\n{main}\ntest loud(\"a\") == \"A!\"\n"));
+    folder.write("try.lid", format!("{TOP}\nimport loud from js \"shout\"\n\n{main}\ntest loud(\"a\") == \"A!\"\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert!(ran.out.contains("wasm: yes."), "{}", ran.out);
     assert!(!ran.out.contains("No test calls"), "{}", ran.out);

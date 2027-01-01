@@ -1,8 +1,6 @@
-goal Guests "Keep the guest list for a dinner."
+app Guests "Keep the guest list for a dinner."
   rule no_blanks "A guest without a name is not added."
   rule typing_is_free "Typing changes no guest list. Only a finished name does."
-
-app Guests for Guests
   state names: List<Text> = []
 
 error NoName "Give the guest a name."

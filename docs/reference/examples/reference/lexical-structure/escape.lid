@@ -1,5 +1,3 @@
-goal Escape "Show an unknown escape."
-
-module Escape for Escape
+module Escape "Show an unknown escape."
 
 fn path() -> Text { "C:\dir" }

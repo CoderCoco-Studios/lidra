@@ -1,6 +1,4 @@
-goal Circle "Show two consts worked out from each other."
-
-module Circle for Circle
+module Circle "Show two consts worked out from each other."
 
 const width = height + 1
 

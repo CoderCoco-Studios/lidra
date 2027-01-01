@@ -1,6 +1,6 @@
 $ lidra check word_name.lid
-word_name.lid:5:11: in is a Lidra word, so it cannot be a name
+word_name.lid:3:11: in is a Lidra word, so it cannot be a name
   fn double(in: Int) -> Int { in * 2 }
             ^
-  goal WordName: Show that a keyword is not a name.
+  module WordName: Show that a keyword is not a name.
 [exit 1]

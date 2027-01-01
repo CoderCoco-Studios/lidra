@@ -1,6 +1,4 @@
-goal WrongSum "Show a mistake that the checker refuses."
-
-module WrongSum for WrongSum
+module WrongSum "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const total = ["a", "b"].sum()

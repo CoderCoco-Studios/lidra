@@ -1,8 +1,6 @@
-goal Piggy "Keep count of pocket money, and still know it tomorrow."
+app Piggy "Keep count of pocket money, and still know it tomorrow."
   rule no_debt "Taking out more than there is changes nothing."
   rule shown_is_saved "A change that could not be saved is not made."
-
-app Piggy for Piggy
   state saved: Decimal = 0
   state moves: Int = 0
     choice counted "Counts every change. A full history lost: nobody reads it."

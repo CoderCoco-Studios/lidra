@@ -1,6 +1,4 @@
-goal Keys "Count with two shortcuts."
-
-app Keys for Keys on terminal
+app Keys on terminal "Count with two shortcuts."
   state count: Int = 0
 
 action more() { count += 1 }

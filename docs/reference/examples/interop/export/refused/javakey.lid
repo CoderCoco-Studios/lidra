@@ -1,5 +1,3 @@
-goal Javakey "Try what cannot cross."
-
-module Javakey for Javakey
+module Javakey "Try what cannot cross."
 
 export fn seen(of: Set<Bytes>) -> Int { of.count }

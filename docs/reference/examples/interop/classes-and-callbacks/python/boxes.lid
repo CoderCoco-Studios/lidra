@@ -1,8 +1,6 @@
-goal Boxes "Pack things into named boxes."
+module Boxes "Pack things into named boxes."
 
-module Boxes for Boxes
-
-import Box, each from python "boxes.py" for Boxes
+import Box, each from python "boxes.py"
 
 fn main(terminal: Terminal) fails PythonError {
   const box = try Box(name: "kitchen", room: 2)

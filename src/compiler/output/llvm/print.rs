@@ -1287,7 +1287,7 @@ mod tests {
 
     /// A function that calls the runtime's `twice`, which takes one number.
     fn calls_twice(given: Code) -> String {
-        let files = Files(vec![File::new("library.lid".into(), crate::LIBRARY.into()), File::new("try.lid".into(), "goal Try \"Try.\"\nmodule Try for Try\n".into())]);
+        let files = Files(vec![File::new("library.lid".into(), crate::LIBRARY.into()), File::new("try.lid".into(), "module Try \"Try.\"\n".into())]);
         let trees: Vec<_> = files.0.iter().enumerate().map(|(at, file)| reader::read(&file.text, at, at == 0).0).collect();
         let (checked, _) = checker::check(&files, &trees);
         let mut shapes = Shapes::new(&checked.world);

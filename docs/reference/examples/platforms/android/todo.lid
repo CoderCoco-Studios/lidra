@@ -1,7 +1,5 @@
-goal Todo "Keep a short list of things to do."
+app Todo on phone, window "Keep a short list of things to do."
   rule draft_kept "Half-typed words are still there when the phone brings the app back."
-
-app Todo for Todo on phone, window
   state tasks: List<Text> = []
 
 action add(title: Text) { tasks = tasks.add(title) }

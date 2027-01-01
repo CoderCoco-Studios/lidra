@@ -1,6 +1,4 @@
-goal WrongNone "Show a mistake that the checker refuses."
-
-module WrongNone for WrongNone
+module WrongNone "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const found = None

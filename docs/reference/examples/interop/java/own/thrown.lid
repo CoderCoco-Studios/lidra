@@ -1,8 +1,6 @@
-goal Kitchen "Make tea with a Java class of our own."
+module Thrown "Make tea with a Java class of our own."
 
-module Thrown for Kitchen
-
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
 
 fn main(terminal: Terminal) {
   match Tea.pour("pot") {

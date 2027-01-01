@@ -7,16 +7,14 @@ use common::*;
 use driven::*;
 
 fn program(devices: &str) -> String {
-    format!("goal Try \"Try something.\"
-
-app Try for Try
+    format!("app Try \"Try something.\"
   state heard: List<Text> = []
   state count: Int = 1
   state shown: Bool = true
 
 type Seen = Shown(what: Text) | Took(picture: Bytes, places: List<Float32>)
 
-import view Eye(label: Text, count: Int, whole: Bytes, points: List<Float32>, tell: fn(Seen) -> Action) from file \"eye.js\" for Try
+import view Eye(label: Text, count: Int, whole: Bytes, points: List<Float32>, tell: fn(Seen) -> Action) from file \"eye.js\"
 {devices}
 action hears(seen: Seen) {{
   heard = heard.add(match seen {{
@@ -174,7 +172,7 @@ fn it_hears_that_it_goes() {
 // @spec BRING-004
 #[test]
 fn one_that_nothing_shows_is_left_out() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"\n\napp Try for Try\n  state on: Int = 0\n\nexport import view Eye(label: Text) from file \"eye.js\" for Try\n\nview Front(now: Try) { Words(\"on {now.on}\") }\n\nfn main(screen: Screen) { screen.run(Front) }\n");
+    let folder = Folder::with("try.lid", "app Try \"Try something.\"\n  state on: Int = 0\n\nexport import view Eye(label: Text) from file \"eye.js\"\n\nview Front(now: Try) { Words(\"on {now.on}\") }\n\nfn main(screen: Screen) { screen.run(Front) }\n");
     folder.write("eye.js", "export function view() { return { show() { console.log('a long tail of words'); } }; }\n");
     // The tool that joins JavaScript is fetched at most here.
     folder.lidra(&["check", "try.lid"]);

@@ -1,6 +1,6 @@
 $ lidra check open.lid
-open.lid:8:17: nothing here says what T is in none. Give the name a type, such as const names: List<Text> = ...
+open.lid:6:17: nothing here says what T is in none. Give the name a type, such as const names: List<Text> = ...
     const items = none()
                   ^
-  goal Open: Show a type parameter that nothing settles.
+  module Open: Show a type parameter that nothing settles.
 [exit 1]

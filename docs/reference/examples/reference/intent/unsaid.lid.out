@@ -1,0 +1,6 @@
+$ lidra check unsaid.lid
+unsaid.lid:1:1: Unsaid says neither what it is for nor which module it is in
+  module Unsaid
+  ^
+  try: module Unsaid "What it is for."
+[exit 1]

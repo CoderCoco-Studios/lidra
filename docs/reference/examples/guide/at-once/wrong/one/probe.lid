@@ -1,6 +1,4 @@
-goal Probe "Sum."
-
-module Probe for Probe
+module Probe "Sum."
 
 export fn first(cells: List<Int>) -> Int {
   together {}

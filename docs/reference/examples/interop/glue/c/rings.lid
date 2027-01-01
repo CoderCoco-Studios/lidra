@@ -1,12 +1,10 @@
-goal Rings "Let a C library call the program."
-
-module Rings for Rings
+module Rings "Let a C library call the program."
 
 import sum_each,
   sum_each_with,
   bell_new,
   bell_on_ring,
-  bell_ring from c "bell.h" for Rings
+  bell_ring from c "bell.h"
 
 fn main(terminal: Terminal) fails CError {
   const all = try sum_each(

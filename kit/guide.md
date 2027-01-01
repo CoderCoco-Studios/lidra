@@ -20,11 +20,9 @@ Trust this page and the checker, not habit.
 File `late_fees.lid`, named after its module `LateFees`:
 
 ```
-goal LateFees "Tell a library what each reader owes for late books."
+module LateFees "Tell a library what each reader owes for late books."
   rule never_negative "A book brought back early costs nothing."
   rule top_fee "One book never costs more than 5."
-
-module LateFees for LateFees
 
 type Loan {
   reader: Text
@@ -98,10 +96,8 @@ fn main(terminal: Terminal, files: Files, settings: Settings)
 Only actions change `state`. One that fails changes nothing.
 
 ```
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
 
 error NotEnough(saved: Decimal) "There is only {saved}."
@@ -172,7 +168,7 @@ test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
 - **`text.words()`** drops punctuation, so `-5` becomes `5`. `split(" ")` does not.
 - **Loops** are `for` and `while`. A range is for loops.
 - **A function that calls itself** is `recursive fn` with a line `ends "why it stops"`.
-- **Several files.** `export fn`, then `import total from Orders` for `orders.lid`.
+- **Several files.** `module Prices in Shop`. `export fn`, then `import total from Orders` for `orders.lid`.
 - **Packages**: `lidra guide packages`. JS, Python, Java, C, Rust,
   Go: `lidra guide libraries`.
 

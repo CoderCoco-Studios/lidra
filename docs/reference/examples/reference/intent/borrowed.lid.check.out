@@ -1,7 +1,7 @@
 $ lidra check borrowed.lid
-borrowed.lid:13:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
+borrowed.lid:11:9: top_fee stands on fee. A reason that more than one keeps goes at the top of the file
     keeps top_fee
           ^
   rule top_fee: One book never costs more than 5.
-  goal Borrowed: Show keeps of a reason that stands on another function.
+  module Borrowed: Show keeps of a reason that stands on another function.
 [exit 1]

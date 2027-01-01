@@ -16,7 +16,7 @@ pub const PROGRAM: &str = if cfg!(windows) { "try.exe" } else { "try" };
 
 /// A goal and module for tests that only care about what follows them.
 /// The first line after it is line 3.
-pub const TOP: &str = "goal Try \"Try something.\"\nmodule Try for Try\n";
+pub const TOP: &str = "module Try \"Try something.\"\n\n";
 
 pub struct Ran {
     pub code: i32,
@@ -153,6 +153,7 @@ pub fn plain(problems: &str) -> String {
 }
 
 /// The problems in code that follows `TOP`, one to a line, as `3: what is wrong`.
+#[track_caller]
 pub fn problems(code: &str) -> String {
     whole_file_problems(&format!("{TOP}{code}"))
 }
@@ -178,6 +179,7 @@ fn checked(code: &str) -> Ran {
     Folder::with(&name, code).lidra(&["intent", &name])
 }
 
+#[track_caller]
 pub fn whole_file_problems(code: &str) -> String {
     let ran = checked(code);
     assert_eq!(ran.code, 1, "expected a problem in {code}\nbut got: {}{}", ran.out, ran.err);
@@ -185,11 +187,13 @@ pub fn whole_file_problems(code: &str) -> String {
     plain(&ran.err)
 }
 
+#[track_caller]
 pub fn passes(code: &str) {
     whole_file_passes(&format!("{TOP}{code}"));
 }
 
 /// With LIDRA_WASM=1 the tests in it run as WebAssembly too, to see that both do the same.
+#[track_caller]
 pub fn whole_file_passes(code: &str) {
     let name = name_of(code);
     let folder = Folder::with(&name, code);
@@ -224,12 +228,14 @@ process.exitCode = wasi.start(instance);
 }
 
 /// Asserts that each of these holds, given this code.
+#[track_caller]
 pub fn holds(code: &str, conditions: &[&str]) {
     let tests: String = conditions.iter().map(|condition| format!("test {condition}\n")).collect();
     passes(&format!("{code}\n{tests}"));
 }
 
 /// Runs code that follows `TOP`, and gives back what it printed.
+#[track_caller]
 pub fn printed(code: &str) -> String {
     let ran = Folder::with("try.lid", format!("{TOP}{code}")).lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{code}");
@@ -237,26 +243,29 @@ pub fn printed(code: &str) -> String {
 }
 
 /// Asserts that this is one of the lines.
+#[track_caller]
 pub fn has(problems: &str, line: &str) {
     assert!(problems.lines().any(|found| found == line), "no line {line:?} in:\n{problems}");
 }
 
-/// A goal and app for tests that need one. The first line after it is line 6.
+/// An app for tests that need one. The first line after it is line 6.
 pub const APP: &str = "\
-goal Try \"Try something.\"
-app Try for Try
+app Try \"Try something.\"
   state total: Decimal = 0
   state note: Text = \"none\"
+
 
 ";
 
 /// The problems in code that follows `APP`.
+#[track_caller]
 pub fn app_problems(code: &str) -> String {
     whole_file_problems(&format!("{APP}{code}"))
 }
 
+#[track_caller]
 pub fn app_passes(code: &str) {
     whole_file_passes(&format!("{APP}{code}"));
 }
 
-pub const GOAL: &str = "  goal Try: Try something.\n";
+pub const GOAL: &str = "  module Try: Try something.\n";

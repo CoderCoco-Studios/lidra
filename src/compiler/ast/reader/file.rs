@@ -1,4 +1,4 @@
-//! Reads the top of a file: its goal, reasons, layers, state and imports.
+//! Reads the top of a file: its first line, reasons, layers, state and imports.
 
 use super::*;
 
@@ -8,18 +8,8 @@ impl Reader<'_> {
         if self.tests {
             return self.whole_tests(tree);
         }
-        if !self.is("goal") {
-            return Err(Problem::new(self.here(), "a file starts with a goal"));
-        }
-        while self.is("goal") {
-            let goal = self.goal()?;
-            tree.goals.push(goal);
-        }
-        if self.is("import") {
-            return Err(Problem::new(self.here(), "imports come straight after the module or app line"));
-        }
         if !self.is("module") && !self.is("app") {
-            return Err(Problem::new(self.here(), "a module or app line comes after the goals"));
+            return Err(self.no_first_line());
         }
         tree.module = Some(self.module()?);
         tree.reasons.append(&mut self.reasons);
@@ -75,19 +65,16 @@ impl Reader<'_> {
         self.need_here("from")?;
         self.need_here("file")?;
         let file = self.words_here("the file's name in quotes")?;
-        if self.fresh() || !self.eat("for") {
-            return Err(self.expected("for and the name of a goal"));
-        }
-        let goal = self.name_here("the name of a goal")?;
+        self.no_goal_named()?;
+        let span = start.to(file.span);
         self.line_end()?;
-        let span = start.to(goal.span);
         let mut devices = Vec::new();
         while self.is("device") && self.indented() {
             devices.push(self.device()?);
             self.line_end()?;
         }
         let body = Block { span: name.span, lines: vec![] };
-        let brought = Some(Brought { span, file, goal, devices, made: None });
+        let brought = Some(Brought { span, file, devices, made: None });
         Ok(Function { role: Role::View, test: false, recursive: None, on: None, of: None, name, generics: vec![], params, result: None, fails: vec![], keeps: vec![], ends: None, untested: None, states: vec![], actions: vec![], body, native: None, brought })
     }
 
@@ -101,17 +88,58 @@ impl Reader<'_> {
         if self.fresh() { Ok(()) } else { Err(self.expected("a line break")) }
     }
 
-    pub(super) fn goal(&mut self) -> Read<Goal> {
-        self.need("goal")?;
-        let name = self.name_here("the goal's name")?;
-        let above = if self.eat_here("in") { Some(self.name_here("the name of a goal")?) } else { None };
-        let why = self.words_here("the goal's reason in quotes")?;
-        self.line_end()?;
-        let mut promises = Vec::new();
+    /// What to say of a file that does not start as one should. One that starts with a
+    /// goal has its words, so the line to write is shown.
+    // @spec LANG-002
+    pub(super) fn no_first_line(&mut self) -> Problem {
+        let start = self.here();
+        let line = if self.eat("goal") { self.line_for_goal().ok().flatten() } else { None };
+        let why = match &line {
+            Some(_) => "a file starts with its module or app line, which holds its goal",
+            None => "a file starts with its module or app line",
+        };
+        let problem = Problem::new(start, why);
+        problem.note(line.unwrap_or_else(|| "try: module Shop \"What this file is for.\"".into()))
+    }
+
+    /// The first line that says what a goal with a name does, followed by a `module` or
+    /// `app` line for it.
+    fn line_for_goal(&mut self) -> Read<Option<String>> {
+        let goal = self.name_here("the goal's name")?;
+        let above = if self.eat_here("in") { Some(self.name_here("the name of a module")?) } else { None };
+        let Some(why) = self.words_here("the goal in quotes")?.plain() else { return Ok(None) };
         while self.is("rule") || self.is("choice") {
-            promises.push(self.promise()?);
+            self.promise()?;
         }
-        Ok(Goal { name, above, why, promises })
+        let mut word = "module";
+        let mut name = goal;
+        let mut on = String::new();
+        if self.is("module") || self.is("app") {
+            word = if self.is("app") { "app" } else { word };
+            self.step();
+            name = self.name_here("its name")?;
+            if self.eat_here("for") {
+                self.name_here("the name of a goal")?;
+            }
+            if word == "app" && self.eat_here("on") {
+                let mut layers = vec![self.layer()?.text];
+                while self.eat_here(",") {
+                    layers.push(self.layer()?.text);
+                }
+                on = format!(" on {}", layers.join(", "));
+            }
+        }
+        let above = above.map_or(String::new(), |above| format!(" in {}", above.text));
+        Ok(Some(format!("try: {word} {}{above}{on} \"{}\"", name.text, why.replace('"', "\\\""))))
+    }
+
+    /// Says that an import takes no goal, where one follows it.
+    // @spec IMP-049
+    pub(super) fn no_goal_named(&self) -> Read<()> {
+        if self.fresh() || !self.is("for") {
+            return Ok(());
+        }
+        Err(Problem::new(self.here(), "an import names no goal. It serves the goal of its file"))
     }
 
     pub(super) fn name_here(&mut self, wanted: &str) -> Read<Name> {
@@ -203,29 +231,44 @@ impl Reader<'_> {
         Ok(name)
     }
 
+    /// Reads the `module` or `app` line, and the rules, choices and states under it.
+    // @spec LANG-010, TERM-001
     pub(super) fn module(&mut self) -> Read<Module> {
         let app = self.is("app");
+        let word = if app { "app" } else { "module" };
         let start = self.step();
         let name = self.name_here(if app { "the app's name" } else { "the module's name" })?;
-        if self.fresh() || !self.eat("for") {
-            return Err(self.expected("for and the name of a goal"));
-        }
-        let goal = self.name_here("the name of a goal")?;
-        let span = start.to(goal.span);
-        // @spec TERM-001
+        let above = if self.eat_here("in") { Some(self.name_here("the name of a module")?) } else { None };
         let mut layers = Vec::new();
-        if app && !self.fresh() && self.eat("on") {
+        if app && self.eat_here("on") {
             layers.push(self.layer()?);
-            while !self.fresh() && self.eat(",") {
+            while self.eat_here(",") {
                 layers.push(self.layer()?);
             }
         }
+        if !app && !self.fresh() && self.is("on") {
+            return Err(Problem::new(self.here(), "a module has no screen, so only an app says on and its layers"));
+        }
+        let span = start.to(self.last());
+        let has_words = !self.fresh() && matches!(self.kind(), Kind::Text(_));
+        if !has_words && above.is_none() {
+            let problem = Problem::new(span, format!("{} says neither what it is for nor which module it is in", name.text));
+            return Err(problem.note(format!("try: {word} {} \"What it is for.\"", name.text)));
+        }
+        let why = if has_words { Some(self.words_here("its goal in quotes")?) } else { None };
+        if app && !self.fresh() && self.is("on") {
+            return Err(Problem::new(self.here(), "on and its layers come before the goal"));
+        }
         self.line_end()?;
+        let mut promises = Vec::new();
+        while self.is("rule") || self.is("choice") {
+            promises.push(self.promise()?);
+        }
         let mut states = Vec::new();
         while app && self.is("state") {
             states.push(self.state()?);
         }
-        Ok(Module { span, app, name, goal, layers, states })
+        Ok(Module { span, app, name, above, why, promises, layers, states })
     }
 
     pub(super) fn state(&mut self) -> Read<State> {
@@ -294,10 +337,7 @@ impl Reader<'_> {
             named = named.to(module.span);
             name = format!("{name}/{}", module.plain().unwrap_or_default());
         }
-        if self.fresh() || !self.eat("for") {
-            return Err(self.expected("for and the name of a goal"));
-        }
-        let goal = self.name_here("the name of a goal")?;
+        self.no_goal_named()?;
         self.line_end()?;
         let mut says = Vec::new();
         while ["access", "unsafe", "device", "together", "error", "rule", "test"].iter().any(|word| self.is(word)) && self.indented() {
@@ -335,9 +375,9 @@ impl Reader<'_> {
             says.push(Says { span: start.to(self.last()), kind });
         }
         if lidra {
-            return Ok(From::Package { name: name.to_ascii_lowercase(), module, language: language.span, named, goal, says, file: None });
+            return Ok(From::Package { name: name.to_ascii_lowercase(), module, language: language.span, named, says, file: None });
         }
-        Ok(From::Library { library: Library { language: language.text, name }, language: language.span, named, goal, says })
+        Ok(From::Library { library: Library { language: language.text, name }, language: language.span, named, says })
     }
 
     pub(super) fn access(&mut self) -> Read<SaysKind> {

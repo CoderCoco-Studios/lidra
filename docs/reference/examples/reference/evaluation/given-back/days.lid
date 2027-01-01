@@ -1,6 +1,4 @@
-goal Days "Show an error that main gives back."
-
-module Days for Days
+module Days "Show an error that main gives back."
 
 error BadDay(day: Int) "Day {day} is not in the week."
 

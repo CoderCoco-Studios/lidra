@@ -1,6 +1,4 @@
-goal Finished "Show a put after finish."
-
-module Finished for Finished
+module Finished "Show a put after finish."
 
 fn main(terminal: Terminal) {
   const line: Queue<Int> = Queue(limit: 2)

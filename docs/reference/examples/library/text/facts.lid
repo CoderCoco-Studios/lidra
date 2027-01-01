@@ -1,6 +1,4 @@
-goal Facts "State what each function of Text gives."
-
-module Facts for Facts
+module Facts "State what each function of Text gives."
 
 test "naïve".characters == ["n", "a", "ï", "v", "e"]
 test "👍🏽".characters.count == 1

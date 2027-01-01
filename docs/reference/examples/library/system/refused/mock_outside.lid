@@ -1,6 +1,4 @@
-goal MockOutside "Show a mock outside a test."
-
-module MockOutside for MockOutside
+module MockOutside "Show a mock outside a test."
 
 fn main(terminal: Terminal) {
   const clock = Clock.mock()

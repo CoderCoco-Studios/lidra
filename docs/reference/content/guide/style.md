@@ -17,10 +17,10 @@ With one layout, a line number points at one thing, and a change in version cont
 
 ```console
 $ lidra check fees.lid
-Put fees.lid in Lidra's layout: 37 lines changed.
-OK: 2 goals, 2 functions, 2 tests (2 run)
+Put fees.lid in Lidra's layout: 36 lines changed.
+OK: 2 modules, 2 functions, 2 tests (2 run)
 $ lidra check fees.lid
-OK: 2 goals, 2 functions, 2 tests (unchanged)
+OK: 2 modules, 2 functions, 2 tests (unchanged)
 ```
 
 Facts worth knowing:
@@ -40,9 +40,8 @@ After `lidra check` has run, the file on disk may differ from what your editor o
 This file is valid Lidra, written carelessly:
 
 ```lidra
-goal Fees "Tell a library what each reader owes."
+module Fees "Tell a library what each reader owes."
     rule top_fee "One book never costs more than 5."
-module Fees for Fees
 import Loan,Kind from Loans
 
 
@@ -78,10 +77,8 @@ test owed(reader: Reader(name: "Ann", loans: []), standing: Good, today_is_a_hol
 After `lidra check`:
 
 ```lidra
-goal Fees "Tell a library what each reader owes."
+module Fees "Tell a library what each reader owes."
   rule top_fee "One book never costs more than 5."
-
-module Fees for Fees
 
 import Loan, Kind from Loans
 
@@ -140,7 +137,7 @@ The sections below give the rule behind each change.
 - **Lines are at most 80 characters wide.** Only a text that is longer than that may pass it, because a text is never split.
 - **Indentation is two spaces** for each level. Tabs in the source are replaced.
 - **One space** stands around `=`, `->`, `=>` and every infix operator, after each comma and after each colon. None stands inside parentheses or square brackets, or before a comma or colon. One space stands inside the braces of a block on one line: `{ rate *= 2 }`.
-- **Blank lines.** A blank line that you write between two statements or two declarations is kept, and several in a row become one. The layout itself puts one blank line before the `module` or `app` line, before the imports, after the last import or state, and between two declarations when either takes more than one line.
+- **Blank lines.** A blank line that you write between two statements or two declarations is kept, and several in a row become one. The layout itself puts one blank line before the imports, after the last import or state, and between two declarations when either takes more than one line.
 
 A test is the exception to the last rule. A test written directly under a function stays directly under it, with no blank line, so that the proof visibly belongs to the code. A blank line that you put before a test is kept.
 
@@ -241,22 +238,22 @@ The first letter of a name says what kind of thing it is, and the checker holds 
 
 | Starts with a capital | Starts with a small letter |
 | --- | --- |
-| Goals | Rules and choices |
-| Modules and apps | Functions and actions |
-| Types, and type parameters such as `T` | Parameters and fields |
-| Cases of a choice type | `const`, `var` and `state` |
-| Errors | Names made by a pattern, a loop or a `with` |
-| Views | Names given to packed files |
+| Modules and apps | Rules and choices |
+| Types, and type parameters such as `T` | Functions and actions |
+| Cases of a choice type | Parameters and fields |
+| Errors | `const`, `var` and `state` |
+| Views | Names made by a pattern, a loop or a `with` |
+| | Names given to packed files |
 
 ```text
-probe.lid:10:13: a case's name starts with a capital: book
+probe.lid:8:13: a case's name starts with a capital: book
   type kind = book | Film
               ^
-  goal probe: Probe names.
-probe.lid:14:7: a const's name starts with a small letter: MaxFee
+  module probe: Probe names.
+probe.lid:12:7: a const's name starts with a small letter: MaxFee
   const MaxFee = 5
         ^
-  goal probe: Probe names.
+  module probe: Probe names.
 ```
 
 :::why
@@ -269,10 +266,10 @@ Four more rules about names are enforced:
 - **Lidra's own words cannot be names.** This catches short words such as `to`, `in`, `is` and `with`:
 
 ```text
-long.lid:5:15: to is a Lidra word, so it cannot be a name
+long.lid:3:15: to is a Lidra word, so it cannot be a name
   type Parcel { to: Text, weight: Decimal, fragile: Bool }
                 ^
-  goal Long: Show how long things are split.
+  module Long: Show how long things are split.
 ```
 
 - **One name means one thing.** A name inside a function cannot repeat a function, constant, import or state that is usable there.
@@ -304,9 +301,8 @@ These are not enforced. They are what the standard library and the examples do, 
 
 The top of a file has a fixed order, which the reader enforces:
 
-1. The goals, each followed by its rules and choices, indented two spaces.
-2. The `module` line, or the `app` line followed by its `state` lines, indented two spaces.
-3. The imports.
+1. The `module` or `app` line, which ends with the file's goal. Its rules and choices follow, indented two spaces, and then the `state` lines of an app.
+2. The imports.
 
 After that, declarations can stand in any order, and a function can use one that is declared further down. The layout never moves them. The examples and the standard library use this order, from what a reader needs first to what they need last:
 

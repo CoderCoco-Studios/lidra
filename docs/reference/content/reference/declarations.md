@@ -16,10 +16,10 @@ Declarations stand after the imports of a file, in any order, each starting a li
 
 ```console
 $ lidra check bad_consts.lid
-bad_consts.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+bad_consts.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var count = 0
   ^
-  goal BadConsts: Show consts that are refused.
+  module BadConsts: Show consts that are refused.
 ```
 
 ## Function declarations
@@ -81,10 +81,10 @@ Static rules for the declaration as a whole:
 
 ```console
 $ lidra check twice.lid
-twice.lid:7:4: there is already a function called area
+twice.lid:5:4: there is already a function called area
   fn area(width: Int, height: Int) -> Int { width * height }
      ^
-  goal Twice: Show two functions with one name.
+  module Twice: Show two functions with one name.
 ```
 
 :::why
@@ -104,18 +104,18 @@ Static rules:
 
 ```console
 $ lidra check untyped.lid
-untyped.lid:5:17: expected :, but found )
+untyped.lid:3:17: expected :, but found )
   fn double(amount) -> Int { amount * 2 }
                   ^
-  goal Untyped: Show a parameter without a type.
+  module Untyped: Show a parameter without a type.
 ```
 
 ```console
 $ lidra check fixed.lid
-fixed.lid:6:3: count is a parameter, so it never changes
+fixed.lid:4:3: count is a parameter, so it never changes
     count += 1
     ^
-  goal Fixed: Show a parameter given a new value.
+  module Fixed: Show a parameter given a new value.
 ```
 
 When a function is called, each argument is worked out, from left to right, and the parameter stands for that value in the body (`LANG-035`). A value given to a function is the function's own: a later change by the caller does not affect it, and the function cannot change the caller's value (`LANG-053`). How arguments are written and named in a call is defined in [Expressions](expressions.md).
@@ -134,18 +134,18 @@ Static rules:
 
 ```console
 $ lidra check params.lid
-params.lid:5:9: width has a value to use when none is given, so it comes after height
+params.lid:3:9: width has a value to use when none is given, so it comes after height
   fn area(width: Int = 1, height: Int) -> Int { width * height }
           ^
-  goal Params: Show parameters that are refused.
-params.lid:7:35: the value of depth is worked out while building, so it cannot use side
+  module Params: Show parameters that are refused.
+params.lid:5:35: the value of depth is worked out while building, so it cannot use side
   fn volume(side: Int, depth: Int = side) -> Int { side * side * depth }
                                     ^
-  goal Params: Show parameters that are refused.
-params.lid:9:30: text is lent by the call, so it has no value to use when none is given
+  module Params: Show parameters that are refused.
+params.lid:7:30: text is lent by the call, so it has no value to use when none is given
   fn label(shared text: Text = "none") { text = text.uppercase() }
                                ^
-  goal Params: Show parameters that are refused.
+  module Params: Show parameters that are refused.
 ...
 ```
 
@@ -162,15 +162,15 @@ Static rules:
 
 ```console
 $ lidra check lent.lid
-lent.lid:8:7: basket never changes, so it is a const
+lent.lid:6:7: basket never changes, so it is a const
     var basket = ["tea"]
         ^
-  goal Lent: Show a call that does not say shared.
-lent.lid:9:12: add_line may change basket, so the call says shared too
+  module Lent: Show a call that does not say shared.
+lent.lid:7:12: add_line may change basket, so the call says shared too
     add_line(basket, line: "milk")
              ^
   try: shared basket
-  goal Lent: Show a call that does not say shared.
+  module Lent: Show a call that does not say shared.
 ```
 
 Run-time behavior:
@@ -198,26 +198,26 @@ Static rules:
 
 ```console
 $ lidra check result.lid
-result.lid:5:4: nothing does nothing
+result.lid:3:4: nothing does nothing
   fn nothing() -> Int {}
      ^
-  goal Result: Show results that do not fit.
-result.lid:7:15: silent gives an Int, but does not say so
+  module Result: Show results that do not fit.
+result.lid:5:15: silent gives an Int, but does not say so
   fn silent() { 1 + 1 }
                 ^
-  goal Result: Show results that do not fit.
-result.lid:9:21: wrong should give an Int, but its last line gives a Text
+  module Result: Show results that do not fit.
+result.lid:7:21: wrong should give an Int, but its last line gives a Text
   fn wrong() -> Int { "one" }
                       ^
-  goal Result: Show results that do not fit.
-result.lid:11:32: return is for leaving early, and this is the result anyway
+  module Result: Show results that do not fit.
+result.lid:9:32: return is for leaving early, and this is the result anyway
   fn early(amount: Int) -> Int { return amount }
                                  ^
-  goal Result: Show results that do not fit.
-result.lid:14:3: this gives an Int that nothing uses
+  module Result: Show results that do not fit.
+result.lid:12:3: this gives an Int that nothing uses
     amount + 1
     ^
-  goal Result: Show results that do not fit.
+  module Result: Show results that do not fit.
 ```
 
 ### Generics
@@ -286,7 +286,7 @@ UntestedClause = "untested" plain_text .
 | --- | --- | --- |
 | 1 | `fails` | The errors the function can give back |
 | 2 | `goal`, then `rule` and `choice` | The reasons that stand on the function |
-| 3 | `keeps` | The rules and choices under a goal that the function upholds |
+| 3 | `keeps` | The rules and choices at the top of a file that the function upholds |
 | 4 | `ends` | Where a recursive function stops |
 | 5 | `untested` | Why no test can run the function |
 
@@ -300,10 +300,10 @@ The standard layout writes `fails` on the first line where it fits, every other 
 
 ```console
 $ lidra check clause_order.lid
-clause_order.lid:9:3: fails comes before keeps and ends
+clause_order.lid:7:3: fails comes before keeps and ends
     fails TooFar
     ^
-  goal ClauseOrder: Show clauses out of order.
+  module ClauseOrder: Show clauses out of order.
 ```
 
 Actions and views take the same clauses. See [Apps, actions and views](apps-and-views.md).
@@ -321,22 +321,22 @@ Static rules:
 
 ```console
 $ lidra check fails.lid
-fails.lid:9:35: listed lists TooFar, but never gives it back
+fails.lid:7:35: listed lists TooFar, but never gives it back
   fn listed(days: Int) -> Int fails TooFar { days }
                                     ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:12:18: unlisted gives back TooFar, but does not list it
+  module Fails: Show fails lists that do not match the code.
+fails.lid:10:18: unlisted gives back TooFar, but does not list it
     if days > 30 { fail TooFar }
                    ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:16:44: doubled lists Closed twice
+  module Fails: Show fails lists that do not match the code.
+fails.lid:14:44: doubled lists Closed twice
   fn doubled(days: Int) -> Int fails Closed, Closed {
                                              ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:21:32: fails lists exactly which errors, and Error could be any
+  module Fails: Show fails lists that do not match the code.
+fails.lid:19:32: fails lists exactly which errors, and Error could be any
   fn any(days: Int) -> Int fails Error { days }
                                  ^
-  goal Fails: Show fails lists that do not match the code.
+  module Fails: Show fails lists that do not match the code.
 ```
 
 A body gives back an error with `fail`, or by a `try` on a call that can fail. [Evaluation, errors and bugs](evaluation.md) defines both.
@@ -373,22 +373,22 @@ Static rules:
 
 ```console
 $ lidra check recursion.lid
-recursion.lid:5:4: down calls itself. Use a loop, or mark it recursive if its data is nested
+recursion.lid:3:4: down calls itself. Use a loop, or mark it recursive if its data is nested
   fn down(count: Int) -> Int {
      ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:9:14: nothing says where endless stops calling itself. Add a line such as ends "At zero."
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:7:14: nothing says where endless stops calling itself. Add a line such as ends "At zero."
   recursive fn endless(count: Int) -> Int {
                ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:13:1: plain is marked recursive, but never calls itself
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:11:1: plain is marked recursive, but never calls itself
   recursive fn plain(count: Int) -> Int
   ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:19:14: forever says where it ends, but every way through it calls itself again
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:17:14: forever says where it ends, but every way through it calls itself again
   recursive fn forever(count: Int) -> Int
                ^
-  goal Recursion: Show functions that call themselves wrongly.
+  module Recursion: Show functions that call themselves wrongly.
 ```
 
 The checker proves that a way out exists, not that the function reaches it. The words after `ends` are the author's statement of why it does, and `lidra intent` lists them (`FLOW-047`).
@@ -420,11 +420,11 @@ fn greet(terminal: Terminal)
 
 ```console
 $ lidra check untested.lid
-untested.lid:8:12: price keeps the rule never_negative, so a test has to run it
+untested.lid:6:12: price keeps the rule never_negative, so a test has to run it
     untested "It is too simple to test."
              ^
   rule never_negative: A price is never below zero.
-  goal Untested: Show untested where it is refused.
+  module Untested: Show untested where it is refused.
 ```
 
 [Coverage and broken lines](../testing/coverage.md) shows how the tool reports it.
@@ -442,23 +442,23 @@ Static rules:
 
 ```console
 $ lidra check mains.lid
-mains.lid:5:16: main asks for what the program may touch, such as a Terminal, and an Int is not that
+mains.lid:3:16: main asks for what the program may touch, such as a Terminal, and an Int is not that
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                  ^
-  goal Mains: Show a main that is refused.
-mains.lid:5:48: main already asks for a Terminal
+  module Mains: Show a main that is refused.
+mains.lid:3:48: main already asks for a Terminal
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                                                  ^
-  goal Mains: Show a main that is refused.
-mains.lid:5:61: main gives nothing back. It ends well, or with an error that it lists
+  module Mains: Show a main that is refused.
+mains.lid:3:61: main gives nothing back. It ends well, or with an error that it lists
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                                                               ^
-  goal Mains: Show a main that is refused.
-mains.lid:11:32: only Lidra itself calls main
+  module Mains: Show a main that is refused.
+mains.lid:9:32: only Lidra itself calls main
   fn again(terminal: Terminal) { main(1, terminal, other: terminal) }
                                  ^
   try: move what main does to a function that both can call
-  goal Mains: Show a main that is refused.
+  module Mains: Show a main that is refused.
 ```
 
 Run-time behavior: when the program starts, `main` is called with a value for each kind of access that it asks for. The parameters of `main` are therefore the complete list of what the program can reach outside itself. When `main` gives back an error that it lists, the program writes the error's words to standard error and ends with exit status 1 (`ERR-007`).
@@ -522,26 +522,26 @@ Static rules:
 
 ```console
 $ lidra check same_field.lid
-same_field.lid:7:3: Order already has a field called buyer
+same_field.lid:5:3: Order already has a field called buyer
     buyer: Int
     ^
-  goal SameField: Show two fields with one name.
+  module SameField: Show two fields with one name.
 ```
 
 ```console
 $ lidra check fields.lid
-fields.lid:8:16: a field has no value of its own, so that every place that makes a record decides
+fields.lid:6:16: a field has no value of its own, so that every place that makes a record decides
     count: Int = 1
                  ^
-  goal Fields: Show fields that are refused.
+  module Fields: Show fields that are refused.
 ```
 
 ```console
 $ lidra check rule_first.lid
-rule_first.lid:7:67: expected a rule or }, but found the end of the line
+rule_first.lid:5:67: expected a rule or }, but found the end of the line
     rule starts "A trip starts on day 1 or later." { from_day >= 1 }
                                                                     ^
-  goal RuleFirst: Show a field after a rule.
+  module RuleFirst: Show a field after a rule.
 ```
 
 Declaring a record also declares how one is made: the type's name is called with the fields as named arguments, in the declared order, `Trip(from_day: 6, to_day: 7, note: None)`. A field is read with a dot, `trip.to_day`. `record.copy(field: value)` gives a record that is equal except for the fields named (`DATA-009`). [Expressions](expressions.md) and [Changing data](../guide/changing-data.md) cover these.
@@ -552,7 +552,7 @@ Declaring a record also declares how one is made: the type's name is called with
 TypeRule = "rule" lower_name plain_text Block newline .
 ```
 
-A rule inside a record, or after a named type, is a condition that every value of the type satisfies. Unlike a [rule under a goal](intent.md#rules-and-choices), it has a block of code, and the program checks it.
+A rule inside a record, or after a named type, is a condition that every value of the type satisfies. Unlike a [rule at the top of a file](intent.md#rules-and-choices), it has a block of code, and the program checks it.
 
 Static rules:
 
@@ -562,10 +562,10 @@ Static rules:
 
 ```console
 $ lidra check rule_value.lid
-rule_value.lid:8:38: a rule holds or not, so it gives a Bool, but this gives an Int
+rule_value.lid:6:38: a rule holds or not, so it gives a Bool, but this gives an Int
     rule length "A trip has a length." { to_day - from_day }
                                        ^
-  goal RuleValue: Show a rule that does not give a Bool.
+  module RuleValue: Show a rule that does not give a Bool.
 ```
 
 A rule named `in_order` on the type `Trip` declares an error named `Trip.in_order`, whose message is the rule's reason. The effects on the rest of the program are:
@@ -604,19 +604,19 @@ In that file, `const weekend = Trip(from_day: 6, to_day: 7, note: None)` needs n
 
 ```console
 $ lidra check broken_const.lid
-broken_const.lid:8:14: this breaks rule in_range of Percent: From 0 to 100.
+broken_const.lid:6:14: this breaks rule in_range of Percent: From 0 to 100.
   const full = Percent(150)
                ^
-  goal BrokenConst: Show a value that breaks a rule while building.
+  module BrokenConst: Show a value that breaks a rule while building.
 ```
 
 ```console
 $ lidra check part.lid
-part.lid:13:3: a Trip has rules, so a part of it cannot be changed alone
+part.lid:11:3: a Trip has rules, so a part of it cannot be changed alone
     moved.to_day += 1
     ^
   try: moved = try moved.copy(to_day: 1)
-  goal Part: Show a change to a part of a record that has rules.
+  module Part: Show a change to a part of a record that has rules.
 ```
 
 :::why
@@ -671,23 +671,23 @@ Run-time behavior: when a record with parts is made or copied, the rules of its 
 
 ```console
 $ lidra check includes.lid
-includes.lid:13:3: Invoice has two fields called made, from Dated and its own
+includes.lid:11:3: Invoice has two fields called made, from Dated and its own
     made: Text
     ^
-  goal Includes: Show includes that are refused.
-includes.lid:17:11: only a record can be included, and Payment is a type with cases
+  module Includes: Show includes that are refused.
+includes.lid:15:11: only a record can be included, and Payment is a type with cases
     include Payment
             ^
-  goal Includes: Show includes that are refused.
-includes.lid:18:11: Receipt includes itself
+  module Includes: Show includes that are refused.
+includes.lid:16:11: Receipt includes itself
     include Receipt
             ^
-  goal Includes: Show includes that are refused.
-includes.lid:23:39: age needs a Dated for item, but got an Invoice
+  module Includes: Show includes that are refused.
+includes.lid:21:39: age needs a Dated for item, but got an Invoice
   fn old(invoice: Invoice) -> Int { age(invoice) }
                                         ^
   try: fn age<T: Dated>(item: T), which takes whatever includes Dated
-  goal Includes: Show includes that are refused.
+  module Includes: Show includes that are refused.
 ```
 
 :::why
@@ -700,15 +700,15 @@ When two records of a program have three or more fields of the same names and ty
 
 ```console
 $ lidra check alike.lid
-alike.lid:11:6: warning: Person and Pet both have name, born and city. Put them in a type and include it
+alike.lid:9:6: warning: Person and Pet both have name, born and city. Put them in a type and include it
   type Pet {
        ^
-  or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name
-  goal Alike: Show two records that write the same fields.
-OK: 1 goal, 1 function, 1 test (unchanged)
+  or, if they only look alike, say so with a choice under the module line, and keeps with its name after the type's name
+  module Alike: Show two records that write the same fields.
+OK: 1 module, 1 function, 1 test (unchanged)
 ```
 
-The warning has two answers. Put the shared fields in a record and include it, or, where the two only look alike, record that decision: write a `choice` under the goal and name it in a `keeps` clause on one of the two types, as in `type Pet keeps apart {`.
+The warning has two answers. Put the shared fields in a record and include it, or, where the two only look alike, record that decision: write a `choice` under the `module` line and name it in a `keeps` clause on one of the two types, as in `type Pet keeps apart {`.
 
 ### Choice types
 
@@ -729,18 +729,18 @@ Static rules:
 
 ```console
 $ lidra check same_case.lid
-same_case.lid:5:43: Payment already has a case called Cash
+same_case.lid:3:43: Payment already has a case called Cash
   type Payment = Cash | Card(last4: Text) | Cash
                                             ^
-  goal SameCase: Show two cases with one name.
+  module SameCase: Show two cases with one name.
 ```
 
 ```console
 $ lidra check cases.lid
-cases.lid:5:30: Card holds nothing, so it needs no parentheses
+cases.lid:3:30: Card holds nothing, so it needs no parentheses
   type Payment = Cash | Cash | Card()
                                ^
-  goal Cases: Show cases that are refused.
+  module Cases: Show cases that are refused.
 ```
 
 A case without fields is a value by its name alone: `Cash`. A case with fields is made like a call: `Card("4242")`, `Transfer(bank: "North", reference: "A1")`. A value of a choice type is taken apart with `match` or `is`, and a `match` must cover every case. [Patterns](patterns.md) defines that.
@@ -816,22 +816,22 @@ Static rules:
 
 ```console
 $ lidra check bad_errors.lid
-bad_errors.lid:5:12: every error already has a message, which holds its words
+bad_errors.lid:3:12: every error already has a message, which holds its words
   error Lost(message: Text) "Something was lost."
              ^
-  goal BadErrors: Show errors that are refused.
-bad_errors.lid:7:13: error Quiet does not say what went wrong
+  module BadErrors: Show errors that are refused.
+bad_errors.lid:5:13: error Quiet does not say what went wrong
   error Quiet ""
               ^
-  goal BadErrors: Show errors that are refused.
-bad_errors.lid:9:7: an error holds only data, and a function is not data
+  module BadErrors: Show errors that are refused.
+bad_errors.lid:7:7: an error holds only data, and a function is not data
   error Stuck(retry: fn() -> Int) "It is stuck."
         ^
-  goal BadErrors: Show errors that are refused.
-bad_errors.lid:11:49: nothing here is called limit
+  module BadErrors: Show errors that are refused.
+bad_errors.lid:9:49: nothing here is called limit
   error Far(days: Int) "{days} days is more than {limit}."
                                                   ^
-  goal BadErrors: Show errors that are refused.
+  module BadErrors: Show errors that are refused.
 ```
 
 An error is made like a record, `TooFar(days: 45, limit: 30)`, and is an ordinary value: it can be given a name, compared and passed on. Its fields are read with a dot, and `message` gives its words. The name of an error is a type, and every error is accepted where the type `Error` is expected. See [Error](types.md#error).
@@ -884,34 +884,34 @@ Evaluation: the tool works out every `const` of a file while building, and the b
 
 ```console
 $ lidra check bad_consts2.lid
-bad_consts2.lid:5:21: limit holds a Text, but this gives an Int
+bad_consts2.lid:3:21: limit holds a Text, but this gives an Int
   const limit: Text = 30
                       ^
-  goal BadConsts2: Show consts that are refused.
-bad_consts2.lid:9:7: a const outside a function holds only data, and a function is not data
+  module BadConsts2: Show consts that are refused.
+bad_consts2.lid:7:7: a const outside a function holds only data, and a function is not data
   const job = fn() { 1 }
         ^
-  goal BadConsts2: Show consts that are refused.
-bad_consts2.lid:12:3: limit is a const, so it never changes
+  module BadConsts2: Show consts that are refused.
+bad_consts2.lid:10:3: limit is a const, so it never changes
     limit = "40"
     ^
-  goal BadConsts2: Show consts that are refused.
+  module BadConsts2: Show consts that are refused.
 ```
 
 ```console
 $ lidra check divide.lid
-divide.lid:5:7: share cannot be worked out: Can't divide by 0.
+divide.lid:3:7: share cannot be worked out: Can't divide by 0.
   const share = 10.quotient(0)
         ^
-  goal Divide: Show a const that cannot be worked out.
+  module Divide: Show a const that cannot be worked out.
 ```
 
 ```console
 $ lidra check slow.lid
-slow.lid:11:7: big cannot be worked out: it takes more than ten million turns and calls
+slow.lid:9:7: big cannot be worked out: it takes more than ten million turns and calls
   const big = count_to(20_000_000)
         ^
-  goal Slow: Show a const that takes too long to work out.
+  module Slow: Show a const that takes too long to work out.
 ```
 
 :::planned

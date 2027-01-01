@@ -10,9 +10,7 @@ This page covers running and building both, what a terminal can and cannot show,
 ## A command-line program
 
 ```lidra
-goal Greet "Greet whoever is named."
-
-module Greet for Greet
+module Greet "Greet whoever is named."
 
 fn greeting(name: Text) -> Text { "Hello, {name}." }
 test greeting("Ada") == "Hello, Ada."
@@ -61,7 +59,7 @@ A command-line program can also be built as a single WebAssembly file that runs 
 
 ```console
 $ lidra check greet.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -72,7 +70,7 @@ The last line says the program fits. [WebAssembly](webassembly.md) covers `lidra
 An app lists `terminal` in its `on` line to promise that its views work there. It opens in the terminal when `terminal` is first in the list, or when you ask for it:
 
 ```lidra
-app Counter for Counter on terminal
+app Counter on terminal "Count things, one press at a time."
   state count: Int = 0
 ```
 

@@ -1,7 +1,5 @@
-goal Prices "Tell a shop what an order costs."
+module Prices "Tell a shop what an order costs."
   rule never_negative "A price is never below zero."
-
-module Prices for Prices
 
 error NoSuchTea(name: Text) "There is no tea called {name}."
 

@@ -14,7 +14,7 @@ equal(total({ lines: [tea], code: null }), "7.5");
 throws(() => total({ lines: [tea], code: "🍵" }), (why) => why instanceof NoSuchCode && why instanceof Error && why.name === "NoSuchCode" && why.code === "🍵" && why.message === "No offer has the code 🍵.");
 equal(twice({ n: 21 }), 42);
 equal(twice({ n: 21, times: 3 }), 63);
-throws(() => twice({ n: Number.MAX_SAFE_INTEGER, times: 5000 }), bug("prices.lid:44:50: n * times is too big for an Int\n  goal Prices: Work out what an order costs."));
+throws(() => twice({ n: Number.MAX_SAFE_INTEGER, times: 5000 }), bug("prices.lid:42:50: n * times is too big for an Int\n  module Prices: Work out what an order costs."));
 throws(() => twice({ n: Number.MAX_SAFE_INTEGER }), { name: "RangeError", message: "the Int 18014398509481982 does not fit in a JavaScript number" });
 
 // What is not of the right kind goes no further.

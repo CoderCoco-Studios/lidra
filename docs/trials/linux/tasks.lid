@@ -1,6 +1,4 @@
-goal Par "Many tasks that each make texts."
-
-module Par for Par
+module Par "Many tasks that each make texts."
 
 fn words(count: Int) -> Int {
   var counts: Map<Text, Int> = [:]

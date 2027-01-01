@@ -1,8 +1,6 @@
-goal Forecast "Tell a person whether to take an umbrella."
+module Forecast "Tell a person whether to take an umbrella."
   rule patient "A weather service that takes more than five seconds counts as no answer."
   rule honest "With no answer, the person is told so, and never given a guess."
-
-module Forecast for Forecast
 
 const service = "https://weather.example.com/today"
 

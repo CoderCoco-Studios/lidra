@@ -1,6 +1,4 @@
-goal Table "Show a constant that cannot be worked out."
-
-module Table for Table
+module Table "Show a constant that cannot be worked out."
 
 const sizes = [3, 2, 1]
 

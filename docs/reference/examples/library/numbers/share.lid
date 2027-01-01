@@ -1,6 +1,4 @@
-goal Share "Split a bill between the people at a table."
-
-module Share for Share
+module Share "Split a bill between the people at a table."
 
 fn share(bill: Decimal, people: Int) -> Decimal fails DivideByZero {
   const each = try bill / people

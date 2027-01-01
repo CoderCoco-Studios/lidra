@@ -12,21 +12,24 @@ are described under [Screens](../screens/overview.md).
 ## The app line
 
 ```grammar
-AppLine = "app" upper_name "for" upper_name [ "on" Places ] newline { StateDecl } .
+AppLine = "app" upper_name [ "in" upper_name ] [ "on" Places ] [ plain_text ] newline
+          { Reason } { StateDecl } .
 Places  = Place { "," Place } .
 Place   = "page" | "window" | "native" "window" | "terminal" | "phone" .
 ```
 
-The `app` line stands where a `module` line would: after the file's goals and before its
-imports (see [Source files](../reference/source-files.md)). The first name is the app's
-name, the name after `for` is the goal that the app serves. The whole line, up to its last
-place, is on one line.
+The `app` line stands where a `module` line would: at the start of the file (see
+[Source files](../reference/source-files.md)). The first name is the app's name, and the
+text is its goal. The name after `in` is a larger module that the app is part of, as on a
+[module line](../reference/source-files.md#the-module-line). The whole line, up to the end
+of its text, is on one line. The app's rules and choices follow it, and then its states. A
+`choice` after a `state` belongs to that state.
 
 Static rules:
 
 - The app's name starts with a capital, and the file is named after it: `Piggy` lives in
   `piggy.lid`.
-- The goal after `for` is a goal declared at the top of the file (`LANG-010`).
+- The line has a text, a name after `in`, or both (`LANG-010`).
 - An app has at least one `state`. A file that remembers nothing is a module (`APP-005`).
 - `on` and what follows it belong only to an app. Each place is one of the five in the
   grammar. `native window` is two words and one place.
@@ -44,9 +47,7 @@ declared. A function, a view or a test reads the app's state through a value of 
 and nothing else can read it (`APP-004`).
 
 ```lidra
-goal Counter "Count up."
-
-app Counter for Counter
+app Counter "Count up."
   state count: Int = 0
 
 action more(by: Int) { count += by }
@@ -63,17 +64,19 @@ test label(Counter(count: 3)) == "Count: 3"
 The checker refuses an app with no state:
 
 ```text
-x.lid:3:1: an app remembers something, so it needs a state. Without one, use module
-  app X for X
+x.lid:1:1: an app remembers something, so it needs a state. Without one, use module
+  app X "Try it."
   ^
+  app X: Try it.
 ```
 
 and a place it does not know:
 
 ```text
-x.lid:3:26: there is no layer called moon. An app runs on page, terminal, window, phone or native window
-  app X for X on terminal, moon
-                           ^
+x.lid:1:20: there is no layer called moon. An app runs on page, terminal, window, phone or native window
+  app X on terminal, moon "Try it."
+                     ^
+  app X: Try it.
 ```
 
 ## State
@@ -107,13 +110,13 @@ Static rules:
   type.
 
 ```text
-counter.lid:8:14: only an action can change count
+counter.lid:6:14: only an action can change count
   fn reset() { count = 0 }
                ^
 ```
 
 ```text
-counter.lid:8:31: count is state, so a function sees it only through a parameter of type Counter
+counter.lid:6:31: count is state, so a function sees it only through a parameter of type Counter
   fn label() -> Text { "Count: {count}" }
                                 ^
 ```
@@ -149,13 +152,13 @@ Static rules for an action of the app:
 - It belongs to its app, so `export` before it is refused.
 
 ```text
-x.lid:7:15: an action changes state and gives nothing back
+x.lid:4:15: an action changes state and gives nothing back
   action a() -> Int { count }
                 ^
 ```
 
 ```text
-x.lid:7:14: an action cannot call another action: a
+x.lid:6:14: an action cannot call another action: a
   action b() { a() }
                ^
 ```
@@ -191,10 +194,8 @@ the program reports in each case.
 The following app is run with the lines `put 5`, `take 9`, `break`, `hello` and `put 1`.
 
 ```lidra
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
   state moves: Int = 0
 
@@ -251,8 +252,8 @@ test no_debt: typing ["put 5", "take 9"] shows [
 $ lidra run piggy.lid < session.txt
 Saved: 5 in 1 moves
 There is only 5.
-piggy.lid:27:18: A piggy bank is never smashed.
-  goal Piggy: Keep count of pocket money.
+piggy.lid:25:18: A piggy bank is never smashed.
+  app Piggy: Keep count of pocket money.
 Type: put <amount>, take <amount> or break.
 Saved: 6 in 2 moves
 ```
@@ -321,9 +322,7 @@ that view under a different key as another one, with its own state (`VIEW-035`).
 stands nowhere else (`VIEW-031`).
 
 ```lidra
-goal Tally "Count visitors by name."
-
-app Tally for Tally
+app Tally "Count visitors by name."
   state count: Int = 0
   state names: List<Text> = []
 
@@ -383,7 +382,7 @@ Name
 A `for` without `keyed` is refused:
 
 ```text
-tally.lid:10:15: a for in a view ends with keyed, so that each line keeps its own memory
+tally.lid:8:15: a for in a view ends with keyed, so that each line keeps its own memory
     for name in tally.names { Words(name) }
                 ^
   try: for name in tally.names keyed name
@@ -397,7 +396,7 @@ lines, then everything else (`VIEW-100`). A `state` or `action` after another ki
 statement, or inside a block of the view, is refused (`VIEW-101`).
 
 ```text
-x.lid:13:3: a view's state goes at the top of the view, before what it shows
+x.lid:8:3: a view's state goes at the top of the view, before what it shows
     state open: Bool = false
     ^
 ```
@@ -455,9 +454,7 @@ Static rules:
 - Besides its declared inputs, a use of the view accepts `look` (`BRING-001`).
 
 ```lidra
-goal Door "Show who is at the door."
-
-app Door for Door
+app Door "Show who is at the door."
   state seen: Int = 0
 
 action saw(count: Int) { seen = count }
@@ -466,7 +463,7 @@ import view Eye(
   label: Text,
   back: Bool,
   tell: fn(Int) -> Action,
-) from file "eye.js" for Door
+) from file "eye.js"
   device "camera" "It shows the door."
 
 view Front(door: Door) {
@@ -480,13 +477,13 @@ fn main(screen: Screen) { screen.run(Front) }
 ```
 
 ```text
-door.lid:8:13: Eye needs an input label: Text, which tells people who cannot see it what it is
-  import view Eye(back: Bool) from file "eye.js" for Door
+door.lid:6:13: Eye needs an input label: Text, which tells people who cannot see it what it is
+  import view Eye(back: Bool) from file "eye.js"
               ^
 ```
 
 ```text
-door.lid:9:10: no browser has a device called teleporter
+door.lid:7:10: no browser has a device called teleporter
     device "teleporter" "It moves the door."
            ^
   it has camera, microphone, geolocation, accelerometer, gyroscope, magnetometer, bluetooth, usb, serial, hid, midi, gamepad, display-capture, xr-spatial-tracking

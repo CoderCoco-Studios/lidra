@@ -1,6 +1,4 @@
-goal Badge "Show a badge in several looks."
-
-app Badge for Badge
+app Badge "Show a badge in several looks."
   state name: Text = "Ada"
 
 const white = Tint(light: 0xFFFFFF, dark: 0xFFFFFF)

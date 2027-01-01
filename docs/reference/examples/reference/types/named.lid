@@ -1,6 +1,4 @@
-goal Named "Show two named types that do not mix."
-
-module Named for Named
+module Named "Show two named types that do not mix."
 
 type CustomerId: Text "Who bought."
 

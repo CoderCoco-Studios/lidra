@@ -12,9 +12,7 @@ This is Lidra's replacement for inheritance. A record gains fields and rules fro
 A part is an ordinary record. `include Name`, on a line of its own inside another record, puts the part's fields in that place, in their order:
 
 ```lidra
-goal Office "Keep the paperwork of a small office."
-
-module Office for Office
+module Office "Keep the paperwork of a small office."
 
 type Dated {
   made: Date
@@ -108,7 +106,7 @@ The `match` has a branch for `Invoice.after_start`, although the rule is written
 Two parts, or a part and the record itself, cannot have a field of the same name:
 
 ```text
-office.lid:11:3: Invoice has two fields called made, from Dated and its own
+office.lid:9:3: Invoice has two fields called made, from Dated and its own
     made: Text
     ^
 ```
@@ -118,7 +116,7 @@ The same holds for two rules of the same name. Lidra does not let the last one w
 Only a record can be a part:
 
 ```text
-office.lid:8:11: only a record can be included, and Payment is a type with cases
+office.lid:6:11: only a record can be included, and Payment is a type with cases
     include Payment
             ^
 ```
@@ -126,7 +124,7 @@ office.lid:8:11: only a record can be included, and Payment is a type with cases
 And a record cannot include itself, directly or through others:
 
 ```text
-office.lid:11:11: Dated includes itself, through Invoice
+office.lid:9:11: Dated includes itself, through Invoice
     include Dated
             ^
 ```
@@ -168,7 +166,7 @@ Leeds, 2026
 `age` is written once and takes an `Invoice` and a `Letter` alike. `label` takes the `Letter`, which includes both parts, and refuses the `Invoice`:
 
 ```text
-office.lid:22:18: label needs a type that includes Addressed, and Invoice does not
+office.lid:20:18: label needs a type that includes Addressed, and Invoice does not
     terminal.print(label(invoice))
                    ^
   try: include Addressed in type Invoice
@@ -179,7 +177,7 @@ office.lid:22:18: label needs a type that includes Addressed, and Invoice does n
 An `Invoice` cannot be given where a `Dated` itself is wanted. The checker shows the function written the right way:
 
 ```text
-office.lid:18:28: made_on needs a Dated for item, but got an Invoice
+office.lid:16:28: made_on needs a Dated for item, but got an Invoice
     terminal.print("{made_on(invoice)} {invoice.total}")
                              ^
   try: fn made_on<T: Dated>(item: T), which takes whatever includes Dated
@@ -229,7 +227,7 @@ For a `Letter`, `touch` can fail with `Letter.in_order`. For an `Invoice` it can
 Leaving out `try` or `fails T` is a problem:
 
 ```text
-office.lid:16:48: item.copy(changed: today) can fail with T, and touch does not list it
+office.lid:14:48: item.copy(changed: today) can fail with T, and touch does not list it
   fn touch<T: Dated>(item: T, today: Int) -> T { item.copy(changed: today) }
                                                  ^
 ```
@@ -263,12 +261,12 @@ Fields written twice are a common result of generated code. `lidra check` warns 
 
 ```console
 $ lidra check office.lid
-office.lid:11:6: warning: Loan and Hold both have reader, made and due. Put them in a type and include it
+office.lid:9:6: warning: Loan and Hold both have reader, made and due. Put them in a type and include it
   type Hold {
        ^
-  or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name
-  goal Office: Keep the paperwork of a small office.
-OK: 1 goal, 1 function, 0 tests
+  or, if they only look alike, say so with a choice under the module line, and keeps with its name after the type's name
+  module Office: Keep the paperwork of a small office.
+OK: 1 module, 1 function, 0 tests
 ```
 
 It is a warning, and the check carries on. There are two answers.
@@ -278,10 +276,8 @@ If the fields mean the same thing in both records, move them to a part and inclu
 If the records only look alike, say so. Write a `choice` that gives the reason, and put `keeps` with its name on one of the two types:
 
 ```lidra
-goal Office "Keep the paperwork of a small office."
+module Office "Keep the paperwork of a small office."
   choice apart "A loan and a hold look alike. They are kept apart: a hold has no due date in law."
-
-module Office for Office
 
 type Loan {
   reader: Text

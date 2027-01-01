@@ -1,6 +1,4 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 fn count(terminal: Terminal) -> Int {
   const seen = Locked(start: 0, why: "Tasks count here.")

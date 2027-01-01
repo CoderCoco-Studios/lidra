@@ -4,8 +4,7 @@ mod common;
 use common::*;
 
 const LIST: &str = "\
-goal Try \"Try something.\"
-app Try for Try
+app Try \"Try something.\"
   state items: List<Text> = []
   state edits: Int = 0
 
@@ -44,12 +43,12 @@ fn run(rest: &str, typed: &str) -> Ran {
 // @spec STR-040
 #[test]
 fn a_program_has_one_app() {
-    let folder = Folder::with("shop.lid", "goal Shop \"Sell.\"\napp Shop for Shop\n  state n: Int = 0\nimport two from Other\naction up() { n += two }\n");
-    folder.write("other.lid", "goal Other \"Other.\"\napp Other for Other\n  state m: Int = 0\nexport const two = 2\naction down() { m -= 1 }\n");
+    let folder = Folder::with("shop.lid", "app Shop \"Sell.\"\n  state n: Int = 0\nimport two from Other\naction up() { n += two }\n");
+    folder.write("other.lid", "app Other \"Other.\"\n  state m: Int = 0\nexport const two = 2\naction down() { m -= 1 }\n");
     let ran = folder.lidra(&["intent", "shop.lid"]);
     assert!(ran.err.contains("Other is an app, and nothing is imported from an app"), "{}", ran.err);
-    folder.write("other.lid", "goal Other \"Other.\"\nmodule Other for Other\nimport three from Third\nexport const two = three - 1\n");
-    folder.write("third.lid", "goal Third \"Other.\"\napp Third for Third\n  state m: Int = 0\nexport const three = 3\naction down() { m -= 1 }\n");
+    folder.write("other.lid", "module Other \"Other.\"\nimport three from Third\nexport const two = three - 1\n");
+    folder.write("third.lid", "app Third \"Other.\"\n  state m: Int = 0\nexport const three = 3\naction down() { m -= 1 }\n");
     let ran = folder.lidra(&["intent", "shop.lid"]);
     assert!(ran.err.contains("a program has one app, and shop.lid already holds it"), "{}", ran.err);
 }
@@ -69,8 +68,8 @@ test Try() == Try(items: [], edits: 0)
 ",
     ));
     let wrong = |test: &str| whole_file_problems(&with(&format!("test show(Try({test})) == \"\"\n")));
-    has(&wrong("item: []"), "28: Try has no value called item");
-    has(&wrong("edits: \"a\""), "28: Try needs an Int for edits, but got a Text");
+    has(&wrong("item: []"), "27: Try has no value called item");
+    has(&wrong("edits: \"a\""), "27: Try needs an Int for edits, but got a Text");
 }
 
 // @spec STR-042
@@ -96,8 +95,8 @@ test once(all: Try(), line: \"\") fails Empty
 #[test]
 fn after_can_fail_as_any_action_can() {
     let found = whole_file_problems(&with("fn cleared(all: Try) -> Try { all.after(clear()) }\n"));
-    has(&found, "28: all.after(clear()) can fail with Full, and cleared does not list it");
-    has(&whole_file_problems(&with("test Try().after(3).edits == 0\n")), "28: after needs an Action, but got an Int");
+    has(&found, "27: all.after(clear()) can fail with Full, and cleared does not list it");
+    has(&whole_file_problems(&with("test Try().after(3).edits == 0\n")), "27: after needs an Action, but got an Int");
 }
 
 const SAVING: &str = "\
@@ -162,13 +161,13 @@ fn a_bug_while_saving_undoes_the_action() {
         "a\nclear\n",
     );
     assert_eq!(ran.out, " (0)\n");
-    assert!(ran.err.starts_with("try.lid:32:"), "{}", ran.err);
+    assert!(ran.err.starts_with("try.lid:31:"), "{}", ran.err);
 }
 
 // @spec STR-044, STR-045
 #[test]
 fn start_and_save_have_to_fit() {
     let wrong = |given: &str| whole_file_problems(&with(&format!("fn main(t: Terminal) {{ t.run(read, show, {given}) }}\n")));
-    has(&wrong("start: 3"), "28: run needs the app for start, but got an Int");
-    has(&wrong("save: 3"), "28: run needs a function that takes the app and gives nothing for save, and 3 is not one");
+    has(&wrong("start: 3"), "27: run needs the app for start, but got an Int");
+    has(&wrong("save: 3"), "27: run needs a function that takes the app and gives nothing for save, and 3 is not one");
 }

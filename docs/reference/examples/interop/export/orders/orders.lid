@@ -1,6 +1,4 @@
-goal Orders "Keep the orders of a shop."
-
-module Orders for Orders
+module Orders "Keep the orders of a shop."
 
 export error Missing(name: Text) "There is no order {name}."
 

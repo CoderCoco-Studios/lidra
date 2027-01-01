@@ -1,6 +1,4 @@
-goal Loans in Fees "Say what a loan is."
-
-module Loans for Loans
+module Loans in Fees "Say what a loan is."
 
 export type Loan {
   reader: Text

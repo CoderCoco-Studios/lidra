@@ -1,6 +1,4 @@
-goal Tea "Price tea."
-
-module Tea for Tea
+module Tea "Price tea."
 
 // the price
 fn price() -> Int { 2 }

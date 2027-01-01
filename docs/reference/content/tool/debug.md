@@ -14,7 +14,7 @@ $ lidra debug --editor
 
 `lidra debug` checks the program, runs the tests that a change could affect, builds the program for a debugger and starts it in GDB or LLDB. The debugger then works as it always does: you set a breakpoint at a line of a `.lid` file, run, step, and print values. What Lidra adds is that the debugger speaks Lidra:
 
-- **Places are Lidra's.** A breakpoint is set with the file's name and a line, such as `orders.lid:12`, and a stop shows the Lidra file, line and function.
+- **Places are Lidra's.** A breakpoint is set with the file's name and a line, such as `orders.lid:10`, and a stop shows the Lidra file, line and function.
 - **Values are written as Lidra writes them.** A list of records prints as `[Item(name: "Tea", price: 2.5)]`, a `Decimal` as `5.55`, an `Option` as `Some(3)` or `None`, a `Text` in quotes. The tool hands the debugger a file of views that does this, for records, choice types, lists, maps, sets, options and `Decimal`.
 - **A value that is gone says so.** Lidra frees a value straight after its last use. The debugger then shows `<no value here: not there yet, or used for the last time above>` in its place, and never stale memory.
 
@@ -91,9 +91,7 @@ Every word after a file's name goes to the program.
 The examples use `orders.lid`:
 
 ```lidra
-goal Orders "Add up what a table ordered."
-
-module Orders for Orders
+module Orders "Add up what a table ordered."
 
 type Item {
   name: Text
@@ -122,7 +120,7 @@ fn main(terminal: Terminal, settings: Settings) {
 The file `ask.gdb` holds six GDB commands:
 
 ```text
-break orders.lid:12
+break orders.lid:10
 run
 print items
 info locals
@@ -133,21 +131,21 @@ continue
 ```console
 $ lidra debug orders.lid Ann < ask.gdb
 Reading symbols from /tmp/lidra-6313-1798598000069251536/program...
-(gdb) Breakpoint 1 at 0x1566: file orders.lid, line 12.
+(gdb) Breakpoint 1 at 0x1566: file orders.lid, line 10.
 (gdb) Starting program: /tmp/lidra-6313-1798598000069251536/program Ann
 ...
 Thread 2 "program" hit Breakpoint 1, total (
     items=[Item(name: "Tea", price: 2.5), Item(name: "Scone", price: 3.05)])
-    at orders.lid:12
-12	  for item in items { sum += item.price }
+    at orders.lid:10
+10	  for item in items { sum += item.price }
 (gdb) $1 = [Item(name: "Tea", price: 2.5), Item(name: "Scone", price: 3.05)]
 (gdb) sum = 0
 item = <no value here: not there yet, or used for the last time above>
 (gdb) #0  total (
     items=[Item(name: "Tea", price: 2.5), Item(name: "Scone", price: 3.05)])
-    at orders.lid:12
+    at orders.lid:10
 #1  0x0000555555555943 in main (terminal=0x555555564430 <lidra.real_terminal>, 
-    settings=0x0) at orders.lid:23
+    settings=0x0) at orders.lid:21
 (More stack frames follow...)
 (gdb) Continuing.
 Ann owes 5.55

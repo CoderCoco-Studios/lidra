@@ -1,6 +1,4 @@
-goal Twice "Show a main that asks for one access twice."
-
-module Twice for Twice
+module Twice "Show a main that asks for one access twice."
 
 fn main(terminal: Terminal, other: Terminal, random: Random) {
   terminal.print("one")

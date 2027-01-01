@@ -1,6 +1,4 @@
-goal Unused "Show an import that nothing uses."
-
-module Unused for Unused
+module Unused "Show an import that nothing uses."
 
 import total from Orders
 

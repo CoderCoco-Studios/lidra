@@ -1,6 +1,4 @@
-goal Stock "Keep the count of each thing on a shelf."
-
-module Stock for Stock
+module Stock "Keep the count of each thing on a shelf."
 
 fn main(terminal: Terminal) {
   var stock = ["tea": 5, "milk": 2]

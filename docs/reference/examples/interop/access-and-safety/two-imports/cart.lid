@@ -1,10 +1,8 @@
-goal Cart "Say which version of a package comes next."
+module Cart "Say which version of a package comes next."
 
-module Cart for Cart
-
-import SemVer from js "semver" for Cart
+import SemVer from js "semver"
   access none
-import valid from js "semver" for Cart
+import valid from js "semver"
   access Files
 
 fn main(terminal: Terminal) fails JSError {

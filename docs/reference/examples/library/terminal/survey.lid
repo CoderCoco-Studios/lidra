@@ -1,6 +1,4 @@
-goal Survey "Ask a person some questions in the terminal."
-
-module Survey for Survey
+module Survey "Ask a person some questions in the terminal."
 
 fn greet(terminal: Terminal) {
   match terminal.ask("Your name? ") {

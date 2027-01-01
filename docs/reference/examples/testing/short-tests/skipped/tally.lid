@@ -1,7 +1,5 @@
-goal Tally "Count things in the terminal, one line at a time."
+app Tally "Count things in the terminal, one line at a time."
   rule never_negative "The count never goes below zero."
-
-app Tally for Tally
   state count: Int = 0
 
 action more() { count += 1 }

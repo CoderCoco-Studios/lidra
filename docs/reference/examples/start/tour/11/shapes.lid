@@ -1,6 +1,4 @@
-goal Shapes "Work out how much paint a shape needs."
-
-module Shapes for Shapes
+module Shapes "Work out how much paint a shape needs."
 
 type Shape =
   | Square(side: Decimal)

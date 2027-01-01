@@ -25,8 +25,8 @@ impl Surface {
         if world.app.is_some() {
             return Err(vec![Problem::new(start, "an app cannot be exported").note("try: a module with its types and functions, which the app imports")]);
         }
-        let goal = tree.module.as_ref().and_then(|module| tree.goals.iter().find(|goal| goal.name.text == module.goal.text));
-        let mut surface = Surface { name: tree.module.as_ref().map_or(String::new(), |module| module.name.text.clone()), goal: goal.map_or(String::new(), |goal| world.why(&goal.why)), ..Surface::default() };
+        let goal = checker::goal_served(world.trees, 1);
+        let mut surface = Surface { name: tree.module.as_ref().map_or(String::new(), |module| module.name.text.clone()), goal: goal.map_or(String::new(), |(_, why)| world.why(why)), ..Surface::default() };
         surface.reaches = reaches(world);
         let mut problems = Vec::new();
         let mut errors = BTreeSet::new();
@@ -258,8 +258,7 @@ fn serves(world: &World, id: FunctionId) -> Option<Span> {
 fn reasons(world: &World, id: FunctionId) -> Vec<String> {
     let info = &world.functions[id];
     let own = world.trees[info.file].reasons_on(&info.tree.name);
-    let tree = &world.trees[info.file];
-    let of_file = tree.module.as_ref().and_then(|module| tree.goals.iter().find(|goal| goal.name.text == module.goal.text)).map(|goal| &goal.why);
+    let of_file = checker::goal_served(world.trees, info.file).map(|(_, why)| why);
     let mut reasons: Vec<String> = own.and_then(|own| own.goal.as_ref()).or(of_file).map(|goal| world.why(goal)).into_iter().collect();
     let rules = own.into_iter().flat_map(|own| &own.promises).filter(|promise| promise.kind == "rule");
     let kept = info.tree.keeps.iter().filter_map(|name| checker::promise(world.trees, info.file, &name.text)).map(|(_, promise)| promise);

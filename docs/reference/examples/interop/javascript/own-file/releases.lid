@@ -1,9 +1,7 @@
-goal Releases "Name each release of a package."
+module Releases "Name each release of a package."
   rule named "A release is named by its version."
 
-module Releases for Releases
-
-import release from js "./steps.js" for Releases
+import release from js "./steps.js"
   access none
 
 fn name_of(text: Text) -> Text fails JSError {

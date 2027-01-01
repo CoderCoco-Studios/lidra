@@ -1,6 +1,4 @@
-goal SameCase "Show a case that two types have."
-
-module SameCase for SameCase
+module SameCase "Show a case that two types have."
 
 type Light = Red | Green
 

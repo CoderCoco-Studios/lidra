@@ -1,6 +1,4 @@
-goal Access "Show how a program is given the kinds of access it uses."
-
-module Access for Access
+module Access "Show how a program is given the kinds of access it uses."
 
 fn greet(terminal: Terminal, clock: Clock, names: List<Text>) {
   const name = names.first() else "you"

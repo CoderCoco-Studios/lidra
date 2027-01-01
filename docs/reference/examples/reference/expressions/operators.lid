@@ -1,6 +1,4 @@
-goal Operators "Show how operators group."
-
-module Operators for Operators
+module Operators "Show how operators group."
 
 test 2 + 3 * 4 == 14
 test (2 + 3) * 4 == 20

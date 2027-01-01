@@ -9,7 +9,6 @@ A name stands for something that the program declares: a function, a type, a val
 
 | A name declared by | Stands for | Written with |
 | --- | --- | --- |
-| `goal` | A goal | A capital |
 | `module`, `app` | A module, or an app and the type of its state | A capital |
 | `type` | A type | A capital |
 | A case in a choice type | A case | A capital |
@@ -31,18 +30,18 @@ Whether a name starts with a capital or with a small letter is fixed by what it 
 
 ```console
 $ lidra check case.lid
-case.lid:5:6: a type's name starts with a capital: order
+case.lid:3:6: a type's name starts with a capital: order
   type order {
        ^
-  goal Case: Show names with the wrong first letter.
-case.lid:6:3: a field's name starts with a small letter: Buyer
+  module Case: Show names with the wrong first letter.
+case.lid:4:3: a field's name starts with a small letter: Buyer
     Buyer: Text
     ^
-  goal Case: Show names with the wrong first letter.
-case.lid:9:7: a const's name starts with a small letter: Limit
+  module Case: Show names with the wrong first letter.
+case.lid:7:7: a const's name starts with a small letter: Limit
   const Limit = 3
         ^
-  goal Case: Show names with the wrong first letter.
+  module Case: Show names with the wrong first letter.
 ...
 ```
 
@@ -62,21 +61,20 @@ Names of different kinds do not all compete. Lidra has these separate name space
 | --- | --- | --- |
 | Declarations | Functions, actions, views, types, errors, `const` values, packed files, imported names, the app's name and its states | One file |
 | Local names | Parameters, `const` and `var` in a block, names made by patterns and loops | Everything visible at that place |
-| Goals | The names of goals | One program |
 | Reasons | The names of rules and choices | One file |
 | Cases | The cases of one choice type | That type |
 | Fields | The fields of one record, case or error, and the rules of one type | That record, case, error or type |
 | Type parameters | The names in `< >` of one declaration | That declaration |
 | Modules | The names after `module` and `app` | One folder |
 
-So a goal, a module and a type can share a name, and commonly do: `goal Tea`, `module Tea for Tea`. A field can have the name of a function, because a field is always reached through a value: `order.total`. A type and an error cannot share a name, since both are declarations:
+So a module and a type can share a name. A field can have the name of a function, because a field is always reached through a value: `order.total`. A type and an error cannot share a name, since both are declarations:
 
 ```console
 $ lidra check kinds.lid
-kinds.lid:9:7: there is already a type called Fee
+kinds.lid:7:7: there is already a type called Fee
   error Fee "No such fee."
         ^
-  goal Kinds: Show two declarations with one name.
+  module Kinds: Show two declarations with one name.
 ```
 
 Two functions never share a name, whatever their parameters. Lidra has no overloading (`LANG-003`).
@@ -151,20 +149,20 @@ Inside a block, order matters: a `const` or `var` can be used only after its sta
 
 ```console
 $ lidra check gone.lid
-gone.lid:10:3: nothing here is called label
+gone.lid:8:3: nothing here is called label
     label
     ^
-  goal Gone: Show a name used after its block has ended.
+  module Gone: Show a name used after its block has ended.
 ```
 
 A `const` of a file may be worked out from other `const` values of the program, in any order, as long as none depends on itself:
 
 ```console
 $ lidra check circle.lid
-circle.lid:5:7: width is worked out from itself, so it could never be known
+circle.lid:3:7: width is worked out from itself, so it could never be known
   const width = height + 1
         ^
-  goal Circle: Show two consts worked out from each other.
+  module Circle: Show two consts worked out from each other.
 ```
 
 ## One name means one thing
@@ -173,10 +171,10 @@ A local name cannot repeat a name that is already visible at that place. This ho
 
 ```console
 $ lidra check again.lid
-again.lid:8:9: limit is already a const on line 5, and one name means one thing
+again.lid:6:9: limit is already a const on line 3, and one name means one thing
     const limit = 5
           ^
-  goal Again: Show a name declared where it is already visible.
+  module Again: Show a name declared where it is already visible.
 ```
 
 The same name can be used again once the first is out of scope, as the two `reading` loops above show.
@@ -193,20 +191,20 @@ A parameter, a local `const` or `var`, and a name made by a pattern or a loop mu
 
 ```console
 $ lidra check unused.lid
-unused.lid:5:21: height is never used
+unused.lid:3:21: height is never used
   fn area(width: Int, height: Int) -> Int {
                       ^
   try: _ in its place, or take it out
-  goal Unused: Show names that are never used.
-unused.lid:6:9: depth is never used
+  module Unused: Show names that are never used.
+unused.lid:4:9: depth is never used
     const depth = 2
           ^
   try: _ in its place, or take it out
-  goal Unused: Show names that are never used.
-unused.lid:7:7: count never changes, so it is a const
+  module Unused: Show names that are never used.
+unused.lid:5:7: count never changes, so it is a const
     var count = 1
         ^
-  goal Unused: Show names that are never used.
+  module Unused: Show names that are never used.
 ```
 
 A `var` that is given new values but never read is refused as well, with the words `is changed but never read`.
@@ -232,10 +230,10 @@ test first([4, 5]) == 4
 
 ```console
 $ lidra check blank.lid
-blank.lid:13:28: _ stands for a value that is not needed, so there is nothing to use
+blank.lid:11:28: _ stands for a value that is not needed, so there is nothing to use
   fn ignore(_: Int) -> Int { _ }
                              ^
-  goal Blank: Show the name that stands for nothing.
+  module Blank: Show the name that stands for nothing.
 ```
 
 ## The standard library's names
@@ -253,10 +251,10 @@ A file may declare or import a name that the standard library also has. In that 
 
 ```console
 $ lidra check own.lid
-own.lid:10:6: Lidra already has a type called Option
+own.lid:8:6: Lidra already has a type called Option
   type Option = Yes | No
        ^
-  goal Own: Show a name of the standard library declared again.
+  module Own: Show a name of the standard library declared again.
 ```
 
 The file `own.lid` also declares a function `least`, which the standard library has too. That is accepted, and `least` means the file's function there.
@@ -276,10 +274,10 @@ A name that nothing declares is refused. Where a declared name is close to it, t
 
 ```console
 $ lidra check unknown.lid
-unknown.lid:5:53: nothing here is called shiping
+unknown.lid:3:53: nothing here is called shiping
   fn total(prices: List<Int>) -> Int { prices.sum() + shiping }
                                                       ^
-  goal Unknown: Show a name that nothing declares.
+  module Unknown: Show a name that nothing declares.
 ```
 
 ### Cases
@@ -295,11 +293,11 @@ If neither settles it, the checker refuses the name and shows both full forms.
 
 ```console
 $ lidra check same_case.lid
-same_case.lid:13:18: Red is a case of Light and of Wine
+same_case.lid:11:18: Red is a case of Light and of Wine
     const chosen = Red
                    ^
   try: Light.Red or Wine.Red
-  goal SameCase: Show a case that two types have.
+  module SameCase: Show a case that two types have.
 ```
 
 In the same file, `light == Red` is accepted where `light` is a `Light`, because the comparison expects a `Light`.
@@ -310,7 +308,7 @@ In the same file, `light == Red` is accepted where `light` is a `Light`, because
 | --- | --- |
 | `Payment.Cash` | A case of a type |
 | `Percent.in_range` | The error that a rule of a type gives. See [Rules of a type](declarations.md#rules-of-a-type) |
-| `Shop.fair` | A rule or choice of a goal above. See [Naming a reason](intent.md#naming-a-reason) |
+| `Shop.fair` | A rule or choice of a module or app above this one. See [Naming a reason](intent.md#naming-a-reason) |
 | `Bytes.from_hex(text)` | A function of the standard library that belongs to a type |
 | `value.name` | A field of a value, or a function called on it. See [Expressions](expressions.md) |
 

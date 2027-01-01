@@ -1,7 +1,5 @@
-goal Notes "Keep short notes for a person or an agent."
+app Notes "Keep short notes for a person or an agent."
   rule not_empty "An empty note is never kept."
-
-app Notes for Notes
   state notes: List<Text> = []
 
 error Empty "A note needs some words."

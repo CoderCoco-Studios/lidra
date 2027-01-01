@@ -1,6 +1,4 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 type Size = Small | Large(extra: Int)
 

@@ -1,6 +1,4 @@
-goal WrongBranch "Show a mistake that the checker refuses."
-
-module WrongBranch for WrongBranch
+module WrongBranch "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const prices = ["tea": 2.5]

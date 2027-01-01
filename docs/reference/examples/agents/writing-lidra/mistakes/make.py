@@ -1,7 +1,7 @@
 """Writes one wrong program per folder and saves what `lidra check` (or the command
 named) says, in message.txt beside it. Run: python3 make.py"""
 import os, subprocess, sys
-TOP = 'goal Shop "Sell tea."\n\nmodule Shop for Shop\n\n'
+TOP = 'module Shop "Sell tea."\n\n'
 PRICE = 'fn price(cost: Decimal, count: Int) -> Decimal { cost * count }\n'
 SELL = 'error Sold "That seat is sold."\n\nfn sell(seat: Int) -> Int fails Sold {\n  if seat == 1 { fail Sold }\n  seat\n}\n'
 CASES = {
@@ -36,9 +36,9 @@ CASES = {
  'return_type_missing': TOP + 'fn one() { 1 }\n',
  'string_single': TOP + "fn name() -> Text { 'Ann' }\n",
  'increment': TOP + 'fn up(n: Int) -> Int {\n  var m = n\n  m++\n  m\n}\n',
- 'wrong_file': 'goal Other "Sell tea."\n\nmodule Other for Other\n\n' + PRICE,
+ 'wrong_file': 'module Other "Sell tea."\n\n' + PRICE,
  'no_goal': 'module Shop\n\n' + PRICE,
- 'state_outside': 'goal Shop "Sell tea."\n\napp Shop for Shop\n  state sold: Int = 0\n\nfn sell_one() { sold += 1 }\n',
+ 'state_outside': 'app Shop "Sell tea."\n  state sold: Int = 0\n\nfn sell_one() { sold += 1 }\n',
  'test_main': TOP + 'fn main(terminal: Terminal) { terminal.print("tea") }\ntest main(Terminal.mock()) == 0\n',
  'json_braces': TOP + 'fn body() -> Text { "{"tea": 1}" }\n',
  'if_no_else': TOP + 'fn size(n: Int) -> Text { if n > 5 { "big" } }\n',
@@ -49,7 +49,7 @@ CASES = {
  'named_wrong_order': TOP + PRICE + 'test price(count: 2, cost: 2.50) == 5\n',
  'length': TOP + 'fn size(names: List<Text>) -> Int { names.length }\n',
 }
-CASES['rule_untested'] = ('goal Shop "Sell tea."\n  rule never_free "Tea always costs something."\n\nmodule Shop for Shop\n\n' + 'fn price(cost: Decimal, count: Int) -> Decimal\n  keeps never_free\n{\n  cost * count\n}\n', 'test')
+CASES['rule_untested'] = ('module Shop "Sell tea."\n  rule never_free "Tea always costs something."\n\n' + 'fn price(cost: Decimal, count: Int) -> Decimal\n  keeps never_free\n{\n  cost * count\n}\n', 'test')
 for name, case in CASES.items():
     code, command = case if isinstance(case, tuple) else (case, 'check')
     os.makedirs(name, exist_ok=True)

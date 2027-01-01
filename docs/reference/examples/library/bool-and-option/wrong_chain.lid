@@ -1,6 +1,4 @@
-goal WrongChain "Show a mistake that the checker refuses."
-
-module WrongChain for WrongChain
+module WrongChain "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const n = 3

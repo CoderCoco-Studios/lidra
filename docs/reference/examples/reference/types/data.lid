@@ -1,6 +1,4 @@
-goal Data "Show a const that is not data."
-
-module Data for Data
+module Data "Show a const that is not data."
 
 type Job {
   name: Text

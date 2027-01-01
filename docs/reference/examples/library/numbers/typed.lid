@@ -1,6 +1,4 @@
-goal Typed "Read numbers that someone typed."
-
-module Typed for Typed
+module Typed "Read numbers that someone typed."
 
 fn total(typed: List<Text>) -> Decimal fails NotANumber {
   var sum = 0.0

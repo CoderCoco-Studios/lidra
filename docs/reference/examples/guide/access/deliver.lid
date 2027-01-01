@@ -1,7 +1,5 @@
-goal Deliver "Tell a customer that the order is on its way."
+module Deliver "Tell a customer that the order is on its way."
   choice by_function "Sending is a function value. A Network in every function lost: tests would need a mock service."
-
-module Deliver for Deliver
 
 type Order {
   buyer: Text

@@ -1,8 +1,6 @@
-goal Notes "Keep notes in a database."
+module Names "Keep notes in a database."
 
-module Names for Notes
-
-import sqlite3_open, sqlite3_exec from c "sqlite3" for Notes
+import sqlite3_open, sqlite3_exec from c "sqlite3"
   error SQLITE_ERROR as BadQuestion
 
 error BadQuestion "the question makes no sense"

@@ -1,7 +1,5 @@
-goal Halves "Find the middle of two numbers."
+module Halves "Find the middle of two numbers."
   rule between "The middle is never outside the two numbers."
-
-module Halves for Halves
 
 fn middle(low: Int, high: Int) -> Int fails TooBig
   keeps between

@@ -1,5 +1,3 @@
-goal Divide "Show a const that cannot be worked out."
-
-module Divide for Divide
+module Divide "Show a const that cannot be worked out."
 
 const share = 10.quotient(0)

@@ -1,6 +1,4 @@
-goal WrongSigns "Show a mistake that the checker refuses."
-
-module WrongSigns for WrongSigns
+module WrongSigns "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const a = true

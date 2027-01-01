@@ -17,14 +17,14 @@ fn problems_of(folder: &Folder) -> String {
     ran.err
 }
 
-const LOUD: &str = "import loud from js \"shout\" for Try\n";
+const LOUD: &str = "import loud from js \"shout\"\n";
 
 // @spec PKG-002, IMP-041
 #[test]
 fn an_import_needs_a_line_in_packages() {
     let folder = with("project Try\n  needs node 22.0\n", LOUD, "const it = 1\n");
     let said = problems_of(&folder);
-    assert!(said.contains("try.lid:5:1: shout is not in project.lid\n"), "{said}");
+    assert!(said.contains("try.lid:3:1: shout is not in project.lid\n"), "{said}");
     assert!(said.contains("  try: lidra add js shout\n"), "{said}");
 }
 
@@ -66,9 +66,9 @@ fn scripts_need_a_reason() {
 // @spec PKG-028
 #[test]
 fn a_runtime_needs_a_line_too() {
-    let folder = with("project Try\n", "import basename from js \"node:path\" for Try\n", "test 1 == 1\n");
+    let folder = with("project Try\n", "import basename from js \"node:path\"\n", "test 1 == 1\n");
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\" for Try\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a\"))\n}}\n"));
     let said = problems_of(&folder);
     assert!(said.contains("node:path needs Node, and project.lid has no line for it\n") && said.contains("  try: needs node "), "{said}");
 }
@@ -76,7 +76,7 @@ fn a_runtime_needs_a_line_too() {
 // @spec IMP-018
 #[test]
 fn a_typings_file_has_its_librarys_name() {
-    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\" for Try\n", "const it = 1\n");
+    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\"\n", "const it = 1\n");
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:url\"\n\nfn basename(path: Text) -> Text\n");
     let said = problems_of(&folder);
     assert!(said.contains("typings/node-path.js.types.lid:1:1: these are typings for node:url, so this file's name should be typings/node-url.js.types.lid"), "{said}");
@@ -89,7 +89,7 @@ fn a_typings_file_has_its_librarys_name() {
 #[test]
 fn a_mark_on_a_shape_says_why() {
     let of = |mark: &str| {
-        let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\" for Try\n", "const it = 1\n");
+        let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\"\n", "const it = 1\n");
         folder.write("typings/node-path.js.types.lid", format!("typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n  {mark}\n"));
         problems_of(&folder)
     };
@@ -101,7 +101,7 @@ fn a_mark_on_a_shape_says_why() {
 // @spec IMP-009
 #[test]
 fn an_import_keeps_its_lines_in_order() {
-    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\" for Try\n  access Files\n  error ENOENT as Missing\n  rule last \"It gives the end of the path.\"\n", "error Missing \"Missing.\"\n\nfn end_of(path: Text) -> Text fails JSError, Missing { try basename(path) }\n\ntest last: end_of(\"a/b\") == \"b\"\n");
+    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\"\n  access Files\n  error ENOENT as Missing\n  rule last \"It gives the end of the path.\"\n", "error Missing \"Missing.\"\n\nfn end_of(path: Text) -> Text fails JSError, Missing { try basename(path) }\n\ntest last: end_of(\"a/b\") == \"b\"\n");
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
     let ran = folder.lidra(&["test", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
@@ -110,17 +110,17 @@ fn an_import_keeps_its_lines_in_order() {
 // @spec IMP-015
 #[test]
 fn a_librarys_access_is_the_same_everywhere() {
-    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\" for Try\n  access Files\nimport dirname from js \"node:path\" for Try\n", "const it = 1\n");
+    let folder = with("project Try\n  needs node 22.0\n", "import basename from js \"node:path\"\n  access Files\nimport dirname from js \"node:path\"\n", "const it = 1\n");
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\nfn dirname(path: Text) -> Text\n");
     let said = problems_of(&folder);
-    assert!(said.contains("try.lid:7:1: another import of node:path says access Files, and a library runs in one place"), "{said}");
+    assert!(said.contains("try.lid:5:1: another import of node:path says access Files, and a library runs in one place"), "{said}");
 }
 
 // @spec JS-022, LIB-007
 #[test]
 fn reaching_everything_needs_a_reason() {
     let of = |line: &str| {
-        let folder = with("project Try\n  needs node 22.0\n", &format!("import basename from js \"node:path\" for Try\n  {line}\n"), "const it = 1\n");
+        let folder = with("project Try\n  needs node 22.0\n", &format!("import basename from js \"node:path\"\n  {line}\n"), "const it = 1\n");
         folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
         problems_of(&folder)
     };

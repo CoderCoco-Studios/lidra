@@ -218,7 +218,7 @@ fn what_cannot_work_there_is_refused_with_its_line() {
     has(&plain(&shown.err), "3: a .wasm file for the command line cannot start other programs");
     let folder = Folder::with("calculator_screen.lid", include_str!("../examples/calculator_screen.lid"));
     let shown = folder.lidra(&["build", "calculator_screen.lid", "--wasm"]);
-    has(&plain(&shown.err), "145: a .wasm file for the command line has no Screen");
+    has(&plain(&shown.err), "143: a .wasm file for the command line has no Screen");
     has(&shown.err, "  try: lidra build calculator_screen.lid --page");
 }
 
@@ -232,11 +232,11 @@ fn check_says_what_a_program_can_be_built_as() {
     };
     assert_eq!(line(&Folder::with("hello.lid", HELLO), "hello.lid"), "native: yes. page: no, it has no Screen. wasm: yes.");
     let screen = Folder::with("calculator_screen.lid", include_str!("../examples/calculator_screen.lid"));
-    assert_eq!(line(&screen, "calculator_screen.lid"), "native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (calculator_screen.lid:9).");
+    assert_eq!(line(&screen, "calculator_screen.lid"), "native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (calculator_screen.lid:1).");
     let both = "fn main(programs: Programs, net: Network) fails ProgramError, NetworkError {\n  const it = try programs.run(\"ls\")\n  const page = try net.get(\"https://example.com\")\n  if it.code > 0 or page == \"\" { bug \"No.\" }\n}\n";
     assert_eq!(line(&Folder::with("try.lid", format!("{TOP}{both}")), "try.lid"), "native: yes. page: no, it starts other programs and 1 more. wasm: no, it starts other programs and 1 more.");
     let queue = "fn put(queue: Queue<Int>) { queue.put(1) }\nfn main() {\n  const queue: Queue<Int> = Queue(2)\n  put(queue)\n}\n";
-    assert_eq!(line(&Folder::with("try.lid", format!("{TOP}{queue}")), "try.lid"), "native: yes. page: no, it has no Screen. wasm: no, it has a Queue (try.lid:8).");
+    assert_eq!(line(&Folder::with("try.lid", format!("{TOP}{queue}")), "try.lid"), "native: yes. page: no, it has no Screen. wasm: no, it has a Queue (try.lid:6).");
     // What has no `main` is built as nothing.
     assert_eq!(line(&Folder::with("try.lid", format!("{TOP}export fn one() -> Int {{ 1 }}\n")), "try.lid"), "");
 }
@@ -251,7 +251,7 @@ fn a_program_can_say_that_it_must_be_buildable_so() {
     folder.write("project.lid", format!("project {name}\n  builds wasm\n  builds page\n"));
     let ran = folder.lidra(&["check", "hello.lid"]);
     assert_eq!(ran.code, 1);
-    has(&plain(&ran.err), "8: a web page shows a Screen, and this program has none");
+    has(&plain(&ran.err), "6: a web page shows a Screen, and this program has none");
     // The line has an order of its own.
     assert_eq!(std::fs::read_to_string(folder.0.join("project.lid")).unwrap(), format!("project {name}\n  builds page, wasm\n"));
     // It is about that program, and not about another beside it.

@@ -12,9 +12,7 @@ use driven::*;
 fn film_and_sound_play() {
     let folder = Folder::with(
         "try.lid",
-        "goal Try \"Try something.\"
-
-app Try for Try
+        "app Try \"Try something.\"
   state playing: Bool = false
   state place: Duration = 0.seconds
   state shown: Bool = true
@@ -185,9 +183,7 @@ fn main(screen: Screen) { screen.run(Front) }
 ");
 }
 
-const DESK: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const DESK: &str = "app Try \"Try something.\"
   state said: List<Text> = []
   state deep: Bool = false
 

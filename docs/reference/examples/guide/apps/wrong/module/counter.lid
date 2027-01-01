@@ -1,5 +1,3 @@
-goal Counter "Count."
-
-module Counter for Counter
+module Counter "Count."
 
 action enter() {}

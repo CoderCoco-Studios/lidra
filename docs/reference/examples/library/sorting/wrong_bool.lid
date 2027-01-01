@@ -1,6 +1,4 @@
-goal WrongBool "Show a mistake that the checker refuses."
-
-module WrongBool for WrongBool
+module WrongBool "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const sizes = [3, 1, 2].sorted_by(fn(n) { n > 1 })

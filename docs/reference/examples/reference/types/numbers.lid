@@ -1,6 +1,4 @@
-goal Numbers "Show how number types meet."
-
-module Numbers for Numbers
+module Numbers "Show how number types meet."
 
 fn half(count: Int) -> Decimal { count / 2 }
 

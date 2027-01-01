@@ -1,6 +1,4 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 type Payment = Cash | Gift(code: Text, left: Decimal)
 

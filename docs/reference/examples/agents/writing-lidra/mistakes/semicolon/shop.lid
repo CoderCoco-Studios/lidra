@@ -1,5 +1,3 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn one() -> Int { const a = 1; a }

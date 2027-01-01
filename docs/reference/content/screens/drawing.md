@@ -293,11 +293,11 @@ fn both(room: Size) -> List<Shape> {
 
 ```console
 $ lidra check twice.lid
-twice.lid:30:1: this test stopped before it finished
+twice.lid:28:1: this test stopped before it finished
   test doing [Press("More 0")] shows ["More 1"]
   ^
-  core.lid:2380:33: two parts of the drawing Bars are called Bar
-  goal Twice: Show a drawing with two parts.
+  core.lid:2378:33: two parts of the drawing Bars are called Bar
+  app Twice: Show a drawing with two parts.
 ```
 
 ## Frame by frame
@@ -444,11 +444,11 @@ test doing [
 
 ```console
 $ lidra check plain.lid
-plain.lid:21:1: this test stopped before it finished
+plain.lid:19:1: this test stopped before it finished
   test doing [Frames(count: 1, held: Set([]))] shows ["More 0"]
   ^
   nothing here takes frames. The screen has: More 0
-  goal Plain: Show a drawing that takes no frames.
+  app Plain: Show a drawing that takes no frames.
 ```
 
 ## Where drawings are drawn

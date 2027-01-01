@@ -1,6 +1,4 @@
-goal WrongGet "Show a mistake that the checker refuses."
-
-module WrongGet for WrongGet
+module WrongGet "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const ages = ["Ann": 30]

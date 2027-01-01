@@ -1,3 +1,3 @@
-module NoGoal for NoGoal
+module NoGoal
 
 fn one() -> Int { 1 }

@@ -1,6 +1,4 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 fn count(word: Text) -> Int {
   var seen: Map<Text, Int> = [:]

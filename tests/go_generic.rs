@@ -118,7 +118,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     folder.write("kit/go.mod", "module example.com/kit\n\ngo 1.24\n");
     folder.write("kit/kit.go", KIT);
     folder.write("project.lid", "project Try\n  go \"example.com/kit\" 0.0.0 from \"kit\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/kit\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/kit\"\n{says}\n{code}"));
     folder
 }
 
@@ -279,7 +279,7 @@ fn slices_and_maps_of_go_itself() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n");
     let _ = fs::remove_file(folder.0.join("project.lid"));
-    folder.write("try.lid", format!("{TOP}\nimport sort, max_func, contains, chunk, collect, reverse from go \"slices\" for Try\nimport keys from go \"maps\" for Try\nimport ints from go \"sort\" for Try\n\n{GUEST}{}", main_of("\
+    folder.write("try.lid", format!("{TOP}\nimport sort, max_func, contains, chunk, collect, reverse from go \"slices\"\nimport keys from go \"maps\"\nimport ints from go \"sort\"\n\n{GUEST}{}", main_of("\
 const names = try sort([\"b\", \"c\", \"a\"])
 terminal.print(names.join(\" \"))
 terminal.print((try ints([3, 1, 2])).map(fn(it) { \"{it}\" }).join(\" \"))

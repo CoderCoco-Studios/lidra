@@ -1,6 +1,4 @@
-goal Chance "Show what Random and Dice give."
-
-module Chance for Chance
+module Chance "Show what Random and Dice give."
 
 fn winner(random: Random, names: List<Text>) -> Text {
   random.pick(from: names) else "nobody"

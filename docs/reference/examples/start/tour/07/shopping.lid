@@ -1,6 +1,4 @@
-goal Shopping "Keep a shopping list."
-
-module Shopping for Shopping
+module Shopping "Keep a shopping list."
 
 fn main(terminal: Terminal) {
   const list = ["milk", "eggs"]

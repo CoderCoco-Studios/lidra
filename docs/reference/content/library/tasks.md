@@ -35,8 +35,8 @@ In a native program, tasks run on the system's threads. In a web page they take 
 
 ```console
 $ lidra check handing.lid
-OK: 1 goal, 7 functions, 4 tests (4 run)
-native: yes. page: no, it has no Screen. wasm: no, it has a Queue (handing.lid:73) and 1 more.
+OK: 1 module, 7 functions, 4 tests (4 run)
+native: yes. page: no, it has no Screen. wasm: no, it has a Queue (handing.lid:71) and 1 more.
 ```
 
 The examples are fragments of the programs `handing.lid` and `stations.lid`.
@@ -80,8 +80,8 @@ It cannot fail. Putting after `finish` is a bug:
 ```console
 $ lidra run after_finish.lid
 1
-after_finish.lid:10:3: found.put(2) comes after this queue was finished
-  goal AfterFinish: Show a put after finish.
+after_finish.lid:8:3: found.put(2) comes after this queue was finished
+  module AfterFinish: Show a put after finish.
 ```
 
 ### Queue.finish
@@ -150,9 +150,9 @@ If every task of the program is waiting on a queue, none can go on. That is a bu
 
 ```console
 $ lidra run stuck.lid
-stuck.lid:8:3: every task is waiting on a queue, so none can go on
-  waiting at stuck.lid:8:3: found.put(2)
-  goal Stuck: Show a program in which every task waits on a queue.
+stuck.lid:6:3: every task is waiting on a queue, so none can go on
+  waiting at stuck.lid:6:3: found.put(2)
+  module Stuck: Show a program in which every task waits on a queue.
 ```
 
 :::why
@@ -183,15 +183,15 @@ Gives a locked value that starts as `start`. It is called as `Locked(start: 0, w
 
 ```console
 $ lidra intent handing.lid
-goal Handing: Show a Queue and a Locked value shared by tasks.
-shared on line 27: Every task counts its own words here.
-shared on line 37: Any task may count for any drink.
-shared on line 53: Any task may mark any cell.
+module Handing: Show a Queue and a Locked value shared by tasks.
+shared on line 25: Every task counts its own words here.
+shared on line 35: Any task may count for any drink.
+shared on line 51: Any task may mark any cell.
 ```
 
 ```text
-no_reason.lid:6:16: this Locked does not say why its data must be shared
-no_reason.lid:7:16: Locked needs a value for why
+no_reason.lid:4:16: this Locked does not say why its data must be shared
+no_reason.lid:5:16: Locked needs a value for why
 ```
 
 :::why
@@ -217,8 +217,8 @@ Changes the whole value: `by` is given the value and gives the new one. When sev
 The function given only computes. It cannot fail, take an access, or use a queue or another `Locked`, so tasks cannot block each other for ever (`TOG-038`). The checker refuses one that does:
 
 ```text
-no_reason.lid:8:15: change takes a function that cannot fail, but this one can fail with DivideByZero
-no_reason.lid:9:15: a change only computes, and this one uses terminal, a Terminal
+no_reason.lid:6:15: change takes a function that cannot fail, but this one can fail with DivideByZero
+no_reason.lid:7:15: a change only computes, and this one uses terminal, a Terminal
 ```
 
 ```lidra
@@ -245,8 +245,8 @@ The same limits hold for `by` as in `change`. A place that the list does not hav
 
 ```console
 $ lidra run no_place.lid
-no_place.lid:7:3: cells.change_at(place: 3 + settings.words.count, by: fn(count) { count + 1 }) has nothing to change, because the list has 3 items
-  goal NoPlace: Show a change at a place that is not there.
+no_place.lid:5:3: cells.change_at(place: 3 + settings.words.count, by: fn(count) { count + 1 }) has nothing to change, because the list has 3 items
+  module NoPlace: Show a change at a place that is not there.
 ```
 
 ```lidra
@@ -292,7 +292,7 @@ test tally(["tea", "milk", "tea"]) == ["tea": 2, "milk": 1]
 
 ```console
 $ lidra test handing.lid
-OK: 1 goal, 7 functions, 4 tests (4 run)
+OK: 1 module, 7 functions, 4 tests (4 run)
 ```
 
 In a test, tasks take turns in a fixed order, and a test with tasks is then run in other orders too, the same ones each time. [Race tests](../testing/race-tests.md) describes that.
@@ -384,8 +384,8 @@ After that, `pool[ref]` gives `None` for the `Ref` of the removed item and for e
 
 ```console
 $ lidra run removed.lid
-removed.lid:11:3: stations[north] has nothing to change, because what this Ref points at was removed
-  goal Removed: Show a change to something that was removed from its pool.
+removed.lid:9:3: stations[north] has nothing to change, because what this Ref points at was removed
+  module Removed: Show a change to something that was removed from its pool.
 ```
 
 ### Pool.count
@@ -496,7 +496,7 @@ Three rules:
 The checker refuses a `Ref` to one type on a pool of another (`PTR-028`):
 
 ```text
-made_ref.lid:19:15: a Pool<Station> is looked up by a Ref<Station>, but this gives a Ref<Train>
+made_ref.lid:17:15: a Pool<Station> is looked up by a Ref<Station>, but this gives a Ref<Train>
 ```
 
 :::warning

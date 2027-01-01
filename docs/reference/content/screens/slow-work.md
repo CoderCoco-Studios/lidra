@@ -19,11 +19,9 @@ You write two functions and hand them to `screen.run`:
 This app shows the weather of a town. Its state says whether the report is loading, has failed or is there:
 
 ```lidra
-goal Weather "Show the weather of a town, and say plainly when it cannot be fetched."
+app Weather "Show the weather of a town, and say plainly when it cannot be fetched."
   rule never_blank "The screen always says whether it is loading, has failed or has the weather."
   rule asks_once "Pressing Refresh while the weather is loading does not ask again."
-
-app Weather for Weather
   state town: Text = "Oslo"
   state report: Report = Loading
 
@@ -213,10 +211,8 @@ $ lidra draw weather.lid --rows 9 --columns 80
 A job that reports more than once, such as an open connection, a download with progress or a clock, takes a second parameter, `tell: fn(Action)`. Each call of `tell` runs an action while the job goes on, and comes back when that step has ended.
 
 ```lidra
-goal Stopwatch "Count the seconds while it runs."
+app Stopwatch "Count the seconds while it runs."
   rule stops "No second is counted after Stop."
-
-app Stopwatch for Stopwatch
   state running: Bool = false
   state seconds: Int = 0
 
@@ -281,10 +277,10 @@ test stops: doing [Press("Start"), Press("Stop")] shows ["Seconds: 60", "Start"]
 
 ```console
 $ lidra check stopwatch.lid
-stopwatch.lid:43:27: jobs and work go together, and this run is given no work
+stopwatch.lid:41:27: jobs and work go together, and this run is given no work
   fn main(screen: Screen) { screen.run(Front, jobs) }
                             ^
-  goal Stopwatch: Count the seconds while it runs.
+  app Stopwatch: Count the seconds while it runs.
 ```
 
 `work` lists no errors. Handle each error inside it and give back an action that says what happened:
@@ -309,10 +305,10 @@ fn main(screen: Screen, net: Network) {
 
 ```console
 $ lidra check stopwatch.lid
-stopwatch.lid:26:11: run needs a function that takes an item of jobs and gives an Action for work, and fn(job) { try work(job, net) } is not one
+stopwatch.lid:24:11: run needs a function that takes an item of jobs and gives an Action for work, and fn(job) { try work(job, net) } is not one
       work: fn(job) { try work(job, net) },
             ^
-  goal Stopwatch: Fetch a number.
+  app Stopwatch: Fetch a number.
 ```
 
 The items of the list are told apart with `==`, so a job cannot hold a function or an access. If `work` meets a bug, the program reports it on standard error and treats the job as ended. The screen goes on.

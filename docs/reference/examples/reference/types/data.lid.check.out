@@ -1,6 +1,6 @@
 $ lidra check data.lid
-data.lid:10:7: a const outside a function holds only data, and a Job's run is a function
+data.lid:8:7: a const outside a function holds only data, and a Job's run is a function
   const first = Job(
         ^
-  goal Data: Show a const that is not data.
+  module Data: Show a const that is not data.
 [exit 1]

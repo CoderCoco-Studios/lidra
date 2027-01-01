@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
 <testsuite name="bill.lid" tests="6" failures="3" errors="0" skipped="0">
-<testcase name="test adds_up: split(cents: 1000, people: 3).sum() == 1000" classname="Bill" file="bill.lid" line="21">
-<failure message="test failed">bill.lid:21:1: test failed
+<testcase name="test adds_up: split(cents: 1000, people: 3).sum() == 1000" classname="Bill" file="bill.lid" line="19">
+<failure message="test failed">bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3).sum() == 1000
   ^
   split(cents: 1000, people: 3).sum() gave 999
   expected 1000
   rule adds_up: The shares add up to the bill, to the cent.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 </failure>
 </testcase>
-<testcase name="test fair: split(cents: 1000, people: 3) == [334, 333, 333]" classname="Bill" file="bill.lid" line="22">
-<failure message="test failed">bill.lid:22:1: test failed
+<testcase name="test fair: split(cents: 1000, people: 3) == [334, 333, 333]" classname="Bill" file="bill.lid" line="20">
+<failure message="test failed">bill.lid:20:1: test failed
   test fair: split(cents: 1000, people: 3) == [334, 333, 333]
   ^
   split(cents: 1000, people: 3) gave [333, 333, 333]
   expected [334, 333, 333]
   rule fair: No two people pay more than one cent apart.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 </failure>
 </testcase>
-<testcase name="test split(cents: 1000, people: 0) fails NobodyPays" classname="Bill" file="bill.lid" line="23"/>
-<testcase name="test adds_up: for any cents in 0 to 100000, people in 1 to 40" classname="Bill" file="bill.lid" line="24">
-<failure message="test failed">bill.lid:25:3: test failed
+<testcase name="test split(cents: 1000, people: 0) fails NobodyPays" classname="Bill" file="bill.lid" line="21"/>
+<testcase name="test adds_up: for any cents in 0 to 100000, people in 1 to 40" classname="Bill" file="bill.lid" line="22">
+<failure message="test failed">bill.lid:23:3: test failed
     split(cents, people).sum() == cents
     ^
   with cents = 1, people = 2
   split(cents, people).sum() gave 0
   expected 1
   rule adds_up: The shares add up to the bill, to the cent.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 </failure>
 </testcase>
-<testcase name="test shown(334) == &quot;3.34&quot;" classname="Bill" file="bill.lid" line="33"/>
-<testcase name="test shown(1005) == &quot;10.05&quot;" classname="Bill" file="bill.lid" line="34"/>
+<testcase name="test shown(334) == &quot;3.34&quot;" classname="Bill" file="bill.lid" line="31"/>
+<testcase name="test shown(1005) == &quot;10.05&quot;" classname="Bill" file="bill.lid" line="32"/>
 </testsuite>
 </testsuites>

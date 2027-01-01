@@ -1,6 +1,4 @@
-goal Shop "Sell kettles."
-
-module Shop for Shop
+module Shop "Sell kettles."
 
 import Order from Kettle
 

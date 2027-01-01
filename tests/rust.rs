@@ -119,7 +119,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     folder.write("thing/Cargo.toml", "[package]\nname = \"thing\"\nversion = \"0.1.0\"\nedition = \"2021\"\n");
     folder.write("thing/src/lib.rs", THING);
     folder.write("project.lid", "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport {names} from rust \"thing\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from rust \"thing\"\n{says}\n{code}"));
     folder
 }
 
@@ -275,14 +275,14 @@ fn a_panic_ends_the_call_and_not_the_program() {
 #[test]
 fn what_cannot_be_called_is_said() {
     let said = problems("put_all", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try put_all([1])) }\n");
-    has(&said, "try.lid:5:8: thing's put_all cannot be called directly: it takes &[T], a type that each call would have to name");
+    has(&said, "try.lid:3:8: thing's put_all cannot be called directly: it takes &[T], a type that each call would have to name");
     has(&said, "  try: a small Rust file beside the program with a function that calls it");
     let said = problems("Version", "", "fn main(terminal: Terminal) fails RustError {\n  const version = try Version.parse(\"1.2\")\n  terminal.print(\"{try version.weighed(2)}\")\n}\n");
-    has(&said, "try.lid:9:32: thing's Version.weighed cannot be called directly: it takes T, a type that each call would have to name");
+    has(&said, "try.lid:7:32: thing's Version.weighed cannot be called directly: it takes T, a type that each call would have to name");
     let said = problems("Key", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try (try Key.new(\"a\")).shown()) }\n");
-    has(&said, "try.lid:5:8: thing has nothing called Key. Did you mean ThingKey?");
+    has(&said, "try.lid:3:8: thing has nothing called Key. Did you mean ThingKey?");
     let said = problems("slugfy", "", "fn main(terminal: Terminal) fails RustError { terminal.print(try slugfy(\"a\")) }\n");
-    has(&said, "try.lid:5:8: thing has nothing called slugfy. Did you mean slugify?");
+    has(&said, "try.lid:3:8: thing has nothing called slugfy. Did you mean slugify?");
 }
 
 // @spec IMP-045
@@ -300,7 +300,7 @@ terminal.print(\"{made.count} {try read_from(made)}\")"));
 fn a_file_beside_the_program_can_use_a_package() {
     let folder = folder("Version", "", "");
     folder.write("more.rs", "/// Which of them is newest.\npub fn newest(of: &[String]) -> Option<String> {\n    let mut all: Vec<thing::Version> = of.iter().filter_map(|it| thing::Version::parse(it).ok()).collect();\n    all.sort_by(|a, b| a.is_newer(b).cmp(&b.is_newer(a)));\n    all.last().map(|it| it.to_string())\n}\n");
-    folder.write("try.lid", format!("{TOP}\nimport newest from rust \"more.rs\" for Try\n\n{}", main_of("terminal.print(try newest([\"1.2\", \"3.1\", \"2.9\"]) else \"none\")")));
+    folder.write("try.lid", format!("{TOP}\nimport newest from rust \"more.rs\"\n\n{}", main_of("terminal.print(try newest([\"1.2\", \"3.1\", \"2.9\"]) else \"none\")")));
     has(&folder.lidra(&["check", "try.lid"]).out, "Wrote typings/more.rs.rust.types.lid");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.out.as_str(), ran.err.as_str()), ("3.1\n", ""));
@@ -316,7 +316,7 @@ fn a_crate_is_added_with_the_optional_parts_that_it_is_to_have() {
     folder.write("project.lid", "project Try\n");
     let added = folder.lidra(&["add", "rust", "thing", "from", "thing"]);
     assert_eq!((added.code, added.out.as_str()), (0, "Added thing 0.1.0.\n"), "{}", added.err);
-    has(&folder.lidra(&["check", "try.lid"]).err, "try.lid:5:8: thing has nothing called extra");
+    has(&folder.lidra(&["check", "try.lid"]).err, "try.lid:3:8: thing has nothing called extra");
     let list = fs::read_to_string(folder.0.join("project.lid")).unwrap();
     assert_eq!(list, "project Try\n  rust \"thing\" 0.1.0 from \"thing\"\n");
     folder.write("project.lid", list + "    features \"more\"\n");

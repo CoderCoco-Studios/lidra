@@ -1,6 +1,4 @@
-goal Facts "State what each sorting function gives."
-
-module Facts for Facts
+module Facts "State what each sorting function gives."
 
 type Level: Int
 

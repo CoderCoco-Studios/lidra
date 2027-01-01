@@ -8,9 +8,7 @@ The standard library is what every Lidra program can use without importing it: t
 The library is small on purpose. One job has one name on every type, a name is the plain word a reader would say, and what one line of a loop says as clearly is left out.
 
 ```lidra
-goal Tally "Add up what each person paid, with no imports."
-
-module Tally for Tally
+module Tally "Add up what each person paid, with no imports."
 
 fn paid(lines: List<Text>) -> Map<Text, Decimal> fails NotANumber {
   var totals: Map<Text, Decimal> = [:]
@@ -83,9 +81,7 @@ Every exported name of the library is usable in every file (`VAL-001`). An impor
 `Date`, `Request` and `Page` are likely names for a program's own types. Where a file declares or imports such a name, it means the file's own there:
 
 ```lidra
-goal OwnName "Use a name of the library for a type of the program."
-
-module OwnName for OwnName
+module OwnName "Use a name of the library for a type of the program."
 
 type Request {
   book: Text
@@ -114,10 +110,10 @@ A few names mean the same in every file and cannot be reused (`VAL-002`):
 
 ```console
 $ lidra check wrong_name.lid
-wrong_name.lid:5:6: Lidra already has a type called List
+wrong_name.lid:3:6: Lidra already has a type called List
   type List {
        ^
-  goal WrongName: Show a name that a program cannot take.
+  module WrongName: Show a name that a program cannot take.
 ```
 
 ### Values, not objects
@@ -129,9 +125,7 @@ No function of the library changes the value it is called on (`VAL-003`). `names
 A function reaches outside the program only through a value it was handed: a `Terminal` to print, a `Files` to read, a `Clock` for the time. `main` names the kinds of access it needs as parameters, the tool hands them in, and `main` passes them on. A function that is handed no `Network` cannot use the network, and its signature shows it. In a test, a mock stands in for each.
 
 ```lidra
-goal Access "Show how a program is given the kinds of access it uses."
-
-module Access for Access
+module Access "Show how a program is given the kinds of access it uses."
 
 fn greet(terminal: Terminal, clock: Clock, names: List<Text>) {
   const name = names.first() else "you"
@@ -220,9 +214,7 @@ Examples come in two forms. A whole program is shown with the command that ran i
 The second form is a line that starts with `test`. A test line holds an expression that gives a `Bool`, and it passes when that is `true`. So each line states a fact about the library that the tool has proved:
 
 ```lidra
-goal Facts "Show how a test line states what an expression gives."
-
-module Facts for Facts
+module Facts "Show how a test line states what an expression gives."
 
 test "a,b".split(",") == ["a", "b"]
 test [3, 1, 2].sorted() == [1, 2, 3]
@@ -238,7 +230,7 @@ test {
 
 ```console
 $ lidra test facts.lid --all
-OK: 1 goal, 0 functions, 6 tests (6 run)
+OK: 1 module, 0 functions, 6 tests (6 run)
 ```
 
 | Line | States |
@@ -252,12 +244,12 @@ A line that is not true stops `lidra test` and shows what the expression gave:
 
 ```console
 $ lidra test wrong_fact.lid --all
-wrong_fact.lid:5:1: test failed
+wrong_fact.lid:3:1: test failed
   test [3, 1, 2].sorted() == [3, 2, 1]
   ^
   [3, 1, 2].sorted() gave [1, 2, 3]
   expected [3, 2, 1]
-  goal WrongFact: Show what a test line that is not true reports.
+  module WrongFact: Show what a test line that is not true reports.
 ```
 
 Paste any test line from these pages into a file of your own to try a variation. [Tests beside the code](../testing/short-tests.md) covers tests.

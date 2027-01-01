@@ -1,6 +1,4 @@
-goal Texts "Show each element that shows words."
-
-app Texts for Texts
+app Texts "Show each element that shows words."
   state opened: Bool = false
 
 action open_terms() { opened = true }

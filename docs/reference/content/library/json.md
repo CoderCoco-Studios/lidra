@@ -245,22 +245,22 @@ The checker refuses a `Json.read` whose place asks for no type, and JSON of anyt
 ```console
 $ lidra check no_type.lid
 ...
-no_type.lid:15:20: nothing here says what to read. Give the name a type, such as const tasks: List<Task> = try Json.read(text)
+no_type.lid:13:20: nothing here says what to read. Give the name a type, such as const tasks: List<Task> = try Json.read(text)
     const read = try Json.read("[1, 2]")
                      ^
-  goal NoType: Show JSON that the checker refuses.
-no_type.lid:16:18: JSON holds only data, and a Job's run is a function
+  module NoType: Show JSON that the checker refuses.
+no_type.lid:14:18: JSON holds only data, and a Job's run is a function
     terminal.print(Json.write(Job(
                    ^
-  goal NoType: Show JSON that the checker refuses.
-no_type.lid:20:18: JSON writes None as null, so an Option<Option<Int>> would not read back as it was
+  module NoType: Show JSON that the checker refuses.
+no_type.lid:18:18: JSON writes None as null, so an Option<Option<Int>> would not read back as it was
     terminal.print(Json.write(Maybe(twice: None)))
                    ^
-  goal NoType: Show JSON that the checker refuses.
-no_type.lid:21:18: JSON holds only data, and a Terminal is not data
+  module NoType: Show JSON that the checker refuses.
+no_type.lid:19:18: JSON holds only data, and a Terminal is not data
     terminal.print(Json.write(terminal))
                    ^
-  goal NoType: Show JSON that the checker refuses.
+  module NoType: Show JSON that the checker refuses.
 ```
 
 :::why

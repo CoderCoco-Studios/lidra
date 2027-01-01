@@ -1,9 +1,7 @@
-goal Sizes "Say how big a file is in words a person reads."
+module Sizes "Say how big a file is in words a person reads."
   rule rounded "A million bytes is 1.0 MB."
 
-module Sizes for Sizes
-
-import naturalsize, intcomma from python "humanize" for Sizes
+import naturalsize, intcomma from python "humanize"
   access none
 
 fn size(bytes: Int) -> Text fails PythonError { try naturalsize(bytes) }

@@ -1,8 +1,6 @@
-goal Game "Say how many rolls a game of dice needs."
+module Game "Say how many rolls a game of dice needs."
 
-module Game for Game
-
-import rolls_needed from c "dice.h" for Game
+import rolls_needed from c "dice.h"
   unsafe "Runs for every frame."
 
 fn main(terminal: Terminal) fails CError {

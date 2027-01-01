@@ -1,6 +1,4 @@
-goal Rows "Show how rows and columns share room."
-
-app Rows for Rows
+app Rows "Show how rows and columns share room."
   state sent: Int = 0
 
 action send() { sent += 1 }

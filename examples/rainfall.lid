@@ -1,9 +1,7 @@
-goal Rainfall "Show half a year of rain as bars, and say which month was pointed at."
+app Rainfall "Show half a year of rain as bars, and say which month was pointed at."
   rule fits_room "Every bar lies inside the room the drawing was given."
   rule each_named "Each bar says its month and its rain to someone who cannot see it."
   choice tallest_fills "The wettest month fills the height. A fixed scale lost: a dry half year would be a flat line."
-
-app Rainfall for Rainfall
   state picked: Option<Text> = None
 
 type Month {

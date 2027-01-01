@@ -1,8 +1,6 @@
-goal Counting "Count three shelves at the same time."
+module Counting "Count three shelves at the same time."
 
-module Counting for Counting
-
-import count_slowly from python "stock.py" for Counting
+import count_slowly from python "stock.py"
   together
 
 fn main(terminal: Terminal, clock: Clock) fails PythonError {

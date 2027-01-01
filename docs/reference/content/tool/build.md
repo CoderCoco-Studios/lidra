@@ -172,28 +172,28 @@ A page shows a `Screen`, and a `.wasm` file for the command line has none. The c
 
 ```console
 $ lidra build greet.lid --page
-greet.lid:10:4: a web page shows a Screen, and this program has none
+greet.lid:8:4: a web page shows a Screen, and this program has none
   fn main(terminal: Terminal, settings: Settings) fails NoName {
      ^
   try: lidra build greet.lid --wasm
-  goal Greet: Greet whoever is named on the command line.
+  module Greet: Greet whoever is named on the command line.
 $ lidra build counter.lid --wasm
-counter.lid:30:9: a .wasm file for the command line has no Screen
+counter.lid:28:9: a .wasm file for the command line has no Screen
   fn main(screen: Screen) { screen.run(Front) }
           ^
   try: lidra build counter.lid --page
-  goal Counter: Count things, one press at a time.
+  app Counter: Count things, one press at a time.
 ```
 
 ### An app that does not list phone
 
 ```console
 $ lidra build counter.lid --android
-counter.lid:4:1: this app does not say that it runs on a phone
-  app Counter for Counter on terminal, page, window
+counter.lid:1:1: this app does not say that it runs on a phone
+  app Counter on terminal, page, window "Count things, one press at a time."
   ^
   try: add phone to its layers, after on
-  goal Counter: Count things, one press at a time.
+  app Counter: Count things, one press at a time.
 ```
 
 ### Missing tools

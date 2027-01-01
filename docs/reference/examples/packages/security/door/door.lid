@@ -1,12 +1,10 @@
-goal Door "See who is at the door."
-
-app Door for Door on page
+app Door on page "See who is at the door."
   state note: Text = "Waiting"
 
 import CameraView,
   Which,
   Seen,
-  takes from lidra "codercoco-studios/camera" for Door
+  takes from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 
 action heard(seen: Seen) {

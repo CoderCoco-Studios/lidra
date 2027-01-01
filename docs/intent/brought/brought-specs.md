@@ -4,7 +4,7 @@ Design: [brought-design.md](brought-design.md). These take the place of LAYER-04
 
 ## Written
 
-- [ ] **BRING-001**: The checker shall accept `import view Name(inputs) from file "path"`, take a use of it as a `View`, and give it a `look` besides its inputs.
+- [x] **BRING-001**: The checker shall accept `import view Name(inputs) from file "path"`, take a use of it as a `View`, and give it a `look` besides its inputs.
 - [x] **BRING-002**: If an `import view` has no input `label` of type `Text`, or an input that is neither data nor a function from one value of data to an `Action`, then the checker shall reject it and name the input.
 - [x] **BRING-003**: If the file has no function `view`, or needs something that a page does not have, then `lidra check` shall say so and name the import.
 - [x] **BRING-004**: The build shall put the file and the npm packages it imports into one file, and shall leave it out of a program that never uses the view.

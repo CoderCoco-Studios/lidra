@@ -1,7 +1,5 @@
-goal Inbox "Collect files that a person hands over, and share a link to the list."
+app Inbox on page, window, terminal "Collect files that a person hands over, and share a link to the list."
   rule only_given "The app holds only the files a person handed over."
-
-app Inbox for Inbox on page, window, terminal
   state files: List<Text> = []
   state bytes: Int = 0
   state helped: Bool = false

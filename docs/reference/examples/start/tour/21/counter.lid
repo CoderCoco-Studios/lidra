@@ -1,7 +1,5 @@
-goal Counter "Count things, one press at a time."
+app Counter "Count things, one press at a time."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
 
 error AtZero "It is already zero."

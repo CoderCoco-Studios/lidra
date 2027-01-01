@@ -126,7 +126,7 @@ fn folder(names: &str, says: &str, code: &str) -> Folder {
     folder.write("list/go.mod", "module example.com/list\n\ngo 1.25\n");
     folder.write("list/list.go", LIST);
     folder.write("project.lid", "project Try\n  go \"example.com/list\" 0.0.0 from \"list\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/list\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from go \"example.com/list\"\n{says}\n{code}"));
     folder
 }
 

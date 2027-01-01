@@ -1,8 +1,6 @@
-goal Bill "Split a dinner bill so that nobody argues."
+module Bill "Split a dinner bill so that nobody argues."
   rule adds_up "The shares add up to the bill, to the cent."
   rule fair "No two people pay more than one cent apart."
-
-module Bill for Bill
 
 error NobodyPays "A bill needs at least one person."
 

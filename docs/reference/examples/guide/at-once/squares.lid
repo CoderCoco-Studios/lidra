@@ -1,7 +1,5 @@
-goal Squares "Square numbers, several at a time."
+module Squares "Square numbers, several at a time."
   rule in_order "Results come in the order of the list."
-
-module Squares for Squares
 
 error TooLarge(n: Int) "{n} is too large to square here."
 

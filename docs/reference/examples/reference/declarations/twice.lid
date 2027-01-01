@@ -1,6 +1,4 @@
-goal Twice "Show two functions with one name."
-
-module Twice for Twice
+module Twice "Show two functions with one name."
 
 fn area(side: Int) -> Int { side * side }
 

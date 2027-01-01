@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 fn main(terminal: Terminal) {
   const lines = ["tea 2", "", "cake 1", "stop", "milk 4"]

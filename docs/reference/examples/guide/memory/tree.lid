@@ -1,6 +1,4 @@
-goal Tree "Hold a chain a million links long, and let it go."
-
-module Tree for Tree
+module Tree "Hold a chain a million links long, and let it go."
 
 type Chain = End | Link(value: Int, rest: Chain)
 

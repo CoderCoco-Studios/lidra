@@ -1,8 +1,6 @@
-goal Library "Keep books with a Rust file of our own."
+module PlaceUnsafe "Keep books with a Rust file of our own."
 
-module PlaceUnsafe for Library
-
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
   unsafe "It runs for every key that is pressed."
 
 fn main(terminal: Terminal) fails RustError {

@@ -3,12 +3,10 @@
 A program can call JavaScript, Python, Java, Rust, Go and C libraries as they are published.
 
 ```
-goal Files "Name a file without its folder."
+module Names "Name a file without its folder."
   rule short "Only the last part is left."
 
-module Names for Files
-
-import basename from js "node:path" for Files
+import basename from js "node:path"
 
 fn name_of(path: Text) -> Text fails JSError { try basename(path) }
 
@@ -19,7 +17,7 @@ fn main(terminal: Terminal) fails JSError {
 test short: name_of("photos/cat.png") == "cat.png"
 ```
 
-1. `lidra add js slugify` writes the package into `packages.lid`. `lidra add python Pillow`
+1. `lidra add js slugify` writes the package into `project.lid`. `lidra add python Pillow`
    does so for Python, and `lidra add java org.jsoup:jsoup` for Java, by its name on Maven. For Rust: `lidra add rust semver`, and its optional parts after the word `features`. For Go, the path of
    the module: `lidra add go github.com/gosimple/slug`. For C:
    `lidra add c sqlite3 from system`, or `lidra add c miniz 3.0 from "https://..."`. A `.h`,
@@ -27,7 +25,7 @@ test short: name_of("photos/cat.png") == "cat.png"
    Python's and Java's own packages, such as `net/url`, `json` and `java.time`, need no line there.
    A JavaScript file beside the program is `from js "./mine.js"`, with the dot.
 2. `lidra guide js slugify` lists what it offers, in Lidra's types. A name after it shows one.
-3. `import slugify from js "slugify" for Blog`. Names are written Lidra's way: `readFile`
+3. `import slugify from js "slugify"`. Names are written Lidra's way: `readFile`
    is `read_file`.
 4. `lidra check` writes the types into `typings/`, and asks where a library does not say them.
    Copy the line it suggests, and read the library's own words before choosing.
@@ -36,7 +34,7 @@ test short: name_of("photos/cat.png") == "cat.png"
   and `message`.
 - **What it may reach** stands under the import: `access Files`, `access Network` or
   `access Programs`. Without one it reaches none of them.
-- **The page and the browser** need `access Browser`: `import confetti from js "canvas-confetti" for Shop`, or
+- **The page and the browser** need `access Browser`: `import confetti from js "canvas-confetti"`, or
   `from js "browser:navigator"` for what the browser itself has. It runs on the page, and needs a `Screen`.
 - **An error with a meaning** gets a name of the program's own: `error ENOENT as NoSuchFile`.
 - **A crash** of a library ends the call, not the program. `unsafe "reason"` under a C, Rust or Go import
@@ -44,10 +42,10 @@ test short: name_of("photos/cat.png") == "cat.png"
 - **A function that C would call back**, and one with any number of inputs, cannot be
   called. Write a small `.c` file beside the program that does it, and import that.
 - **A Python package** can have several modules. Lidra finds the one with the name, or
-  asks: `import open from python "Pillow" module "PIL.Image" for Shop`. `lidra guide python Pillow/PIL.Image`
+  asks: `import open from python "Pillow" module "PIL.Image"`. `lidra guide python Pillow/PIL.Image`
   lists one module. An input with a default is given by its name: `slugify("Hi you", separator: "_")`.
   `len(x)`, `x[i]` and `for it in x` are `try x.count()`, `try x.item(i)` and `try x.items()`.
-- **A Java library** is imported by its classes: `import Jsoup from java "org.jsoup:jsoup" for Reader`,
+- **A Java library** is imported by its classes: `import Jsoup from java "org.jsoup:jsoup"`,
   then `try Jsoup.parse(page)`. A class is made with `try ArrayDeque()`, and a class's constant is
   `try Tools.limit()`. `toString` is `to_text`. What a program holds is closed by itself. A value
   that may be `null` needs `Option` in its line in `typings/`, and the error says so.
@@ -57,7 +55,7 @@ test short: name_of("photos/cat.png") == "cat.png"
 - **A Rust type** keeps its functions: `const version = try Version.parse("1.2.3")`, then
   `try version.major()`. A function with `async` is called like any other. One that
   takes any type at all cannot be called. Write a small `.rs` file beside the program that does it. It can use the crates in
-  `packages.lid`: `import size_of from rust "web.rs" for Shop`.
+  `project.lid`: `import size_of from rust "web.rs"`.
 - **A Go type** keeps its functions too. A struct is made with its fields, and `set_name`
   changes one. All Go packages of a program share their values, and run together: where one
   has `access Network`, none is sealed. A generic function, or one that takes an interface, cannot be

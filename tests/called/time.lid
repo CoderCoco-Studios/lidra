@@ -1,6 +1,4 @@
-goal Time "Try 100% of \{odd\} names \"here\"."
-
-module Time for Time
+module Time "Try 100% of \{odd\} names \"here\"."
 
 export error Err(errors: Text, said: Int) "It is {errors}, 100% {said} of \{none\}."
 

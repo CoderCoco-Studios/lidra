@@ -1,6 +1,4 @@
-goal Stopwatch "Fetch a number."
-
-app Stopwatch for Stopwatch
+app Stopwatch "Fetch a number."
   state seconds: Int = 0
 
 type Job = Count

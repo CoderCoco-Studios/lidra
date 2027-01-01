@@ -1,6 +1,4 @@
-goal Promises "Show a function that asks a promise of its type."
-
-module Promises for Promises
+module Promises "Show a function that asks a promise of its type."
 
 fn count_of<T: Equal>(items: List<T>, wanted: T) -> Int {
   var count = 0

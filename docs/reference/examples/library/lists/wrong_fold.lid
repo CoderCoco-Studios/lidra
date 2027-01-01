@@ -1,6 +1,4 @@
-goal WrongFold "Show a mistake that the checker refuses."
-
-module WrongFold for WrongFold
+module WrongFold "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const total = [1, 2, 3].reduce(fn(sum, n) { sum + n })

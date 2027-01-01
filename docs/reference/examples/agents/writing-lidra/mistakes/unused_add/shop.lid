@@ -1,6 +1,4 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn more(names: List<Text>) -> List<Text> {
   names.add("Ann")

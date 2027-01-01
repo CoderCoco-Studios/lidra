@@ -1,5 +1,3 @@
-goal Semicolon "Show a character Lidra does not use."
-
-module Semicolon for Semicolon
+module Semicolon "Show a character Lidra does not use."
 
 fn one() -> Int { 1; }

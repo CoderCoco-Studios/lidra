@@ -1,6 +1,4 @@
-goal Exact "Show which number types are exact."
-
-module Exact for Exact
+module Exact "Show which number types are exact."
 
 fn main(terminal: Terminal) {
   const tenth = 0.1

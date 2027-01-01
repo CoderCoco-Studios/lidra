@@ -1,6 +1,4 @@
-goal Promise "Show promises that are missing or broken."
-
-module Promise for Promise
+module Promise "Show promises that are missing or broken."
 
 type Point {
   x: Int

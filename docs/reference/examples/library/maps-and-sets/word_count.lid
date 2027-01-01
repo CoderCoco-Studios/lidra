@@ -1,6 +1,4 @@
-goal WordCount "Count how often each word is used in a text."
-
-module WordCount for WordCount
+module WordCount "Count how often each word is used in a text."
 
 fn counts(text: Text) -> Map<Text, Int> {
   var found: Map<Text, Int> = [:]

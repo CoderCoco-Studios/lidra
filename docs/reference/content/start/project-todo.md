@@ -14,11 +14,9 @@ Each step leaves a program that checks and passes its tests.
 An app starts from what it remembers and how that may change. Save this as `todo.lid`:
 
 ```lidra
-goal Todo "A to-do list on a screen that is still there tomorrow."
+app Todo "A to-do list on a screen that is still there tomorrow."
   rule needs_words "A task with no words is not added."
   choice own_number "Each task keeps the number it was given. Its place in the list lost: a row would take over what belonged to the row removed above it."
-
-app Todo for Todo
   state tasks: List<Task> = []
   state made: Int = 0
 
@@ -58,7 +56,7 @@ fn main(screen: Screen) { screen.run(Front) }
 
 The parts:
 
-- **`app Todo for Todo`** declares the program's one app and the goal it serves. The `state` lines under it are everything the program remembers, each with a type and a starting value. They also become the fields of a record type named `Todo`, and `Todo()` is that record with its starting values.
+- **`app Todo "..."`** declares the program's one app and says what it is for. The `state` lines under it are everything the program remembers, each with a type and a starting value. They also become the fields of a record type named `Todo`, and `Todo()` is that record with its starting values.
 - **`type Task`** is a record. Each task has an `id`, which the choice `own_number` explains.
 - **`action add`** is the only code so far that can change the state. Inside an action, state is read and assigned by its bare name. An action can fail, and one that fails changes nothing, whatever it had assigned before it failed.
 - **`view Front(todo: Todo)`** says what the screen shows for a state. It lists elements from the standard library: a `Page` holding a `Column`, which holds `Words`. An `if` shows its lines when the condition holds, and a `for` shows its lines once for each item.
@@ -68,9 +66,9 @@ Three tests stand beside the code. `test after [actions] condition` runs actions
 
 ```console
 $ lidra check todo.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 3 tests (3 run)
+OK: 1 app, 1 function, 1 action, 1 view, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (todo.lid:5).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (todo.lid:1).
 ```
 
 For a program with a screen, `check` prints one more line. `Layers` says which places can show every element and look the views use. This app can be drawn everywhere.
@@ -92,11 +90,11 @@ A first draft of the view had no `id` and looped with `for task in todo.tasks { 
 
 ```console
 $ lidra check todo.lid
-todo.lid:29:19: a for in a view ends with keyed, so that each line keeps its own memory
+todo.lid:27:19: a for in a view ends with keyed, so that each line keeps its own memory
         for task in todo.tasks { Words(task.title) }
                     ^
   try: for task in todo.tasks keyed task
-  goal Todo: A to-do list on a screen that is still there tomorrow.
+  app Todo: A to-do list on a screen that is still there tomorrow.
 ```
 
 A row on a screen can hold things of its own: a cursor, a half-typed word, a scroll position. When a task is removed, the screen must know which row went, so that the rows below keep what is theirs. The key after `keyed` tells it. A task's title can change and its place in the list can change, so neither is a good key. A number that is given once and never reused is, and `made` counts how many were ever given. That decision is the choice `own_number`, and the `after` test proves it. [Loops are keyed](../screens/views.md#loops-are-keyed) has the details.
@@ -105,7 +103,7 @@ A row on a screen can hold things of its own: a cursor, a half-typed word, a scr
 
 The screen needs a box to type in and a button. The half-typed text has to live somewhere while the person types. It could be a `state` of the app. But the app's state is what the program is about, and what will be saved later. A draft is neither. It belongs to the box.
 
-Add a rule and a choice under the goal:
+Add a rule and a choice under the app line, before its states:
 
 ```lidra
   rule draft_kept "Words that could not be added are still in their box."
@@ -194,11 +192,11 @@ test {
 
 ```console
 $ lidra check todo.lid
-OK: 1 goal, 1 function, 3 actions, 2 views, 7 tests (7 run)
+OK: 1 app, 1 function, 3 actions, 2 views, 7 tests (7 run)
 Not proved yet:
   choice draft_in_view: A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved.
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (todo.lid:7).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (todo.lid:1).
 ```
 
 The check lists the choice that no test proves yet. An unproved choice does not fail `lidra test`, as an unproved rule would, and it is not forgotten either. Step 4 proves it, once there is saving to speak of.
@@ -355,7 +353,7 @@ The second test proves `own_number` on the screen: after task 1 is removed, the 
 
 ```console
 $ lidra test todo.lid
-OK: 1 goal, 2 functions, 6 actions, 3 views, 11 tests (11 run)
+OK: 1 app, 2 functions, 6 actions, 3 views, 11 tests (11 run)
 Not proved yet:
   choice draft_in_view: A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved.
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
@@ -371,19 +369,19 @@ Suppose `flip` were written to drop a finished task at once:
 
 ```console
 $ lidra test todo.lid
-todo.lid:38:1: test failed
+todo.lid:36:1: test failed
   test nothing_lost: after [add("Milk"), flip(1)] tasks == [Task(
   ^
   after [add("Milk"), flip(1)] tasks gave []
   expected [Task(id: 1, title: "Milk", done: true)]
   rule nothing_lost: A finished task stays on the list until it is cleared.
-  goal Todo: A to-do list on a screen that is still there tomorrow.
-todo.lid:111:1: test failed
+  app Todo: A to-do list on a screen that is still there tomorrow.
+todo.lid:109:1: test failed
   test doing [
   ^
   Milk: on is not on the screen
   it shows: "To do", "New task:", "Add", "Eggs: off", "Remove task 2", "1 task left", "Clear finished"
-  goal Todo: A to-do list on a screen that is still there tomorrow.
+  app Todo: A to-do list on a screen that is still there tomorrow.
 ...
 ```
 
@@ -481,7 +479,7 @@ Both tests run the app with a `save` that always fails. In the first, a task is 
 
 ```console
 $ lidra test todo.lid
-OK: 1 goal, 5 functions, 6 actions, 3 views, 14 tests (14 run)
+OK: 1 app, 5 functions, 6 actions, 3 views, 14 tests (14 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
 ```
 
@@ -492,7 +490,7 @@ Nothing is listed as not proved any more.
 The app line can say where the app runs. Add `on` with two places:
 
 ```lidra
-app Todo for Todo on page, terminal
+app Todo on page, terminal "A to-do list on a screen that is still there tomorrow."
 ```
 
 The app opens in the first place listed, a page in the browser. `lidra run` checks and tests the file, builds the program, serves the page and prints its address:
@@ -555,15 +553,13 @@ Type one of the numbers, or nothing to read everything again.
 ## The finished program
 
 ```lidra
-goal Todo "A to-do list on a screen that is still there tomorrow."
+app Todo on page, terminal "A to-do list on a screen that is still there tomorrow."
   rule needs_words "A task with no words is not added."
   rule nothing_lost "A finished task stays on the list until it is cleared."
   rule draft_kept "Words that could not be added are still in their box."
   rule shown_is_saved "A change that could not be saved is not made."
   choice own_number "Each task keeps the number it was given. Its place in the list lost: a row would take over what belonged to the row removed above it."
   choice draft_in_view "A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved."
-
-app Todo for Todo on page, terminal
   state tasks: List<Task> = []
   state made: Int = 0
 
@@ -756,25 +752,25 @@ test draft_in_view {
 
 ```console
 $ lidra intent todo.lid
-goal Todo: A to-do list on a screen that is still there tomorrow.
+app Todo: A to-do list on a screen that is still there tomorrow.
   rule needs_words: A task with no words is not added.
     kept by action add
-    proved by the tests on lines 38 and 166
+    proved by the tests on lines 36 and 164
   rule nothing_lost: A finished task stays on the list until it is cleared.
     kept by action flip
-    proved by the tests on lines 47 and 60
+    proved by the tests on lines 45 and 58
   rule draft_kept: Words that could not be added are still in their box.
     kept by view EntryBar
-    proved by the test on line 170
+    proved by the test on line 168
   rule shown_is_saved: A change that could not be saved is not made.
     no code says it keeps this
-    proved by the test on line 174
+    proved by the test on line 172
   choice own_number: Each task keeps the number it was given. Its place in the list lost: a row would take over what belonged to the row removed above it.
     kept by action add
-    proved by the tests on lines 34 and 157
+    proved by the tests on lines 32 and 155
   choice draft_in_view: A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved.
     kept by view EntryBar
-    proved by the test on line 188
+    proved by the test on line 186
 app Todo
   state tasks: List<Task>
   state made: Int

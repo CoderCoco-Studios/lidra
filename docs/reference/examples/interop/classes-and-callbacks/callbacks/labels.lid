@@ -1,13 +1,11 @@
-goal Labels "Print a label for each thing on a shelf."
-
-module Labels for Labels
+module Labels "Print a label for each thing on a shelf."
 
 import each,
   careful,
   keep,
   use_kept,
   later,
-  what_was_said from js "./each.js" for Labels
+  what_was_said from js "./each.js"
 
 error TooLong(word: Text) "{word} is too long for a label"
 

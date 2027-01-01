@@ -1,6 +1,4 @@
-goal WrongUnion "Show a mistake that the checker refuses."
-
-module WrongUnion for WrongUnion
+module WrongUnion "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const odd = Set([1, 3])

@@ -34,10 +34,8 @@ project Parcel
 The file `parcel.lid` shows the back camera and says how large each picture is:
 
 ```lidra
-goal Parcel "Photograph a parcel at the door, and say how large the picture is."
+app Parcel "Photograph a parcel at the door, and say how large the picture is."
   rule says_why "When there is no camera, the screen says why."
-
-app Parcel for Parcel
   state note: Text = "Waiting for the camera"
   state taken: Int = 0
 
@@ -46,7 +44,7 @@ import CameraView,
   Seen,
   starts,
   takes,
-  fails_to_show from lidra "codercoco-studios/camera" for Parcel
+  fails_to_show from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 
 action heard(seen: Seen)
@@ -78,9 +76,9 @@ fn main(screen: Screen) { screen.run(Front) }
 
 ```console
 $ lidra check parcel.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 4 tests (4 run)
-Layers: page yes. terminal no: a view drawn by JavaScript (parcel.lid:29). window no: a view drawn by JavaScript (parcel.lid:29). phone no: a view drawn by JavaScript (parcel.lid:29). native window no: a view drawn by JavaScript (parcel.lid:29).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (parcel.lid:4).
+OK: 1 app, 1 function, 1 action, 1 view, 4 tests (4 run)
+Layers: page yes. terminal no: a view drawn by JavaScript (parcel.lid:27). window no: a view drawn by JavaScript (parcel.lid:27). phone no: a view drawn by JavaScript (parcel.lid:27). native window no: a view drawn by JavaScript (parcel.lid:27).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (parcel.lid:1).
 ```
 
 `CameraView` takes these inputs, and a `look` like every view:
@@ -120,23 +118,23 @@ import CameraView,
   Seen,
   starts,
   takes,
-  fails_to_show from lidra "codercoco-studios/camera" for Parcel
+  fails_to_show from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 ```
 
 The package's own import has such a line, and a program that imports the view repeats it in its own words. Without it, `lidra check` refuses the import and shows the line to add:
 
 ```lidra
-import CameraView, Which, Seen from lidra "codercoco-studios/camera" for Door
+import CameraView, Which, Seen from lidra "codercoco-studios/camera"
 ```
 
 ```console
 $ lidra check door.lid
-door.lid:6:1: codercoco-studios/camera brings CameraView, which may use the camera, so this import has to allow it
-  import CameraView, Which, Seen from lidra "codercoco-studios/camera" for Door
+door.lid:4:1: codercoco-studios/camera brings CameraView, which may use the camera, so this import has to allow it
+  import CameraView, Which, Seen from lidra "codercoco-studios/camera"
   ^
   try: device "camera" "It shows what the camera sees, and takes a picture at a press."
-  goal Door: Show who is at the door.
+  app Door: Show who is at the door.
 ```
 
 So a new version of a package cannot quietly begin to use the microphone: your program would stop checking until you allow it. The browser asks the person too, when the view first appears.
@@ -185,12 +183,10 @@ Each is a function that gives a [`Step`](testing.md#steps), so it stands in a `d
 Lottie is a file format for animations that designers make in tools such as After Effects. The `animation` package plays such a file. The file `party.lid`:
 
 ```lidra
-goal Party "Play an animation, and let the person stop it."
-
-app Party for Party
+app Party "Play an animation, and let the person stop it."
   state playing: Bool = true
 
-import Animation from lidra "codercoco-studios/animation" for Party
+import Animation from lidra "codercoco-studios/animation"
 import slide from file "slide.lottie"
 
 action turn() { playing = not playing }
@@ -245,16 +241,14 @@ A package brings a view by writing `export` before an `import view`. The folder 
 `stars.lid`, a module that exports the view and a step for tests:
 
 ```lidra
-goal Stars "Let a person rate something with one to five stars."
+module Stars "Let a person rate something with one to five stars."
   choice five "There are always five stars. A count lost: ratings would not compare between apps."
-
-module Stars for Stars
 
 export import view StarsView(
   label: Text,
   count: Int,
   tell: fn(Int) -> Action,
-) from file "stars.js" for Stars
+) from file "stars.js"
 
 export fn rates(label: Text, stars: Int) -> Step {
   Hears(label, input: "tell", value: Json.write(stars))
@@ -278,12 +272,10 @@ project Stars
 A program names the package in its own project file and imports what it uses:
 
 ```lidra
-goal Rating "Rate a film."
-
-app Rating for Rating
+app Rating "Rate a film."
   state count: Int = 0
 
-import StarsView, rates from lidra "example/stars" for Rating
+import StarsView, rates from lidra "example/stars"
 
 action rate(stars: Int) { count = stars }
 
@@ -306,9 +298,9 @@ test doing [rates(label: "Your stars", stars: 4)] shows ["You gave 4"]
 
 ```console
 $ lidra check rating.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 1 test (1 run)
-Layers: page yes. terminal no: a view drawn by JavaScript (rating.lid:12). window no: a view drawn by JavaScript (rating.lid:12). phone no: a view drawn by JavaScript (rating.lid:12). native window no: a view drawn by JavaScript (rating.lid:12).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (rating.lid:3).
+OK: 1 app, 1 function, 1 action, 1 view, 1 test (1 run)
+Layers: page yes. terminal no: a view drawn by JavaScript (rating.lid:10). window no: a view drawn by JavaScript (rating.lid:10). phone no: a view drawn by JavaScript (rating.lid:10). native window no: a view drawn by JavaScript (rating.lid:10).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (rating.lid:1).
 ```
 
 What makes a view good to share:

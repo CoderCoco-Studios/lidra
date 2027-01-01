@@ -1,8 +1,8 @@
 $ lidra intent fees.lid
-goal Fees: Tell a library what each reader owes.
+module Fees: Tell a library what each reader owes.
   rule top_fee: One book never costs more than 5.
     kept by fn fee
-    proved by the test on line 17
+    proved by the test on line 15
   choice whole_days: Counts whole days. Hours lost: the desk writes down only dates.
     kept by fn fee
     not proved yet
@@ -10,5 +10,5 @@ goal Fees: Tell a library what each reader owes.
     choice quarter: The desk has only quarters.
   fn fee: What one late book costs its reader.
     rule never_negative: A fee is never below zero.
-      proved by the test on line 18
+      proved by the test on line 16
 [exit 0]

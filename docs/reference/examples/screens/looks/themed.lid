@@ -1,6 +1,4 @@
-goal Themed "Show an app in its own colors."
-
-app Themed for Themed
+app Themed "Show an app in its own colors."
   state count: Int = 0
 
 action more() { count += 1 }

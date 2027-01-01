@@ -1,6 +1,4 @@
-goal Sums "Work out sums that are nested in each other."
-
-module Sums for Sums
+module Sums "Work out sums that are nested in each other."
 
 type Sum = Number(value: Decimal) | Both(left: Sum, right: Sum)
 

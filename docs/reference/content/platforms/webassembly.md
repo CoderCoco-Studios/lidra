@@ -125,13 +125,13 @@ You do not have to remember the table. `lidra check` ends with a line that says 
 
 ```console
 $ lidra check greet.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
 ```console
 $ lidra check status.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -139,19 +139,19 @@ The checker finds this by following what `main` can reach. `lidra check` only re
 
 ```console
 $ lidra build status.lid --wasm
-status.lid:5:29: a .wasm file for the command line cannot reach the network yet
+status.lid:3:29: a .wasm file for the command line cannot reach the network yet
   fn main(terminal: Terminal, net: Network) {
                               ^
-  goal Status: Say whether a site answers.
+  module Status: Say whether a site answers.
 ```
 
 ```console
 $ lidra build greet.lid --page
-greet.lid:8:4: a web page shows a Screen, and this program has none
+greet.lid:6:4: a web page shows a Screen, and this program has none
   fn main(terminal: Terminal, settings: Settings) {
      ^
   try: lidra build greet.lid --wasm
-  goal Greet: Greet whoever is named.
+  module Greet: Greet whoever is named.
 ```
 
 | The line says | Meaning |
@@ -174,10 +174,10 @@ project Status
 
 ```console
 $ lidra check status.lid
-status.lid:5:29: a .wasm file for the command line cannot reach the network yet
+status.lid:3:29: a .wasm file for the command line cannot reach the network yet
   fn main(terminal: Terminal, net: Network) {
                               ^
-  goal Status: Say whether a site answers.
+  module Status: Say whether a site answers.
 ```
 
 ## Testing as WebAssembly
@@ -186,7 +186,7 @@ status.lid:5:29: a .wasm file for the command line cannot reach the network yet
 
 ```console
 $ lidra test word_count.lid --wasm
-OK: 1 goal, 5 functions, 5 tests (unchanged)
+OK: 1 module, 5 functions, 5 tests (unchanged)
 Not proved yet:
   choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
 wasm: 3 tests gave the same. 2 tests started tasks, which needs a newer Node: 24 or later.
@@ -205,7 +205,7 @@ A C, Rust or Go library is sealed inside a WebAssembly program as it is in a nat
 - **`unsafe` puts a C library straight into the program.** Rust and Go libraries stay sealed all the same.
 - **Libraries that run `together` in a native program take turns here.**
 - **A library that calls itself without end** is stopped after 2,500 calls and gives an error.
-- **A library that needs the network, other programs or a helper cannot be sealed.** `lidra check` names its line, as for `zlib` taken from the system: `wasm: no, zlib cannot be sealed (shell.lid:5)`.
+- **A library that needs the network, other programs or a helper cannot be sealed.** `lidra check` names its line, as for `zlib` taken from the system: `wasm: no, zlib cannot be sealed (shell.lid:3)`.
 - **The first build with a Go library takes a minute or more.** The result is kept for later builds.
 
 [Where a library runs](../interop/where-libraries-run.md) has the whole picture.

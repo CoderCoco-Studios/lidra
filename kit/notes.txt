@@ -96,18 +96,19 @@ Results stand in the order of the list. In a test, a mock clock counts tasks sid
 [to_text]
 A half goes to the even digit: 2.345 with two places is 2.34.
 [goal]
-goal Shop "Sell tea."    goal Receipts in Shop "Prove what was bought."
+goal "What one late book costs its reader."    above the { of a fn, action or view, or in a type. A file's own goal stands on its module or app line
 [rule]
-rule never_twice "A seat is never sold twice."    under a goal, or above the { of its fn; every rule needs a test
+rule never_twice "A seat is never sold twice."    under the module or app line, or above the { of its fn; every rule needs a test
 In a type: rule not_empty "An order has a line." { lines.count > 0 }
 [choice]
-choice one_price "All seats cost the same. Dearer front seats lost: no arguments."    under a goal, or on a fn, type or value
+choice one_price "All seats cost the same. Dearer front seats lost: no arguments."    under the module or app line, or on a fn, type or value
 [module]
-module Shop for Shop    in shop.lid, after the goals
+module Shop "Sell tea."    the first line of shop.lid
+module Prices in Shop    in prices.lid, which shares Shop's goal and can keep its rules; module Receipts in Shop "Prove what was bought." has one of its own
 [app]
-app Todo for Todo    in todo.lid, instead of module, when the program remembers something
+app Todo "Keep what is left to do."    the first line of todo.lid, instead of module, when the program remembers something
 [state]
-state tasks: List<Task> = []    under app, or at the top of a view
+state tasks: List<Task> = []    under the app line, after its rules and choices, or at the top of a view
 [action]
 action add(title: Text) fails Full { tasks = tasks.add(title) }    the only code that changes state
 [fn]

@@ -1,6 +1,4 @@
-goal Tabs "Indent with tabs."
-
-module Tabs for Tabs
+module Tabs "Indent with tabs."
 
 export fn two() -> Int {
   const one = 1

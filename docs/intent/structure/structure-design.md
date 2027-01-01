@@ -3,7 +3,7 @@ prefix: STR
 ---
 # Structure
 
-Status: approved by the owner, except for the sections Files and Reasons across files, which wait for approval.
+Status: approved by the owner.
 
 ## Context and Design Philosophy
 
@@ -60,7 +60,8 @@ about misusing it shows the rule it keeps.
 
 **A goal over several modules** may need no code of its own. Its file then holds only the
 `module` line and its rules and choices. Their tests stand in the modules below, so
-checking or testing this file takes in every module of the folder that is under it.
+checking or testing this file takes in every module of the folder that is under it. That
+makes them one program, so at most one of them may hold `main`.
 
 ## Reasons beside the code
 

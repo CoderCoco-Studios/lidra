@@ -1,6 +1,4 @@
-goal Turns "See tasks take turns."
-
-module Turns for Turns
+module Turns "See tasks take turns."
 
 fn slow(clock: Clock, name: Text) -> Text {
   clock.wait(300.milliseconds)

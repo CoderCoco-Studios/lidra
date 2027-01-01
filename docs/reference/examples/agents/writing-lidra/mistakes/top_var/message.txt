@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+shop.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var sold = 0
   ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

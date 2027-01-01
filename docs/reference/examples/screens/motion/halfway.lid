@@ -1,6 +1,4 @@
-goal Halfway "Greet with words that fade as the page scrolls."
-
-app Halfway for Halfway
+app Halfway "Greet with words that fade as the page scrolls."
   state name: Text = "you"
 
 const look = [Tied(

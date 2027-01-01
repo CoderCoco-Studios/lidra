@@ -3,11 +3,9 @@
 mod common;
 use common::*;
 
-const SHOP: &str = r#"goal Shop "Sell tea."
+const SHOP: &str = r#"module Shop "Sell tea."
   rule paid_once "Nobody pays twice for one order."
   choice whole_cups "Cups are sold whole."
-
-module Shop for Shop
 
 fn pay(paid: List<Int>, order: Int) -> List<Int>
   keeps paid_once
@@ -39,8 +37,8 @@ fn a_rule_whose_tests_miss_its_code_is_not_proved() {
     let missed = "no test of rule paid_once runs fn pay, which keeps it";
     // The same is said when the test is only remembered.
     for _ in 0..2 {
-        says(&folder, &["check", "shop.lid"], 0, &["Not proved yet:", "\n  shop.lid:7  ", missed]);
-        says(&folder, &["test", "shop.lid"], 1, &["shop.lid:7:4: ", missed]);
+        says(&folder, &["check", "shop.lid"], 0, &["Not proved yet:", "\n  shop.lid:5  ", missed]);
+        says(&folder, &["test", "shop.lid"], 1, &["shop.lid:5:4: ", missed]);
         let told = says(&folder, &["intent", "shop.lid"], 0, &["\n    not proved: no test of it runs fn pay\n"]);
         assert!(!told.contains("proved by"), "{told}");
     }
@@ -52,10 +50,8 @@ fn a_rule_whose_tests_miss_its_code_is_not_proved() {
 
 /// Code that its tests run in part. Two lines of `total` never run, and no test is of
 /// `refund` or `loud`.
-const PARTLY: &str = r#"goal Shop "Sell tea."
+const PARTLY: &str = r#"module Shop "Sell tea."
   rule paid_once "Nobody pays twice for one order."
-
-module Shop for Shop
 
 fn pay(paid: List<Int>, order: Int) -> List<Int>
   keeps paid_once
@@ -99,16 +95,16 @@ Lines     50%    4 of 8
 Branches  50%    2 of 4
 
 Never run:
-  shop.lid:6 fn pay
+  shop.lid:4 fn pay
     rule paid_once: Nobody pays twice for one order.
-    line 9, never true: if paid.contains(order) { return paid }
-  shop.lid:13 fn total
+    line 7, never true: if paid.contains(order) { return paid }
+  shop.lid:11 fn total
     Nothing here gives it a reason. Test it, or remove it.
-    lines 15 to 16: const cheap = cups * 2
-  shop.lid:21 fn refund
+    lines 13 to 14: const cheap = cups * 2
+  shop.lid:19 fn refund
 
 Untested:
-  shop.lid:26 fn loud: Only a person can hear it.
+  shop.lid:24 fn loud: Only a person can hear it.
 ");
     // Remembered tests count as much as those that run.
     assert_eq!(says(&folder, &["cover", "shop.lid"], 0, &[]), first);
@@ -118,9 +114,7 @@ Untested:
 // @spec COVER-012
 #[test]
 fn every_way_that_a_line_can_go_is_a_branch() {
-    let folder = Folder::with("ways.lid", r#"goal Ways "Try them."
-
-module Ways for Ways
+    let folder = Folder::with("ways.lid", r#"module Ways "Try them."
 
 error Empty() "nothing is there"
 
@@ -142,13 +136,13 @@ fn sort_of(n: Int, items: List<Int>) -> Text fails Empty {
 test { sort_of(n: 1, items: [1]) == "one" }
 "#);
     says(&folder, &["cover", "ways.lid"], 0, &[
-        "\n    line 8, never true: if items.count == 0",
-        "\n    line 13, never an error to pass on: const one",
-        "\n    line 9, never the value after else: items[0] else 0",
-        "\n    line 14, never a value before else: const other",
-        "\n    line 16: 0 => \"none\"",
-        "\n    line 17, never got to its second part: 1 if one == 1",
-        "\n    line 18: _ => \"many\"",
+        "\n    line 6, never true: if items.count == 0",
+        "\n    line 11, never an error to pass on: const one",
+        "\n    line 7, never the value after else: items[0] else 0",
+        "\n    line 12, never a value before else: const other",
+        "\n    line 14: 0 => \"none\"",
+        "\n    line 15, never got to its second part: 1 if one == 1",
+        "\n    line 16: _ => \"many\"",
     ]);
 }
 
@@ -157,7 +151,7 @@ test { sort_of(n: 1, items: [1]) == "one" }
 fn a_bar_fails_when_too_little_ran() {
     let folder = Folder::with("shop.lid", PARTLY);
     says(&folder, &["test", "shop.lid", "--lines", "50", "--branches", "50%"], 0, &["OK: "]);
-    says(&folder, &["test", "shop.lid", "--lines", "51"], 1, &["Tests run 50% of the lines (4 of 8), and 51% was asked for.", "shop.lid:21 fn refund"]);
+    says(&folder, &["test", "shop.lid", "--lines", "51"], 1, &["Tests run 50% of the lines (4 of 8), and 51% was asked for.", "shop.lid:19 fn refund"]);
     says(&folder, &["test", "shop.lid", "--branches", "80"], 1, &["Tests run 50% of the branches (2 of 4), and 80% was asked for."]);
     says(&folder, &["test", "shop.lid", "--lines", "101"], 2, &["--lines takes a share from 0 to 100, and this is 101."]);
 }
@@ -166,9 +160,9 @@ fn a_bar_fails_when_too_little_ran() {
 #[test]
 fn untested_needs_a_reason_and_no_rule() {
     let folder = Folder::with("shop.lid", PARTLY.replace("\"Only a person can hear it.\"", "\"\""));
-    says(&folder, &["check", "shop.lid"], 1, &["shop.lid:27:12: ", "does not say why"]);
+    says(&folder, &["check", "shop.lid"], 1, &["shop.lid:25:12: ", "does not say why"]);
     folder.write("shop.lid", PARTLY.replace("  keeps paid_once\n", "  keeps paid_once\n  untested \"No.\"\n"));
-    says(&folder, &["check", "shop.lid"], 1, &["shop.lid:8:12: pay keeps the rule paid_once, so a test has to run it"]);
+    says(&folder, &["check", "shop.lid"], 1, &["shop.lid:6:12: pay keeps the rule paid_once, so a test has to run it"]);
 }
 
 // @spec COVER-023
@@ -178,12 +172,12 @@ fn the_report_is_written_for_other_tools() {
     let out = folder.0.join("lcov.info");
     says(&folder, &["cover", "shop.lid", "--lcov", &out.to_string_lossy(), "--page"], 0, &["Wrote ", "shop.cover.html"]);
     let lcov = std::fs::read_to_string(&out).unwrap();
-    for wanted in ["SF:", "shop.lid\n", "FN:6,shop_pay\n", "FNDA:0,shop_refund\n", "BRDA:9,0,0,0\nBRDA:9,0,1,1\n", "DA:9,1\n", "DA:15,0\n", "LF:8\nLH:4\nend_of_record\n"] {
+    for wanted in ["SF:", "shop.lid\n", "FN:4,shop_pay\n", "FNDA:0,shop_refund\n", "BRDA:7,0,0,0\nBRDA:7,0,1,1\n", "DA:7,1\n", "DA:13,0\n", "LF:8\nLH:4\nend_of_record\n"] {
         assert!(lcov.contains(wanted), "wanted {wanted:?} in:\n{lcov}");
     }
     assert!(!lcov.contains("loud"), "{lcov}");
     let page = std::fs::read_to_string(folder.0.join("shop.cover.html")).unwrap();
-    for wanted in ["<td>9</td><td>never true</td>", "<td>10</td><td>1 test</td>", "<td>15</td><td>never run</td>", "<td>29</td><td>untested</td>", "-&gt; List&lt;Int&gt;"] {
+    for wanted in ["<td>7</td><td>never true</td>", "<td>8</td><td>1 test</td>", "<td>13</td><td>never run</td>", "<td>27</td><td>untested</td>", "-&gt; List&lt;Int&gt;"] {
         assert!(page.contains(wanted), "wanted {wanted:?} in:\n{page}");
     }
 }
@@ -206,7 +200,7 @@ fn only_what_changed_is_reported() {
     folder.write("shop.lid", PARTLY.replace("cups * 2", "cups * 1"));
     git(&["commit", "--quiet", "-a", "-m", "Cheaper"]);
     folder.write("shop.lid", PARTLY.replace("cups * 2", "cups * 1").replace("all - 1", "all - 2"));
-    let said = says(&folder, &["cover", "shop.lid", "--changed"], 0, &["Lines     0%     0 of 2, of what changed", "line 15: const cheap = cups * 1", "shop.lid:21 fn refund"]);
+    let said = says(&folder, &["cover", "shop.lid", "--changed"], 0, &["Lines     0%     0 of 2, of what changed", "line 13: const cheap = cups * 1", "shop.lid:19 fn refund"]);
     assert!(!said.contains("fn pay"), "{said}");
     // One that Git does not know yet is new in every line.
     folder.write("other.lid", PARTLY.replace("module Shop", "module Other"));
@@ -214,11 +208,9 @@ fn only_what_changed_is_reported() {
 }
 
 /// Tests that run every line and yet miss what some of them do.
-const WEAK: &str = r#"goal Shop "Sell tea."
+const WEAK: &str = r#"module Shop "Sell tea."
   rule paid_once "Nobody pays twice for one order."
   rule cheap_tens "Ten cups or more cost one less."
-
-module Shop for Shop
 
 fn pay(paid: List<Int>, order: Int) -> List<Int>
   keeps paid_once
@@ -251,7 +243,7 @@ test { waste(2) > 0 }
 fn broken_lines_that_tests_miss_are_listed() {
     let folder = Folder::with("shop.lid", WEAK);
     let said = says(&folder, &["cover", "shop.lid", "--break"], 0, &["\
-shop.lid:18: the tests did not notice
+shop.lid:16: the tests did not notice
   if cups >= 10 {
   if cups > 10 {     2 tests still pass
   rule cheap_tens: Ten cups or more cost one less.
@@ -264,10 +256,8 @@ shop.lid:18: the tests did not notice
 // @spec COVER-034
 #[test]
 fn a_change_that_never_ends_is_noticed_and_one_that_cannot_be_is_not_counted() {
-    let folder = Folder::with("count.lid", r#"goal Count "Count down."
+    let folder = Folder::with("count.lid", r#"module Count "Count down."
   rule to_none "It ends at none."
-
-module Count for Count
 
 fn down(from: Int) -> Int
   keeps to_none
@@ -300,10 +290,8 @@ test to_none: low(0) fails Low
 // @spec COVER-033
 #[test]
 fn how_a_screen_looks_is_not_broken() {
-    let folder = Folder::with("hello.lid", r#"goal Hello "Greet."
+    let folder = Folder::with("hello.lid", r#"app Hello "Greet."
   rule greets "It says hello."
-
-app Hello for Hello
   state times: Int = 0
 
 action more() { times += 1 }
@@ -322,13 +310,11 @@ test doing [Press("More")] shows ["More"]
 "#);
     let said = says(&folder, &["cover", "hello.lid", "--break", "--all"], 0, &[]);
     assert!(!said.contains("gap"), "{said}");
-    assert!(said.contains("hello.lid:12: the tests did not notice\n  if shown.times > 3"), "{said}");
+    assert!(said.contains("hello.lid:10: the tests did not notice\n  if shown.times > 3"), "{said}");
 }
 
 /// Calls that take the place of the one that makes them, which fails when they do.
-const ROUND: &str = r#"goal Round "Count down."
-
-module Round for Round
+const ROUND: &str = r#"module Round "Count down."
 
 error Late(left: Int) "{left} left."
 

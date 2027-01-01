@@ -1,6 +1,4 @@
-goal Lookup "Show the ways to use a value that may not be there."
-
-module Lookup for Lookup
+module Lookup "Show the ways to use a value that may not be there."
 
 error NoPrice(item: Text) "There is no price for {item}."
 

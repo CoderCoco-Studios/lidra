@@ -1,6 +1,4 @@
-goal Icons "Switch between two places with pictured tabs."
-
-app Icons for Icons
+app Icons "Switch between two places with pictured tabs."
   state settings: Bool = false
 
 import home from file "home.png"

@@ -1,6 +1,4 @@
-goal Facts "State what each function of the number types gives."
-
-module Facts for Facts
+module Facts "State what each function of the number types gives."
 
 type Price: Decimal
 

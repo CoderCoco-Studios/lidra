@@ -1,6 +1,6 @@
 $ lidra check bad_consts.lid
-bad_consts.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+bad_consts.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var count = 0
   ^
-  goal BadConsts: Show consts that are refused.
+  module BadConsts: Show consts that are refused.
 [exit 1]

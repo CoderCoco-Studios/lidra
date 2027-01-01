@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:3:21: expected fn, action, type, error, const or test, but found the end of the line
-  module Shop for Shop
-                      ^
-  goal Shop: Sell tea.
+shop.lid:1:24: expected fn, action, type, error, const or test, but found the end of the line
+  module Shop "Sell tea."
+                         ^
+  module Shop: Sell tea.
 [exit 1]

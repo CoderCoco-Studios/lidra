@@ -61,13 +61,13 @@ everything (`FLOW-004`).
 - It is used. An unused one is refused, with the advice to write `_`.
 
 ```text
-x.lid:8:5: count is already a parameter on line 5, and one name means one thing
+x.lid:6:5: count is already a parameter on line 3, and one name means one thing
       count => count
       ^
 ```
 
 ```text
-x.lid:11:5: a Payment has no case called Coupon
+x.lid:9:5: a Payment has no case called Coupon
       Coupon => "coupon"
       ^
 ```
@@ -88,7 +88,7 @@ A `match` on a number always needs a branch that fits every other number, becaus
 of literals and ranges covers them all (`FLOW-017`).
 
 ```text
-x.lid:6:3: this match has no _ branch for every other number
+x.lid:4:3: this match has no _ branch for every other number
     match count {
     ^
 ```
@@ -114,13 +114,13 @@ convert the part, as in `Int(amount)`.
 A `match` on a text needs a branch that fits every other text (`APP-055`).
 
 ```text
-x.lid:7:5: {left} and {right} touch, so nothing says where one ends
+x.lid:5:5: {left} and {right} touch, so nothing says where one ends
       "{left}{right}" => left
       ^
 ```
 
 ```text
-x.lid:7:5: braces in a pattern hold a new name, or _
+x.lid:5:5: braces in a pattern hold a new name, or _
       "{user.name}" => "x"
       ^
 ```
@@ -154,13 +154,13 @@ A record type has no cases, so it has no pattern. Fit a record with a name, and 
 fields with a dot.
 
 ```text
-x.lid:10:10: Gift has no field called name. To name a field something else, write field: name
+x.lid:8:10: Gift has no field called name. To name a field something else, write field: name
       Gift(name, amount) => "{name} {amount}"
            ^
 ```
 
 ```text
-x.lid:10:10: Gift has 2 fields, so this pattern needs a field's name
+x.lid:8:10: Gift has 2 fields, so this pattern needs a field's name
       Gift("X", 0) => "empty"
            ^
 ```
@@ -188,7 +188,7 @@ values by name.
 - The error of a rule in a type is named by the type and the rule: `Email.has_at`.
 
 ```text
-x.lid:12:3: this match has no branch for Declined
+x.lid:10:3: this match has no branch for Declined
     match charge(amount) {
     ^
 ```
@@ -209,13 +209,13 @@ A `match` on a list covers every list when it has a branch that fits anything, o
 `[]` and a branch of the shape `[name, ..rest]` (`FLOW-017`).
 
 ```text
-x.lid:6:3: this match has no branch for longer lists, such as [first, ..rest]
+x.lid:4:3: this match has no branch for longer lists, such as [first, ..rest]
     match numbers {
     ^
 ```
 
 ```text
-x.lid:7:6: .. comes last in a list
+x.lid:5:6: .. comes last in a list
       [..rest, last] => last
        ^
 ```
@@ -226,7 +226,7 @@ x.lid:7:6: .. comes last in a list
 alternatives make no names. To name the value, follow the alternatives with `as`.
 
 ```text
-x.lid:9:5: patterns joined by | make no names, because only one of them fits
+x.lid:7:5: patterns joined by | make no names, because only one of them fits
       Cash | Card(last4) => "paid"
       ^
 ```
@@ -259,19 +259,19 @@ Two more rules:
   that it fits, is refused (`FLOW-018`).
 
 ```text
-x.lid:8:3: this match has no branch for Card
+x.lid:6:3: this match has no branch for Card
     match payment {
     ^
 ```
 
 ```text
-x.lid:6:3: this match has no branch for Some(false)
+x.lid:4:3: this match has no branch for Some(false)
     match found {
     ^
 ```
 
 ```text
-x.lid:11:5: this branch can never be reached
+x.lid:9:5: this branch can never be reached
       Card(_) => "card"
       ^
 ```
@@ -290,9 +290,7 @@ always the same as trying the branches in order.
 ## Example
 
 ```lidra
-goal Shapes "Show every kind of pattern."
-
-module Shapes for Shapes
+module Shapes "Show every kind of pattern."
 
 type Payment = Cash | Card(last4: Text) | Gift(code: Text, left: Decimal)
 
@@ -391,7 +389,7 @@ test retry(-1) fails Offline
 
 ```console
 $ lidra test shapes.lid
-OK: 1 goal, 9 functions, 14 tests (14 run)
+OK: 1 module, 9 functions, 14 tests (14 run)
 ```
 
 ## See also

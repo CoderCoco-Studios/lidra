@@ -1,9 +1,7 @@
-goal Seats "Sell the seats of a small theatre."
+module Seats "Sell the seats of a small theatre."
   rule never_twice "One seat is never sold twice."
   rule front_first "Best seats means the lowest free numbers."
   choice fixed_price "Every seat costs the same. Dearer front seats lost: the owner wants no arguments."
-
-module Seats for Seats
 
 const price = 12.50
 const seats = 20

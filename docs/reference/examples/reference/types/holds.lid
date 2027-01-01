@@ -1,6 +1,4 @@
-goal Holds "Show types written with the wrong number of types in angle brackets."
-
-module Holds for Holds
+module Holds "Show types written with the wrong number of types in angle brackets."
 
 fn count(items: List) -> Int { items.count }
 

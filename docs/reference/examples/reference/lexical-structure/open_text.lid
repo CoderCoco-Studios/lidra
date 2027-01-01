@@ -1,6 +1,4 @@
-goal OpenText "Show a text that never closes."
-
-module OpenText for OpenText
+module OpenText "Show a text that never closes."
 
 fn greeting() -> Text { "Hello
 }

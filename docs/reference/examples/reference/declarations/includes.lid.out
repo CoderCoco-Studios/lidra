@@ -1,19 +1,19 @@
 $ lidra check includes.lid
-includes.lid:13:3: Invoice has two fields called made, from Dated and its own
+includes.lid:11:3: Invoice has two fields called made, from Dated and its own
     made: Text
     ^
-  goal Includes: Show includes that are refused.
-includes.lid:17:11: only a record can be included, and Payment is a type with cases
+  module Includes: Show includes that are refused.
+includes.lid:15:11: only a record can be included, and Payment is a type with cases
     include Payment
             ^
-  goal Includes: Show includes that are refused.
-includes.lid:18:11: Receipt includes itself
+  module Includes: Show includes that are refused.
+includes.lid:16:11: Receipt includes itself
     include Receipt
             ^
-  goal Includes: Show includes that are refused.
-includes.lid:23:39: age needs a Dated for item, but got an Invoice
+  module Includes: Show includes that are refused.
+includes.lid:21:39: age needs a Dated for item, but got an Invoice
   fn old(invoice: Invoice) -> Int { age(invoice) }
                                         ^
   try: fn age<T: Dated>(item: T), which takes whatever includes Dated
-  goal Includes: Show includes that are refused.
+  module Includes: Show includes that are refused.
 [exit 1]

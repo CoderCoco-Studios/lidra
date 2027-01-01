@@ -1,6 +1,4 @@
-goal Functions "Show functions as values."
-
-module Functions for Functions
+module Functions "Show functions as values."
 
 fn twice(work: fn(Int) -> Int, start: Int) -> Int { work(work(start)) }
 

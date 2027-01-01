@@ -1,6 +1,4 @@
-goal Greet "Greet whoever is named on the command line."
-
-module Greet for Greet
+module Greet "Greet whoever is named on the command line."
 
 error NoName "Give a name or more."
 

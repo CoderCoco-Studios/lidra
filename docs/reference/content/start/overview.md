@@ -15,7 +15,7 @@ Lidra moves those answers into the program, where a checker reads them:
 
 | Word | States | Checked how |
 | --- | --- | --- |
-| `goal` | What a file, function or type is for | Every file starts with one, and every `module` or `app` names the goal it serves |
+| A goal | What a file, function or type is for | Every file starts with one, on its `module` or `app` line |
 | `rule` | What must always hold | Code says which rules it `keeps`, a test proves each one, and `lidra test` fails while a rule has no test |
 | `choice` | What was decided, and what lost | Code says which choices it `keeps`, and `lidra check` lists a choice that no test proves |
 
@@ -26,11 +26,9 @@ Together these are a program's intent. Lidra has no comments: what a comment wou
 This is the file `bill.lid`. It is a complete program.
 
 ```lidra
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
-
-module Bill for Bill
 
 error NobodyPays "A bill needs at least one person."
 
@@ -64,10 +62,9 @@ $ lidra run bill.lid
 
 | Part | Says |
 | --- | --- |
-| `goal Bill "..."` | Why this file exists |
+| `module Bill "..."` | This file is the module `Bill`, and why it exists |
 | `rule adds_up` | What must never break |
 | `choice first_pay_more` | What was decided and what lost, so that nobody "fixes" it later |
-| `module Bill for Bill` | This file is the module `Bill`, and it serves the goal `Bill` |
 | `fails NobodyPays` | Every error this function can give back |
 | `keeps adds_up, first_pay_more` | The rule and the choice this function upholds |
 | `test adds_up: ...` | The proof of that rule, on the line under the code |
@@ -77,26 +74,26 @@ $ lidra run bill.lid
 
 ```console
 $ lidra intent bill.lid
-goal Bill: Split a bill so that nobody feels cheated.
+module Bill: Split a bill so that nobody feels cheated.
   rule adds_up: The shares add up to the whole bill.
     kept by fn split
-    proved by the test on line 21
+    proved by the test on line 19
   choice first_pay_more: Leftover cents go to the first people. Rounding up lost: the table would overpay.
     kept by fn split
-    proved by the test on line 22
+    proved by the test on line 20
 ```
 
 Change `person <= extra` to `person < extra`, and the message names the rule that broke, not only the line:
 
 ```console
 $ lidra check bill.lid
-bill.lid:21:1: test failed
+bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3) == [334, 333, 333]
   ^
   split(cents: 1000, people: 3) gave [333, 333, 333]
   expected [334, 333, 333]
   rule adds_up: The shares add up to the whole bill.
-  goal Bill: Split a bill so that nobody feels cheated.
+  module Bill: Split a bill so that nobody feels cheated.
 ...
 ```
 
@@ -143,7 +140,7 @@ An app with a screen describes its views once. The same description is drawn as 
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

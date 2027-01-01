@@ -1,8 +1,8 @@
 > check
-OK: 1 goal, 4 functions, 1 action, 1 view, 10 tests (10 run)
+OK: 1 app, 4 functions, 1 action, 1 view, 10 tests (10 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-Finish dropped on terminal: Moves (rainfall.lid:25).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (rainfall.lid:6).
+Finish dropped on terminal: Moves (rainfall.lid:23).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (rainfall.lid:1).
 ends with 0
 > draw
   Rain

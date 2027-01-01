@@ -1,6 +1,4 @@
-goal Hits "Count hits, and play a blip for each."
-
-app Hits for Hits
+app Hits "Count hits, and play a blip for each."
   state hits: List<Int> = []
 
 import blip from file "blip.wav"

@@ -1,6 +1,4 @@
-goal Consts "Show values that are fixed before the program starts."
-
-module Consts for Consts
+module Consts "Show values that are fixed before the program starts."
 
 const vat = 0.2
 

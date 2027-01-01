@@ -1,6 +1,4 @@
-goal Lines "Print two lines with a wait between them."
-
-module Lines for Lines
+module Lines "Print two lines with a wait between them."
 
 fn main(terminal: Terminal, clock: Clock) {
   terminal.print("first")

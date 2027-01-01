@@ -1,6 +1,4 @@
-goal Phonebook "Find somebody's number."
-
-module Phonebook for Phonebook
+module Phonebook "Find somebody's number."
 
 const numbers = ["Ann": "555 0101", "Bo": "555 0199"]
 

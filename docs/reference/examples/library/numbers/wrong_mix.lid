@@ -1,6 +1,4 @@
-goal WrongMix "Show a mistake that the checker refuses."
-
-module WrongMix for WrongMix
+module WrongMix "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const ratio = Float(0.5)

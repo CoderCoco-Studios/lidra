@@ -1,6 +1,4 @@
-goal Race "Show which error a together block gives back."
-
-module Race for Race
+module Race "Show which error a together block gives back."
 
 error Failed(who: Text) "{who} failed."
 

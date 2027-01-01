@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 fn add_line(shared basket: List<Text>, line: Text) { basket = basket.add(line) }
 

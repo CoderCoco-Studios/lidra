@@ -1,6 +1,4 @@
-goal Limits "Limits."
-
-app Limits for Limits
+app Limits "Limits."
   state top: Int = 1
 
 export const limit = 2

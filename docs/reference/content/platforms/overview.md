@@ -26,7 +26,7 @@ A program with no `Screen` has no place. It reads and prints in the terminal, an
 An app can list the places it promises to work in, after `on` in its app line:
 
 ```lidra
-app Counter for Counter on page, terminal
+app Counter on page, terminal "Count things, one press at a time."
   state count: Int = 0
 ```
 
@@ -148,22 +148,22 @@ Every element and trait works on a page. The other places leave some out. A miss
 
 ```console
 $ lidra check photos.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 0 tests
-Layers: page yes. terminal yes. window yes. phone no: Picker (photos.lid:12). native window no: Picker (photos.lid:12).
-Finish dropped on terminal: Blur (photos.lid:10).
-Finish dropped on phone: Blur (photos.lid:10).
-Finish dropped on native window: Blur (photos.lid:10).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (photos.lid:3).
+OK: 1 app, 1 function, 1 action, 1 view, 0 tests
+Layers: page yes. terminal yes. window yes. phone no: Picker (photos.lid:10). native window no: Picker (photos.lid:10).
+Finish dropped on terminal: Blur (photos.lid:8).
+Finish dropped on phone: Blur (photos.lid:8).
+Finish dropped on native window: Blur (photos.lid:8).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (photos.lid:1).
 ```
 
 The `Layers:` line is about what the views use. The last line is about what the program can be built as, and is explained next. When the app lists a place that lacks a substance, the same finding is an error. This is the same file with `on native window, page` in its app line:
 
 ```console
 $ lidra check photos.lid
-photos.lid:12:7: Picker cannot be shown on native window, which this app says it runs on
+photos.lid:10:7: Picker cannot be shown on native window, which this app says it runs on
         Picker(label: "Add photos", given: took)
         ^
-  goal Photos: Count the photos that someone hands over.
+  app Photos: Count the photos that someone hands over.
 ```
 
 :::why
@@ -192,9 +192,9 @@ The outputs differ in what a program can reach through `main`, and in which libr
 
 ```console
 $ lidra check shell.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 app, 1 function, 0 tests
 zlib runs in a helper, since it is the system's own and there is no source to seal
-native: linux, mac. not windows: c "zlib" is not there (shell.lid:5). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:5).
+native: linux, mac. not windows: c "zlib" is not there (shell.lid:3). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:3).
 ```
 
 `native: yes` means Linux, macOS and Windows alike. Systems are named only when one of them is in the way. The `phone:` part appears for programs with a `Screen`.

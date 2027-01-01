@@ -52,7 +52,7 @@ Where a Linux system has no libcurl, the program says so, names the package to i
 
 ```console
 $ lidra check asker.lid
-OK: 1 goal, 2 functions, 2 tests (2 run)
+OK: 1 module, 2 functions, 2 tests (2 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -407,7 +407,7 @@ test {
 
 ```console
 $ lidra test prices.lid
-OK: 1 goal, 4 functions, 5 tests (5 run)
+OK: 1 module, 4 functions, 5 tests (5 run)
 ```
 
 ### Network.asked

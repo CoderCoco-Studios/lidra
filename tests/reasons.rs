@@ -4,9 +4,7 @@ mod common;
 use common::*;
 
 const FEES: &str = "\
-goal Fees \"Tell a library what each reader owes.\"
-
-module Fees for Fees
+module Fees \"Tell a library what each reader owes.\"
 
 const most_per_book = 5
   choice five \"The fee readers accepted. Ten lost: people stopped coming.\"
@@ -32,7 +30,7 @@ fn written(folder: &Folder, name: &str) -> String {
 
 /// What `lidra check` says is wrong with code after `TOP`.
 fn wrong(code: &str) -> String {
-    let ran = Folder::with("try.lid", format!("goal Try \"Try something.\"\n\nmodule Try for Try\n\n{code}")).lidra(&["check", "try.lid"]);
+    let ran = Folder::with("try.lid", format!("module Try \"Try something.\"\n\n{code}")).lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
     ran.err
 }
@@ -52,9 +50,7 @@ fn reasons_stand_on_functions_and_values() {
 #[test]
 fn reasons_stand_on_all_that_can_have_them() {
     let app = "\
-goal Count \"Count presses.\"
-
-app Count for Count
+app Count \"Count presses.\"
   state count: Int = 0
     choice from_zero \"Starts at nothing. One lost: nobody pressed yet.\"
 
@@ -93,19 +89,19 @@ error TooMany \"That is too many.\"
 // @spec STR-081
 #[test]
 fn a_value_has_only_choices() {
-    has(&wrong("const most = 5\n  rule top \"No more.\"\n"), "try.lid:6:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used");
-    has(&wrong("fn a() -> Int {\n  var b = 1\n    goal \"Count.\"\n  b += 1\n  b\n}\n"), "try.lid:7:5: a var takes only a choice. Its name says what it is for");
+    has(&wrong("const most = 5\n  rule top \"No more.\"\n"), "try.lid:4:3: a const takes only a choice. A rule about a value goes in its type, which checks it wherever it is used");
+    has(&wrong("fn a() -> Int {\n  var b = 1\n    goal \"Count.\"\n  b += 1\n  b\n}\n"), "try.lid:5:5: a var takes only a choice. Its name says what it is for");
 }
 
 // @spec STR-080
 #[test]
 fn a_function_has_one_goal_and_says_it_first() {
     let of = |lines: &str| wrong(&format!("fn a() -> Int\n{lines}{{\n  1\n}}\ntest x: a() == 1\n"));
-    has(&of("  goal \"One.\"\n  goal \"Two.\"\n  rule x \"One.\"\n"), "try.lid:7:3: a has a goal already");
-    has(&of("  rule x \"One.\"\n  goal \"Two.\"\n"), "try.lid:7:3: goal comes before rule and choice");
-    has(&of("  goal Named \"Two.\"\n  rule x \"One.\"\n"), "try.lid:6:8: a goal on a function has only its reason, and no name");
-    has(&of("  goal \"\"\n  rule x \"One.\"\n"), "try.lid:6:8: the goal of a does not say why");
-    has(&of("  ends \"At one.\"\n  rule x \"One.\"\n"), "try.lid:7:3: goal, rule and choice come before keeps and ends");
+    has(&of("  goal \"One.\"\n  goal \"Two.\"\n  rule x \"One.\"\n"), "try.lid:5:3: a has a goal already");
+    has(&of("  rule x \"One.\"\n  goal \"Two.\"\n"), "try.lid:5:3: goal comes before rule and choice");
+    has(&of("  goal Named \"Two.\"\n  rule x \"One.\"\n"), "try.lid:4:8: a goal on a function has only its reason, and no name");
+    has(&of("  goal \"\"\n  rule x \"One.\"\n"), "try.lid:4:8: the goal of a does not say why");
+    has(&of("  ends \"At one.\"\n  rule x \"One.\"\n"), "try.lid:5:3: goal, rule and choice come before keeps and ends");
 }
 
 // @spec STR-082, STR-087
@@ -126,10 +122,8 @@ fn a_problem_shows_the_reasons_of_its_function() {
 #[test]
 fn reasons_stand_beside_what_a_type_or_function_has() {
     let code = "\
-goal Try \"Try something.\"
+module Try \"Try something.\"
   choice both \"More than one keeps it.\"
-
-module Try for Try
 
 type Reader
   goal \"Who borrows.\"
@@ -166,8 +160,8 @@ test a(Reader(\"Ben\")) == Cents(1)
 // @spec STR-083, STR-084
 #[test]
 fn a_reason_on_something_is_its_own() {
-    has(&wrong("fn a() -> Int\n  rule x \"One.\"\n{\n  1\n}\ntest x: a() == 1\n\nfn b() -> Int\n  keeps x\n{\n  1\n}\n"), "try.lid:13:9: x stands on a. A reason that more than one keeps goes at the top of the file");
-    has(&wrong("fn a() -> Int\n  rule x \"One.\"\n{\n  1\n}\ntest x: a() == 1\n\nconst b = 2\n  choice x \"Two.\"\n"), "try.lid:13:10: there is already a rule called x");
+    has(&wrong("fn a() -> Int\n  rule x \"One.\"\n{\n  1\n}\ntest x: a() == 1\n\nfn b() -> Int\n  keeps x\n{\n  1\n}\n"), "try.lid:11:9: x stands on a. A reason that more than one keeps goes at the top of the file");
+    has(&wrong("fn a() -> Int\n  rule x \"One.\"\n{\n  1\n}\ntest x: a() == 1\n\nconst b = 2\n  choice x \"Two.\"\n"), "try.lid:11:10: there is already a rule called x");
 }
 
 // @spec STR-085, STR-086
@@ -177,7 +171,7 @@ fn a_rule_on_a_function_needs_a_test() {
     folder.write("fees.lid", FEES.replace("test top_fee: ", "test "));
     let ran = folder.lidra(&["test", "fees.lid"]);
     assert_eq!(ran.code, 1, "{}", ran.out);
-    has(&ran.err, "fees.lid:10:8: rule top_fee has no test");
+    has(&ran.err, "fees.lid:8:8: rule top_fee has no test");
     let ran = folder.lidra(&["check", "fees.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(ran.out.contains("\nNot proved yet:\n  rule top_fee: One book never costs more than the most.") && !ran.out.contains("choice"), "{}", ran.out);
@@ -190,12 +184,12 @@ fn intent_shows_reasons_where_they_stand() {
     assert_eq!(
         ran.out,
         "\
-goal Fees: Tell a library what each reader owes.
+module Fees: Tell a library what each reader owes.
   const most_per_book
     choice five: The fee readers accepted. Ten lost: people stopped coming.
   fn fee: What one late book costs its reader.
     rule top_fee: One book never costs more than the most.
-      proved by the test on line 16
+      proved by the test on line 14
     const each
       choice by_day: Counts whole days. Hours lost: the desk writes only dates.
 "

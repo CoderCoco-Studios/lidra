@@ -1,8 +1,6 @@
-goal Stock "Tell a tea shop what to order again, so that no shelf stays empty."
+module Stock "Tell a tea shop what to order again, so that no shelf stays empty."
   rule never_negative "An order is never for fewer than 0 boxes."
   rule full_boxes "Tea is ordered in whole boxes of 12."
-
-module Stock for Stock
 
 type Tea {
   name: Text

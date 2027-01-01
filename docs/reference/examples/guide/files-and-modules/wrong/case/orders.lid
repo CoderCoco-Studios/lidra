@@ -1,7 +1,5 @@
-goal Orders in Shop "Know what each order costs."
+module Orders in Shop "Know what each order costs."
   rule never_negative "An order never costs less than nothing."
-
-module Orders for Orders
 
 export type Order {
   buyer: Text

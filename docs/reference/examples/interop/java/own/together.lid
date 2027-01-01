@@ -1,8 +1,6 @@
-goal Kitchen "Make tea with a Java class of our own."
+module Together "Make tea with a Java class of our own."
 
-module Together for Kitchen
-
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
   together
 
 fn main(terminal: Terminal) fails JavaError {

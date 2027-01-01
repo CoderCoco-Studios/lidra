@@ -1,7 +1,5 @@
-goal Longest "Find the longest line of a file of any size."
+module Longest "Find the longest line of a file of any size."
   rule one_at_a_time "Only one line is held in memory at a time."
-
-module Longest for Longest
 
 error NoName "Give the name of one file."
 

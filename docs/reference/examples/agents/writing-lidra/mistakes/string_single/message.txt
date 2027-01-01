@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:21: Lidra does not use '
+shop.lid:3:21: Lidra does not use '
   fn name() -> Text { 'Ann' }
                       ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

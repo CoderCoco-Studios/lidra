@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 recursive fn count_down(from: Int) -> Int {
   if from <= 0 { 0 } else { count_down(from - 1) }

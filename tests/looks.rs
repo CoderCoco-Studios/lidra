@@ -291,7 +291,7 @@ fn words_over_a_picture_are_listed() {
     };
     let out = folder("Words(\"Hi\")");
     assert!(out.contains("Not proved readable, over a picture or a blur:\n  Words"), "{out}");
-    assert!(out.contains("Words (try.lid:8)"), "{out}");
+    assert!(out.contains("Words (try.lid:6)"), "{out}");
     let out = folder("Column { Readout(label: \"a\", words: \"b\") }");
     assert!(out.contains("Readout"), "{out}");
     let out = folder("Column(look: [Fill(Panel)]) { Words(\"Hi\") }");
@@ -377,8 +377,8 @@ fn a_packed_file_must_be_there() {
         folder.write("notes.xyz", "a");
         plain(&folder.lidra(&["check", "try.lid"]).err)
     };
-    has(&of("logo.png"), "5: there is no file logo.png to pack");
-    has(&of("../logo.png"), "5: ../logo.png is outside the program's folder, so it cannot be packed");
-    has(&of("/tmp/logo.png"), "5: /tmp/logo.png is outside the program's folder, so it cannot be packed");
-    has(&of("notes.xyz"), "5: notes.xyz is of a kind that Lidra does not know");
+    has(&of("logo.png"), "3: there is no file logo.png to pack");
+    has(&of("../logo.png"), "3: ../logo.png is outside the program's folder, so it cannot be packed");
+    has(&of("/tmp/logo.png"), "3: /tmp/logo.png is outside the program's folder, so it cannot be packed");
+    has(&of("notes.xyz"), "3: notes.xyz is of a kind that Lidra does not know");
 }

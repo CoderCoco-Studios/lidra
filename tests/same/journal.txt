@@ -1,7 +1,7 @@
 > check
-OK: 1 goal, 1 function, 3 actions, 2 views, 3 tests (3 run)
+OK: 1 app, 1 function, 3 actions, 2 views, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (journal.lid:6).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (journal.lid:1).
 ends with 0
 > draw
   Journal

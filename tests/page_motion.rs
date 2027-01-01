@@ -6,9 +6,7 @@ mod common;
 mod driven;
 use driven::*;
 
-const CARDS: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const CARDS: &str = "app Try \"Try something.\"
   state big: Bool = false
   state names: List<Text> = [\"a\", \"b\", \"c\"]
   state shown: Bool = false
@@ -224,9 +222,7 @@ fn a_drag_follows_the_pointer_and_the_keys() {
 // @spec DRAW-030, DRAW-031, DRAW-032, DRAW-033, DRAW-034, DRAW-035, DRAW-036, PAGE-014
 #[test]
 fn drawings_are_drawn() {
-    driven("goal Try \"Try something.\"
-
-app Try for Try
+    driven("app Try \"Try something.\"
   state far: Decimal = 10
   state pressed: Int = 0
   state ticks: Int = 0
@@ -364,9 +360,7 @@ fn main(screen: Screen) { screen.run(Front) }
 ");
 }
 
-const SHELF: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const SHELF: &str = "app Try \"Try something.\"
   state open: Option<Text> = None
   state fast: Bool = false
 
@@ -457,9 +451,7 @@ fn a_picture_grows_into_the_next_page() {
 ");
 }
 
-const LONGER: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const LONGER: &str = "app Try \"Try something.\"
   state n: Int = 0
   state calls: Bool = false
 

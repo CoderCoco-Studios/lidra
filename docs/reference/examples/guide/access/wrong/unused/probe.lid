@@ -1,6 +1,4 @@
-goal Probe "Greet."
-
-module Probe for Probe
+module Probe "Greet."
 
 fn greeting(files: Files, name: Text) -> Text { "Hello, {name}." }
 

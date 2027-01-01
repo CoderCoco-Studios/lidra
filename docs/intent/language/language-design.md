@@ -3,7 +3,7 @@ prefix: LANG
 ---
 # Language
 
-Status: approved by the owner, except for the sections Files and Intent, which wait for approval.
+Status: approved by the owner.
 
 ## Context and Design Philosophy
 

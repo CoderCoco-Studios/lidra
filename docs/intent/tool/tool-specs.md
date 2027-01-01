@@ -4,7 +4,7 @@ Design: [tool-design.md](tool-design.md).
 
 ## Commands
 
-- [ ] **TOOL-001**: When `lidra check` is given a file with no problems whose tests all pass, the tool shall print the number of modules, functions, actions if it is an app, and tests, say how many tests ran and how many were unchanged, and exit with 0.
+- [x] **TOOL-001**: When `lidra check` is given a file with no problems whose tests all pass, the tool shall print the number of modules and apps, functions, actions if it is an app, and tests, say how many tests ran and how many were unchanged, and exit with 0.
 - [x] **TOOL-002**: When `lidra run` is given such a file with a `main`, the tool shall run it natively, pass its output through unchanged, and exit with the program's own exit code.
 - [x] **TOOL-003**: When `lidra build` makes a native program of such a file with a `main`, the tool shall write it beside the file, named without `.lid` (with `.exe` on Windows), that runs without `lidra` or Clang.
 - [x] **TOOL-004**: If a file has any problem or failing test, then `lidra run` and `lidra build` shall report it, run or write no program, and exit with 1.
@@ -32,7 +32,7 @@ Design: [tool-design.md](tool-design.md).
 
 - [x] **TOOL-010**: The tool shall start each problem in a Lidra file with the file name, line number, position in the line and a one-line description, and show the line with a mark under that position.
 - [x] **TOOL-029**: When a value is wrong, the checker shall not also report what could not be worked out because of it.
-- [ ] **TOOL-011**: Where the file's `module` or `app` line could be read, the tool shall end each problem with that word, the name and the goal, or for a file without a goal of its own, those of the nearest module above that has one.
+- [x] **TOOL-011**: Where the file's `module` or `app` line could be read, the tool shall end each problem with that word, the name and the goal, or for a file without a goal of its own, those of the nearest module above that has one.
 - [x] **TOOL-012**: When a test fails, the tool shall show the left side as written, the value it gave, and the value expected.
 - [x] **TOOL-013**: If a file cannot be read as Lidra, then the tool shall report only the first place that failed.
 - [x] **TOOL-014**: When a file can be read as Lidra, the tool shall report every checking problem in line order, and run no tests if there is one.

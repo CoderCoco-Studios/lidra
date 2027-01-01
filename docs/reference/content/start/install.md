@@ -109,9 +109,7 @@ lidra 0.2.0
 Then run a program. Save this as `hello.lid`:
 
 ```lidra
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"

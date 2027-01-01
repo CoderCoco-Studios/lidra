@@ -1,12 +1,12 @@
 > check
-OK: 1 goal, 5 functions, 5 actions, 4 views, 7 tests (7 run)
+OK: 1 app, 5 functions, 5 actions, 4 views, 7 tests (7 run)
 Not proved yet:
   choice calm_fades: With less motion asked for, rows fade and do not slide. No motion at all lost: a row that vanishes is easy to miss.
-Layers: page yes. terminal yes. window yes. phone no: Drag (pinboard.lid:125). native window no: Drag (pinboard.lid:125).
-Finish dropped on terminal: Shade (pinboard.lid:31), Moves (pinboard.lid:35), Entering (pinboard.lid:36), Fade (pinboard.lid:36), Leaving (pinboard.lid:37), Fade (pinboard.lid:37), Calm (pinboard.lid:38), Moves (pinboard.lid:38), Moves (pinboard.lid:82), Dragged (pinboard.lid:83), Scale (pinboard.lid:83), Shade (pinboard.lid:83).
-Finish dropped on phone: Entering (pinboard.lid:36), Leaving (pinboard.lid:37), Dragged (pinboard.lid:83).
-Finish dropped on native window: Entering (pinboard.lid:36), Leaving (pinboard.lid:37), Dragged (pinboard.lid:83).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (pinboard.lid:7).
+Layers: page yes. terminal yes. window yes. phone no: Drag (pinboard.lid:123). native window no: Drag (pinboard.lid:123).
+Finish dropped on terminal: Shade (pinboard.lid:29), Moves (pinboard.lid:33), Entering (pinboard.lid:34), Fade (pinboard.lid:34), Leaving (pinboard.lid:35), Fade (pinboard.lid:35), Calm (pinboard.lid:36), Moves (pinboard.lid:36), Moves (pinboard.lid:80), Dragged (pinboard.lid:81), Scale (pinboard.lid:81), Shade (pinboard.lid:81).
+Finish dropped on phone: Entering (pinboard.lid:34), Leaving (pinboard.lid:35), Dragged (pinboard.lid:81).
+Finish dropped on native window: Entering (pinboard.lid:34), Leaving (pinboard.lid:35), Dragged (pinboard.lid:81).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (pinboard.lid:1).
 ends with 0
 > draw
   Pinboard                                                                     ┃

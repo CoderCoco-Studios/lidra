@@ -1,6 +1,4 @@
-goal Facts "State how Bool, Option and comparison behave."
-
-module Facts for Facts
+module Facts "State how Bool, Option and comparison behave."
 
 type Point {
   x: Int

@@ -1,6 +1,4 @@
-goal Alike "Show two records that write the same fields."
-
-module Alike for Alike
+module Alike "Show two records that write the same fields."
 
 type Person {
   name: Text

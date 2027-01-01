@@ -1,5 +1,5 @@
 > check
-OK: 1 goal, 6 functions, 2 actions, 4 tests (4 run)
+OK: 1 app, 6 functions, 2 actions, 4 tests (4 run)
 native: yes. page: no, it serves agents and 1 more. wasm: no, it serves agents.
 ends with 0
 > draw

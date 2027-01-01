@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:10:11: extra is already a function on line 7, and one name means one thing
+shop.lid:8:11: extra is already a function on line 5, and one name means one thing
       Large(extra) => extra
             ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

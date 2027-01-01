@@ -1,6 +1,4 @@
-goal RuleFirst "Show a field after a rule."
-
-module RuleFirst for RuleFirst
+module RuleFirst "Show a field after a rule."
 
 type Trip {
   from_day: Int

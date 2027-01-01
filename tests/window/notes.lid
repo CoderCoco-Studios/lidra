@@ -1,6 +1,4 @@
-goal Try "Keep short notes."
-
-app Try for Try on window
+app Try on window "Keep short notes."
   state notes: List<Text> = []
 
 action add(words: Text) { notes = notes.add(words) }

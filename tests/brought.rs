@@ -4,9 +4,7 @@ mod common;
 use common::*;
 
 const JS: &str = "export function view(place) {\n  return { show(inputs) {}, gone() {} };\n}\n";
-const HEAD: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const HEAD: &str = "app Try \"Try something.\"
   state said: Text = \"\"
 
 type Seen = Shown | Took(picture: Bytes) | Refused(why: Text)
@@ -28,7 +26,7 @@ view Front(app_now: Try) {
 
 fn main(screen: Screen) { screen.run(Front) }
 ";
-const EYE: &str = "import view Eye(label: Text, back: Bool, tell: fn(Seen) -> Action) from file \"eye.js\" for Try\n";
+const EYE: &str = "import view Eye(label: Text, back: Bool, tell: fn(Seen) -> Action) from file \"eye.js\"\n";
 
 fn assert_has(found: &str, words: &str) {
     assert!(found.contains(words), "no {words:?} in:\n{found}");
@@ -74,18 +72,18 @@ test doing [Hears(label: \"Door\", input: \"tell\", value: \"\\\"Shown\\\"\")] s
 // @spec BRING-001, BRING-010
 #[test]
 fn it_is_laid_out_and_can_be_exported() {
-    let long = "export import view Eye(label: Text,   back: Bool, tell: fn(Seen) -> Action)   from file \"eye.js\"   for Try\n    device   \"camera\"   \"It shows the door.\"\n";
+    let long = "export import view Eye(label: Text,   back: Bool, tell: fn(Seen) -> Action)   from file \"eye.js\"  \n    device   \"camera\"   \"It shows the door.\"\n";
     let folder = folder(long, JS, "");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     let laid = std::fs::read_to_string(folder.0.join("try.lid")).unwrap();
-    assert!(laid.contains("export import view Eye(\n  label: Text,\n  back: Bool,\n  tell: fn(Seen) -> Action,\n) from file \"eye.js\" for Try\n  device \"camera\" \"It shows the door.\"\n"), "{laid}");
+    assert!(laid.contains("export import view Eye(\n  label: Text,\n  back: Bool,\n  tell: fn(Seen) -> Action,\n) from file \"eye.js\"\n  device \"camera\" \"It shows the door.\"\n"), "{laid}");
 }
 
-// @spec BRING-002, BRING-010
+// @spec BRING-002, BRING-010, IMP-049
 #[test]
 fn what_it_is_given_can_cross() {
-    let of = |inputs: &str, more: &str| wrong(&format!("import view Eye({inputs}) from file \"eye.js\" for Try\n{more}"), JS);
+    let of = |inputs: &str, more: &str| wrong(&format!("import view Eye({inputs}) from file \"eye.js\"\n{more}"), JS);
     assert_has(&of("back: Bool, tell: fn(Seen) -> Action", ""), "Eye needs an input label: Text");
     assert_has(&of("label: Text, back: View, tell: fn(Seen) -> Action", ""), "back is a View, and JavaScript is given only data, or a function from one value of data to an Action");
     assert_has(&of("label: Text, back: Bool, tell: fn(Seen) -> Text", ""), "and JavaScript is given only data");
@@ -94,7 +92,7 @@ fn what_it_is_given_can_cross() {
     assert_has(&of(inputs, "  device \"kamera\" \"It looks.\"\n"), "no browser has a device called kamera");
     assert_has(&of(inputs, "  device \"camera\" \"\"\n"), "this does not say why Eye needs camera");
     assert_has(&of(inputs, "  device \"camera\" \"a\"\n  device \"camera\" \"b\"\n"), "Eye asks for camera already");
-    assert_has(&wrong(&EYE.replace("for Try", "for Tri"), JS), "there is no goal called Tri");
+    assert_has(&wrong(&EYE.replacen("\"eye.js\"", "\"eye.js\" for Try", 1), JS), "an import names no goal. It serves the goal of its file");
 }
 
 // @spec BRING-003
@@ -111,7 +109,7 @@ fn its_file_must_draw_in_a_page() {
 #[test]
 fn only_a_page_can_show_it() {
     for layer in ["terminal", "window"] {
-        let here = Folder::with("try.lid", format!("{}{EYE}{REST}", HEAD.replace("for Try\n  state", &format!("for Try on {layer}\n  state"))));
+        let here = Folder::with("try.lid", format!("{}{EYE}{REST}", HEAD.replace("app Try \"", &format!("app Try on {layer} \""))));
         here.write("eye.js", JS);
         assert_has(&here.lidra(&["check", "try.lid"]).err, &format!("a view drawn by JavaScript cannot be shown on {layer}"));
     }

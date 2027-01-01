@@ -1,7 +1,5 @@
-goal Parcel "Photograph a parcel at the door, and say how large the picture is."
+app Parcel "Photograph a parcel at the door, and say how large the picture is."
   rule says_why "When there is no camera, the screen says why."
-
-app Parcel for Parcel
   state note: Text = "Waiting for the camera"
   state taken: Int = 0
 
@@ -10,7 +8,7 @@ import CameraView,
   Seen,
   starts,
   takes,
-  fails_to_show from lidra "codercoco-studios/camera" for Parcel
+  fails_to_show from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 
 action heard(seen: Seen)

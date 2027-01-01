@@ -1,6 +1,4 @@
-goal WrongEscape "Show a mistake that the checker refuses."
-
-module WrongEscape for WrongEscape
+module WrongEscape "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   terminal.print("C:\dir")

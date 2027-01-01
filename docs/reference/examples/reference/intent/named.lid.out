@@ -1,0 +1,6 @@
+$ lidra check named.lid
+named.lid:1:1: a file starts with its module or app line, which holds its goal
+  goal Labels "Print labels."
+  ^
+  try: module Named "Print labels."
+[exit 1]

@@ -1,6 +1,4 @@
-goal Files "Count the files here."
-
-module Files for Files
+module Files "Count the files here."
 
 fn main(terminal: Terminal, programs: Programs) fails ProgramError {
   const ran = try programs.run("ls", words: [])

@@ -1,6 +1,6 @@
 $ lidra check any.lid
-any.lid:5:13: Any stands only in typings files. Read the value with Any.read, and use the type that it has
+any.lid:3:13: Any stands only in typings files. Read the value with Any.read, and use the type that it has
   fn size(of: Any) -> Int { of.count }
               ^
-  goal Any: Show a type that stands only in typings.
+  module Any: Show a type that stands only in typings.
 [exit 1]

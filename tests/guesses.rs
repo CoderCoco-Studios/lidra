@@ -25,7 +25,7 @@ fn program(names: &str, code: &str) -> Folder {
     folder.write("kit/package.json", r#"{"name":"no-types-here","version":"1.0.0","type":"module","exports":"./index.js"}"#);
     folder.write("kit/index.js", CODE);
     folder.write("kit/README.md", "# No types here\n\n`read(text)` gives what a JSON text holds.\n");
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"no-types-here\" for Try\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"no-types-here\"\n\n{code}"));
     folder
 }
 

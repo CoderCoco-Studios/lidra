@@ -93,9 +93,7 @@ fn built(program: &str) -> Folder {
 }
 
 /// An app with a feed, two boxes to type in and a sheet.
-const CHAT: &str = "goal Try \"Try something.\"
-
-app Try for Try on terminal, page
+const CHAT: &str = "app Try on terminal, page \"Try something.\"
   state rows: Int = 3
   state sent: List<Text> = []
 
@@ -181,9 +179,7 @@ fn a_page_takes_the_window_and_gives_it_back() {
 // @spec TERM-012, TERM-013, TERM-014
 #[test]
 fn without_a_page_only_the_rows_it_needs_are_drawn() {
-    let folder = built("goal Try \"Try something.\"
-
-app Try for Try on terminal
+    let folder = built("app Try on terminal \"Try something.\"
   state rows: Int = 1
 
 action more() { rows += 1 }
@@ -367,9 +363,7 @@ fn the_terminal_is_always_put_back() {
 }
 
 /// An app with things to choose, carry and hand over.
-const DESK: &str = "goal Try \"Try something.\"
-
-app Try for Try on terminal
+const DESK: &str = "app Try on terminal \"Try something.\"
   state said: List<Text> = [\"start\"]
 
 action say(words: Text) { said = said.add(words) }
@@ -507,9 +501,7 @@ fn only_what_changed_is_sent_and_at_once() {
 // @spec TERM-051, TERM-053
 #[test]
 fn a_bug_leaves_the_terminal_as_it_was() {
-    let folder = built("goal Try \"Try something.\"
-
-app Try for Try on terminal
+    let folder = built("app Try on terminal \"Try something.\"
   state count: Int = 0
 
 action more() { count += 1 }
@@ -548,9 +540,7 @@ fn main(screen: Screen, terminal: Terminal) {
 #[test]
 fn a_popup_opens_and_closes_by_keys_and_mouse() {
     let folder = built(
-        "goal Try \"Try something.\"
-
-app Try for Try on terminal
+        "app Try on terminal \"Try something.\"
   state open: Bool = false
   state said: Text = \"nothing\"
 

@@ -1,8 +1,6 @@
-goal Blog "Turn a title into the last part of a web address."
+module Blog "Turn a title into the last part of a web address."
 
-module Blog for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError { try slugify(title) }
 test address("Hello, World") == "Hello-World"

@@ -1,9 +1,9 @@
 > check
-OK: 1 goal, 9 functions, 3 actions, 2 views, 14 tests (14 run)
+OK: 1 app, 9 functions, 3 actions, 2 views, 14 tests (14 run)
 Not proved yet:
   choice no_dice: Where the next drop starts is worked out from the score. Real chance lost: an action cannot roll dice, and a round could not be played again the same way.
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (catch.lid:8).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (catch.lid:1).
 ends with 0
 > draw
   Catch

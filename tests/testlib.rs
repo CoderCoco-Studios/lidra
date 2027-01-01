@@ -6,11 +6,9 @@ use std::io::{BufRead, BufReader};
 use std::process::Stdio;
 use std::time::{Duration, Instant};
 
-const SHOP: &str = r#"goal Shop "Sell things."
+const SHOP: &str = r#"module Shop "Sell things."
   rule adds_up "A receipt adds up."
   rule is_kind "Nobody owes less than nothing."
-
-module Shop for Shop
 
 fn double(n: Int) -> Int { n * 2 }
 

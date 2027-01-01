@@ -1,6 +1,4 @@
-goal TooBig "Show a number that is no byte."
-
-module TooBig for TooBig
+module TooBig "Show a number that is no byte."
 
 fn main(terminal: Terminal, settings: Settings) {
   const numbers = [80, 75, 300 + settings.words.count]

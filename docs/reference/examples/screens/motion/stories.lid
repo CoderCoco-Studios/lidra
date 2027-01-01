@@ -1,6 +1,4 @@
-goal Stories "Read a list of stories under a heading that shrinks."
-
-app Stories for Stories
+app Stories "Read a list of stories under a heading that shrinks."
   state unread: Int = 3
 
 action read_one() {

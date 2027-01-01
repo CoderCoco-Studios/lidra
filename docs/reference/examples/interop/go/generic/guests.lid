@@ -1,10 +1,8 @@
-goal Guests "Invite each guest once."
+module Guests "Invite each guest once."
   rule once "Two guests with the same email are one guest."
 
-module Guests for Guests
-
-import uniq_by from go "github.com/samber/lo" for Guests
-import max, sorted from go "slices" for Guests
+import uniq_by from go "github.com/samber/lo"
+import max, sorted from go "slices"
 
 type Guest {
   name: Text

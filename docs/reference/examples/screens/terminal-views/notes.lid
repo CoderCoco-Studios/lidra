@@ -1,8 +1,6 @@
-goal Notes "Write down what happens, without leaving the terminal."
+app Notes on terminal, page "Write down what happens, without leaving the terminal."
   rule no_blanks "A note without words is not kept."
   rule newest_last "Notes stay in the order they were written."
-
-app Notes for Notes on terminal, page
   state notes: List<Text> = []
   state loud: Bool = false
 

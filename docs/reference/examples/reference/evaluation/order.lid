@@ -1,6 +1,4 @@
-goal Order "Show the order in which values are worked out."
-
-module Order for Order
+module Order "Show the order in which values are worked out."
 
 fn say(terminal: Terminal, what: Text, n: Int) -> Int {
   terminal.print(what)

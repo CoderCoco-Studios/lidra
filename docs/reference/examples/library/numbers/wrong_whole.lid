@@ -1,6 +1,4 @@
-goal WrongWhole "Show a mistake that the checker refuses."
-
-module WrongWhole for WrongWhole
+module WrongWhole "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const price = 2.50

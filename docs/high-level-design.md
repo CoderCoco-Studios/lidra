@@ -1,6 +1,6 @@
 # High-Level Design: Lidra
 
-Status: approved by the owner, except for the form of `module` and `app` lines, which waits for approval.
+Status: approved by the owner.
 
 Lidra is a small typed language, written and read mainly by AI agents, in which
 the reason for the code is part of the code. It compiles to native programs,

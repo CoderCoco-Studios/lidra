@@ -468,10 +468,11 @@ pub fn guide(name: &str, one: Option<&str>) -> Result<String, String> {
         let code = fs::read_to_string(&path).map_err(|why| format!("Lidra could not read {}: {why}", path.display()))?;
         let tree = crate::compiler::ast::reader::read(&code, 0, false).0;
         let part = if at == 0 { String::new() } else { format!(" module \"{module}\"") };
-        told += &format!("\nimport ... from {LIDRA} \"{name}\"{part} for YourGoal\n\n");
-        for goal in &tree.goals {
-            told += &format!("goal {}: {}\n", goal.name.text, words(&goal.why));
-            told.extend(goal.promises.iter().filter(|promise| promise.kind == "rule").map(|promise| format!("  rule {}: {}\n", promise.name.text, words(&promise.why))));
+        told += &format!("\nimport ... from {LIDRA} \"{name}\"{part}\n\n");
+        if let Some(head) = &tree.module {
+            let goal = head.why.as_ref().map_or(String::new(), |why| format!(": {}", words(why)));
+            told += &format!("{} {}{goal}\n", head.word(), head.name.text);
+            told.extend(head.promises.iter().filter(|promise| promise.kind == "rule").map(|promise| format!("  rule {}: {}\n", promise.name.text, words(&promise.why))));
         }
         told.push('\n');
         for item in tree.items.iter().filter(|item| item.export.is_some()) {

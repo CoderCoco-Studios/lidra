@@ -55,7 +55,7 @@ fn release(version: &str, says: &str) -> Folder {
     }
     fs::copy(env!("CARGO_BIN_EXE_lidra"), folder.0.join("bin").join(TOOL)).unwrap();
     // Any program that prints this will do for a newer Lidra.
-    folder.write("new/lidra.lid", format!("goal Lidra \"Stand in.\"\nmodule Lidra for Lidra\n\nfn main(terminal: Terminal) {{\n  terminal.print(\"{says}\")\n}}\n"));
+    folder.write("new/lidra.lid", format!("module Lidra \"Stand in.\"\n\nfn main(terminal: Terminal) {{\n  terminal.print(\"{says}\")\n}}\n"));
     let built = folder.lidra(&["build", "new/lidra.lid"]);
     assert_eq!((built.code, built.err.as_str()), (0, ""));
     let packed = folder.0.join(format!("site/download/v{version}/{FILE}"));

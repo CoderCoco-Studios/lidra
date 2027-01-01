@@ -1,7 +1,5 @@
-goal Cafe "Work out what a table pays."
+module Cafe "Work out what a table pays."
   rule exact "The bill is exact to the cent, and never rounded before the end."
-
-module Cafe for Cafe
 
 export type Line {
   item: Text

@@ -16,10 +16,8 @@ Use it when one piece of logic has to serve programs in several languages, or wh
 A library is a file with a `module` line and no `app`. Everything declared after the word `export` goes into the package, and nothing else does.
 
 ```lidra
-goal Prices "Work out what an order costs."
+module Prices "Work out what an order costs."
   rule never_negative "A total is never below zero."
-
-module Prices for Prices
 
 export type Line {
   name: Text
@@ -142,8 +140,8 @@ $ node shop.js
 7.5
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [ { name: 'Tea', price: '2.5', count: 3 } ]
 TypeError | order.lines[0].price has to be text with a Decimal such as 2.50, and is 2.5
 ```
@@ -221,8 +219,8 @@ $ clang -o call_c/shop call_c/shop.c -Iprices_c -Lprices_c/linux-x64 -l:libprice
 $ ./call_c/shop
 6.75
 HALF | No offer has the code HALF.
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 1 kept, the first is Tea
 ```
 
@@ -265,9 +263,9 @@ An `exports` line is also a promise. With it, `lidra check` refuses whatever can
 
 ```console
 $ lidra check orders.lid
-OK: 1 goal, 3 functions, 0 tests
+OK: 1 module, 3 functions, 0 tests
 exports c: yes.
-exports js: yes, for Node only, because save is given Files (orders.lid:7).
+exports js: yes, for Node only, because save is given Files (orders.lid:5).
 ```
 
 Each language has its own rules for names, and the check holds the line to them. A JavaScript name is small letters, digits and `-`, such as `shop-orders` or `@shop/orders`. A Java name has its group before it, such as `com.example:shop-orders`. A Go name is the place that Go gets the module from, such as `github.com/acme/shop-orders`. A name that the language has itself, such as `json` for Python, is refused.
@@ -309,9 +307,7 @@ A bug uses the language's way for bugs, not its way for errors, because Lidra li
 A Lidra function reaches files, the network or the clock only through an [access](../guide/access.md) that it was handed. An exported function is no exception: it asks its caller.
 
 ```lidra
-goal Orders "Keep the orders of a shop."
-
-module Orders for Orders
+module Orders "Keep the orders of a shop."
 
 export error Missing(name: Text) "There is no order {name}."
 
@@ -410,11 +406,9 @@ A Lidra library may itself use libraries of other languages. They go into the pa
 Sealed, helper and `unsafe` are the three places a library can run, described in [Where a library runs](where-libraries-run.md). This library uses the npm package `slugify`:
 
 ```lidra
-goal Shop "Name the pages of a shop."
+module Shop "Name the pages of a shop."
 
-module Shop for Shop
-
-import slugify from js "slugify" for Shop
+import slugify from js "slugify"
 
 export fn slug(title: Text) -> Text fails JSError { try slugify(title) }
 
@@ -434,8 +428,8 @@ project Shop
 
 ```console
 $ lidra check shop.lid
-OK: 1 goal, 2 functions, 0 tests
-exports js: yes, for Node only, because slug uses slugify, which runs in Node (shop.lid:7).
+OK: 1 module, 2 functions, 0 tests
+exports js: yes, for Node only, because slug uses slugify, which runs in Node (shop.lid:5).
 exports python: yes.
 ```
 
@@ -468,20 +462,18 @@ The package's documentation says what each library that came along may reach, an
 A package holds data and functions over data. `lidra export` names the function and what is in the way, and says what to write instead:
 
 ```lidra
-goal Open "Try what cannot cross."
-
-module Open for Open
+module Open "Try what cannot cross."
 
 export fn how_many<T>(items: List<T>) -> Int { items.count }
 ```
 
 ```console
 $ lidra export open.lid c
-open.lid:5:20: how_many cannot be exported, because its T is left open
+open.lid:3:20: how_many cannot be exported, because its T is left open
   export fn how_many<T>(items: List<T>) -> Int { items.count }
                      ^
   instead: a function for each type that is wanted
-  goal Open: Try what cannot cross.
+  module Open: Try what cannot cross.
 ```
 
 | In an exported function | The message says | Write instead |
@@ -505,11 +497,11 @@ Two limits belong to one language each, and stop only the export to that languag
 
 ```console
 $ lidra export pykey.lid python
-pykey.lid:5:11: tally cannot go to Python, because a key of a Map<List<Int>, Int> cannot be a list, a map or a set there
+pykey.lid:3:11: tally cannot go to Python, because a key of a Map<List<Int>, Int> cannot be a list, a map or a set there
   export fn tally(of: Map<List<Int>, Int>) -> Int { of.count }
             ^
   instead: a list of records, each with the key and its value
-  goal Pykey: Try what cannot cross.
+  module Pykey: Try what cannot cross.
 ```
 
 ## How a call runs

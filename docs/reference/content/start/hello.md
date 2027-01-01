@@ -10,9 +10,7 @@ This page takes one small program through the whole cycle: write it, check it, t
 Make a folder, and save this in it as `hello.lid`:
 
 ```lidra
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
@@ -29,9 +27,9 @@ Hello, world!
 
 ## Each line
 
-**`goal Hello "Greet someone. The smallest useful program."`** Every file starts with a goal: a name and one sentence saying what the file is for. The checker refuses a file without one. The sentence is not decoration. It is printed under every message about this file, so whoever reads a problem also reads what the code is for.
+**`module Hello "Greet someone. The smallest useful program."`** Every file starts with a line that names its contents and says in a sentence what they are for. The sentence is the goal of the file, and the checker refuses a file without one. The sentence is not decoration. It is printed under every message about this file, so whoever reads a problem also reads what the code is for.
 
-**`module Hello for Hello`** names the file's contents `Hello` and says which goal they serve. The first `Hello` is the module, the second the goal. A file's name follows from its module: `Hello` lives in `hello.lid`, and `LateFees` would live in `late_fees.lid`.
+A file's name follows from its module: `Hello` lives in `hello.lid`, and `LateFees` would live in `late_fees.lid`.
 
 **`fn greeting(name: Text) -> Text { "Hello, {name}!" }`** declares a function. It takes one `Text` called `name` and gives back a `Text`. The last expression of a function is its result, so there is no `return` here. Braces inside a text hold an expression whose value is put in its place.
 
@@ -49,7 +47,7 @@ There are no semicolons and no comments. What a comment would say belongs in the
 
 ```console
 $ lidra check hello.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -59,39 +57,40 @@ When something is wrong, the message gives the file, line and column, the line i
 
 ```console
 $ lidra check hello.lid
-hello.lid:8:55: greeting needs a Text for name, but got an Int
+hello.lid:6:55: greeting needs a Text for name, but got an Int
   fn main(terminal: Terminal) { terminal.print(greeting(42)) }
                                                         ^
-  goal Hello: Greet someone. The smallest useful program.
+  module Hello: Greet someone. The smallest useful program.
 ```
 
-Leaving out the goal:
+Leaving out the module line:
 
 ```console
 $ lidra check nogoal.lid
-nogoal.lid:1:1: a file starts with a goal
+nogoal.lid:1:1: a file starts with its module or app line
   fn main(terminal: Terminal) { terminal.print("Hello, world!") }
   ^
+  try: module Shop "What this file is for."
 ```
 
 Reaching for something the function was not given. There is no global `print`:
 
 ```console
 $ lidra check noprint.lid
-noprint.lid:6:3: there is no function called print
+noprint.lid:4:3: there is no function called print
     print("making a greeting")
     ^
-  goal Noprint: Greet someone. The smallest useful program.
+  module Noprint: Greet someone. The smallest useful program.
 ```
 
 Saving the module `Hello` under another name:
 
 ```console
 $ lidra check greet.lid
-greet.lid:4:8: this file holds Hello, so its name should be hello.lid
-  module Hello for Hello
+greet.lid:1:8: this file holds Hello, so its name should be hello.lid
+  module Hello "Greet someone. The smallest useful program."
          ^
-  goal Hello: Greet someone. The smallest useful program.
+  module Hello: Greet someone. The smallest useful program.
 ```
 
 ### One layout
@@ -99,8 +98,7 @@ greet.lid:4:8: this file holds Hello, so its name should be hello.lid
 `lidra check` also rewrites the file into Lidra's one layout. Suppose the file was typed like this:
 
 ```text
-goal Hello "Greet someone. The smallest useful program."
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 fn greeting(name:Text)->Text {
     "Hello, {name}!"
 }
@@ -111,16 +109,14 @@ fn main(terminal:Terminal){terminal.print(greeting("world"))}
 ```console
 $ lidra check hello.lid
 Put hello.lid in Lidra's layout: 5 lines changed.
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
-The file on disk has changed. Spacing, indentation and the blank line after the goal are fixed, and the short function is on one line:
+The file on disk has changed. Spacing, indentation and the blank line after the module line are fixed, and the short function is on one line:
 
 ```lidra
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
@@ -135,26 +131,26 @@ Because `check` changes the file, read it again before you edit it further. Only
 
 ```console
 $ lidra test hello.lid
-OK: 1 goal, 2 functions, 1 test (unchanged)
+OK: 1 module, 2 functions, 1 test (unchanged)
 ```
 
 `--all` runs every test regardless:
 
 ```console
 $ lidra test hello.lid --all
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 ```
 
 A failing test shows the expression, what it gave and what was expected. With the test changed to expect a capital `W`:
 
 ```console
 $ lidra check hello.lid
-hello.lid:6:1: test failed
+hello.lid:4:1: test failed
   test greeting("world") == "Hello, World!"
   ^
   greeting("world") gave "Hello, world!"
   expected "Hello, World!"
-  goal Hello: Greet someone. The smallest useful program.
+  module Hello: Greet someone. The smallest useful program.
 ```
 
 `lidra run` prints the same and does not start the program. A program whose tests fail does not run.
@@ -166,10 +162,8 @@ hello.lid:6:1: test failed
 The program greets the world. Make it greet the people named on the command line, and state what happens when nobody is named. That last part is a decision somebody could undo by accident, so it becomes a rule.
 
 ```lidra
-goal Hello "Greet someone. The smallest useful program."
+module Hello "Greet someone. The smallest useful program."
   rule somebody "With no name given, it greets the world."
-
-module Hello for Hello
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
@@ -189,7 +183,7 @@ fn main(terminal: Terminal, settings: Settings) {
 
 What is new:
 
-- **`rule somebody "..."`** stands under the goal, indented. A rule has a name and a sentence, and states something that must always hold.
+- **`rule somebody "..."`** stands under the module line, indented. A rule has a name and a sentence, and states something that must always hold.
 - **`keeps somebody`** on `greetings` links the function to the rule. Whoever opens this function sees which rule it upholds, and the checker prints the rule under every problem in it.
 - **`return`** leaves a function early. The last line, `names.map(greeting)`, is the result otherwise. `map` calls `greeting` for each name and gives the list of results.
 - **`settings: Settings`** is a second access. `settings.words` holds the words that follow the program's name on the command line.
@@ -199,7 +193,7 @@ Check it:
 
 ```console
 $ lidra check hello.lid
-OK: 1 goal, 3 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 Not proved yet:
   rule somebody: With no name given, it greets the world.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -212,7 +206,7 @@ $ lidra test hello.lid
 hello.lid:2:8: rule somebody has no test
     rule somebody "With no name given, it greets the world."
          ^
-  goal Hello: Greet someone. The smallest useful program.
+  module Hello: Greet someone. The smallest useful program.
 ```
 
 `lidra run` still starts the program, with the same text as a warning. A rule without a test never goes quiet.
@@ -226,14 +220,14 @@ test somebody: greetings([]) == ["Hello, world!"]
 
 ```console
 $ lidra test hello.lid
-OK: 1 goal, 3 functions, 3 tests (1 run, 2 unchanged)
+OK: 1 module, 3 functions, 3 tests (1 run, 2 unchanged)
 ```
 
 Words after the file's name pick tests. `lidra test hello.lid somebody` runs only the tests of that rule:
 
 ```console
 $ lidra test hello.lid somebody
-OK: 1 goal, 3 functions, 3 tests (1 run, 2 left out)
+OK: 1 module, 3 functions, 3 tests (1 run, 2 left out)
 ```
 
 :::why
@@ -266,10 +260,10 @@ Hello, Grace Hopper!
 
 ```console
 $ lidra intent hello.lid
-goal Hello: Greet someone. The smallest useful program.
+module Hello: Greet someone. The smallest useful program.
   rule somebody: With no name given, it greets the world.
     kept by fn greetings
-    proved by the test on line 16
+    proved by the test on line 14
 ```
 
 This is the view a reviewer reads. It answers what the program promises without showing how.
@@ -285,7 +279,7 @@ Lines     75%    3 of 4
 Branches  100%   2 of 2
 
 Never run:
-  hello.lid:17 fn main
+  hello.lid:15 fn main
     Nothing here gives it a reason. Test it, or remove it.
 ```
 

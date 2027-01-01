@@ -22,9 +22,7 @@ A line that starts with `test` on this page states a fact that `lidra test` prov
 | [`largest`](lists.md#largest), [`smallest`](lists.md#smallest) | Functions of `List` | Find one end without sorting |
 
 ```lidra
-goal Orders "List orders by customer, and each customer's largest order first."
-
-module Orders for Orders
+module Orders "List orders by customer, and each customer's largest order first."
 
 type Order {
   customer: Text
@@ -119,20 +117,20 @@ Records, choice types, lists, `Bool` and `Option` have no order. Sort them by a 
 
 ```console
 $ lidra check wrong_records.lid
-wrong_records.lid:15:17: sorted needs a type that < works on, and a Player is a record
+wrong_records.lid:13:17: sorted needs a type that < works on, and a Player is a record
     for player in players.sorted() { terminal.print(player.name) }
                   ^
-  goal WrongRecords: Show a mistake that the checker refuses.
+  module WrongRecords: Show a mistake that the checker refuses.
 ```
 
 `Float` has `<` but is not `Ordered`, because `NaN` has no place among the other numbers. A list of `Float` has `largest` and `smallest`, and is refused by `sorted`:
 
 ```console
 $ lidra check wrong_floats.lid
-wrong_floats.lid:6:17: sorted needs a type that < works on, and a Float is a number whose values do not all have an order
+wrong_floats.lid:4:17: sorted needs a type that < works on, and a Float is a number whose values do not all have an order
     const sizes = [Float(2.5), Float(1)].sorted()
                   ^
-  goal WrongFloats: Show a mistake that the checker refuses.
+  module WrongFloats: Show a mistake that the checker refuses.
 ```
 
 [Bool, Option and comparison](bool-and-option.md#equal-and-ordered) defines `Ordered`.
@@ -276,18 +274,18 @@ The function takes one item. A function of two items, as other languages' sorts 
 
 ```console
 $ lidra check wrong_compare.lid
-wrong_compare.lid:6:17: sorted_by needs a type that < works on, and a Bool is not a number or a text
+wrong_compare.lid:4:17: sorted_by needs a type that < works on, and a Bool is not a number or a text
     const sizes = [3, 1, 2].sorted_by(fn(a, b) { a < b })
                   ^
-  goal WrongCompare: Show a mistake that the checker refuses.
-wrong_compare.lid:6:37: this place gives 1 value, but this function takes 2 values
+  module WrongCompare: Show a mistake that the checker refuses.
+wrong_compare.lid:4:37: this place gives 1 value, but this function takes 2 values
     const sizes = [3, 1, 2].sorted_by(fn(a, b) { a < b })
                                       ^
-  goal WrongCompare: Show a mistake that the checker refuses.
-wrong_compare.lid:6:37: sorted_by needs fn(Int) -> Bool for key, but got fn(a: Int, b: something unknown) -> Bool
+  module WrongCompare: Show a mistake that the checker refuses.
+wrong_compare.lid:4:37: sorted_by needs fn(Int) -> Bool for key, but got fn(a: Int, b: something unknown) -> Bool
     const sizes = [3, 1, 2].sorted_by(fn(a, b) { a < b })
                                       ^
-  goal WrongCompare: Show a mistake that the checker refuses.
+  module WrongCompare: Show a mistake that the checker refuses.
 ```
 
 ### sorted_by_each
@@ -323,14 +321,14 @@ The list holds `Rank` values, not bare functions, because each key must say whic
 
 ```console
 $ lidra check wrong_bare.lid
-wrong_bare.lid:12:42: this list holds a Rank<Player>, but this gives a function
+wrong_bare.lid:10:42: this list holds a Rank<Player>, but this gives a function
     const sorted = players.sorted_by_each([fn(player) { player.score }])
                                            ^
-  goal WrongBare: Show a mistake that the checker refuses.
-wrong_bare.lid:12:45: nothing here says what player is. Give it a type, such as fn(player: Int)
+  module WrongBare: Show a mistake that the checker refuses.
+wrong_bare.lid:10:45: nothing here says what player is. Give it a type, such as fn(player: Int)
     const sorted = players.sorted_by_each([fn(player) { player.score }])
                                               ^
-  goal WrongBare: Show a mistake that the checker refuses.
+  module WrongBare: Show a mistake that the checker refuses.
 ```
 
 ### rising
@@ -362,9 +360,7 @@ One key of a sort with its direction, for items of type `T`. `rising` and `falli
 A `Rank` is a value. It can be kept in a `const`, given back by a function, and used for several sorts, so that the order of a table is written in one place. Outside the list of a `sorted_by_each` call, the function value's parameter needs its type, since nothing else there says what is sorted:
 
 ```lidra
-goal Ranks "Keep the order of a leaderboard in one place and use it twice."
-
-module Ranks for Ranks
+module Ranks "Keep the order of a leaderboard in one place and use it twice."
 
 type Player {
   name: Text
@@ -408,10 +404,10 @@ Leaving the type off gives:
 
 ```console
 $ lidra check wrong_typed.lid
-wrong_typed.lid:11:31: nothing here says what player is. Give it a type, such as fn(player: Int)
+wrong_typed.lid:9:31: nothing here says what player is. Give it a type, such as fn(player: Int)
     const by_score = falling(fn(player) { player.score })
                                 ^
-  goal WrongTyped: Show a mistake that the checker refuses.
+  module WrongTyped: Show a mistake that the checker refuses.
 ```
 
 The one field of a `Rank`, `order`, holds a function that gives the positions of a list's items in sorted order. [`arranged`](lists.md#arranged) turns such positions into a list. Programs have no need to call it: it is how `sorted_by_each` is built. A `Rank` holds a function, so it is not data, and cannot be an app's state or a map's key.
@@ -423,9 +419,7 @@ The one field of a `Rank`, `order`, holds a function that gives the positions of
 `stable: false` gives that up for speed. Items with equal keys may then come out in any order. That order depends only on the list, so it is the same for the same list on every run and every system (`VAL-044`).
 
 ```lidra
-goal Steady "Show what a stable sort keeps and an unstable sort may give up."
-
-module Steady for Steady
+module Steady "Show what a stable sort keeps and an unstable sort may give up."
 
 type Card {
   rank: Int

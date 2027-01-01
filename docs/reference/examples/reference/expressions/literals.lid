@@ -1,6 +1,4 @@
-goal Literals "Show the values written in code."
-
-module Literals for Literals
+module Literals "Show the values written in code."
 
 fn kinds() -> Text {
   const whole = 1_000

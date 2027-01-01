@@ -1,7 +1,5 @@
-goal Hotel "Tell the front desk who is in the house."
+module Hotel "Tell the front desk who is in the house."
   rule no_guest_names "The name of a guest is never shown, only how many there are. Guests have been found by people they were hiding from."
-
-module Hotel for Hotel
 
 type Person {
   name: Text

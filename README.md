@@ -3,10 +3,8 @@
 A programming language made for AI to write and understand. Code says why it exists, and the `lidra` tool checks that it still does.
 
 ```
-goal Shop "People finish their order, because nothing surprises them at the end."
+module Shop "People finish their order, because nothing surprises them at the end."
   rule free_from_fifty "An order of 50 dollars or more ships free."
-
-module Shop for Shop
 
 fn shipping(total: Decimal) -> Decimal
   keeps free_from_fifty
@@ -39,9 +37,7 @@ It needs no administrator, and nothing else has to be installed first. Open a ne
 Save this as `hello.lid`, and run it with `lidra run hello.lid`:
 
 ```
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"

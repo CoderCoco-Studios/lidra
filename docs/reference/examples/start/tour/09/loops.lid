@@ -1,6 +1,4 @@
-goal Loops "Show the two loops."
-
-module Loops for Loops
+module Loops "Show the two loops."
 
 fn main(terminal: Terminal) {
   var sum = 0

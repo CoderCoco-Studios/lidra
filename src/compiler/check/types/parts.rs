@@ -36,7 +36,7 @@ pub fn alike(checked: &Checked) -> Vec<Problem> {
             if let [first @ .., last] = &same[..] {
                 if same.len() > 2 {
                     let what = format!("warning: {} and {} both have {} and {last}. Put them in a type and include it", one.text, other.text, first.join(", "));
-                    problems.push(Problem::new(other.span, what).note("or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name"));
+                    problems.push(Problem::new(other.span, what).note("or, if they only look alike, say so with a choice under the module line, and keeps with its name after the type's name"));
                 }
             }
         }

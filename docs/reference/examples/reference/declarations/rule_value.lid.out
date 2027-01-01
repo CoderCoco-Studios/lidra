@@ -1,6 +1,6 @@
 $ lidra check rule_value.lid
-rule_value.lid:8:38: a rule holds or not, so it gives a Bool, but this gives an Int
+rule_value.lid:6:38: a rule holds or not, so it gives a Bool, but this gives an Int
     rule length "A trip has a length." { to_day - from_day }
                                        ^
-  goal RuleValue: Show a rule that does not give a Bool.
+  module RuleValue: Show a rule that does not give a Bool.
 [exit 1]

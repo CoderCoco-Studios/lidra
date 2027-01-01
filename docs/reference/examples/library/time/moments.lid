@@ -1,6 +1,4 @@
-goal Moments "Show what Time, Zone, LocalTime and ZonedTime do."
-
-module Moments for Moments
+module Moments "Show what Time, Zone, LocalTime and ZonedTime do."
 
 fn main(terminal: Terminal, clock: Clock) fails NotATime, NoSuchZone {
   const start = try Time.read("2027-01-05T08:30:00Z")

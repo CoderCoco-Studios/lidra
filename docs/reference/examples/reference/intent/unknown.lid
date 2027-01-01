@@ -1,7 +1,5 @@
-goal Unknown "Show keeps with a name that is not there."
+module Unknown "Show keeps with a name that is not there."
   rule top_fee "One book never costs more than 5."
-
-module Unknown for Unknown
 
 fn fee(days: Int) -> Int
   keeps top_fe

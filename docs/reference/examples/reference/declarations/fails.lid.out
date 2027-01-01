@@ -1,18 +1,18 @@
 $ lidra check fails.lid
-fails.lid:9:35: listed lists TooFar, but never gives it back
+fails.lid:7:35: listed lists TooFar, but never gives it back
   fn listed(days: Int) -> Int fails TooFar { days }
                                     ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:12:18: unlisted gives back TooFar, but does not list it
+  module Fails: Show fails lists that do not match the code.
+fails.lid:10:18: unlisted gives back TooFar, but does not list it
     if days > 30 { fail TooFar }
                    ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:16:44: doubled lists Closed twice
+  module Fails: Show fails lists that do not match the code.
+fails.lid:14:44: doubled lists Closed twice
   fn doubled(days: Int) -> Int fails Closed, Closed {
                                              ^
-  goal Fails: Show fails lists that do not match the code.
-fails.lid:21:32: fails lists exactly which errors, and Error could be any
+  module Fails: Show fails lists that do not match the code.
+fails.lid:19:32: fails lists exactly which errors, and Error could be any
   fn any(days: Int) -> Int fails Error { days }
                                  ^
-  goal Fails: Show fails lists that do not match the code.
+  module Fails: Show fails lists that do not match the code.
 [exit 1]

@@ -1,7 +1,5 @@
-goal Covers "Fetch the titles of a list of books."
+module Covers "Fetch the titles of a list of books."
   choice one_at_a_time "Asks for one book after the other. Asking for several at once lost: the library shuts out anybody who does, and we were shut out for a week."
-
-module Covers for Covers
 
 const library = "https://books.example.org/title/"
 

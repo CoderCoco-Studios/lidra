@@ -1,6 +1,4 @@
-goal Stories "Show reading and writing JSON."
-
-module Stories for Stories
+module Stories "Show reading and writing JSON."
 
 type Story {
   id: Int

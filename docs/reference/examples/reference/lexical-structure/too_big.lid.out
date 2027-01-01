@@ -1,6 +1,6 @@
 $ lidra check too_big.lid
-too_big.lid:5:20: 9223372036854775808 is too big for an Int
+too_big.lid:3:20: 9223372036854775808 is too big for an Int
   fn size() -> Int { 9_223_372_036_854_775_808 }
                      ^
-  goal TooBig: Show a number no Int holds.
+  module TooBig: Show a number no Int holds.
 [exit 1]

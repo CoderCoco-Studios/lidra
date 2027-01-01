@@ -1,6 +1,4 @@
-goal Matching "Take a command apart with a text pattern."
-
-module Matching for Matching
+module Matching "Take a command apart with a text pattern."
 
 fn answer(command: Text) -> Text {
   match command {

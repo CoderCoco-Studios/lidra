@@ -16,25 +16,23 @@ A program that mixes npm, Go, Rust, Python, Java and C would otherwise need six 
 | | Packages of other languages | Packages written in Lidra |
 |---|---|---|
 | Line in the project file | `js "slugify" 1.6.9` | `lidra "ann/colors" 1.2.0` |
-| Import | `import slugify from js "slugify" for Blog` | `import shade from lidra "ann/colors" for Paint` |
+| Import | `import slugify from js "slugify"` | `import shade from lidra "ann/colors"` |
 | Comes from | the language's registry, a folder, or for C an `https` address | GitHub, or a folder, or a Git address |
 | A version is | what the registry calls it | the Git tag `v1.2.0` |
 | Types and errors | from a [typings file](../interop/typings.md) | Lidra's own, checked like your code |
 | What it can reach | what the import's `access` line allows | what you hand to its functions |
 | Needs a runtime | JavaScript, Python and Java do | no |
 
-Every import of a package ends with `for` and a goal of your program, as every import in Lidra does: a package is in the program for a reason, and `lidra intent` shows it.
+A package is in the program for a reason: that of the file which imports it. `lidra intent` shows each package with the goal it serves.
 
 ## Add a package
 
 This program gives a blog post an address, and wants the JavaScript package slugify for it:
 
 ```lidra
-goal Blog "Give every post an address."
+module Blog "Give every post an address."
 
-module Blog for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   try slugify(title, lower: true, strict: true)
@@ -50,7 +48,7 @@ The import alone is not enough. The checker refuses a package that the project f
 
 ```console
 $ lidra check blog.lid
-blog.lid:5:1: slugify is not in project.lid
+blog.lid:3:1: slugify is not in project.lid
   try: lidra add js slugify
 ```
 
@@ -81,10 +79,10 @@ The program checks and runs:
 ```console
 $ lidra check blog.lid
 Wrote typings/slugify.js.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
-native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (blog.lid:5).
+native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (blog.lid:3).
 $ lidra run blog.lid
 packages-in-lidra
 ```
@@ -111,7 +109,7 @@ js slugify 1.6.6, newest 1.6.9
 $ lidra update js slugify
 Fetching slugify 1.6.9
 Updated slugify from 1.6.6 to 1.6.9.
-OK: 1 goal, 2 functions, 1 test (unchanged)
+OK: 1 module, 2 functions, 1 test (unchanged)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 ```

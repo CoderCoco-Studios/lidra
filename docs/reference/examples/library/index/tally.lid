@@ -1,6 +1,4 @@
-goal Tally "Add up what each person paid, with no imports."
-
-module Tally for Tally
+module Tally "Add up what each person paid, with no imports."
 
 fn paid(lines: List<Text>) -> Map<Text, Decimal> fails NotANumber {
   var totals: Map<Text, Decimal> = [:]

@@ -1,6 +1,4 @@
-goal Nowords "Play a film."
-
-app Nowords for Nowords on terminal, page
+app Nowords on terminal, page "Play a film."
   state playing: Bool = false
 
 action heard(event: Played) { playing = event is Started }

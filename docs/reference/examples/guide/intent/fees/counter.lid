@@ -1,7 +1,5 @@
-goal Counter "Count visitors at the door."
+app Counter "Count visitors at the door."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
     choice from_zero "Starts empty each morning. Yesterday's count lost: nobody asked for it."
 

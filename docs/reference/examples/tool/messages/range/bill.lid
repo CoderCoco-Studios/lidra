@@ -1,6 +1,4 @@
-goal Bill "Split a restaurant bill fairly."
-
-module Bill for Bill
+module Bill "Split a restaurant bill fairly."
 
 fn count(people: Int) -> Int {
   var seen = 0

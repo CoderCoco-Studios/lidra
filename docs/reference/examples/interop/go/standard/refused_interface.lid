@@ -1,8 +1,6 @@
-goal Links "Take a web address apart."
+module RefusedInterface "Take a web address apart."
 
-module RefusedInterface for Links
-
-import handle, listen_and_serve from go "net/http" for Links
+import handle, listen_and_serve from go "net/http"
   access Network
 
 fn main(terminal: Terminal) fails GoError {

@@ -1,8 +1,6 @@
-goal Words "Turn the words of a line around."
+module Words "Turn the words of a line around."
 
-module Words for Words
-
-import ArrayDeque from java "java.util" for Words
+import ArrayDeque from java "java.util"
 
 fn turned(line: Text) -> Text fails JavaError, WrongKind {
   const stack = try ArrayDeque()

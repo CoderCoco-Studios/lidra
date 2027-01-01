@@ -1,6 +1,4 @@
-goal Counter "Count."
-
-app Counter for Counter
+app Counter "Count."
   state count: Int = 0
 
 import limit from Limits

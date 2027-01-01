@@ -1,6 +1,4 @@
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 fn main(terminal: Terminal, settings: Settings) fails TooBig {
   const count = settings.words.count + 300

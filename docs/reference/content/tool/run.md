@@ -32,7 +32,7 @@ Running the tests first means that code which breaks a rule cannot be run by mis
 A program whose `main` takes a `Screen` is an app with a screen, and a place must be chosen for it. A place is where an app runs: `page` (the browser), `window`, `native window`, `terminal` or `phone`. The first of these that applies decides:
 
 1. `--on <place>` on the command line, or the environment variable `LIDRA_ON` when there is no `--on`.
-2. The first place in the app's `on` line, such as `app Counter for Counter on terminal, page`.
+2. The first place in the app's `on` line, such as `app Counter on terminal, page "..."`.
 3. For an app that names no place: a window of its own, drawn by the system's web view, when the computer has a desktop and a web view, and the browser otherwise.
 
 The third rule never picks the terminal or `native window`. It picks the browser on macOS, and for an app that has a view drawn by JavaScript or a library that calls the browser. On a machine with no desktop, such as a server reached over SSH, it opens nothing and prints the address of the page.
@@ -111,9 +111,7 @@ The program inherits the environment of the command. See [Environment variables 
 ### A program for the terminal
 
 ```lidra
-goal Greet "Greet whoever is named on the command line."
-
-module Greet for Greet
+module Greet "Greet whoever is named on the command line."
 
 error NoName "Give a name or more."
 
@@ -148,13 +146,13 @@ The program does not start:
 
 ```console
 $ lidra run bill.lid
-bill.lid:21:1: test failed
+bill.lid:19:1: test failed
   test adds_up: split(cents: 1000, people: 3).sum() == 1000
   ^
   split(cents: 1000, people: 3).sum() gave 999
   expected 1000
   rule adds_up: The shares add up to the bill, to the cent.
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 ...
 ```
 
@@ -162,11 +160,11 @@ bill.lid:21:1: test failed
 
 ```console
 $ lidra run no_main.lid
-no_main.lid:3:1: there is no main to run
-  module NoMain for NoMain
+no_main.lid:1:1: there is no main to run
+  module NoMain "Hold a function and no main."
   ^
   try: fn main(terminal: Terminal) { ... }
-  goal NoMain: Hold a function and no main.
+  module NoMain: Hold a function and no main.
 ```
 
 ### A rule without a test
@@ -176,13 +174,13 @@ $ lidra run untested_bill.lid
 untested_bill.lid:3:8: warning: rule no_one_free has no test
     rule no_one_free "Nobody pays nothing while another pays more than a cent."
          ^
-  goal UntestedBill: Split a restaurant bill fairly.
+  module UntestedBill: Split a restaurant bill fairly.
 334, 333, 333
 ```
 
 ### An app, as plain lines
 
-This app lists three places: `app Counter for Counter on terminal, page, window`. With `--on lines`, each line typed is the number of a button:
+This app lists three places: `app Counter on terminal, page, window`. With `--on lines`, each line typed is the number of a button:
 
 ```console
 $ printf '2\n2\n1\n' | lidra run counter.lid --on lines
@@ -208,11 +206,11 @@ The command runs until the app is closed or the command is stopped.
 
 ```console
 $ lidra run counter.lid --on phone
-counter.lid:4:1: this app does not say that it runs on a phone
-  app Counter for Counter on terminal, page, window
+counter.lid:1:1: this app does not say that it runs on a phone
+  app Counter on terminal, page, window "Count things, one press at a time."
   ^
   try: add phone to its layers, after on
-  goal Counter: Count things, one press at a time.
+  app Counter: Count things, one press at a time.
 ```
 
 ### No terminal to draw in

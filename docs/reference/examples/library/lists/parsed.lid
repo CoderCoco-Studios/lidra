@@ -1,6 +1,4 @@
-goal Parsed "Pass on the error of a function given to map."
-
-module Parsed for Parsed
+module Parsed "Pass on the error of a function given to map."
 
 fn numbers(typed: List<Text>) -> List<Int> fails NotANumber {
   try typed.map(fn(text) { try Int(text) })

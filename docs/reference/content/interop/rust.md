@@ -12,13 +12,11 @@ This page covers what is particular to Rust. The model that every language share
 The program below uses the [semver](https://crates.io/crates/semver) crate, which reads version numbers the way Cargo does.
 
 ```lidra
-goal Releases "Read version numbers the way Cargo does."
+module Releases "Read version numbers the way Cargo does."
   rule major "The major part of 2.7.1 is 2."
   rule newer "2.10.0 is newer than 2.9.0."
 
-module Releases for Releases
-
-import Version from rust "semver" for Releases
+import Version from rust "semver"
 
 fn major_of(version: Text) -> UInt64 fails RustError {
   const read = try Version.parse(version)
@@ -64,7 +62,7 @@ $ lidra check releases.lid
 Reading semver 1.0.28
 Wrote typings/semver.rust.types.lid
 Building semver
-OK: 1 goal, 3 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 semver is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run releases.lid
@@ -126,7 +124,7 @@ Lidra 0.2.0 reads one feature name on a `features` line. A line with several nam
 A `.rs` file beside the program is imported by its file name and needs no line in the project file. It can use every crate that the project file lists.
 
 ```lidra
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
 ```
 
 Use one for anything that Lidra cannot call directly: see [What cannot be called](#what-cannot-be-called).
@@ -217,9 +215,7 @@ pub fn largest<T: PartialOrd + Copy>(of: &[T]) -> T { of.iter().copied().fold(of
 ```
 
 ```lidra
-goal Library "Keep books with a Rust file of our own."
-
-module Library for Library
+module Library "Keep books with a Rust file of our own."
 
 import Book,
   Spot,
@@ -230,7 +226,7 @@ import Book,
   initials,
   first_letter,
   halves,
-  later from rust "shelf.rs" for Library
+  later from rust "shelf.rs"
 
 fn main(terminal: Terminal) fails RustError {
   terminal.print("most: {try most()}")
@@ -261,7 +257,7 @@ Reading shelf.rs
 Wrote typings/shelf.rs.rust.types.lid
 Writing glue for shelf.rs: later
 Building shelf.rs
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 shelf.rs is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run library.lid
@@ -346,8 +342,8 @@ You cannot write a type in Lidra that implements a crate's trait. Write it in a 
 A function that is generic over a common standard trait maps to the type that the trait stands for: `impl AsRef<str>` and `impl Into<String>` are `Text`. A function that is generic over a type the caller would have to name cannot be called directly, and the check says so:
 
 ```text
-generic.lid:5:8: shelf.rs's largest cannot be called directly: it takes &[T], a type that each call would have to name
-  import largest from rust "shelf.rs" for Library
+generic.lid:3:8: shelf.rs's largest cannot be called directly: it takes &[T], a type that each call would have to name
+  import largest from rust "shelf.rs"
          ^
   try: a small Rust file beside the program with a function that calls it
 ```
@@ -359,7 +355,7 @@ pub fn largest_whole(of: &[i64]) -> i64 { largest(of) }
 ```
 
 ```lidra
-import largest_whole from rust "shelf.rs" for Library
+import largest_whole from rust "shelf.rs"
 
 fn main(terminal: Terminal) fails RustError {
   terminal.print("{try largest_whole([3, 9, 4])}")
@@ -390,7 +386,7 @@ A panic inside the crate does not end your program. The call fails with a `RustE
 To handle one error by a name of your own, add an `error` line under the import. It goes by `name`. The line holds for every function of that import, so each `match` on one of them has a branch for it.
 
 ```lidra
-import Book, give_up from rust "shelf.rs" for Library
+import Book, give_up from rust "shelf.rs"
   error Empty as NoTitle
 
 error NoTitle "a book needs a title"
@@ -506,7 +502,7 @@ Lidra writes one bridge for each crate: Rust code with a function for everything
 A sealed crate reaches only what the `access` lines under its import list, and makes one call at a time. A crate in a helper is not held to its `access` lines, and `lidra check` says so.
 
 ```lidra
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
   unsafe "It runs for every key that is pressed."
 ```
 

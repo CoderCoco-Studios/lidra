@@ -1,8 +1,6 @@
-goal Family "Keep a family tree where children know their parents and parents their children."
+module Family "Keep a family tree where children know their parents and parents their children."
   rule both_ways "A child's parent lists that child."
   choice in_a_pool "People point at each other through a pool. Names as links lost: two people can share a name."
-
-module Family for Family
 
 type Person {
   name: Text

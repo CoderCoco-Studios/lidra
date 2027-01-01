@@ -1,6 +1,4 @@
-goal Recursion "Show functions that call themselves wrongly."
-
-module Recursion for Recursion
+module Recursion "Show functions that call themselves wrongly."
 
 fn down(count: Int) -> Int {
   if count == 0 { 0 } else { down(count - 1) }

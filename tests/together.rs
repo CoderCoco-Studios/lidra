@@ -134,13 +134,13 @@ fn a_bug_counts_only_if_its_task_comes_first() {
     let of = |first: &str, second: &str| run(&format!("{ODD}fn broken(n: Int) -> Int {{\n  if n > 0 {{ bug \"On purpose.\" }}\n  n\n}}\nfn main(t: Terminal) fails Odd {{\n  together {{\n    const a = {first}\n    const b = {second}\n  }}\n  t.print(\"{{a + b}}\")\n}}\n")).0;
     assert_eq!(of("try even(3)", "broken(1)").err, "3 is odd.\n");
     let shown = of("broken(1)", "try even(3)");
-    assert_eq!((shown.code, shown.err.as_str()), (1, "try.lid:9:14: On purpose.\n  goal Try: Try something.\n"));
+    assert_eq!((shown.code, shown.err.as_str()), (1, "try.lid:9:14: On purpose.\n  module Try: Try something.\n"));
 }
 
 // @spec TOG-013, ERR-022
 #[test]
 fn a_bug_in_a_task_of_an_action_abandons_the_action() {
-    let code = "goal Try \"Try something.\"\napp Try for Try\n  state n: Int = 0\n\naction step(by: Int) {\n  together {\n    const a = half(by)\n    const b = by * 2\n  }\n  n += a + b\n}\nfn half(by: Int) -> Int {\n  if by == 3 { bug \"Not three.\" }\n  by\n}\nfn main(t: Terminal) {\n  t.run(read: fn(line) { step(if line == \"three\" { 3 } else { 1 }) }, show: fn(it) { \"{it.n}\" })\n}\n";
+    let code = "app Try \"Try something.\"\n  state n: Int = 0\n\naction step(by: Int) {\n  together {\n    const a = half(by)\n    const b = by * 2\n  }\n  n += a + b\n}\nfn half(by: Int) -> Int {\n  if by == 3 { bug \"Not three.\" }\n  by\n}\nfn main(t: Terminal) {\n  t.run(read: fn(line) { step(if line == \"three\" { 3 } else { 1 }) }, show: fn(it) { \"{it.n}\" })\n}\n";
     let ran = Folder::with("try.lid", code).typed("one\nthree\none\n");
     assert_eq!(ran.out, "3\n6\n");
     assert!(ran.err.contains("Not three."), "{}", ran.err);
@@ -192,7 +192,7 @@ fn a_queue_hands_items_over_in_order() {
 #[test]
 fn putting_after_finish_is_a_bug() {
     let (ran, _) = run("fn main() {\n  const queue: Queue<Int> = Queue(5)\n  queue.finish()\n  queue.put(1)\n}\n");
-    assert_eq!((ran.code, ran.err.as_str()), (1, "try.lid:6:3: queue.put(1) comes after this queue was finished\n  goal Try: Try something.\n"));
+    assert_eq!((ran.code, ran.err.as_str()), (1, "try.lid:6:3: queue.put(1) comes after this queue was finished\n  module Try: Try something.\n"));
 }
 
 // @spec TOG-033
@@ -200,7 +200,7 @@ fn putting_after_finish_is_a_bug() {
 fn says_when_every_task_waits_on_a_queue() {
     let (ran, _) = run("fn take(queue: Queue<Int>) -> Int {\n  var all = 0\n  for n in queue { all += n }\n  all\n}\nfn give(queue: Queue<Int>, other: Queue<Int>) {\n  queue.put(1)\n  for n in other { queue.put(n) }\n}\nfn main(t: Terminal) {\n  const queue: Queue<Int> = Queue(5)\n  const other: Queue<Int> = Queue(5)\n  together {\n    give(queue, other)\n    const all = take(queue)\n  }\n  t.print(\"{all}\")\n}\n");
     assert_eq!(ran.code, 1);
-    assert_eq!(ran.err, "try.lid:10:12: every task is waiting on a queue, so none can go on\n  waiting at try.lid:10:12: other\n  waiting at try.lid:5:12: queue\n  goal Try: Try something.\n");
+    assert_eq!(ran.err, "try.lid:10:12: every task is waiting on a queue, so none can go on\n  waiting at try.lid:10:12: other\n  waiting at try.lid:5:12: queue\n  module Try: Try something.\n");
     // A task that ends may leave the others with nothing to wait for.
     let (ran, _) = run("fn take(queue: Queue<Int>) -> Int {\n  var all = 0\n  for n in queue { all += n }\n  all\n}\nfn main(t: Terminal) {\n  const queue: Queue<Int> = Queue(5)\n  together {\n    queue.put(1)\n    const all = take(queue)\n  }\n  t.print(\"{all}\")\n}\n");
     assert!(ran.err.starts_with("try.lid:5:12: every task is waiting on a queue"), "{}", ran.err);
@@ -278,7 +278,7 @@ fn mock_time_moves_only_when_every_task_waits() {
 // @spec TOG-042
 #[test]
 fn an_app_runs_its_actions_in_order() {
-    let code = "goal Try \"Try something.\"\napp Try for Try\n  state seen: Text = \"\"\n\naction add(x: Text) { seen = \"{seen}{x}\" }\nfn main(t: Terminal) { t.run(read: fn(line) { add(line) }, show: fn(it) { it.seen }) }\n";
+    let code = "app Try \"Try something.\"\n  state seen: Text = \"\"\n\naction add(x: Text) { seen = \"{seen}{x}\" }\nfn main(t: Terminal) { t.run(read: fn(line) { add(line) }, show: fn(it) { it.seen }) }\n";
     assert_eq!(Folder::with("try.lid", code).typed("a\nb\nc\n").out, "a\nab\nabc\n");
 }
 

@@ -1,10 +1,5 @@
-goal Library "Lend books, and get them back."
-  rule fair "Nobody pays for the library's own mistakes."
-
-goal Fees in Library "Tell a library what each reader owes."
+module Fees in Library "Tell a library what each reader owes."
   rule top_fee "One book never costs more than 5."
-
-module Fees for Fees
 
 export fn fee(days: Int, lost_by_us: Bool) -> Decimal
   keeps top_fee, Library.fair

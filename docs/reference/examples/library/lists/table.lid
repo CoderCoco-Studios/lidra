@@ -1,6 +1,4 @@
-goal Table "Show the bug of writing to a list position that does not exist."
-
-module Table for Table
+module Table "Show the bug of writing to a list position that does not exist."
 
 fn main(terminal: Terminal, settings: Settings) {
   var scores = [0, 0, 0]

@@ -11,22 +11,22 @@ A problem in a Lidra file always looks like this:
 
 ```console
 $ lidra check fees.lid
-fees.lid:7:9: there is no rule or choice called never_negativ
+fees.lid:5:9: there is no rule or choice called never_negativ
     keeps never_negativ
           ^
   try: never_negative
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 | Part | Example | Meaning |
 | --- | --- | --- |
-| The place | `fees.lid:7:9:` | The file, the line, and the position in the line, each counted from 1. The position counts characters, and a tab counts as one |
+| The place | `fees.lid:5:9:` | The file, the line, and the position in the line, each counted from 1. The position counts characters, and a tab counts as one |
 | The message | `there is no rule or choice called never_negativ` | What is wrong, in one line. It uses the names in your code |
 | The line | `    keeps never_negativ` | The line of the file as it is written, after two spaces |
 | The mark | `^` | Under the position where the problem starts |
 | Notes | `try: never_negative` | Zero or more lines, each after two spaces. A line that starts with `try:` gives what to write instead |
 | Rules and choices | `rule adds_up: The shares add up to the bill, to the cent.` | When the code in question keeps or proves a rule or choice: its name and its sentence. One line for each |
-| The goal | `goal Fees: Work out a late fee.` | The goal of the file's module, as the last line. It is left out only where no goal could be read |
+| The goal | `module Fees: Work out a late fee.` | The file's module or app with its goal, as the last line. It is left out only where the module line could not be read |
 
 Every problem has the place, the message, the line and the mark. The other parts appear when they apply.
 
@@ -34,11 +34,11 @@ Here is a problem with a rule. The function it is in says `keeps adds_up`, so th
 
 ```console
 $ lidra check bill.lid
-bill.lid:13:17: else gives what to use for None, but cents.quotient(people) is an Int, which is always there
+bill.lid:11:17: else gives what to use for None, but cents.quotient(people) is an Int, which is always there
     const share = cents.quotient(people) else 0
                   ^
   rule adds_up: The shares always add up to the whole bill.
-  goal Bill: Split a restaurant bill fairly.
+  module Bill: Split a restaurant bill fairly.
 ```
 
 :::why
@@ -118,26 +118,31 @@ Each message below was produced by the program beside it. The names in a message
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| `a file starts with a goal` | The file begins with something else. Every file says what it is for first | Write a `goal` line before `module` |
+| `a file starts with its module or app line` | The file begins with something else. Every file says what it is for first | Write `module Shop "What it is for."` as the first line |
+| `a file starts with its module or app line, which holds its goal` | The file begins with a `goal` that has a name | Write the line after `try:` in its place |
+| `Shop says neither what it is for nor which module it is in` | The `module` or `app` line has only a name | Add the goal in quotes, or `in` and a larger module |
+| `there is no module or app called Shop in this folder` | The name after `in` is that of no file beside this one | Correct the name, or create `shop.lid` |
+| `Shop holds no code, and no other module is in it` | The file has only a `module` line with its rules and choices | Write code, or another module that is `in` it |
+| `an import names no goal. It serves the goal of its file` | `for` and a name follow the library's name in an import | Take them out |
 | `this file holds Fees, so its name should be fees.lid` | The file's name does not fit its module's name | Rename the file. `LateFees` lives in `late_fees.lid` |
-| `Lidra has no comments. Put the reason in a goal, where it is checked` | A line starts with `//` or `#` | Say why in a goal, a rule or a choice. See [Intent](../guide/intent.md) |
+| `Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked` | A line starts with `//` or `#` | Say why in a goal, a rule or a choice. See [Intent](../guide/intent.md) |
 | `there is no file prices.lid beside this one` | An `import ... from Prices` names a module whose file is missing | Create the file, or correct the name |
 | `there is no main to run` | `run`, `build`, `debug` or `draw` was given a program without `main` | Write `fn main(terminal: Terminal) { ... }`, or use `lidra check` |
 
 ```console
 $ lidra check fees.lid
-fees.lid:5:1: Lidra has no comments. Put the reason in a goal, where it is checked
+fees.lid:3:1: Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked
   // the daily rate
   ^
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ```console
 $ lidra check late.lid
-late.lid:3:8: this file holds Fees, so its name should be fees.lid
-  module Fees for Fees
+late.lid:1:8: this file holds Fees, so its name should be fees.lid
+  module Fees "Work out a late fee."
          ^
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ### Reading the code
@@ -146,18 +151,18 @@ A message that starts with `expected` comes from reading the file, before any ch
 
 ```console
 $ lidra check shop.lid
-shop.lid:5:37: expected a value, but found }
+shop.lid:3:37: expected a value, but found }
   fn off(price: Int) -> Int { price - }
                                       ^
-  goal Shop: Take a share off a price.
+  module Shop: Take a share off a price.
 ```
 
 ```console
 $ lidra check bill.lid
-bill.lid:7:18: expected {, but found ..
+bill.lid:5:18: expected {, but found ..
     for person in 0..people { seen += 1 }
                    ^
-  goal Bill: Split a restaurant bill fairly.
+  module Bill: Split a restaurant bill fairly.
 ```
 
 The second is a habit from another language: a range in Lidra is written `0 until people` or `1 to people`.
@@ -176,21 +181,21 @@ The second is a habit from another language: a range in Lidra is written `0 unti
 
 ```console
 $ lidra check fees.lid
-fees.lid:7:35: nothing here is called per_dey
+fees.lid:5:35: nothing here is called per_dey
   fn fee(days: Int) -> Int { days * per_dey }
                                     ^
   try: per_day
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ```console
 $ lidra check bill.lid
-bill.lid:9:4: a List<Int> cannot max
+bill.lid:7:4: a List<Int> cannot max
     (shares.max() else 0) - (shares.min() else 0)
      ^
   try: largest
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
-  goal Bill: Split a restaurant bill fairly.
+  module Bill: Split a restaurant bill fairly.
 ```
 
 A name such as `terminal` or `files` that is "not called" anything usually means that the function was not handed that access. Add it as a parameter and pass it from `main`. See [Access](../guide/access.md).
@@ -211,19 +216,19 @@ A name such as `terminal` or `files` that is "not called" anything usually means
 
 ```console
 $ lidra check fees.lid
-fees.lid:5:40: first_fee should give an Int, but its last line gives an Option<Int>
+fees.lid:3:40: first_fee should give an Int, but its last line gives an Option<Int>
   fn first_fee(fees: List<Int>) -> Int { fees.first() }
                                          ^
   try: fees.first() else ...
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ```console
 $ lidra check fees.lid
-fees.lid:8:3: this match has no branch for Game
+fees.lid:6:3: this match has no branch for Game
     match kind {
     ^
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ### Calls
@@ -234,11 +239,11 @@ fees.lid:8:3: this match has no branch for Game
 
 ```console
 $ lidra check fees.lid
-fees.lid:6:6: fee takes 2 values, so each needs its name
+fees.lid:4:6: fee takes 2 values, so each needs its name
   test fee(2, 25) == 50
        ^
   try: fee(days: 2, rate: 25)
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 See [Functions and calls](../guide/functions.md).
@@ -254,10 +259,10 @@ See [Functions and calls](../guide/functions.md).
 
 ```console
 $ lidra check fees.lid
-fees.lid:12:19: fee(2) can fail with NoDays, and two does not list it
+fees.lid:10:19: fee(2) can fail with NoDays, and two does not list it
   fn two() -> Int { fee(2) }
                     ^
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 See [Errors](../guide/errors.md).
@@ -266,17 +271,17 @@ See [Errors](../guide/errors.md).
 
 | Message | Cause | Fix | From |
 | --- | --- | --- | --- |
-| `there is no rule or choice called never_negativ` | A `keeps`, or a test's name, names a rule or choice that no goal has | Correct the name, or write the rule under the goal | Every command |
-| `rules and choices go under a goal` | A `rule` or `choice` line stands where none can, for example after a type that is not written as Lidra writes it | Move it under a goal, or correct the declaration above it | Every command |
+| `there is no rule or choice called never_negativ` | A `keeps`, or a test's name, names a rule or choice that the file does not have | Correct the name, or write the rule under the module line | Every command |
+| `rules and choices go under the module or app line, or on what they are about` | A `rule` or `choice` line stands where none can, for example after a type that is not written as Lidra writes it | Move it under the module line, or correct the declaration above it | Every command |
 | `rule no_one_free has no test` | No test is named for the rule | Write `test no_one_free: ...` | `lidra test`. A warning from `run` and `build` |
 | `no test of rule never_negative runs fn fee, which keeps it` | The rule has a test, and the test never runs the code that says it keeps the rule | Make the test call that code | `lidra test` |
 
 ```console
 $ lidra test fees.lid
-fees.lid:6:4: no test of rule never_negative runs fn fee, which keeps it
+fees.lid:4:4: no test of rule never_negative runs fn fee, which keeps it
   fn fee(days: Int) -> Int
      ^
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 Under `lidra check`, the last two are not problems. They are listed under `Not proved yet:` in the summary.
@@ -290,10 +295,10 @@ Under `lidra check`, the last two are not problems. They are listed under `Not p
 
 ```console
 $ lidra check counter.lid
-counter.lid:8:14: only an action can change count
+counter.lid:6:14: only an action can change count
   fn reset() { count = 0 }
                ^
-  goal Counter: Count things.
+  app Counter: Count things.
 ```
 
 ### Tests
@@ -312,42 +317,42 @@ A failing test says what the test's left side gave and what was expected. The no
 
 ```console
 $ lidra check fees.lid
-fees.lid:11:1: test failed
+fees.lid:9:1: test failed
   test fee(0) == 0
   ^
   fee(0) gave back NoDays: A loan lasts a day or more.
-  goal Fees: Work out a late fee.
-fees.lid:12:1: test failed
+  module Fees: Work out a late fee.
+fees.lid:10:1: test failed
   test fee(2) fails NoDays
   ^
   fee(2) gave 50
   expected it to fail with NoDays
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 ```console
 $ lidra check fees.lid
-fees.lid:10:1: this test is stuck: it was still running after 10 seconds
+fees.lid:8:1: this test is stuck: it was still running after 10 seconds
   test fee(2) == 0
   ^
   if it only needs longer: lidra test fees.lid --limit 60.seconds
-  goal Fees: Work out a late fee.
+  module Fees: Work out a late fee.
 ```
 
 A value written in a test that breaks a rule of its type is reported at the value, beside the test's own failure:
 
 ```console
 $ lidra check shop.lid
-shop.lid:11:1: test failed
+shop.lid:9:1: test failed
   test off(price: 200, share: Percent(150)) == 100
   ^
   off(price: 200, share: Percent(150)) gave -100
   expected 100
-  goal Shop: Take a share off a price.
-shop.lid:11:29: this breaks rule in_range of Percent: From 0 to 100.
+  module Shop: Take a share off a price.
+shop.lid:9:29: this breaks rule in_range of Percent: From 0 to 100.
   test off(price: 200, share: Percent(150)) == 100
                               ^
-  goal Shop: Take a share off a price.
+  module Shop: Take a share off a price.
 ```
 
 The pages under [Testing](../testing/overview.md) show the messages of each form of test, of mocks and of recordings.
@@ -361,7 +366,7 @@ The pages under [Testing](../testing/overview.md) show the messages of each form
 
 ```console
 $ lidra check blog.lid
-project.lid:3:3: nothing imports slugify
+project.lid:1:3: nothing imports slugify
     js "slugify" 1.6.9
     ^
   try: lidra remove js slugify
@@ -373,21 +378,21 @@ A warning has the shape of a problem and does not stop anything.
 
 ```console
 $ lidra run untested_bill.lid
-untested_bill.lid:3:8: warning: rule no_one_free has no test
+untested_bill.lid:1:8: warning: rule no_one_free has no test
     rule no_one_free "Nobody pays nothing while another pays more than a cent."
          ^
-  goal UntestedBill: Split a restaurant bill fairly.
+  module UntestedBill: Split a restaurant bill fairly.
 334, 333, 333
 ```
 
 ```console
 $ lidra check people.lid
-people.lid:11:6: warning: Member and Guest both have name, street and town. Put them in a type and include it
+people.lid:9:6: warning: Member and Guest both have name, street and town. Put them in a type and include it
   type Guest {
        ^
-  or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name
-  goal People: Keep the people of a club.
-OK: 1 goal, 1 function, 1 test (1 run)
+  or, if they only look alike, say so with a choice under the module line, and keeps with its name after the type's name
+  module People: Keep the people of a club.
+OK: 1 module, 1 function, 1 test (1 run)
 ```
 
 ## When the program itself speaks
@@ -406,8 +411,8 @@ A bug prints the place of the `bug`, its sentence, and the goal of the file it i
 ```console
 $ lidra run week.lid
 start
-week.lid:6:21: A week is never empty, but this one has 0 days.
-  goal Week: Show what a bug does.
+week.lid:4:21: A week is never empty, but this one has 0 days.
+  module Week: Show what a bug does.
 ```
 
 ## See also

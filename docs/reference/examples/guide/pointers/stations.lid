@@ -1,8 +1,6 @@
-goal Stations "Find the way between two stations of a railway."
+module Stations "Find the way between two stations of a railway."
   rule both_ways "A track can be used in both directions."
   choice pool "Stations point at each other in a pool. Names in every station lost: each step would be a search."
-
-module Stations for Stations
 
 type Station {
   name: Text

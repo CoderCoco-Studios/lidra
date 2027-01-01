@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:53: expected , or ), but found =>
+shop.lid:3:53: expected , or ), but found =>
   fn doubled(all: List<Int>) -> List<Int> { all.map(x => x * 2) }
                                                       ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

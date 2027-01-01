@@ -1,6 +1,4 @@
-goal Probe "Keep a file."
-
-module Probe for Probe
+module Probe "Keep a file."
 
 type Log {
   name: Text

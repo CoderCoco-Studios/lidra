@@ -1,6 +1,4 @@
-goal Depth "Show how deep calls can go."
-
-module Depth for Depth
+module Depth "Show how deep calls can go."
 
 recursive fn deep(n: Int) -> Int
   ends "At zero."

@@ -1,6 +1,4 @@
-goal Handing "Show a Queue and a Locked value shared by tasks."
-
-module Handing for Handing
+module Handing "Show a Queue and a Locked value shared by tasks."
 
 fn squares(numbers: List<Int>, into: Queue<Int>) {
   for number in numbers { into.put(number * number) }

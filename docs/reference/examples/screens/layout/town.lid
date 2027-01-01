@@ -1,6 +1,4 @@
-goal Town "Show the places of a town at their own spots."
-
-app Town for Town
+app Town "Show the places of a town at their own spots."
   state chosen: Text = "Nothing chosen"
   state spots: List<Site> = [
     Site(name: "Mill", across: 16, down: 16),

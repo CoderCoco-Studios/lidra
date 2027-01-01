@@ -1,7 +1,5 @@
-goal Users "Greet a user by the name they chose."
+module Users "Greet a user by the name they chose."
   rule guests_welcome "Somebody without a nickname is greeted by their login."
-
-module Users for Users
 
 type User {
   login: Text

@@ -1,8 +1,6 @@
-goal Blog "Turn the title of a post into its web address."
+module Blog "Turn the title of a post into its web address."
 
-module Blog for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   const slug = try slugify(title)

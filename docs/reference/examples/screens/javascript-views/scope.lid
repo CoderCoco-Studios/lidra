@@ -1,6 +1,4 @@
-goal Scope "Show a sound as a wave, and say which sample was picked."
-
-app Scope for Scope
+app Scope "Show a sound as a wave, and say which sample was picked."
   state picked: Option<Int> = None
   state thick: Bool = false
 
@@ -16,7 +14,7 @@ import view Wave(
   samples: List<Float32>,
   pen_set: Pen,
   tell: fn(Told) -> Action,
-) from file "wave.js" for Scope
+) from file "wave.js"
 
 const tone: List<Float32> = [0, 0.5, 1, 0.5, 0, -0.5, -1, -0.5]
 

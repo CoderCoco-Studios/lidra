@@ -1,6 +1,4 @@
-goal Functions "Show function types and type parameters."
-
-module Functions for Functions
+module Functions "Show function types and type parameters."
 
 error Bad "That did not work."
 

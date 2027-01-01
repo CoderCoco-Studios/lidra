@@ -1,6 +1,4 @@
-goal Sums "Show how Lidra works out a line."
-
-module Sums for Sums
+module Sums "Show how Lidra works out a line."
 
 fn main(terminal: Terminal) {
   terminal.print(if true < false { "same" } else { "not" })

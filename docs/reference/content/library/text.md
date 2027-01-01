@@ -45,10 +45,10 @@ Any other character after a backslash is refused:
 
 ```console
 $ lidra check wrong_escape.lid
-wrong_escape.lid:6:21: a text cannot hold \d. It can hold \", \\, \n, \t, \r, \{, \} and \u{...}
+wrong_escape.lid:4:21: a text cannot hold \d. It can hold \", \\, \n, \t, \r, \{, \} and \u{...}
     terminal.print("C:\dir")
                       ^
-  goal WrongEscape: Show a mistake that the checker refuses.
+  module WrongEscape: Show a mistake that the checker refuses.
 ```
 
 A text of several lines is written between `"""` marks. It holds the lines between the line of the opening marks and the closing marks, without the spaces that all of those lines share at their start. [Lexical structure](../reference/lexical-structure.md) gives the exact rules.
@@ -58,9 +58,7 @@ A text of several lines is written between `"""` marks. It holds the lines betwe
 Braces in a text hold an expression, and the text holds its value in their place. This is the only way to join texts: Lidra has no `+` for text.
 
 ```lidra
-goal Inserting "Show what a text holds after values are put into it."
-
-module Inserting for Inserting
+module Inserting "Show what a text holds after values are put into it."
 
 fn main(terminal: Terminal) {
   const name = "Mira"
@@ -103,41 +101,41 @@ Each rule has its own message. A value that is not a text or a number:
 
 ```console
 $ lidra check wrong_bool.lid
-wrong_bool.lid:7:27: only a Text or a number can go in braces, and ready is a Bool
+wrong_bool.lid:5:27: only a Text or a number can go in braces, and ready is a Bool
     terminal.print("Ready: {ready}")
                             ^
-  goal WrongBool: Show a mistake that the checker refuses.
+  module WrongBool: Show a mistake that the checker refuses.
 ```
 
 An expression that can fail:
 
 ```console
 $ lidra check wrong_fails.lid
-wrong_fails.lid:7:20: Int(typed) can fail with NotANumber, and braces cannot. Work it out on a line before
+wrong_fails.lid:5:20: Int(typed) can fail with NotANumber, and braces cannot. Work it out on a line before
     terminal.print("{Int(typed)}")
                      ^
-  goal WrongFails: Show a mistake that the checker refuses.
+  module WrongFails: Show a mistake that the checker refuses.
 ```
 
 An expression that holds a quote. The fix is a `const` on the line before:
 
 ```console
 $ lidra check wrong_quote.lid
-wrong_quote.lid:7:19: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
+wrong_quote.lid:5:19: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
     terminal.print("{names.join(", ")}")
                     ^
-  goal WrongQuote: Show a mistake that the checker refuses.
+  module WrongQuote: Show a mistake that the checker refuses.
 ```
 
 And `+` between texts:
 
 ```console
 $ lidra check wrong_plus.lid
-wrong_plus.lid:7:18: + adds numbers, but got a Text. To join texts, put them in braces
+wrong_plus.lid:5:18: + adds numbers, but got a Text. To join texts, put them in braces
     terminal.print("Hello, " + name)
                    ^
   try: "Hello, {name}"
-  goal WrongPlus: Show a mistake that the checker refuses.
+  module WrongPlus: Show a mistake that the checker refuses.
 ```
 
 :::why
@@ -149,9 +147,7 @@ One way to build a text means one thing to read. A text with braces shows its fi
 `Text` has no `length`. Languages disagree about what the length of a text is: the thumbs-up sign with a skin tone is one character to a reader, 2 in Python, 4 in Java and JavaScript, and 8 in Rust and Go. Lidra has two named counts instead, and the code says which one it means.
 
 ```lidra
-goal Counting "Show the two ways to count a text."
-
-module Counting for Counting
+module Counting "Show the two ways to count a text."
 
 fn main(terminal: Terminal) {
   for word in ["tea", "naïve", "👍🏽", "🇫🇷"] {
@@ -177,10 +173,10 @@ Asking for `length` gives the two names:
 
 ```console
 $ lidra check wrong_length.lid
-wrong_length.lid:7:25: a Text has no length, because languages count it differently. Use characters.count for what a reader sees, or bytes.count
+wrong_length.lid:5:25: a Text has no length, because languages count it differently. Use characters.count for what a reader sees, or bytes.count
     terminal.print("{name.length}")
                           ^
-  goal WrongLength: Show a mistake that the checker refuses.
+  module WrongLength: Show a mistake that the checker refuses.
 ```
 
 A text has no positions either: `name[0]` is refused with `[ ] looks something up in a list or a map, and this is a Text`, and `for` does not go through a text. Both work on `name.characters`, which is a list.
@@ -208,9 +204,7 @@ To order without regard to capitals, sort by a key: `names.sorted_by(fn(name) { 
 A `match` on a text can use a text with braces as a pattern. Each name in braces takes the part of the text that stands there. This does most of what other languages use regular expressions for, which Lidra does not have.
 
 ```lidra
-goal Matching "Take a command apart with a text pattern."
-
-module Matching for Matching
+module Matching "Take a command apart with a text pattern."
 
 fn answer(command: Text) -> Text {
   match command {
@@ -544,9 +538,7 @@ test "key".before("=") == None
 `before` and `after` together take a line apart at a sign:
 
 ```lidra
-goal SettingsLine "Read one line of a settings file into its name and value."
-
-module SettingsLine for SettingsLine
+module SettingsLine "Read one line of a settings file into its name and value."
 
 type Setting {
   name: Text
@@ -633,11 +625,11 @@ When code calls a name that `Text` does not have and another language uses that 
 
 ```console
 $ lidra check wrong_trim.lid
-wrong_trim.lid:5:46: a Text cannot trim
+wrong_trim.lid:3:46: a Text cannot trim
   fn main(terminal: Terminal) { terminal.print(" tea ".trim()) }
                                                ^
   try: trimmed
-  goal WrongTrim: Show a mistake that the checker refuses.
+  module WrongTrim: Show a mistake that the checker refuses.
 ```
 
 | Elsewhere | In Lidra |

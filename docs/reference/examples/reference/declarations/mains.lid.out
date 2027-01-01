@@ -1,19 +1,19 @@
 $ lidra check mains.lid
-mains.lid:5:16: main asks for what the program may touch, such as a Terminal, and an Int is not that
+mains.lid:3:16: main asks for what the program may touch, such as a Terminal, and an Int is not that
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                  ^
-  goal Mains: Show a main that is refused.
-mains.lid:5:48: main already asks for a Terminal
+  module Mains: Show a main that is refused.
+mains.lid:3:48: main already asks for a Terminal
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                                                  ^
-  goal Mains: Show a main that is refused.
-mains.lid:5:61: main gives nothing back. It ends well, or with an error that it lists
+  module Mains: Show a main that is refused.
+mains.lid:3:61: main gives nothing back. It ends well, or with an error that it lists
   fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
                                                               ^
-  goal Mains: Show a main that is refused.
-mains.lid:11:32: only Lidra itself calls main
+  module Mains: Show a main that is refused.
+mains.lid:9:32: only Lidra itself calls main
   fn again(terminal: Terminal) { main(1, terminal, other: terminal) }
                                  ^
   try: move what main does to a function that both can call
-  goal Mains: Show a main that is refused.
+  module Mains: Show a main that is refused.
 [exit 1]

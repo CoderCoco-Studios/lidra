@@ -1,6 +1,4 @@
-goal Receipts "Print what a customer paid."
-
-module Receipts for Receipts
+module Receipts "Print what a customer paid."
 
 import Order, Payment, total as order_total, vat from Orders
 import stamp from file "stamp.svg"

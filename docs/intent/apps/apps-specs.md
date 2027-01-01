@@ -8,7 +8,7 @@ run the program.
 
 ## App and state
 
-- [ ] **APP-001**: The checker shall accept one `app` line in place of the `module` line, followed by its rules and choices, then its `state` lines.
+- [x] **APP-001**: The checker shall accept one `app` line in place of the `module` line, followed by its rules and choices, then its `state` lines.
 - [x] **APP-002**: If a `state` has no starting value, or one of a different type, then the checker shall reject it.
 - [x] **APP-003**: If code outside an action gives a `state` a new value, then the checker shall reject it.
 - [x] **APP-005**: If an app has no `state`, or a `state` that is not data, then the checker shall reject it.
@@ -24,7 +24,7 @@ run the program.
 
 ## Rules and choices
 
-- [ ] **APP-020**: The checker shall accept `rule` and `choice` lines indented under a `module` or `app` line, each with a name and a reason.
+- [x] **APP-020**: The checker shall accept `rule` and `choice` lines indented under a `module` or `app` line, each with a name and a reason.
 - [x] **APP-021**: If a rule or choice has no reason, or shares its name with another, then the checker shall reject it.
 - [x] **APP-022**: If `keeps` or a test names a rule or choice that is not in the file, then the checker shall reject it.
 - [x] **APP-023**: When a rule or choice has no test, `lidra check` shall list it as not proved yet and exit as it otherwise would.
@@ -65,4 +65,4 @@ run the program.
 
 ## Seeing the intent
 
-- [ ] **APP-060**: When `lidra intent` is given a file that `lidra check` accepts, the tool shall print each module or app with its goal, its rules and choices, the code that keeps each, and the lines of the tests that prove it, and otherwise report the problems as `lidra check` does.
+- [x] **APP-060**: When `lidra intent` is given a file that `lidra check` accepts, the tool shall print each module or app with its goal, its rules and choices, the code that keeps each, and the lines of the tests that prove it, and otherwise report the problems as `lidra check` does.

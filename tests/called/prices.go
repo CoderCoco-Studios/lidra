@@ -64,7 +64,7 @@ func main() {
 	same([]string{unknown.Code, err.Error()}, []string{"🍵", "No offer has the code 🍵."})
 	same([]int{prices.Twice(21, nil), prices.Twice(21, prices.Some(3))}, []int{42, 63})
 	tooBig := func() { prices.Twice(1<<62, prices.Some(5000)) }
-	same(panics(tooBig), "prices.lid:44:50: n * times is too big for an Int\n  goal Prices: Work out what an order costs.")
+	same(panics(tooBig), "prices.lid:42:50: n * times is too big for an Int\n  module Prices: Work out what an order costs.")
 	has(panics(func() { prices.WaitForever() }).(string), "every task is waiting")
 	same(panics(func() { prices.Total(one(prices.Line{Price: "2,50"})) }), "what it was given is not a Decimal such as 2.50, of at most 34 digits")
 	has(panics(func() { prices.Total(one(prices.Line{Name: "\xff", Price: "1"})) }).(string), "what it was given is not")

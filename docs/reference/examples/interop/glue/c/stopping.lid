@@ -1,8 +1,6 @@
-goal Rings "Let a C library call the program."
+module Stopping "Let a C library call the program."
 
-module Stopping for Rings
-
-import sum_each, sum_each_with, bell_new, bell_ring from c "bell.h" for Rings
+import sum_each, sum_each_with, bell_new, bell_ring from c "bell.h"
 
 error TooFar(at: Int32) "{at} is too far"
 

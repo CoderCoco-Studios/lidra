@@ -39,10 +39,8 @@ fn wrong(files: &[(&str, &str)]) -> String {
 }
 
 const ORDERS: &str = "\
-goal Orders \"Know what was bought.\"
+module Orders \"Know what was bought.\"
   rule whole \"An order is counted once.\"
-
-module Orders for Orders
 
 export const vat = 0.2
 export type Size = Small | Large(extra: Int)
@@ -62,7 +60,7 @@ test whole: total(Order(size: Small, price: 10)) == 12
 ";
 
 fn shop(rest: &str) -> String {
-    format!("goal Shop \"Sell things.\"\n\nmodule Shop for Shop\n\n{rest}")
+    format!("module Shop \"Sell things.\"\n\n{rest}")
 }
 
 // Files
@@ -92,39 +90,39 @@ test vat == 0.2
 // @spec STR-001
 #[test]
 fn a_module_is_found_by_its_name() {
-    let count = "goal WordCount \"Count.\"\nmodule WordCount for WordCount\nexport fn two() -> Int { 2 }\n";
+    let count = "module WordCount \"Count.\"\nexport fn two() -> Int { 2 }\n";
     works(&[("shop.lid", &shop("import two from WordCount\ntest two() == 2\n")), ("word_count.lid", count)]);
     let found = wrong(&[("shop.lid", &shop("import two from WordCount\ntest two() == 2\n"))]);
-    assert_eq!(found, "shop 5: there is no file word_count.lid beside this one\n");
+    assert_eq!(found, "shop 3: there is no file word_count.lid beside this one\n");
 }
 
 // @spec STR-001
 #[test]
 fn files_reached_through_others_are_part_of_the_program() {
-    let middle = "goal Middle \"Pass on.\"\nmodule Middle for Middle\nimport two from Last\nexport fn four() -> Int { two() + two() }\n";
-    let last = "goal Last \"Two.\"\nmodule Last for Last\nexport fn two() -> Int { 2 }\ntest two() == 3\n";
+    let middle = "module Middle \"Pass on.\"\nimport two from Last\nexport fn four() -> Int { two() + two() }\n";
+    let last = "module Last \"Two.\"\nexport fn two() -> Int { 2 }\ntest two() == 3\n";
     let ran = intent(&[("shop.lid", &shop("import four from Middle\ntest four() == 4\n")), ("middle.lid", middle), ("last.lid", last)]);
     assert_eq!(ran.code, 1);
-    assert!(ran.err.starts_with("last.lid:4:1: test failed\n"), "{}", ran.err);
-    assert!(ran.err.ends_with("  goal Last: Two.\n"), "{}", ran.err);
+    assert!(ran.err.starts_with("last.lid:3:1: test failed\n"), "{}", ran.err);
+    assert!(ran.err.ends_with("  module Last: Two.\n"), "{}", ran.err);
 }
 
 // @spec STR-002
 #[test]
 fn a_file_is_named_after_its_module() {
-    let ran = Folder::with("other.lid", "goal A \"A.\"\nmodule WordCount for A\n").lidra(&["intent", "other.lid"]);
-    assert_eq!(plain(&ran.err), "2: this file holds WordCount, so its name should be word_count.lid\n  goal A: A.\n");
-    let ran = Folder::with("other.lid", "goal A \"A.\"\napp Todo for A\n  state n: Int = 0\naction up() { n += 1 }\n").lidra(&["intent", "other.lid"]);
-    assert_eq!(plain(&ran.err), "2: this file holds Todo, so its name should be todo.lid\n  goal A: A.\n");
+    let ran = Folder::with("other.lid", "module WordCount \"A.\"\nfn a() -> Int { 1 }\n").lidra(&["intent", "other.lid"]);
+    assert_eq!(plain(&ran.err), "1: this file holds WordCount, so its name should be word_count.lid\n  module WordCount: A.\n");
+    let ran = Folder::with("other.lid", "app Todo \"A.\"\n  state n: Int = 0\naction up() { n += 1 }\n").lidra(&["intent", "other.lid"]);
+    assert_eq!(plain(&ran.err), "1: this file holds Todo, so its name should be todo.lid\n  app Todo: A.\n");
 }
 
 // @spec STR-003
 #[test]
 fn imports_come_first() {
-    let early = "goal Shop \"Sell.\"\nimport vat from Orders\nmodule Shop for Shop\ntest vat == 0.2\n";
-    assert_eq!(wrong(&[("shop.lid", early), ("orders.lid", ORDERS)]), "shop 2: imports come straight after the module or app line\n");
+    let early = "import vat from Orders\nmodule Shop \"Sell.\"\ntest vat == 0.2\n";
+    assert_eq!(wrong(&[("shop.lid", early), ("orders.lid", ORDERS)]), "shop 1: a file starts with its module or app line\n");
     let late = shop("const two = 2\nimport vat from Orders\ntest vat == 0.2 * (two - 1)\n");
-    assert_eq!(wrong(&[("shop.lid", &late), ("orders.lid", ORDERS)]), "shop 6: imports come straight after the module or app line\n");
+    assert_eq!(wrong(&[("shop.lid", &late), ("orders.lid", ORDERS)]), "shop 4: imports come straight after the module or app line\n");
 }
 
 // @spec STR-004
@@ -132,7 +130,7 @@ fn imports_come_first() {
 fn only_what_is_exported_can_be_imported() {
     assert_eq!(
         wrong(&[("shop.lid", &shop("import hidden, totl from Orders\n")), ("orders.lid", ORDERS)]),
-        "shop 5: Orders keeps hidden to itself. Put export before it there\nshop 5: Orders has nothing called totl\n"
+        "shop 3: Orders keeps hidden to itself. Put export before it there\nshop 3: Orders has nothing called totl\n"
     );
 }
 
@@ -158,19 +156,19 @@ fn a_case_comes_with_its_type() {
 #[test]
 fn as_gives_an_import_another_name() {
     works(&[("shop.lid", &shop("import vat as tax from Orders\nconst vat = 3\ntest tax * vat == 0.6\n")), ("orders.lid", ORDERS)]);
-    has(&wrong(&[("shop.lid", &shop("import vat as tax from Orders\ntest tax == vat\n")), ("orders.lid", ORDERS)]), "shop 6: nothing here is called vat");
+    has(&wrong(&[("shop.lid", &shop("import vat as tax from Orders\ntest tax == vat\n")), ("orders.lid", ORDERS)]), "shop 4: nothing here is called vat");
 }
 
 // @spec STR-008
 #[test]
 fn an_imported_name_is_not_used_twice() {
     let own = shop("import vat from Orders\nconst vat = 3\ntest vat == 3\n");
-    assert_eq!(wrong(&[("shop.lid", &own), ("orders.lid", ORDERS)]), "shop 6: vat is already imported on line 5\n");
+    assert_eq!(wrong(&[("shop.lid", &own), ("orders.lid", ORDERS)]), "shop 4: vat is already imported on line 3\n");
     let ran = intent(&[("shop.lid", &own), ("orders.lid", ORDERS)]);
     assert!(ran.err.contains("\n  try: import vat as another_name from Orders\n"), "{}", ran.err);
-    let other = "goal Other \"Other.\"\nmodule Other for Other\nexport const vat = 1\n";
+    let other = "module Other \"Other.\"\nexport const vat = 1\n";
     let twice = shop("import vat from Orders\nimport vat from Other\ntest vat == 3\n");
-    assert_eq!(wrong(&[("shop.lid", &twice), ("orders.lid", ORDERS), ("other.lid", other)]), "shop 6: vat is already imported on line 5\n");
+    assert_eq!(wrong(&[("shop.lid", &twice), ("orders.lid", ORDERS), ("other.lid", other)]), "shop 4: vat is already imported on line 3\n");
 }
 
 // @spec STR-009
@@ -179,7 +177,7 @@ fn every_import_is_used() {
     let code = shop("import Order, TooMany, total, vat from Orders\ntest vat == 0.2\n");
     assert_eq!(
         wrong(&[("shop.lid", &code), ("orders.lid", ORDERS)]),
-        "shop 5: nothing in this file uses Order\nshop 5: nothing in this file uses TooMany\nshop 5: nothing in this file uses total\n"
+        "shop 3: nothing in this file uses Order\nshop 3: nothing in this file uses TooMany\nshop 3: nothing in this file uses total\n"
     );
     let used = shop("import Order, TooMany, total from Orders\nfn all(of: Order) -> Decimal fails TooMany { if of.price > 9 { fail TooMany(9) } else { [of].map(total)[0] else 0 } }\n");
     works(&[("shop.lid", &used), ("orders.lid", ORDERS)]);
@@ -188,20 +186,20 @@ fn every_import_is_used() {
 // @spec STR-010
 #[test]
 fn files_do_not_go_round_in_a_circle() {
-    let a = "goal A \"A.\"\nmodule A for A\nimport two from B\nexport fn one() -> Int { two() }\n";
-    let b = "goal B \"B.\"\nmodule B for B\nimport three from C\nexport fn two() -> Int { three() }\n";
-    let c = "goal C \"C.\"\nmodule C for C\nimport one from A\nexport fn three() -> Int { one() }\n";
-    assert!(wrong(&[("a.lid", a), ("b.lid", b), ("c.lid", c)]).contains("a 3: files cannot import each other in a circle: A, B, C, A\n"));
-    let own = "goal A \"A.\"\nmodule A for A\nimport one from A\nexport fn one() -> Int { 1 }\n";
-    has(&wrong(&[("a.lid", own)]), "a 3: a file does not import itself");
+    let a = "module A \"A.\"\nimport two from B\nexport fn one() -> Int { two() }\n";
+    let b = "module B \"B.\"\nimport three from C\nexport fn two() -> Int { three() }\n";
+    let c = "module C \"C.\"\nimport one from A\nexport fn three() -> Int { one() }\n";
+    assert!(wrong(&[("a.lid", a), ("b.lid", b), ("c.lid", c)]).contains("a 2: files cannot import each other in a circle: A, B, C, A\n"));
+    let own = "module A \"A.\"\nimport one from A\nexport fn one() -> Int { 1 }\n";
+    has(&wrong(&[("a.lid", own)]), "a 2: a file does not import itself");
 }
 
 // @spec STR-011
 #[test]
 fn a_program_has_one_main() {
-    let other = "goal Other \"Other.\"\nmodule Other for Other\nexport const two = 2\nfn main(terminal: Terminal) { terminal.print(\"b\") }\n";
+    let other = "module Other \"Other.\"\nexport const two = 2\nfn main(terminal: Terminal) { terminal.print(\"b\") }\n";
     let code = shop("import two from Other\nfn main(terminal: Terminal) { terminal.print(\"{two}\") }\n");
-    assert_eq!(wrong(&[("shop.lid", &code), ("other.lid", other)]), "other 4: a program has one main, and shop.lid already holds it\n");
+    assert_eq!(wrong(&[("shop.lid", &code), ("other.lid", other)]), "other 3: a program has one main, and shop.lid already holds it\n");
 }
 
 // Names
@@ -214,7 +212,7 @@ fn a_name_inside_a_function_is_new() {
     has(&problems("fn f(a: Int) -> Int {\n  const a = 2\n  a\n}\n"), "4: a is already a parameter on line 3, and one name means one thing");
     has(&problems("fn f(all: List<Int>) -> Int {\n  var a = 2\n  for a in all { a += a }\n  a\n}\n"), "5: a is already a var on line 4, and one name means one thing");
     let code = shop("import vat from Orders\nfn f(vat: Int) -> Int { vat }\n");
-    has(&wrong(&[("shop.lid", &code), ("orders.lid", ORDERS)]), "shop 6: vat is already imported on line 5, and one name means one thing");
+    has(&wrong(&[("shop.lid", &code), ("orders.lid", ORDERS)]), "shop 4: vat is already imported on line 3, and one name means one thing");
 }
 
 // @spec STR-016, STR-017
@@ -230,37 +228,62 @@ fn a_name_that_is_not_needed_is_an_underscore() {
 
 // @spec STR-020
 #[test]
-fn a_goal_is_inside_one_that_exists() {
-    let code = "goal Shop in Company \"Sell.\"\nmodule Shop for Shop\n";
-    assert_eq!(wrong(&[("shop.lid", code)]), "shop 1: there is no goal called Company in this folder\n");
-    has(&whole_file_problems("goal Try in Up \"A.\"\ngoal Up in Try \"B.\"\nmodule Try for Try\n"), "1: goal Try would be inside itself, through Up");
+fn a_module_is_in_one_that_exists() {
+    let code = "module Shop in Company \"Sell.\"\n";
+    assert_eq!(wrong(&[("shop.lid", code)]), "shop 1: there is no module or app called Company in this folder\n");
+    let up = "module Up in Shop \"B.\"\nexport const two = 2\n";
+    let found = wrong(&[("shop.lid", "module Shop in Up \"A.\"\nconst one = 1\n"), ("up.lid", up)]);
+    has(&found, "shop 1: Shop would be in itself, through Up");
+    has(&whole_file_problems("module Try in Try \"A.\"\nconst one = 1\n"), "1: Try would be in itself");
 }
 
 // @spec STR-020
 #[test]
-fn a_goal_above_may_be_in_any_file_of_the_folder() {
-    // Nothing here imports the shop, which holds the goal above.
-    let orders = ORDERS.replace("goal Orders", "goal Orders in Shop");
+fn a_module_above_needs_no_import() {
+    // Nothing here imports the shop, which the orders are in.
+    let orders = ORDERS.replace("module Orders", "module Orders in Shop");
     let code = shop("import vat from Orders\ntest vat == 0.2\n");
     works(&[("orders.lid", &orders), ("shop.lid", &code)]);
 }
 
-// @spec STR-021
+// @spec STR-020, TOOL-011
 #[test]
-fn a_goal_has_one_name_across_the_program() {
-    let other = "goal Shop \"Again.\"\nmodule Orders for Shop\nexport const vat = 0.2\n";
-    let found = wrong(&[("shop.lid", &shop("import vat from Orders\ntest vat == 0.2\n")), ("orders.lid", other)]);
-    assert_eq!(found, "orders 1: there is already a goal called Shop in shop.lid\n");
+fn a_module_can_serve_the_goal_of_another() {
+    let shop = "module Shop \"Sell.\"\n  rule fair \"One price for all.\"\n";
+    let orders = "module Orders in Shop\nexport fn one() -> Int\n  keeps Shop.fair\n{ 1 }\ntest Shop.fair: one() == 1\n";
+    works(&[("orders.lid", orders), ("shop.lid", shop)]);
+    let broken = orders.replace("== 1", "== 2");
+    let folder = Folder::with("orders.lid", &broken);
+    folder.write("shop.lid", shop);
+    let ran = folder.lidra(&["test", "orders.lid"]);
+    assert!(ran.err.contains("  rule fair: One price for all.\n  module Shop: Sell.\n"), "{}", ran.err);
+}
+
+// @spec STR-025, LANG-011
+#[test]
+fn a_module_without_code_is_proved_by_those_in_it() {
+    let folder = Folder::with("shop.lid", "module Shop \"Sell.\"\n  rule fair \"One price for all.\"\n");
+    folder.write("till.lid", "module Till in Shop\n");
+    let orders = "module Orders in Till \"Count.\"\nexport fn one() -> Int\n  keeps Shop.fair\n{\n  1\n}\n";
+    folder.write("orders.lid", orders);
+    folder.write("apart.lid", "module Apart \"Not read.\"\nfn wrong( {\n");
+    let ran = folder.lidra(&["test", "shop.lid"]);
+    assert_eq!((ran.code, plain(&ran.err)), (1, "2: rule fair has no test\n  module Shop: Sell.\n".into()));
+    folder.write("orders.lid", format!("{orders}test Shop.fair: one() == 1\n"));
+    let ran = folder.lidra(&["test", "shop.lid"]);
+    assert_eq!((ran.code, ran.err.as_str()), (0, ""));
+    let told = folder.lidra(&["intent", "shop.lid"]).out;
+    assert!(told.starts_with("module Shop: Sell.\n  rule fair: One price for all.\n    kept by fn one\n    proved by the test on line 7 of orders.lid\n  module Till\n    module Orders: Count.\n"), "{told}");
 }
 
 // @spec STR-022
 #[test]
-fn a_rule_of_a_goal_above_can_be_kept() {
-    let code = "goal Shop \"Sell.\"\n  rule every_sale \"Every sale is counted.\"\nmodule Shop for Shop\nimport one from Orders\ntest every_sale: one() == 1\n";
-    let orders = "goal Orders in Shop \"Count.\"\nmodule Orders for Orders\nexport fn one() -> Int\n  keeps Shop.every_sale\n{\n  1\n}\ntest Shop.every_sale: one() == 1\n";
+fn a_rule_of_a_module_above_can_be_kept() {
+    let code = "module Shop \"Sell.\"\n  rule every_sale \"Every sale is counted.\"\nimport one from Orders\ntest every_sale: one() == 1\n";
+    let orders = "module Orders in Shop \"Count.\"\nexport fn one() -> Int\n  keeps Shop.every_sale\n{\n  1\n}\ntest Shop.every_sale: one() == 1\n";
     works(&[("shop.lid", code), ("orders.lid", orders)]);
     let apart = orders.replace("Orders in Shop", "Orders");
-    has(&wrong(&[("shop.lid", code), ("orders.lid", &apart)]), "orders 4: Shop is not a goal above this file's own, so its rules are not kept here");
+    has(&wrong(&[("shop.lid", code), ("orders.lid", &apart)]), "orders 3: this file is not in Shop, so its rules are not kept here");
 }
 
 // @spec STR-023
@@ -273,10 +296,10 @@ fn misusing_an_imported_function_shows_the_rule_it_keeps() {
 // @spec STR-024
 #[test]
 fn intent_puts_a_goal_under_the_one_above_it() {
-    let orders = ORDERS.replace("goal Orders", "goal Orders in Shop");
+    let orders = ORDERS.replace("module Orders", "module Orders in Shop");
     let ran = intent(&[("shop.lid", &shop("import vat from Orders\ntest vat == 0.2\n")), ("orders.lid", &orders)]);
-    let goals: Vec<&str> = ran.out.lines().filter(|line| line.trim_start().starts_with("goal ")).collect();
-    assert_eq!(goals, ["goal Shop: Sell things.", "  goal Orders: Know what was bought."]);
+    let goals: Vec<&str> = ran.out.lines().filter(|line| line.trim_start().starts_with("module ")).collect();
+    assert_eq!(goals, ["module Shop: Sell things.", "  module Orders: Know what was bought."]);
     assert!(ran.out.contains("\n    rule whole: An order is counted once.\n"), "{}", ran.out);
 }
 

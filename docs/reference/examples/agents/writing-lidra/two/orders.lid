@@ -1,6 +1,4 @@
-goal Orders "Add up what a customer ordered."
-
-module Orders for Orders
+module Orders "Add up what a customer ordered."
 
 export type Line {
   name: Text

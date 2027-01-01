@@ -1,6 +1,4 @@
-goal Counting "Show the ways to go through a list and a range."
-
-module Counting for Counting
+module Counting "Show the ways to go through a list and a range."
 
 fn main(terminal: Terminal) {
   const names = ["Ann", "Bo", "Mira"]

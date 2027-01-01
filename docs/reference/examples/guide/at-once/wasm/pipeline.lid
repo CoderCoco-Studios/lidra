@@ -1,8 +1,6 @@
-goal Pipeline "Count the words of many lines while they are still being read."
+module Pipeline "Count the words of many lines while they are still being read."
   rule all_counted "Every line that is read is counted exactly once."
   choice one_reader "One task reads and one counts, joined by a queue. A list of all lines lost: it would hold the whole input in memory."
-
-module Pipeline for Pipeline
 
 fn feed(lines: List<Text>, into: Queue<Text>) {
   for line in lines { into.put(line) }

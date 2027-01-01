@@ -414,7 +414,7 @@ test shout(files: Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 
 ```console
 $ lidra test notes.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 ```
 
 ## Open files
@@ -443,7 +443,7 @@ try with file = files.create("list.txt") {
 Opening a file outside a `with` is refused:
 
 ```text
-open_files.lid:62:9: files.create_new("list.txt") gives a Writer, which must be closed, so only a with can open it
+open_files.lid:60:9: files.create_new("list.txt") gives a Writer, which must be closed, so only a with can open it
 ```
 
 :::why
@@ -837,7 +837,7 @@ export type Lines native
 What `lines()` gives on a `Reader` or an `Editor`. It has no functions of its own: a `for` goes through it and gets each line as a `Text`. Because reading can fail on the way, the `for` needs `try`. Without it the checker says:
 
 ```text
-open_files.lid:8:17: file.lines() can fail with FileError, so it needs try or match
+open_files.lid:6:17: file.lines() can fail with FileError, so it needs try or match
 ```
 
 ## About

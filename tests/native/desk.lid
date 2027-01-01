@@ -1,6 +1,4 @@
-goal Desk "A person at a computer works with tabs, keys and a window of its own size."
-
-app Try for Desk on native window, page
+app Try on native window, page "A person at a computer works with tabs, keys and a window of its own size."
   state counts: Bool = false
   state note: Text = ""
   state count: Int = 0
