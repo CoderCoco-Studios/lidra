@@ -27,7 +27,7 @@ $ lidra run hello.lid
 Hello, world!
 ```
 
-A program starts at `main`. `main` asks for what the program may touch, here a `Terminal`, and prints through it. The `test` line under `greeting` is run before the program starts.
+A program starts at `main`. `main` asks for what the program may touch, here a `Terminal`, and prints through it. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine an access can be: `Terminal`, `Screen`, `Files`, `Network`, `Clock`, `Random`, `Settings`, `Programs` and `Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for. The `test` line under `greeting` is run before the program starts.
 
 ### 2. Names and values
 
