@@ -52,6 +52,13 @@ static void do_program(task *it) {
     ending = 0;
     close_down(0);
     if (failed) drop(failed), failed = 0;
+    /* @spec ACCESS-007 */
+    if (is_exit(it->why_at)) {
+      program->code = it->why_at - exits;
+      program->words = it->why ? text_say(text_room(0), it->why) : 0;
+      free(it->why);
+      it->why = 0, it->why_at = 0;
+    }
   }
   pthread_mutex_lock(&turns);
   it->busy = false;

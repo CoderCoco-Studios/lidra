@@ -848,7 +848,7 @@ pub fn keep(workshop: &Workshop, program: &Path, checked: &Checked) -> Result<u8
     std::fs::write(&views, opening).map_err(|why| format!("Lidra could not write {}: {why}", views.display()))?;
     let world = &checked.world;
     let Some(main) = world.main() else { return Err("There is no main to run.".into()) };
-    let takes = |name: &str| main.params.iter().any(|param| world.name(&param.of) == name);
+    let takes = |name: &str| world.main_asks_for(name);
     let opens_on = if takes("Screen") { layers::chosen(world).first().copied().unwrap_or_default() } else { "" };
     let first = main.tree.body.lines.first().map_or(main.tree.name.span, |line| line.span);
     let file = &world.files.0[first.file as usize];

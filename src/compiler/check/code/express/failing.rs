@@ -30,6 +30,16 @@ impl<'a> Checker<'a> {
                 PlaceKind::Start => ", and a starting value cannot".to_string(),
                 PlaceKind::Rule => ", and a rule cannot".to_string(),
                 PlaceKind::View => ", and a view cannot".to_string(),
+                // @spec ACCESS-006
+                PlaceKind::Main if !self.lists(error) => {
+                    let error = self.world.fail_names(&Fails::from([error])).join("");
+                    let problem = Problem::new(span, format!("{what} can fail with {error}, and main has to handle it"));
+                    let problem = problem.note(format!("try: match {what} {{"));
+                    let problem = problem.note("  value => ...");
+                    let problem = problem.note(format!("  {error} as problem => system.exit(1, saying: problem.message)"));
+                    self.problems.push(problem.note("}"));
+                    continue;
+                }
                 _ if !self.lists(error) => format!(", and {} does not list it", self.place.name),
                 _ if !covered => ", so it needs try or match".to_string(),
                 _ => continue,

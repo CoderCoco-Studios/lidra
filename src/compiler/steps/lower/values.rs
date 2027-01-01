@@ -117,6 +117,18 @@ impl Writer<'_, '_> {
                 self.push(Op::Stop { line: Line::Do(call!("bug_text", Code::Arg(0), site)), args: vec![(made, Mode::Borrow)] });
                 self.nothing()
             }
+            // @spec ACCESS-007, ACCESS-013
+            Kind::Exit { code, words, codes } => {
+                let given: Vec<&Value> = [code].into_iter().chain(words).map(|value| &**value).collect();
+                let made = self.all(&given);
+                let site = self.site(span);
+                let words = if made.len() > 1 { Code::Arg(1) } else { Code::None };
+                // The codes that it may have, in two numbers of 63 bits.
+                let half = |from: u32| (codes >> from) as i64 & i64::MAX;
+                let line = Line::Do(call!("leave", Code::Arg(0), words, half(0), half(63), site));
+                self.push(Op::Stop { line, args: made.into_iter().map(|var| (var, Mode::Borrow)).collect() });
+                self.nothing()
+            }
             Kind::If { test, then, other } => self.condition(span, test, then, other.as_ref(), last, &of),
             Kind::Match(found) => self.matching(found, last, &of),
             Kind::Return(given) => {
@@ -282,7 +294,7 @@ impl Writer<'_, '_> {
         let mut made = self.all(&there).into_iter();
         let mut args = vec![];
         let world = self.maker.shapes.world;
-        let params = world.main().map_or(vec![], |main| main.params.iter().map(|param| world.name(&param.of).to_lowercase()).collect());
+        let params = world.main().map_or(vec![], |main| main.params.iter().map(|param| world.access_kind(&param.of).unwrap_or_default().to_lowercase()).collect());
         let codes = given
             .iter()
             .zip(&params)

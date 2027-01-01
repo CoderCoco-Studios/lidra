@@ -148,7 +148,7 @@ impl Ways {
                     Kind::Call { function, .. } if circle.contains(function) => Ways { on: false, ..ways },
                     Kind::Return(_) | Kind::Fail(_) => Ways { on: false, out: ways.out || ways.on },
                     Kind::Try(_) => Ways { out: ways.out || ways.on, ..ways },
-                    Kind::Bug(_) | Kind::Break | Kind::Continue => Ways { on: false, ..ways },
+                    Kind::Bug(_) | Kind::Exit { .. } | Kind::Break | Kind::Continue => Ways { on: false, ..ways },
                     _ => ways,
                 }
             }

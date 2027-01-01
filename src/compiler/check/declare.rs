@@ -1,9 +1,9 @@
 //! Finds everything the files declare, before any code is checked.
 
 use crate::compiler::check::checker::{home, Checker};
-use crate::compiler::ast::problem::Problem;
+use crate::compiler::ast::problem::{closest, Problem};
 use crate::compiler::ast::source::Span;
-use crate::compiler::ast::tree::{self, ItemKind, Name, Role, TypeDefKind, TypeRef, TypeRefKind};
+use crate::compiler::ast::tree::{self, ItemKind, Name, SYSTEM, Role, TypeDefKind, TypeRef, TypeRefKind};
 use crate::compiler::check::typed::*;
 use crate::compiler::check::world::*;
 use std::path::{Component, Path};
@@ -159,6 +159,7 @@ impl<'a> Checker<'a> {
         if file == 0 && item.export.is_some() {
             self.world.shown.insert(name.text.clone());
         }
+        self.not_system(file, name);
         if file > 0 && (self.world.library(&name.text).is_some_and(|meaning| self.world.is_fixed(meaning)) || is_basic(&name.text)) {
             let already = self.world.library(&name.text).map_or("a type", |meaning| self.what(meaning));
             self.report(name.span, format!("Lidra already has {already} called {}", name.text));
@@ -219,6 +220,14 @@ impl<'a> Checker<'a> {
         }
         let kind = if capital { "a capital" } else { "a small letter" };
         self.report(name.span, format!("{what}'s name starts with {kind}: {}", name.text));
+    }
+
+    /// Reports something of a program that is called `system`.
+    // @spec ACCESS-003
+    pub fn not_system(&mut self, file: usize, name: &Name) {
+        if name.text == SYSTEM && self.world.is_own(file) {
+            self.report(name.span, "system is where access comes from, so nothing else is called that");
+        }
     }
 
     fn know_library(&mut self) {
@@ -680,7 +689,7 @@ impl<'a> Checker<'a> {
                     }
                     return Type::Generic(id);
                 }
-                let found = plain.or_else(|| match self.meaning(name) {
+                let found = plain.or_else(|| match self.in_system(name).or_else(|| self.meaning(name)) {
                     Some(Meaning::Type(id)) => Some(Type::Made(id, vec![])),
                     Some(Meaning::Error(id)) => Some(Type::Error(id)),
                     _ => None,
@@ -721,9 +730,52 @@ impl<'a> Checker<'a> {
             .map_or(0, |def| def.generics.len())
     }
 
+    /// The kind of access that a name with `system.` before it means.
+    // @spec ACCESS-001
+    fn in_system(&self, name: &str) -> Option<Meaning> {
+        let kind = name.strip_prefix(SYSTEM)?.strip_prefix('.')?;
+        self.kind_of_access(kind).map(Meaning::Type)
+    }
+
+    /// The type of an access, by its name without `system.`.
+    pub fn kind_of_access(&self, kind: &str) -> Option<TypeId> {
+        match self.world.names[0].get(kind) {
+            Some(Meaning::Type(id)) if self.world.is_access(*id) => Some(*id),
+            _ => None,
+        }
+    }
+
+    /// Reports an access that is written without `system.`, if this is one.
+    // @spec ACCESS-002
+    pub fn is_short_access(&mut self, span: Span, name: &str) -> bool {
+        let is_one = self.kind_of_access(name).is_some();
+        if is_one {
+            let problem = Problem::new(span, format!("{name} comes from {SYSTEM}, and is written with it"));
+            self.problems.push(problem.note(format!("try: {SYSTEM}.{name}")));
+        }
+        is_one
+    }
+
+    /// Reports that `system` has nothing of this name.
+    pub fn not_in_system(&mut self, span: Span, name: &str) {
+        let problem = Problem::new(span, format!("{SYSTEM} has no {name}"));
+        let near = closest(name, ACCESS.into_iter().chain(["exit"]));
+        self.problems.push(problem.note(match near {
+            Some(near) => format!("try: {SYSTEM}.{near}"),
+            None => format!("{SYSTEM} has {}", all_access()),
+        }));
+    }
+
     pub fn unknown_type(&mut self, span: Span, name: &str) {
+        if let Some(name) = name.strip_prefix(SYSTEM).and_then(|name| name.strip_prefix('.')) {
+            self.not_in_system(span, name);
+            return;
+        }
+        if self.is_short_access(span, name) {
+            return;
+        }
         let mut known: Vec<String> = Num::ALL.iter().map(|num| num.name().to_string()).chain(["Bool".into(), "Text".into(), "Error".into()]).collect();
-        known.extend(self.seen_names().filter(|(_, meaning)| matches!(meaning, Meaning::Type(_))).map(|(name, _)| name.clone()));
+        known.extend(self.seen_names().filter(|(_, meaning)| matches!(meaning, Meaning::Type(id) if !self.world.is_access(*id))).map(|(name, _)| name.clone()));
         known.extend(self.scope.keys().cloned());
         known.sort();
         let problem = Problem::new(span, format!("there is no type called {name}"));
@@ -741,7 +793,9 @@ impl<'a> Checker<'a> {
         let known = self.world.names[self.file].get(name).copied();
         // The code of a library's functions is Lidra's own.
         let own = || self.world.names[0].get(name).copied().filter(|_| self.world.trees[self.file].library.is_some());
-        known.or_else(own).or_else(|| self.world.library(name))
+        // @spec ACCESS-002
+        let needs_system = |meaning: &Meaning| matches!(meaning, Meaning::Type(id) if self.world.is_own(self.file) && self.world.is_access(*id));
+        known.or_else(own).or_else(|| self.world.library(name).filter(|meaning| !needs_system(meaning)))
     }
 
     /// Notes that something imported is used.

@@ -3,10 +3,13 @@
 
 use crate::compiler::ast::problem::closest;
 use crate::compiler::ast::tree::{self, ItemKind, TypeDefKind};
+use crate::compiler::check::world::ACCESS;
 use crate::LIBRARY;
 
 const GUIDE: &str = include_str!("../../kit/guide.md");
 const SCREENS: &str = include_str!("../../kit/screens.md");
+/// What is in `system`.
+const SYSTEM: &str = include_str!("../../kit/system.md");
 const TESTS: &str = include_str!("../../kit/tests.md");
 const LIBRARIES: &str = include_str!("../../kit/libraries.md");
 const PACKAGES: &str = include_str!("../../kit/packages.md");
@@ -44,6 +47,10 @@ pub fn guide(word: Option<&str>) -> Result<String, String> {
     if word == "screens" {
         return Ok(SCREENS.into());
     }
+    // @spec ACCESS-005
+    if word == "system" {
+        return Ok(SYSTEM.into());
+    }
     // @spec KIT-006
     if word == "tests" {
         return Ok(TESTS.into());
@@ -63,7 +70,7 @@ pub fn guide(word: Option<&str>) -> Result<String, String> {
         return Ok((*code).into());
     }
     let library = Library::read();
-    library.about(word).ok_or_else(|| library.nothing_called(word))
+    library.about(word.strip_prefix("system.").unwrap_or(word)).ok_or_else(|| library.nothing_called(word))
 }
 
 /// One declaration of the library, without what is inside a function.
@@ -91,7 +98,8 @@ impl Library {
                 _ => items.push(line.into()),
             }
         }
-        Library(items.iter().filter_map(|item| declared(item)).collect())
+        let as_written = |it: Declared| Declared { shown: with_system(&it.shown), whole: with_system(&it.whole), ..it };
+        Library(items.iter().filter_map(|item| declared(item)).map(as_written).collect())
     }
 
     /// The names a program can use, of one kind.
@@ -161,7 +169,7 @@ impl Library {
         let known = [&types, &elements, &errors, &others, &examples].into_iter().flatten().copied();
         let near = closest(word, known).map_or(String::new(), |name| format!("  try: lidra guide {name}\n"));
         format!(
-            "Lidra has nothing called {word}.\n{near}Pages: screens tests libraries typings\nTypes: {}\nElements: {}\nErrors: {}\nFunctions: {}\nExamples: {}",
+            "Lidra has nothing called {word}.\n{near}Pages: system screens tests libraries typings\nTypes: {}\nElements: {}\nErrors: {}\nFunctions: {}\nExamples: {}",
             types.join(" "), elements.join(" "), errors.join(" "), others.join(" "), examples.join(" "),
         )
     }
@@ -212,6 +220,20 @@ fn declared(item: &str) -> Option<Declared> {
         }
     }
     Some(Declared { kind, on: None, name: first_name(shown.split(&format!("{kind} ")).nth(1)?), exported, whole: shown.clone(), shown })
+}
+
+/// Puts `system.` before each kind of access, as a program writes it.
+// @spec ACCESS-001
+fn with_system(shown: &str) -> String {
+    let mut made = String::new();
+    for part in shown.split_inclusive(|letter: char| !letter.is_alphanumeric() && letter != '_') {
+        let word = part.trim_end_matches(|letter: char| !letter.is_alphanumeric() && letter != '_');
+        if ACCESS.contains(&word) {
+            made += "system.";
+        }
+        made += part;
+    }
+    made
 }
 
 fn first_name(text: &str) -> String {

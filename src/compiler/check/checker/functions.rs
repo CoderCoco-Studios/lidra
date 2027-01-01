@@ -70,6 +70,7 @@ impl<'a> Checker<'a> {
         if let Some(untested) = &tree.untested {
             self.is_untested(tree, untested, mock.is_some());
         }
+        self.exits_of(tree, mock.is_some());
         self.doing = Some(id);
         self.place.listed.clone_from(&fails);
         self.place.result = result.clone();
@@ -97,6 +98,7 @@ impl<'a> Checker<'a> {
                 self.report(span, format!("{name} lists {error}, but never gives it back"));
             }
         }
+        self.exits_never(tree);
         self.doing = None;
         let calls = self.place.calls.iter().copied().collect();
         let meets = std::mem::take(&mut self.place.meets);
@@ -122,16 +124,22 @@ impl<'a> Checker<'a> {
     }
 
     // @spec LANG-040, STR-011
+    // @spec ACCESS-004
     pub(super) fn main(&mut self, id: FunctionId, tree: &'a tree::Function, params: &[ParamInfo]) {
         if let Some(result) = &tree.result {
-            self.report(result.span, "main gives nothing back. It ends well, or with an error that it lists");
+            self.report(result.span, "main gives nothing back. system.exit(2) ends the program with an exit code");
+        }
+        // @spec ACCESS-006
+        if let Some(error) = tree.fails.first() {
+            self.report(error.span, "main is the last function, so it lists no errors and handles each one");
         }
         for (at, (param, tree)) in params.iter().zip(&tree.params).enumerate() {
             let access = matches!(&param.of, Type::Made(id, _) if self.is_access(*id));
             let span = tree.kind.as_ref().map_or(tree.name.span, |kind| kind.span);
             if !access && param.of != Type::Wrong {
                 let of = self.a(&param.of);
-                self.report(span, format!("main asks for what the program may touch, such as a Terminal, and {of} is not that"));
+                let problem = Problem::new(span, format!("main asks for what the program may touch, and {of} is not that"));
+                self.problems.push(problem.note(format!("{SYSTEM} has {}", all_access())));
             } else if access && params[..at].iter().any(|earlier| earlier.of == param.of) {
                 let of = self.world.name(&param.of);
                 self.report(span, format!("main already asks for a {of}"));

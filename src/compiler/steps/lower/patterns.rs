@@ -429,6 +429,7 @@ impl Writer<'_, '_> {
                     writer.run(call!("gave_back", "number"), vec![]);
                 });
             }
+            TestKind::Exits { code } => self.exits(test, *code),
             TestKind::After { actions, .. } => {
                 let now = test.code.params[0];
                 let start = self.maker.start();
@@ -459,6 +460,32 @@ impl Writer<'_, '_> {
             TestKind::ForAny(names) => self.for_any(test, names),
             TestKind::Speed { gives, .. } => self.speed(test, gives),
         }
+    }
+
+    /// Runs a function of its own, which should end the program.
+    // @spec ACCESS-016
+    fn exits(&mut self, test: &Test, code: i64) {
+        let work = format!("{}_work", self.name);
+        let owner = Owner { file: self.owner.file, purpose: String::new(), counted: None };
+        let fill = Fill::default();
+        let mut writer = Writer::new(self.maker, &test.code, &fill, owner, &work);
+        writer.result = Type::Nothing;
+        writer.testing = true;
+        let handler = writer.label();
+        (writer.fail, writer.out) = (handler, handler);
+        let steps = writer.steps(|writer| {
+            let made = writer.body(&test.code.body, false);
+            let mut args = vec![];
+            let gave = writer.shown(made, &mut args);
+            writer.tell("worked", vec![gave], args);
+            writer.push(Op::Return(None));
+        });
+        writer.push(Op::Block(handler, steps));
+        writer.run(call!("gave_back", "number"), vec![]);
+        let body = writer.finish(&[], &[]);
+        let function = Function::new(None, vec![(Of::Int, "number".into())], body);
+        self.maker.shapes.items.insert(work.clone(), Item::Function(function));
+        self.run(call!("should_exit", "number", code, work), vec![]);
     }
 
     /// Times a function of its own, whose result nobody uses but has to be made all the same.

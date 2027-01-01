@@ -65,6 +65,7 @@ impl<'a> Checker<'a> {
                 self.report(on, if takes { format!("{name} needs a block that says what it shows inside") } else { format!("{name} is {what}, so it needs its values in parentheses") });
                 Value::wrong(span)
             }
+            (None, args) if self.is_short_access(on, name) => self.ignored(args.unwrap_or_default()),
             (None, args) => {
                 let what = if args.is_some() { "function, type or case" } else { "case" };
                 let mut known: Vec<&str> = self.world.cases[self.file].keys().map(String::as_str).collect();
@@ -86,8 +87,21 @@ impl<'a> Checker<'a> {
                 Some(Meaning::Type(id)) => Some(id),
                 _ => None,
             },
+            _ => self.from_system(tree).and_then(|name| self.kind_of_access(&name.text)),
+        }
+    }
+
+    /// What code names in `system`, if it names something there.
+    // @spec ACCESS-001
+    pub(super) fn from_system<'t>(&self, tree: &'t tree::Expr) -> Option<&'t Name> {
+        match &tree.kind {
+            ExprKind::Field { on, name } if self.is_system(on) => Some(name),
             _ => None,
         }
+    }
+
+    pub(super) fn is_system(&self, tree: &tree::Expr) -> bool {
+        matches!(&tree.kind, ExprKind::Name(name) if name == SYSTEM) && self.world.is_own(self.file)
     }
 
     /// A function that belongs to a basic type, such as `Int.read`.
@@ -113,7 +127,7 @@ impl<'a> Checker<'a> {
         let mock = self.world.names[0].get(&format!("mock_{}", owner.to_lowercase())).copied();
         if let (true, "mock", Some(Meaning::Function(id)), Some(args)) = (self.is_access(id), name.text.as_str(), mock, args) {
             if !self.in_test() {
-                self.report(span, format!("only a test has mocks. Code is given its {owner} by whoever calls it"));
+                self.report(span, format!("only a test has mocks. Code is given its {SYSTEM}.{owner} by whoever calls it"));
             }
             return self.call_function(span, id, None, args, wanted);
         }
@@ -131,6 +145,7 @@ impl<'a> Checker<'a> {
         let what = if known.is_empty() { "has nothing" } else { "has no case" };
         known.extend(self.world.methods.keys().filter(|(of, _)| *of == its).map(|(_, name)| name.clone()));
         known.sort();
+        let owner = self.world.name(&Type::Made(id, vec![]));
         let problem = Problem::new(span, format!("{owner} {what} called {}", name.text)).suggest(&name.text, known.iter().map(String::as_str));
         self.problems.push(problem);
         self.ignored(args.unwrap_or_default())

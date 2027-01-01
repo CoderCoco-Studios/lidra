@@ -753,6 +753,7 @@ fn leaving_word(line: &tree::Line) -> &'static str {
             ExprKind::Continue => "continue",
             ExprKind::Fail(_) => "fail",
             ExprKind::Bug(_) => "bug",
+            ExprKind::Call { on, .. } if matches!(&on.kind, ExprKind::Field { on, name } if name.text == "exit" && matches!(&on.kind, ExprKind::Name(name) if name == tree::SYSTEM)) => "system.exit",
             ExprKind::If { then, .. } => then.lines.last().map_or(OTHER, leaving_word),
             ExprKind::Match { branches, .. } => branches.first().and_then(|branch| branch.body.lines.last()).map_or(OTHER, leaving_word),
             ExprKind::Try(inner) | ExprKind::Parens(inner) => of(inner),

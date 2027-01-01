@@ -88,7 +88,7 @@ impl Reader<'_> {
         }
         let body = Block { span: name.span, lines: vec![] };
         let brought = Some(Brought { span, file, goal, devices, made: None });
-        Ok(Function { role: Role::View, test: false, recursive: None, on: None, of: None, name, generics: vec![], params, result: None, fails: vec![], keeps: vec![], ends: None, untested: None, states: vec![], actions: vec![], body, native: None, brought })
+        Ok(Function { role: Role::View, test: false, recursive: None, on: None, of: None, name, generics: vec![], params, result: None, fails: vec![], exits: vec![], keeps: vec![], ends: None, untested: None, states: vec![], actions: vec![], body, native: None, brought })
     }
 
     pub(super) fn device(&mut self) -> Read<Device> {

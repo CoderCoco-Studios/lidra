@@ -419,6 +419,7 @@ impl Typings {
             params: params.collect(),
             result: shape.result.clone(),
             fails: std::iter::once(Name { text: native::error_of(&library.language).into(), span }).chain(self.fails()).chain(errors).collect(),
+            exits: vec![],
             keeps: vec![],
             ends: None,
             untested: None,

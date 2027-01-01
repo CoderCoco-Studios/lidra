@@ -5,6 +5,17 @@ use crate::compiler::ast::source::{Files, Span};
 use crate::compiler::ast::tree;
 use crate::compiler::check::typed::*;
 use std::collections::{HashMap, HashSet};
+use crate::compiler::ast::tree::SYSTEM;
+
+/// The kinds of access in `system`.
+// @spec ACCESS-001
+pub const ACCESS: [&str; 9] = ["Terminal", "Screen", "Files", "Network", "Clock", "Random", "Settings", "Programs", "Agents"];
+
+/// Every kind of access, as a sentence lists them.
+pub fn all_access() -> String {
+    let (last, others) = ACCESS.split_last().expect("there are nine");
+    format!("{} and {last}", others.join(", "))
+}
 
 /// The types that Lidra's own library declares and the compiler knows.
 #[derive(Default, Clone, Copy)]
@@ -274,7 +285,7 @@ impl World<'_> {
     }
 
     /// Whether a name of Lidra's library means the same in every file: the types that
-    /// hold others, the kinds of access and the errors that access gives back.
+    /// hold others, and the errors that access gives back.
     // @spec STR-073, VAL-002
     pub fn is_fixed(&self, meaning: Meaning) -> bool {
         let name = match meaning {
@@ -284,8 +295,7 @@ impl World<'_> {
         };
         matches!(
             name.as_str(),
-            "Option" | "List" | "Map" | "Set" | "Bytes" | "Terminal" | "Screen" | "Files" | "Network" | "Clock" | "Random" | "Settings" | "Programs" | "Agents"
-                | "NoSuchFile" | "FileError" | "TooSlow" | "ProgramError" | "NetworkError"
+            "Option" | "List" | "Map" | "Set" | "Bytes" | "NoSuchFile" | "FileError" | "TooSlow" | "ProgramError" | "NetworkError"
         )
     }
 
@@ -301,16 +311,33 @@ impl World<'_> {
         }
     }
 
-    /// What a name means in Lidra's own library, for code outside it. Its functions
-    /// are its own business.
-    // @spec STR-072
     /// Whether this is something outside the program that `main` is given.
     pub fn is_access(&self, id: TypeId) -> bool {
-        const ACCESS: [&str; 9] = ["Terminal", "Screen", "Files", "Network", "Clock", "Random", "Settings", "Programs", "Agents"];
         let info = &self.types[id];
         info.file == 0 && ACCESS.contains(&info.name.as_str())
     }
 
+    /// The kind of access that a type is, without `system.`.
+    pub fn access_kind(&self, of: &Type) -> Option<&str> {
+        match of {
+            Type::Made(id, _) if self.is_access(*id) => Some(&self.types[*id].name),
+            _ => None,
+        }
+    }
+
+    /// Whether `main` asks for this kind of access.
+    pub fn main_asks_for(&self, kind: &str) -> bool {
+        self.main().is_some_and(|main| main.params.iter().any(|param| self.access_kind(&param.of) == Some(kind)))
+    }
+
+    /// Whether a file is the program's own, and no part of Lidra or of a library's typings.
+    pub fn is_own(&self, file: usize) -> bool {
+        file > 0 && self.trees[file].library.is_none()
+    }
+
+    /// What a name means in Lidra's own library, for code outside it. Its functions
+    /// are its own business.
+    // @spec STR-072
     pub fn library(&self, name: &str) -> Option<Meaning> {
         self.names[0].get(name).copied().filter(|_| self.shown.contains(name))
     }
@@ -388,6 +415,7 @@ impl World<'_> {
             Type::Bool => "Bool".into(),
             Type::Num(num) => num.name().into(),
             Type::Text => "Text".into(),
+            Type::Made(id, _) if self.is_access(*id) => format!("{SYSTEM}.{}", self.types[*id].name),
             Type::Made(id, inside) if inside.is_empty() => self.types[*id].name.clone(),
             Type::Made(id, inside) => {
                 let inside: Vec<String> = inside.iter().map(|of| self.name(of)).collect();

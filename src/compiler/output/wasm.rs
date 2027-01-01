@@ -185,7 +185,7 @@ pub fn page(program: &Path, checked: &Checked, libraries: &Libraries, folder: &P
     let make = |folder: &Path| fs::create_dir_all(folder).map_err(|why| format!("Lidra could not make {}: {why}", folder.display()));
     make(folder)?;
     let name = world.trees[1].module.as_ref().map_or("Lidra", |module| module.name.text.as_str());
-    let reaches = world.main().is_some_and(|main| main.params.iter().any(|param| world.name(&param.of) == "Network"));
+    let reaches = world.main_asks_for("Network");
     let mut index = include_str!("../../library/native/wasm/index.html").to_string();
     if libraries.on_page().is_some() {
         // What runs on the page may reach what it likes, and bring no other code.
@@ -249,7 +249,7 @@ pub fn bars(checked: &Checked, libraries: &Libraries, on: Target, path: &Path) -
     let mut drawn = false;
     for (param, written) in params {
         let span = written.name.span;
-        match world.name(&param.of).as_str() {
+        match world.access_kind(&param.of).unwrap_or_default() {
             "Screen" if alone => bar(span, "it has a Screen", format!("{what} has no Screen"), Some(format!("try: lidra build {} --page", path.display()))),
             "Screen" => drawn = true,
             "Network" if alone => bar(span, "it reaches the network", format!("{what} cannot reach the network yet"), None),
@@ -318,7 +318,7 @@ pub fn summary(checked: &Checked, libraries: &Libraries, path: &Path) -> String 
         let more = if not.len() > 1 { format!(" and {} more", not.len() - 1) } else { String::new() };
         line += &format!(" not {system}: {name} is not there ({}:{}){more}.", files.of(*span).name, files.line(*span));
     }
-    let drawn = main.params.iter().any(|param| checked.world.name(&param.of) == "Screen");
+    let drawn = checked.world.main_asks_for("Screen");
     for (name, on) in TARGETS.into_iter().chain(drawn.then_some(("phone", Target::Phone))) {
         let bars = bars(checked, libraries, on, path);
         let Some(first) = bars.first() else {

@@ -3,7 +3,7 @@
 
 use crate::compiler::ast::problem::Problem;
 use crate::compiler::ast::source::{Files, Span};
-use crate::compiler::ast::tree::{self, ExprKind, Name, Role};
+use crate::compiler::ast::tree::{self, ExprKind, Name, Role, SYSTEM};
 use crate::compiler::check::typed::*;
 use crate::compiler::check::screens::views::HIDDEN;
 use crate::compiler::check::world::*;
@@ -92,6 +92,11 @@ pub struct Place {
     pub listed: Fails,
     /// The errors that this code gives back.
     pub given: Fails,
+    /// The codes after `exits`, those of them that stand in a range, and those that this
+    /// code can end the program with.
+    pub exit_codes: u128,
+    pub exit_ranges: u128,
+    pub exited: u128,
     pub cover: Cover,
     /// The errors that reached the innermost `match`.
     pub caught: Fails,

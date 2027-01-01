@@ -261,7 +261,7 @@ impl<'w> Emitter<'w> {
     fn start_main(&mut self, called: &str, takes: Vec<(code::Of, String)>, access: impl Fn(&str) -> Code) {
         let Some(id) = self.main() else { return };
         let name = self.maker.function(id, &[]);
-        let given: Vec<Code> = self.world.functions[id].params.iter().map(|param| access(&self.world.name(&param.of).to_lowercase())).collect();
+        let given: Vec<Code> = self.world.functions[id].params.iter().map(|param| access(&self.world.access_kind(&param.of).unwrap_or_default().to_lowercase())).collect();
         let mut body = Vec::new();
         if given.contains(&named("real_network").place()) {
             body.push(Line::Do(call!("need_network")));

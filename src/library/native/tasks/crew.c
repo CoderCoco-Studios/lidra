@@ -87,7 +87,9 @@ static void do_job(task *it) {
     close_down(0);
     if (failed) drop(failed), failed = 0;
   }
-  if (it->why_at) {
+  /* @spec ACCESS-007 */
+  bool leaves = is_exit(it->why_at);
+  if (it->why_at && !leaves) {
     fflush(stdout);
     fprintf(stderr, "%s\n%s", it->why ? it->why : "this program ran out of memory", testing ? "" : it->why_at->purpose);
     free(it->why);
@@ -96,6 +98,9 @@ static void do_job(task *it) {
   it->busy = false;
   awake--;
   it->of->left--;
+  /* Who started the jobs ends the program, unless another job already wants that. */
+  if (leaves && !it->of->why_at) it->of->why_at = it->why_at, it->of->why = it->why;
+  else if (leaves) free(it->why);
   wake_crew(it->of);
   settle_tasks();
   pthread_mutex_unlock(&turns);
@@ -202,8 +207,8 @@ static bool crew_next(T_Crew crew) {
   memset(&crew->now, 0, sizeof crew->now);
   if (!crew->resting) crew->resting = true, crew->until = mock_now + 60000000000ll;
   bool rested = false;
-  while (crew->live && !crew->first && !crew->live->closed && !crew->live->more) wait_live(crew->live, of);
-  while (!crew->live && !crew->first && !rested && (testing ? of->left > 0 : crew->listens)) {
+  while (crew->live && !crew->first && !of->why_at && !crew->live->closed && !crew->live->more) wait_live(crew->live, of);
+  while (!crew->live && !crew->first && !of->why_at && !rested && (testing ? of->left > 0 : crew->listens)) {
     me->waits = of;
     awake--;
     if (testing) idle = me, idle_until = crew->until;
@@ -214,6 +219,11 @@ static bool crew_next(T_Crew crew) {
       pthread_mutex_unlock(&turns);
       stop_here();
     }
+  }
+  /* A job ends the whole program. */
+  if (of->why_at) {
+    pthread_mutex_unlock(&turns);
+    carried(of->why_at, of->why);
   }
   bool found = crew->first;
   crew->resting = found;

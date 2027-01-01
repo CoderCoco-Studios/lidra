@@ -176,7 +176,19 @@ pub fn heading(code: &str, function: &Function) -> String {
     if !function.fails.is_empty() {
         parts.extend([text(" fails "), layout.names(&function.fails)]);
     }
+    if !function.exits.is_empty() {
+        parts.extend([text(" "), layout.exits(function)]);
+    }
     shown(&all(parts))
+}
+
+/// An exit code, or a range of them, as code writes it.
+pub fn exit_codes(codes: &Exits) -> String {
+    if codes.first == codes.last {
+        codes.first.to_string()
+    } else {
+        format!("{} to {}", codes.first, codes.last)
+    }
 }
 
 fn shown(doc: &Doc) -> String {
@@ -443,13 +455,13 @@ impl Layout<'_> {
         let whole = |fails_above: bool| {
             let mut parts = vec![first.clone()];
             let mut below = clauses.clone();
-            if !function.fails.is_empty() {
-                let fails = all(vec![text("fails "), self.names(&function.fails)]);
-                if fails_above {
-                    parts.extend([text(" "), fails]);
-                } else {
-                    below.insert(0, fails);
-                }
+            let fails = (!function.fails.is_empty()).then(|| all(vec![text("fails "), self.names(&function.fails)]));
+            let exits = (!function.exits.is_empty()).then(|| self.exits(function));
+            let ways = fails.into_iter().chain(exits);
+            if fails_above {
+                parts.extend(ways.flat_map(|way| [text(" "), way]));
+            } else {
+                below.splice(0..0, ways);
             }
             if below.is_empty() {
                 return all([parts, vec![text(" "), group(block.clone())]].concat());
@@ -459,12 +471,25 @@ impl Layout<'_> {
             let open = self.block_of(function.states.iter().map(|state| (false, self.state(state))).chain(function.actions.iter().map(|action| (false, self.function(action)))).collect(), &function.body, true);
             all([parts, vec![new_line(false), group(open)]].concat())
         };
-        if function.fails.is_empty() {
+        if function.fails.is_empty() && function.exits.is_empty() {
             return whole(true);
         }
-        // Splitting the parameters does not make room for `fails`.
-        let fails = all(vec![text(" fails "), self.names(&function.fails), text(if clauses.is_empty() { " {" } else { "" })]);
+        // Splitting the parameters does not make room for `fails` and `exits`.
+        let mut ways = Vec::new();
+        if !function.fails.is_empty() {
+            ways.extend([text(" fails "), self.names(&function.fails)]);
+        }
+        if !function.exits.is_empty() {
+            ways.extend([text(" "), self.exits(function)]);
+        }
+        let fails = all(vec![all(ways), text(if clauses.is_empty() { " {" } else { "" })]);
         if flat_wide(&all(vec![first.clone(), fails])).is_some_and(|wide| wide <= WIDE) { whole(true) } else { whole(false) }
+    }
+
+    // @spec ACCESS-008
+    fn exits(&self, function: &Function) -> Doc {
+        let codes: Vec<String> = function.exits.iter().map(exit_codes).collect();
+        text(format!("exits {}", codes.join(", ")))
     }
 
     fn names(&self, names: &[Name]) -> Doc {
@@ -570,6 +595,7 @@ impl Layout<'_> {
         match &test.claim {
             Claim::Holds(value) => parts.push(self.expr(value, false)),
             Claim::Fails { call, error } => parts.extend([self.expr(call, false), text(" fails "), self.expr(error, false)]),
+            Claim::Exits { call, code } => parts.extend([self.expr(call, false), text(format!(" exits {}", exit_codes(code)))]),
             Claim::After { actions, holds, .. } => {
                 let actions = self.listed("[", actions.iter().map(|action| self.expr(action, true)).collect(), "]", false);
                 parts.extend([text("after "), actions, text(" "), self.expr(holds, false)]);
