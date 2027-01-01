@@ -1,5 +1,5 @@
 > check
-OK: 1 module, 10 functions, 8 tests (8 run)
+OK: 1 module, 11 functions, 8 tests (8 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ends with 0
 > run (2 + 3) * -4

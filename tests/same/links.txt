@@ -1,9 +1,9 @@
 > check
-OK: 1 module, 4 functions, 2 tests (2 run)
+OK: 1 module, 5 functions, 2 tests (2 run)
 Not proved yet:
   choice one_printer: One task prints, fed by a queue. Printing from every task lost: two tasks would share the terminal.
   choice as_they_come: Lines print as answers arrive. The order of the file lost: one slow address would hold back the rest.
-native: yes. page: no, it has no Screen. wasm: no, it reaches the network (links.lid:77) and 1 more.
+native: yes. page: no, it has no Screen. wasm: no, it reaches the network (links.lid:99) and 1 more.
 ends with 0
 > intent
 module Links: Say which of a list of web addresses still answer.

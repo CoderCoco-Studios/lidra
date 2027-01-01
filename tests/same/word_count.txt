@@ -1,5 +1,5 @@
 > check
-OK: 1 module, 5 functions, 5 tests (5 run)
+OK: 1 module, 6 functions, 5 tests (5 run)
 Not proved yet:
   choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
 native: yes. page: no, it has no Screen. wasm: yes.

@@ -1,6 +1,6 @@
 > check
-OK: 1 app, 6 functions, 2 actions, 4 tests (4 run)
-native: yes. page: no, it serves agents and 1 more. wasm: no, it serves agents.
+OK: 1 app, 7 functions, 2 actions, 4 tests (4 run)
+native: yes. page: no, it serves agents (reading_list.lid:100) and 1 more. wasm: no, it serves agents (reading_list.lid:100).
 ends with 0
 > draw
 This program has no Screen, so there is nothing to draw.

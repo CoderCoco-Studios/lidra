@@ -1,5 +1,5 @@
 > check
-OK: 1 app, 4 functions, 7 actions, 3 views, 9 tests (9 run)
+OK: 1 app, 5 functions, 7 actions, 3 views, 9 tests (9 run)
 Not proved yet:
   choice draft_in_view: A half-typed task belongs to its box and is gone when the window closes. Keeping it in the app lost: every letter would be saved.
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
