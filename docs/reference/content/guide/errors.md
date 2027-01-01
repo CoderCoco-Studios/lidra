@@ -343,9 +343,9 @@ loans.lid:3:37: fails lists exactly which errors, and Error could be any
 
 There is no catch-all. A function that could give back "any error" would end the exact lists that make errors visible.
 
-## Errors from main
+## Ending the program
 
-`main` can list errors. When one leaves `main`, the program writes the error's words to standard error and ends with exit code 1:
+`main` lists no errors, since nobody is above it to handle them. It handles each one. `system.exit` ends the program with an exit code from 0 to 125, and writes its words to standard error:
 
 ```lidra
 fn run(terminal: system.Terminal, settings: system.Settings) fails BadLine {
@@ -367,7 +367,9 @@ $ lidra run loans.lid soon
 Cannot read "soon".
 ```
 
-The first line of `main` therefore says how a command-line program can end badly.
+`exits 1` on the first line says which codes the function can end the program with. Any function can call `system.exit`, and each function above it lists the same codes, up to `main`. The first line of `main` therefore says every way a command-line program can end.
+
+An exit gives the caller no chance to do something else. Use `fail` where a caller could handle the trouble, and `system.exit` where the program cannot go on.
 
 ## Errors of a function you were given
 
@@ -499,7 +501,7 @@ loans.lid:4:22: Checkout never sends an empty list.
   module Loans: Tell a library what each reader owes.
 ```
 
-Like `fail`, `bug` can stand wherever a value of any type is expected. Unlike `fail`, it is not listed anywhere and cannot be handled: if it runs, the belief in its sentence was wrong, and the program reports the line, the sentence and the goal, and ends with a non-zero exit code. The sentence is required: `this bug does not say why it should be impossible`.
+Like `fail`, `bug` can stand wherever a value of any type is expected. Unlike `fail`, it is not listed anywhere and cannot be handled: if it runs, the belief in its sentence was wrong, and the program reports the line, the sentence and the goal, and ends with exit code 101. The sentence is required: `this bug does not say why it should be impossible`.
 
 A few operations are bugs by themselves: an `Int` sum too big to hold, assigning to a list position that does not exist, and recursion that goes too deep.
 

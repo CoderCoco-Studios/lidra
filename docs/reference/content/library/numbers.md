@@ -190,7 +190,7 @@ Division by zero is an error to handle, not a bug, because the zero usually come
 
 ### When a number does not fit
 
-If the result of `+`, `-` or `*` on `Int` or `Decimal` is too big to hold, that is a bug. A bug is a mistake in the program, not something to handle: the program reports the line and its goal, and ends with exit status 1. Inside an app's action, the action is abandoned and the app carries on. [Evaluation, errors and bugs](../reference/evaluation.md) defines this.
+If the result of `+`, `-` or `*` on `Int` or `Decimal` is too big to hold, that is a bug. A bug is a mistake in the program, not something to handle: the program reports the line and its goal, and ends with exit status 101. Inside an app's action, the action is abandoned and the app carries on. [Evaluation, errors and bugs](../reference/evaluation.md) defines this.
 
 ```lidra
 module Overflow "Show what happens when a number is too big for an Int."

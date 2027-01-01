@@ -135,7 +135,7 @@ $ ./greet
 Give a name or more.
 ```
 
-That run ends with exit status 1, since `main` gave back an error.
+That run ends with exit status 1, which `main` gives to `system.exit`.
 
 ### A program of the system, on Linux
 

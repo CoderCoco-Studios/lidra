@@ -221,7 +221,7 @@ fn mock_terminal(typed: List<Text> = []) -> system.Terminal
 
 Gives a `system.Terminal` that prints nowhere and is typed into from a list, for tests. It is declared as `mock_terminal` and called as `system.Terminal.mock(...)`. `typed` holds the lines that will be read, in order. After the last one, the input has ended.
 
-Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its Terminal by whoever calls it`.
+Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its system.Terminal by whoever calls it`.
 
 ### Terminal.printed
 
@@ -282,8 +282,8 @@ What `main` does at its end is part of how a terminal program behaves:
 | `main` | The program |
 | --- | --- |
 | Reaches its end | Ends with exit code 0 |
-| Gives back an error it lists after `fails` | Prints the error's message and ends with exit code 1 |
-| Meets a bug | Prints the place and the message, and ends with exit code 1 |
+| Runs `system.exit(2, saying: "...")` | Prints the words on standard error and ends with that exit code |
+| Meets a bug | Prints the place and the message, and ends with exit code 101 |
 
 ```console
 $ lidra run greeter.lid
@@ -291,7 +291,7 @@ Listening on http://localhost:8080
 port 8080 could not be used: another program listens there.
 ```
 
-That run ended with exit code 1: its `main` lists `NetworkError`, and another program held the port.
+That run ended with exit code 1: its `main` gives the words of the `NetworkError` to `system.exit`, and another program held the port.
 
 ## See also
 

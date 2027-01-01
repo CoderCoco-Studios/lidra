@@ -176,7 +176,7 @@ The library separates two kinds of trouble. [Errors](../guide/errors.md) explain
 | Kind | Examples | What happens |
 | --- | --- | --- |
 | An error, listed after `fails` | `NotANumber`, `NoSuchItem`, `NoSuchFile`, `DivideByZero` | The caller must handle it with `try` or `match`. The checker refuses code that does not |
-| A bug | A sum too big for an `Int`, `list[9] = x` on a short list, `pieces(of: 0)` | A mistake in the program. It reports the line and its goal and ends the program with exit status 1 |
+| A bug | A sum too big for an `Int`, `list[9] = x` on a short list, `pieces(of: 0)` | A mistake in the program. It reports the line and its goal and ends the program with exit status 101 |
 
 Looking something up is neither: `list[9]` and `map[key]` give an `Option`.
 
@@ -184,7 +184,7 @@ Looking something up is neither: `list[9]` and `map[key]` give an `Option`.
 
 ### Signatures
 
-Each entry starts with the name's declaration, as it stands in `core.lid`.
+Each entry starts with the name's declaration, as it stands in `core.lid`. There a kind of access has its bare name, as in `fn Files.read_text(...)`. Your code always writes `system.` before it: `files: system.Files`.
 
 | Form | Means | Called as |
 | --- | --- | --- |

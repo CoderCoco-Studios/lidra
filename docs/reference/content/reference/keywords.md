@@ -120,6 +120,7 @@ and is a name everywhere else, so `fn step(file: Text, on: Bool)` is a legal fun
 | `device` | Under an import or an `import view`, names something of the device that the code needs. | [Apps, actions and views](../reference/apps-and-views.md#views-drawn-by-javascript) |
 | `shared` | Before a parameter's name or an argument, lends a place that the function may change. | [Declarations](../reference/declarations.md#shared-parameters) |
 | `include` | In a record, puts the fields of another record at that place. | [Declarations](../reference/declarations.md#including-a-record) |
+| `exits` | Among a function's clauses, lists the exit codes it can end the program with. In a test, claims that an expression exits. | [Declarations](../reference/declarations.md#the-exits-clause) |
 | `untested` | Among a function's clauses, says why no test runs the function. | [Declarations](../reference/declarations.md#the-untested-clause) |
 | `value` | In a rule of a named type, the value that the rule judges. | [Declarations](../reference/declarations.md#named-types) |
 | `after` | In a test, claims what the state holds after a list of actions. | [Test declarations](../reference/tests.md#after) |

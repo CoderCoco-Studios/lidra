@@ -42,10 +42,11 @@ On Windows the file is `greet.exe`.
 | | A command-line program |
 | --- | --- |
 | Standard output | `terminal.print` |
-| Standard error | `terminal.complain`, the words of an error that leaves `main`, and a bug's report |
+| Standard error | `terminal.complain`, the words given to `system.exit`, and a bug's report |
 | Standard input | `terminal.ask` and `terminal.lines` |
 | Exit code 0 | `main` reached its end |
-| Exit code 1 | `main` gave back an error it lists, or met a bug |
+| Exit code 1 to 125, but 101 | The code that the program gave to `system.exit` |
+| Exit code 101 | The program met a bug |
 
 The full table of endings is in [Evaluation, errors and bugs](../reference/evaluation.md#how-a-program-ends).
 

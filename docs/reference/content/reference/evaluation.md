@@ -373,7 +373,7 @@ An error travels up through each `try` until something deals with it.
 | It reaches | What happens |
 | --- | --- |
 | A `match` with a branch for it | The branch runs |
-| `main`, which lists it | The program writes the error's words to standard error and ends with exit code 1 (`ERR-007`) |
+| `main` | Nothing: `main` lists no errors, so the checker asks for a `match` there (`ACCESS-006`) |
 | A test that does not expect it | The test fails and shows the error's words (`ERR-008`) |
 | A test with `fails Error` | The test passes |
 | An action run by `terminal.run` | The program prints the error's words, leaves the state unchanged and reads the next line (`APP-031`) |
@@ -382,7 +382,7 @@ An error travels up through each `try` until something deals with it.
 | The build, from a `const` of a file | The build fails with the error (`LANG-055`) |
 
 ```lidra
-module Days "Show an error that main gives back."
+module Days "Show an error that main ends the program for."
 
 error BadDay(day: Int) "Day {day} is not in the week."
 
@@ -410,7 +410,7 @@ Mon
 Day 9 is not in the week.
 ```
 
-The last line goes to standard error, and the exit code is 1.
+The last line goes to standard error, and the exit code is 1, because `main` says so with `system.exit`.
 
 ### When an action fails
 
@@ -445,7 +445,7 @@ What a bug does depends on where it happens.
 
 | Where | What happens |
 | --- | --- |
-| In a program, outside an action | The program reports the line and its goal on standard error and ends with exit code 1 (`ERR-023`) |
+| In a program, outside an action | The program reports the line and its goal on standard error and ends with exit code 101 (`ERR-023`) |
 | In an action | The action is abandoned and the state is what it was before. The program reports the line and goal, and carries on with the next action (`ERR-022`) |
 | In a view, an action or `jobs` under `screen.run` | The same, and the screen says in a notice that the press did nothing (`VIEW-052`) |
 | In a test | The test fails as stopped before it finished, and shows the bug |
@@ -535,9 +535,21 @@ a non-zero exit code (`LANG-036`). It does not carry on in an undefined state.
 | --- | --- | --- |
 | `main` reaches its end | 0 | |
 | The typed input of `terminal.run` ends | 0 (`APP-034`) | |
-| `main` gives back an error it lists | 1 | The error's words |
-| A bug outside an action | 1 | The line, the reason and the goal |
+| `system.exit(code)` runs, in any function | The code, 0 to 125 | |
+| `system.exit(code, saying: words)` runs | The code, 0 to 125 | The words |
+| A bug outside an action | 101 | The line, the reason and the goal |
 | Out of memory | Not 0 | A message |
+
+## Ending the program early
+
+`system.exit(code)` ends the whole program at once, from any function (`ACCESS-007`). With `saying:`, its words go to standard error first.
+
+- What is open is closed first, in the order that a `with` closes it.
+- A task of a `together` block that exits stops the other tasks. If an earlier task has failed or exited, that one counts.
+- The codes 0 to 125 can be used. 101 is also the code that a bug ends with, so a program does best to leave it alone.
+- An action, a view, a rule, a fixed value and a starting value cannot exit. A job of an app can (`ACCESS-014`).
+
+Every function that can end the program lists the codes after `exits`: see [The exits clause](declarations.md#the-exits-clause).
 
 ## See also
 

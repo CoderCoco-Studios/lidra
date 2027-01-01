@@ -344,7 +344,7 @@ run is acceptable.
 
 ```console
 $ lidra test halves.lid --tries 20000
-OK: 1 module, 2 functions, 2 tests (1 run, 1 unchanged)
+OK: 1 module, 3 functions, 2 tests (1 run, 1 unchanged)
 ```
 
 With `--tries`, each `for any` test runs even when nothing changed, since the values are

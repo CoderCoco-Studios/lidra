@@ -395,7 +395,7 @@ Gives a `system.Files` that lives in memory, for tests. It is declared as `mock_
 
 `files` maps names to the text each file starts with. With `full: true` every write fails as a full disk does (`OUT-061`). Everything on this page works on a mock, including open files, folders and `inside`.
 
-Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its Files by whoever calls it`.
+Only a test can make one. Elsewhere the checker says `only a test has mocks. Code is given its system.Files by whoever calls it`.
 
 ```lidra
 fn shout(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
@@ -414,7 +414,7 @@ test shout(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 
 ```console
 $ lidra test notes.lid
-OK: 1 module, 4 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 ```
 
 ## Open files
@@ -896,7 +896,7 @@ test {
 }
 ```
 
-An error that leaves `main` prints its message and ends the program with exit code 1, so a small program can pass file errors straight on with `try`.
+`main` itself lists no errors. A small program passes file errors on with `try` to one `match` in `main`, which ends the program with `system.exit(1, saying: problem.message)`.
 
 :::planned
 Not in Lidra 0.2.0: watching a folder for changes. Today a program lists the folder again with `list` and `about`.

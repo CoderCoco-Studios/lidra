@@ -186,7 +186,7 @@ status.lid:3:36: a .wasm file for the command line cannot reach the network yet
 
 ```console
 $ lidra test word_count.lid --wasm
-OK: 1 module, 5 functions, 5 tests (unchanged)
+OK: 1 module, 6 functions, 5 tests (unchanged)
 Not proved yet:
   choice whole_files: Reads each file at once. Line by line lost: books fit in memory easily.
 wasm: 3 tests gave the same. 2 tests started tasks, which needs a newer Node: 24 or later.

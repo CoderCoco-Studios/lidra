@@ -277,7 +277,7 @@ halves.lid:5:23: Nobody eats more than there is.
 ```
 
 The three `eating` lines can come in any order. The last two lines go to the error
-stream, and the program ends with status 1.
+stream, and the program ends with status 101.
 
 ## How a task is stopped
 
@@ -392,7 +392,7 @@ stuck.lid:6:17: every task is waiting on a queue, so none can go on
   waiting at stuck.lid:6:17: line
 ```
 
-Both end the program with status 1.
+Both end the program with status 101.
 
 ## Locked values
 

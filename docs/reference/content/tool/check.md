@@ -111,15 +111,12 @@ module Shop "Take a share off a price."
 fn off(price: Int,share: Int) -> Int {
       price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
-
-fn main(terminal: system.Terminal) {
-  terminal.print("{off(price: 200, share: 50)}")
-}
+fn main(terminal: system.Terminal) { terminal.print("{off(price: 200, share: 50)}") }
 ```
 
 ```console
 $ lidra check shop.lid
-Put shop.lid in Lidra's layout: 2 lines changed.
+Put shop.lid in Lidra's layout: 6 lines changed.
 OK: 1 module, 2 functions, 1 test (unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
@@ -169,7 +166,7 @@ A second run finds every test remembered. `--all` runs them all the same:
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 2 tests (unchanged)
+OK: 1 module, 3 functions, 2 tests (unchanged)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.

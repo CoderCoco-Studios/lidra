@@ -159,7 +159,7 @@ $ lidra run no_main.lid
 no_main.lid:1:1: there is no main to run
   module NoMain "Show a file that cannot be run."
   ^
-  try: fn main(terminal: Terminal) { ... }
+  try: fn main(terminal: system.Terminal) { ... }
   module NoMain: Show a file that cannot be run.
 ```
 

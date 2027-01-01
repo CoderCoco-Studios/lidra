@@ -25,7 +25,7 @@ $ lidra run hello.lid
 Hello, world!
 ```
 
-A program starts at `main`. `main` asks for what the program may touch, here a `system.Terminal`, and prints through it. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` and `system.Agents`. [Access](../guide/access.md#the-kinds-of-access) says what each is for. The `test` line under `greeting` is run before the program starts.
+A program starts at `main`. `main` asks for what the program may touch, here a `system.Terminal`, and prints through it. The system that starts the program hands `main` each access it asks for; no other function is given one from outside. There are nine kinds of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` and `system.Agents`. `lidra guide system` lists them, and [Access](../guide/access.md#the-kinds-of-access) says what each is for. The `test` line under `greeting` is run before the program starts.
 
 ### 2. Names and values
 
@@ -435,7 +435,7 @@ Refused: Nobody is 900.
 
 Nothing is thrown. An `error` is declared with its values and its message. A function lists every error it can give back after `fails`, and gives one back with `fail`. A caller must deal with a call that can fail: `try` passes the error on to its own caller, and `match` handles it, with a branch for the result and one for each error. Here `Int(typed)` itself can fail with `NotANumber`.
 
-The last call fails inside `main`, which lists the error. The program prints the error's message to standard error and ends with exit code 1.
+The last call fails inside `run`, which passes the error on. `main` handles it: `system.exit` prints the error's message to standard error and ends the program with exit code 1, and `exits 1` says so on the first line.
 
 More: [Errors](../guide/errors.md).
 

@@ -88,8 +88,8 @@ A problem can be in any file of the program: a tests file, the project file, or 
 | A coverage bar that is not met | `Tests run 83% of the lines (10 of 12), and 90% was asked for.` | `lidra test --lines`, `--branches` | 1 |
 | The tool cannot work | A plain sentence with no place, often with a `try:` line | Every command | 2 |
 | The list of commands | The text of `lidra --help` | A command or option that does not exist | 2 |
-| An error that leaves `main` | The error's own message, alone | Your program | 1 |
-| A bug | The place of the `bug`, its sentence, and the goal | Your program | 1 |
+| `system.exit` with words | The words, alone | Your program | The code it gives |
+| A bug | The place of the `bug`, its sentence, and the goal | Your program | 101 |
 
 The last two come from the running program and not from the checker. They are described on [Evaluation, errors and bugs](../reference/evaluation.md).
 
@@ -255,7 +255,9 @@ See [Functions and calls](../guide/functions.md).
 | `fee gives back NoDays, but does not list it` | A `fail` of an error that the function does not list | Add `fails NoDays` to the function |
 | `fee(2) can fail with NoDays, and two does not list it` | A call that can fail, in a function that neither handles the error nor lists it | Handle it with `else` or `match`, or pass it on: `try fee(2)` and `fails NoDays` |
 | `fee lists NoDays, but never gives it back` | An error after `fails` that nothing in the function can give | Take it out of the list |
-| `main gives nothing back. It ends well, or with an error that it lists` | `main` has a result type | Remove it. A program's exit status comes from how `main` ends |
+| `main gives nothing back. system.exit(2) ends the program with an exit code` | `main` has a result type | Remove it. To end with a code of your own, call `system.exit` |
+| `fee(2) can fail with NoDays, and main has to handle it` | A call in `main` that can fail and is not handled | Handle it with `match`. To end the program there: `NoDays as problem => system.exit(1, saying: problem.message)` |
+| `main is the last function, so it lists no errors and handles each one` | `fails` after `main` | Take it out, and handle each error with `match` |
 
 ```console
 $ lidra check fees.lid
@@ -266,6 +268,19 @@ fees.lid:10:19: fee(2) can fail with NoDays, and two does not list it
 ```
 
 See [Errors](../guide/errors.md).
+
+### Access and exit codes
+
+| Message | Cause | Fix |
+| --- | --- | --- |
+| `Files comes from system, and is written with it` | An access without `system.` before it | Write `system.Files` |
+| `main asks for what the program may touch, and an Int is not that` | A parameter of `main` that is not an access | Ask for one of the nine that the message lists. Words from the command line come through `system.Settings` |
+| `system.exit(2) ends the program with 2, and b does not list it` | A function can end the program, by itself or through a call, with a code that it does not list | Add `exits 2` after its result and its `fails`. Its callers need it too, up to `main` |
+| `c lists the exit code 3, but never ends the program with it` | A code after `exits` that nothing in the function can use | Take it out of the list |
+| `code is worked out while running, so d lists the range it is in` | `system.exit` was given a value that is not written as a number | Write a range: `exits 0 to 125` |
+| `an exit code is from 0 to 125, and 200 is not` | A code that a program cannot end with | Choose one from 0 to 125 |
+
+See [Access](../guide/access.md) and [Ending the program](../guide/errors.md#ending-the-program).
 
 ### Intent
 
@@ -397,16 +412,16 @@ OK: 1 module, 1 function, 1 test (1 run)
 
 ## When the program itself speaks
 
-A built program has no checker in it. It writes two kinds of message of its own, both to standard error, and both end it with exit status 1.
+A built program has no checker in it. Two kinds of message come from it, both on standard error.
 
-An error that leaves `main` prints its message and nothing else:
+`system.exit(1, saying: problem.message)` prints the words and nothing else, and ends the program with the code it gives:
 
 ```console
 $ lidra run fees.lid
 There is no file called loans.csv.
 ```
 
-A bug prints the place of the `bug`, its sentence, and the goal of the file it is in:
+A bug prints the place of the `bug`, its sentence, and the goal of the file it is in, and ends the program with exit status 101:
 
 ```console
 $ lidra run week.lid

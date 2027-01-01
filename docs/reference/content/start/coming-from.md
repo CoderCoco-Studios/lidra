@@ -639,7 +639,7 @@ Ann: table 2, seat 4
 Cy is not on the list.
 ```
 
-`seats[name] else fail NotInvited(name)` is Swift's `guard let ... else { throw }` in one line. `Seat` is a named type, so a seat number cannot be passed where a table number belongs. The last line of `main` fails, so the program prints the error's message and ends with exit code 1.
+`seats[name] else fail NotInvited(name)` is Swift's `guard let ... else { throw }` in one line. `Seat` is a named type, so a seat number cannot be passed where a table number belongs. The last line of `run` fails, so `main` prints the error's message and ends the program with exit code 1.
 
 ## Left out on purpose
 

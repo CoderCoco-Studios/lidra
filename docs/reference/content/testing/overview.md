@@ -160,7 +160,7 @@ its result could not differ.
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 3 functions, 5 tests (unchanged)
+OK: 1 module, 4 functions, 5 tests (unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -169,7 +169,7 @@ affected:
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 3 functions, 5 tests (2 run, 3 unchanged)
+OK: 1 module, 4 functions, 5 tests (2 run, 3 unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -188,7 +188,7 @@ mocks, recordings, saved results and typings files.
 
 ```console
 $ lidra test bill.lid fair
-OK: 1 module, 3 functions, 5 tests (1 run, 4 left out)
+OK: 1 module, 4 functions, 5 tests (1 run, 4 left out)
 ```
 
 `lidra check` reports a rule without a test, and does not fail:
@@ -256,7 +256,7 @@ marked as skipped with its reason.
 
 ```console
 $ lidra test bill.lid --junit report.xml
-OK: 1 module, 3 functions, 5 tests (unchanged)
+OK: 1 module, 4 functions, 5 tests (unchanged)
 ```
 
 ```text

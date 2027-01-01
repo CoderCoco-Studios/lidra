@@ -46,7 +46,7 @@ $ lidra check stock.lid
 OK: 1 module, 5 functions, 6 tests (6 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra test stock.lid
-OK: 1 module, 4 functions, 6 tests (unchanged)
+OK: 1 module, 5 functions, 6 tests (unchanged)
 $ lidra run stock.lid
 Assam: 3
 Mint: 1
@@ -54,7 +54,7 @@ $ lidra run stock.lid none.csv
 There is no file called none.csv.
 ```
 
-The last run ends with exit status 1: an error that leaves `main` prints its words to standard error.
+The last run ends with exit status 1: `system.exit` prints the error's words to standard error.
 
 ## The shape of a file
 

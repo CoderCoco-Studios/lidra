@@ -45,7 +45,8 @@ Trust this page and the checker, not habit.
     lidra run file.lid words
     lidra guide while         any word of the language or name of a function
     lidra guide List          what a type can do: Text, Int, Decimal, Map, Set, Option, Date,
-                              Json, Files, Terminal, Agents (MCP), ...
+                              Json, system.Files, ...
+    lidra guide system        files, network, settings ..., and exit codes
     lidra guide word_count    a whole example. Also todo (saves), links (work at once),
                               sums (types inside themselves), calculator (typed commands)
     lidra guide screens       programs with buttons and pages
@@ -53,7 +54,7 @@ Trust this page and the checker, not habit.
 ...
 ```
 
-The rest of the page is a program of about 70 lines that reads a file and reports late fees, an app that keeps count of pocket money, the rules of the language in 16 short points, and a table that turns eight habits into Lidra (`class`, `throw`, `null`, the `? :` operator, arrow functions, `reduce`, regular expressions, `async`).
+The rest of the page is a program of about 70 lines that reads a file and reports late fees, an app that keeps count of pocket money, the rules of the language in 16 short points, and a table that turns six habits into Lidra (`class`, `throw`, `null`, the `? :` operator, regular expressions, `async`).
 
 :::note
 The guide says that `lidra test` does "the same" as `lidra check`. Both check the file and run its tests, but only `lidra check` rewrites the file in Lidra's layout. See [lidra check](../tool/check.md).
@@ -149,7 +150,7 @@ The tool names the closest word if it differs by one or two characters, lists ev
 $ lidra guide Buton
 Lidra has nothing called Buton.
   try: lidra guide Button
-Pages: screens tests libraries typings
+Pages: system screens tests libraries typings
 Types: Decimal Int Float Text Option List Map Set Bytes Terminal Files Reader Writer Editor ...
 Elements: Words Readout Prose Button Picker Shortcut Toggle Field Tabs Choice DayField Row ...
 Errors: DivideByZero NotANumber TooBig NoSuchItem NotText NotBytes NotADate NotATime ...

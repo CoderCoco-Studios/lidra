@@ -57,7 +57,7 @@ The first three lines are the program's intent:
 - The **rule** `adds_up` states what must always hold. If it broke, somebody would pay too much or the restaurant too little.
 - The **choice** `first_pay_more` records a decision and names what lost. Without it, a later reader could take the uneven shares for a mistake and "fix" them.
 
-`split` says with `keeps` that it upholds both. It gives back an error for an empty table: `error NobodyPays` declares the error and its message, `fails NobodyPays` lists it on the function, and `fail` gives it back. `main` calls `split` with `try`, which passes the error on, so `main` lists it too.
+`split` says with `keeps` that it upholds both. It gives back an error for an empty table: `error NobodyPays` declares the error and its message, `fails NobodyPays` lists it on the function, and `fail` gives it back. `run` calls `split` with `try`, which passes the error on, so `run` lists it too. `main` handles it: it ends the program with the error's message and exit code 1.
 
 Three tests stand under the function. The first two start with a name and a colon: they are the proofs of the rule and of the choice. The third expects the error.
 
@@ -193,7 +193,7 @@ And suppose you left out the two tests named `whole_cents`. `lidra check` passes
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 4 functions, 8 tests (8 run)
+OK: 1 module, 5 functions, 8 tests (8 run)
 Not proved yet:
   rule whole_cents: An amount is in whole cents and is not negative.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -281,7 +281,7 @@ Cy pays 15.26
 
 ### Errors that leave main
 
-`main` lists two errors after `fails`. When one of them leaves `main`, the program prints its message to standard error and ends with exit code 1:
+`run` lists two errors after `fails`. `main` handles both in one branch, which prints the message to standard error and ends the program with exit code 1:
 
 ```console
 $ lidra run bill.lid 45.8o Ann
@@ -293,9 +293,9 @@ $ lidra run bill.lid 20
 A bill needs at least one person.
 ```
 
-That is the whole of this program's error handling for the command line: each error was declared with a message a person can act on, and `main` lets them through. A script can test the exit code.
+That is the whole of this program's error handling for the command line: each error was declared with a message a person can act on, and `main` ends the program with it. A script can test the exit code.
 
-The list after `fails` is exact. Leave `BadAmount` out of `main` and the checker points at the call that gives it:
+The list after `fails` is exact. Leave `BadAmount` out of `run` and the checker points at the call that gives it:
 
 ```console
 $ lidra check bill.lid
@@ -575,7 +575,7 @@ test adds_up: for any cents in 0 to 100000, people in 1 to 12 {
 
 ```console
 $ lidra test bill.lid adds_up
-OK: 1 module, 10 functions, 18 tests (2 run, 16 left out)
+OK: 1 module, 11 functions, 18 tests (2 run, 16 left out)
 ```
 
 Words after the file's name pick tests: here the two that prove `adds_up`.

@@ -139,7 +139,7 @@ Hello, --loud!
 Hello, Ann!
 ```
 
-Without a name, `main` gives back `NoName`. The message goes to standard error, and the exit status is 1:
+Without a name, `run` gives back `NoName`. `main` ends the program with the message on standard error and exit status 1:
 
 ```console
 $ lidra run greet.lid
@@ -169,7 +169,7 @@ $ lidra run no_main.lid
 no_main.lid:1:1: there is no main to run
   module NoMain "Hold a function and no main."
   ^
-  try: fn main(terminal: Terminal) { ... }
+  try: fn main(terminal: system.Terminal) { ... }
   module NoMain: Hold a function and no main.
 ```
 

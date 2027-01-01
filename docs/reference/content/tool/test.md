@@ -102,7 +102,7 @@ The examples use `bill.lid`, which has two rules, `adds_up` and `fair`, and six 
 $ lidra test bill.lid
 OK: 1 module, 4 functions, 6 tests (6 run)
 $ lidra test bill.lid
-OK: 1 module, 3 functions, 6 tests (unchanged)
+OK: 1 module, 4 functions, 6 tests (unchanged)
 $ lidra test bill.lid --all
 OK: 1 module, 4 functions, 6 tests (6 run)
 ```
@@ -153,11 +153,11 @@ Words after the file choose the tests of a rule, or tests by their first line:
 
 ```console
 $ lidra test bill.lid fair
-OK: 1 module, 3 functions, 6 tests (1 run, 5 left out)
+OK: 1 module, 4 functions, 6 tests (1 run, 5 left out)
 $ lidra test bill.lid adds_up
-OK: 1 module, 3 functions, 6 tests (2 run, 4 left out)
+OK: 1 module, 4 functions, 6 tests (2 run, 4 left out)
 $ lidra test bill.lid shown
-OK: 1 module, 3 functions, 6 tests (2 run, 4 left out)
+OK: 1 module, 4 functions, 6 tests (2 run, 4 left out)
 $ lidra test bill.lid nothing here
 no test of bill.lid is of a rule called nothing here, or has that on its first line.
 ```
@@ -168,9 +168,9 @@ no test of bill.lid is of a rule called nothing here, or has that on its first l
 
 ```console
 $ lidra test bill.lid --tries 20000
-OK: 1 module, 3 functions, 6 tests (1 run, 5 unchanged)
+OK: 1 module, 4 functions, 6 tests (1 run, 5 unchanged)
 $ lidra test bill.lid --tries 2000 --seed 7
-OK: 1 module, 3 functions, 6 tests (1 run, 5 unchanged)
+OK: 1 module, 4 functions, 6 tests (1 run, 5 unchanged)
 ```
 
 Only the test with `for any` runs: the option changes nothing about the others.
@@ -206,7 +206,7 @@ tickets.lid:24:3: test failed in one order of its tasks
 
 ```console
 $ lidra test bill.lid --limit 2.minutes
-OK: 1 module, 3 functions, 6 tests (unchanged)
+OK: 1 module, 4 functions, 6 tests (unchanged)
 $ lidra test bill.lid --limit 2.hours
 --limit takes a time such as 60.seconds, and this is 2.hours.
 ```
@@ -224,7 +224,7 @@ no test of receipt.lid uses a saved result called nothing.
 
 ```console
 $ lidra test bill.lid --junit report.xml
-OK: 1 module, 3 functions, 6 tests (unchanged)
+OK: 1 module, 4 functions, 6 tests (unchanged)
 ```
 
 ```text
@@ -244,12 +244,13 @@ The report lists every test, also those that were not run again because they are
 
 ```console
 $ lidra test bill.lid --lines 90 --branches 100
-Tests run 83% of the lines (10 of 12), and 90% was asked for.
-Tests run 75% of the branches (6 of 8), and 100% was asked for.
+Tests run 71% of the lines (10 of 14), and 90% was asked for.
+Tests run 66% of the branches (6 of 9), and 100% was asked for.
 
 Never run:
-  bill.lid:34 fn main
+  bill.lid:34 fn run
     Nothing here gives it a reason. Test it, or remove it.
+  bill.lid:40 fn main
 ```
 
 That run ends with exit status 1.

@@ -312,7 +312,7 @@ The line does two things. `lidra export` takes the name and the `version` from t
 $ lidra check orders.lid
 OK: 1 module, 3 functions, 0 tests
 exports c: yes.
-exports js: yes, for Node only, because save is given Files (orders.lid:5).
+exports js: yes, for Node only, because save is given system.Files (orders.lid:5).
 ```
 
 The name follows the rules of the language's own registry, and one that breaks them is refused on the line. [Calling Lidra from other languages](../interop/export.md#the-packages-name-and-version) lists them. `lidra export` works without the line as well. The line is there for the name and for the early check.

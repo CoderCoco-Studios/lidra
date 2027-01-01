@@ -17,7 +17,7 @@ TestDecl = "test" [ ReasonName ":" ] [ Skipped ] Claim
          | "test" ReasonName Skipped Claim
          | "test" lower_name Block .
 Skipped  = "skipped" text [ ":" ] .
-Claim    = FailsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
+Claim    = FailsClaim | ExitsClaim | AfterClaim | TypingClaim | AskingClaim | DoingClaim
          | ForAnyClaim | Block | Expression .
 ```
 
@@ -40,6 +40,16 @@ expect, the test fails and shows the error's words (`ERR-008`).
 
 A built program holds no tests. The tool runs them when the file is checked, tested or run:
 see [lidra test](../tool/test.md).
+
+### Exits
+
+```grammar
+ExitsClaim = Expression "exits" whole_number .
+```
+
+The test passes when working the expression out ends the program with that code
+(`ACCESS-016`). The program of the tests itself goes on. An exit that a test does not
+expect fails it, and the message shows the code and the words.
 
 ### A condition
 

@@ -272,10 +272,12 @@ A type parameter that stands after `fails` in the type of a parameter, as `E` do
 ### Clauses
 
 ```grammar
-Clauses        = [ FailsClause ] Reasons [ KeepsClause ] [ EndsClause ] [ UntestedClause ] .
-Clause         = FailsClause | Reason | KeepsClause | EndsClause | UntestedClause .
+Clauses        = [ FailsClause ] [ ExitsClause ] Reasons [ KeepsClause ] [ EndsClause ] [ UntestedClause ] .
+Clause         = FailsClause | ExitsClause | Reason | KeepsClause | EndsClause | UntestedClause .
 FailsClause    = "fails" ErrorName { "," ErrorName } .
 ErrorName      = upper_name [ "." name ] .
+ExitsClause    = "exits" Codes { "," Codes } .
+Codes          = whole_number [ "to" whole_number ] .
 EndsClause     = "ends" plain_text .
 UntestedClause = "untested" plain_text .
 ```
@@ -285,10 +287,11 @@ UntestedClause = "untested" plain_text .
 | Order | Clause | Says |
 | --- | --- | --- |
 | 1 | `fails` | The errors the function can give back |
-| 2 | `goal`, then `rule` and `choice` | The reasons that stand on the function |
-| 3 | `keeps` | The rules and choices at the top of a file that the function upholds |
-| 4 | `ends` | Where a recursive function stops |
-| 5 | `untested` | Why no test can run the function |
+| 2 | `exits` | The exit codes the function can end the whole program with |
+| 3 | `goal`, then `rule` and `choice` | The reasons that stand on the function |
+| 4 | `keeps` | The rules and choices at the top of a file that the function upholds |
+| 5 | `ends` | Where a recursive function stops |
+| 6 | `untested` | Why no test can run the function |
 
 Static rules:
 
@@ -296,7 +299,7 @@ Static rules:
 - `goal`, `rule` and `choice` each start a line of their own. The other clauses may stand on the function's first line or on lines of their own (`LANG-028`).
 - When no clause stands on a line of its own, the `{` stands at the end of the first line. When at least one does, the `{` may stand alone on the line after the last clause.
 
-The standard layout writes `fails` on the first line where it fits, every other clause on a line of its own, indented by two spaces, and the `{` alone on the next line (`LANG-066`).
+The standard layout writes `fails` and `exits` on the first line where they fit, every other clause on a line of its own, indented by two spaces, and the `{` alone on the next line (`LANG-066`).
 
 ```console
 $ lidra check clause_order.lid
@@ -306,7 +309,36 @@ clause_order.lid:7:3: fails comes before keeps and ends
   module ClauseOrder: Show clauses out of order.
 ```
 
-Actions and views take the same clauses. See [Apps, actions and views](apps-and-views.md).
+Actions and views take the same clauses, except `exits`. See [Apps, actions and views](apps-and-views.md).
+
+### The exits clause
+
+`exits` lists every code that the function can end the whole program with, by itself or through a function it calls (`ACCESS-008`).
+
+```lidra
+fn read_config(files: system.Files) -> Text exits 2 {
+  match files.read_text("app.txt") {
+    text => text
+    NoSuchFile | FileError => {
+      system.exit(2, saying: "There are no settings.")
+    }
+  }
+}
+
+fn main(terminal: system.Terminal, files: system.Files) exits 2 {
+  terminal.print(read_config(files))
+}
+```
+
+Static rules:
+
+- The list is exact, as that of `fails` is. A code that can be used and is not listed is refused, and so is one that is listed and never used (`ACCESS-009`, `ACCESS-010`).
+- The codes of a function belong to each function that calls it too, up to `main`. The first line of `main` therefore shows every code of the program.
+- A code is a number from 0 to 125, or a range such as `10 to 12`.
+- Where a code is worked out while the program runs, the list needs a range that says what it can be. A code outside that range is a bug (`ACCESS-013`).
+- A function that gets a function's value counts that function's codes where the value is made.
+
+An error leaves the caller a choice, and an exit does not. Use `fails` where a caller could do something about the trouble, and `exits` where the program cannot go on.
 
 ### The fails clause
 
@@ -436,7 +468,7 @@ A function named `main` is where a program starts. It is declared like any funct
 Static rules:
 
 - A program has at most one `main`.
-- `main` has no result type. It may have a `fails` clause.
+- `main` has no result type and no `fails` clause. It handles each error, and it may have an `exits` clause.
 - Each parameter of `main` has the type of a kind of access: `system.Terminal`, `system.Screen`, `system.Files`, `system.Network`, `system.Clock`, `system.Random`, `system.Settings`, `system.Programs` or `system.Agents`. No two parameters have the same one.
 - No code calls `main`.
 
@@ -462,7 +494,7 @@ mains.lid:9:39: only Lidra itself calls main
   module Mains: Show a main that is refused.
 ```
 
-Run-time behavior: when the program starts, `main` is called with a value for each kind of access that it asks for. The parameters of `main` are therefore the complete list of what the program can reach outside itself. When `main` gives back an error that it lists, the program writes the error's words to standard error and ends with exit status 1 (`ERR-007`).
+Run-time behavior: when the program starts, `main` is called with a value for each kind of access that it asks for. The parameters of `main` are therefore the complete list of what the program can reach outside itself. The program ends with exit code 0 when `main` reaches its end, and with a code of its own where `system.exit` runs.
 
 [Access: what a program can reach](../guide/access.md) explains the model.
 

@@ -116,7 +116,7 @@ Four rules keep that promise:
 | --- | --- |
 | An action gives nothing back | `an action changes state and gives nothing back` |
 | An action does not call another action | `an action cannot call another action: enter` |
-| An action takes only data | `an action holds only data, and a Clock is not data` |
+| An action takes only data | `an action holds only data, and a system.Clock is not data` |
 | An action is not exported | `an action belongs to its app, so it is not exported` |
 
 Because an action takes only data, it cannot read a file, ask the time or roll dice. Whatever it needs from outside is worked out first, by the function that chooses the action, and handed to it as a value. The to-do example below hands `today` to its `done` action in this way. An action can call ordinary functions, so shared steps go into a function that takes the old value and gives the new one:

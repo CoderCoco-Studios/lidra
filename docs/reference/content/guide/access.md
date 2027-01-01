@@ -48,6 +48,8 @@ Hello, you.
 
 The standard library chapters describe what each one offers: [Terminal](../library/terminal.md), [Files](../library/files.md), [Network](../library/network.md), [Time and dates](../library/time.md), and [Clock, random, environment and the rest](../library/system.md). `system.Screen` is the subject of [Screens overview](../screens/overview.md) and `system.Agents` of [Tools in your own app](../agents/app-tools.md).
 
+Each is written with `system.` before it, in `main` and in every other function, so a reader sees where it comes from. `system` needs no import, and `lidra guide system` lists what is in it.
+
 ## The rules for main
 
 `main` is where a program starts, and it is the only function that receives access from nowhere. The checker holds it to four rules.
@@ -66,15 +68,17 @@ probe.lid:3:42: main asks for what the program may touch, and a Text is not that
   module Probe: Greet.
 ```
 
-**Each access is asked for once.** A second `system.Terminal` gives `main already asks for a Terminal`.
+**Each access is asked for once.** A second `system.Terminal` gives `main already asks for a system.Terminal`.
 
-**`main` gives nothing back.** A result type gives `main gives nothing back. It ends well, or with an error that it lists`.
+**`main` gives nothing back.** A result type gives `main gives nothing back. system.exit(2) ends the program with an exit code`.
 
 **A program has one `main`.** A second one in another file of the program is refused, and the message names the file that already holds it.
 
-### Errors that leave main
+### main handles every error
 
-`main` may list errors after `fails`. When it gives one back, the program writes the error's words to standard error and ends with exit code 1. A `main` that ends without an error ends with exit code 0. The `notes` example below shows both.
+`main` lists no errors after `fails`, since nobody is above it to handle them. It handles each one with `match`. Where the program cannot go on, `system.exit(1, saying: problem.message)` prints the words to standard error and ends the program with that exit code. A `main` that reaches its end ends with exit code 0. The `notes` example below shows both.
+
+Any function can end the program this way, and says so on its first line: `exits 1`. See [Ending the program](errors.md#ending-the-program).
 
 ## Handing access on
 

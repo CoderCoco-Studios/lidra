@@ -172,7 +172,7 @@ test typing ["add Cook", "clear"] shows ["Cook", "Nothing to do."]
 
 ```console
 $ lidra test chores.lid
-OK: 1 app, 7 functions, 2 actions, 5 tests (unchanged)
+OK: 1 app, 8 functions, 2 actions, 5 tests (unchanged)
 ```
 
 **4. Build it and connect it.** `lidra build` writes the program beside the file. Tell your AI app where it is, with the word `mcp` after it, because this `main` asks for that word. For Claude Code:

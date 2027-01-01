@@ -166,7 +166,7 @@ The compiler is young. In a trial of 135 calls into 16 well-known packages, 123 
 
 ```console
 $ lidra test blog.lid --wasm
-OK: 1 module, 2 functions, 1 test (unchanged)
+OK: 1 module, 3 functions, 1 test (unchanged)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 wasm: 1 test gave the same.

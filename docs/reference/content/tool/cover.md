@@ -77,12 +77,13 @@ A line that no test runs is never broken: the report without `--break` already l
 ```console
 $ lidra cover bill.lid
 Rules     2 of 2 have a test that runs the code that keeps them
-Lines     83%    10 of 12
-Branches  75%    6 of 8
+Lines     71%    10 of 14
+Branches  66%    6 of 9
 
 Never run:
-  bill.lid:34 fn main
+  bill.lid:34 fn run
     Nothing here gives it a reason. Test it, or remove it.
+  bill.lid:40 fn main
 ```
 
 ### Breaking lines
@@ -105,12 +106,13 @@ Each entry shows the line as it is, the line as it was broken, and how many test
 ```console
 $ lidra cover bill.lid --page
 Rules     2 of 2 have a test that runs the code that keeps them
-Lines     83%    10 of 12
-Branches  75%    6 of 8
+Lines     71%    10 of 14
+Branches  66%    6 of 9
 
 Never run:
-  bill.lid:34 fn main
+  bill.lid:34 fn run
     Nothing here gives it a reason. Test it, or remove it.
+  bill.lid:40 fn main
 
 Wrote bill.cover.html
 $ lidra cover bill.lid --lcov bill.lcov

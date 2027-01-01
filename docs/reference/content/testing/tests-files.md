@@ -451,7 +451,7 @@ native: yes. page: no, it has no Screen. wasm: no, it reaches the network (greet
 No port is opened: the program serves on its mock `system.Network`, and `ask` hands the request
 straight to it. `Wait` moves the mock clock, so five minutes take no real time.
 
-A program whose `main` gives back an error ends with exit code 1 and the error's words on
+A program that runs `system.exit` ends with its exit code, and with its words on
 standard error, and `ended()` shows both. An example is the `says_so` test in
 [Mocks](mocks.md#a-remote-service).
 

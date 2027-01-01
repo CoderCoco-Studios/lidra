@@ -1,15 +1,17 @@
 ---
 title: Clock, random, environment and the rest
-summary: The Clock, Random, Settings and Programs accesses handed to main, Dice for repeatable chance, and the remaining names of the standard library.
+summary: What is in system, with the Clock, Random, Settings and Programs accesses and system.exit, Dice for repeatable chance, and the remaining names of the standard library.
 ---
 
 This page covers the accesses that `main` can ask for besides the terminal, files and the network: the clock, chance, the program's settings and other programs. It also lists the few names of the standard library that belong to no other page.
 
 An access is a value that lets code touch something outside the program. `main` asks for each one as an input and hands it on to the functions that need it, as [Access](../guide/access.md) describes. Code that was given no `system.Clock` cannot learn the time, and code that was given no `system.Random` gives the same answer every time. Every access has a mock form for tests, made with `Type.mock(...)`.
 
-## What main can ask for
+## What system holds
 
-`main` may take any of these nine types as inputs, each at most once, in any order, and nothing else:
+`system` is Lidra's own name for what lies outside a program. It needs no import. It holds the nine kinds of access and [`system.exit`](#systemexit), and `lidra guide system` lists them all. They are always written with `system.` before them, in every function (`ACCESS-001`).
+
+`main` may take any of the nine as inputs, each at most once, in any order, and nothing else:
 
 | Access | For | Described in |
 | --- | --- | --- |
@@ -40,9 +42,47 @@ no_access.lid:3:22: nothing here is called clock
   module NoAccess: Show code that reaches for a clock it was not given.
 ```
 
+## system.exit
+
+```lidra
+system.exit(code: Int, saying: Text = "")
+```
+
+Ends the whole program at once with an exit code from 0 to 125. The words of `saying` go to standard error first. Nothing after it runs, so it can stand where a value of any type is expected.
+
+Any function can call it, and lists the code on its first line after `exits`. So does each function that calls that one, up to `main`:
+
+```lidra
+module Config "Read the settings of an app."
+
+fn read_config(files: system.Files) -> Text exits 2 {
+  match files.read_text("app.txt") {
+    text => text
+    NoSuchFile | FileError => {
+      system.exit(2, saying: "There are no settings.")
+    }
+  }
+}
+test read_config(system.Files.mock(["app.txt": "dark"])) == "dark"
+test read_config(system.Files.mock([:])) exits 2
+
+fn main(terminal: system.Terminal, files: system.Files) exits 2 {
+  terminal.print(read_config(files))
+}
+```
+
+```console
+$ lidra run config.lid
+There are no settings.
+$ echo $?
+2
+```
+
+[The exits clause](../reference/declarations.md#the-exits-clause) has the rules of the list.
+
 ## How to read the signatures
 
-Signatures are shown as the library declares them in `core.lid`. `fn Clock.now() -> Time` is a method: with `clock: system.Clock` you write `clock.now()`. A signature without parentheses, such as `fn Settings.words -> List<Text>`, is read without them. The mock functions are declared with names such as `mock_clock` and are called as `system.Clock.mock(...)`. Only a test can call them:
+Signatures and headings are shown as the library declares them in `core.lid`, where a kind of access has its bare name. In your code it is always `system.Clock`. `fn Clock.now() -> Time` is a method: with `clock: system.Clock` you write `clock.now()`. A signature without parentheses, such as `fn Settings.words -> List<Text>`, is read without them. The mock functions are declared with names such as `mock_clock` and are called as `system.Clock.mock(...)`. Only a test can call them:
 
 ```console
 $ lidra check mock_outside.lid

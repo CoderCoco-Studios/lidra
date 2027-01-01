@@ -773,22 +773,22 @@ $ lidra intent todo.lid
 app Todo: A to-do list on a screen that is still there tomorrow.
   rule needs_words: A task with no words is not added.
     kept by action add
-    proved by the tests on lines 36 and 164
+    proved by the tests on lines 36 and 170
   rule nothing_lost: A finished task stays on the list until it is cleared.
     kept by action flip
     proved by the tests on lines 45 and 58
   rule draft_kept: Words that could not be added are still in their box.
     kept by view EntryBar
-    proved by the test on line 168
+    proved by the test on line 174
   rule shown_is_saved: A change that could not be saved is not made.
     no code says it keeps this
-    proved by the test on line 172
+    proved by the test on line 178
   choice own_number: Each task keeps the number it was given. Its place in the list lost: a row would take over what belonged to the row removed above it.
     kept by action add
-    proved by the tests on lines 32 and 155
+    proved by the tests on lines 32 and 161
   choice draft_in_view: A half-typed task belongs to its box. Keeping it in the app lost: every letter would be saved.
     kept by view EntryBar
-    proved by the test on line 186
+    proved by the test on line 192
 app Todo
   state tasks: List<Task>
   state made: Int
