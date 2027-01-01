@@ -63,13 +63,6 @@ fn a_match_needs_a_branch_for_the_value_and_each_error() {
     has(&problems("fn a() -> Text { match \"a\".b { _ => \"\" } }"), "3: a Text has no b");
 }
 
-// @spec ERR-007
-#[test]
-fn a_program_can_end_with_an_error() {
-    let ran = Folder::with("try.lid", format!("{TOP}{BAD}fn main(t: Terminal) fails Bad {{\n  t.print(\"Hi\")\n  fail Bad(\"Milk\")\n}}")).lidra(&["run", "try.lid"]);
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "Hi\n", "Milk is bad.\n"));
-}
-
 // @spec ERR-008
 #[test]
 fn an_unexpected_error_fails_a_test_and_shows_its_words() {

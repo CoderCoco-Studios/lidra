@@ -1161,24 +1161,13 @@ WHOLE(uint_multiply, uint64_t, __builtin_mul_overflow, "a UInt64, or below zero"
 
 /* ---- Where a program starts and ends ---- */
 
+/* Gives the exit code of a program that reached its end. */
 static int finish(void) {
   if (fflush(stdout) || ferror(stdout)) {
     fprintf(stderr, "This program could not print.\n");
     return 1;
   }
   return 0;
-}
-
-/* Tells of the error that the program ended with, if one is left, and gives its exit code.
-   @spec ERR-007 */
-static int end_program(void) {
-  if (!failed) return finish();
-  text *words = failed->kind->words(failed);
-  fflush(stdout);
-  fprintf(stderr, "%.*s\n", (int)words->size, words->at);
-  drop(words);
-  drop(failed);
-  return 1;
 }
 
 /* One that may be stopped shows each line as it comes. Windows has no such buffer of its own.

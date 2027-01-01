@@ -3,7 +3,7 @@
 use super::*;
 
 impl<'a> Checker<'a> {
-    // @spec LANG-024, LANG-027, ERR-003, ERR-007, APP-013, APP-014
+    // @spec LANG-024, LANG-027, ERR-003, APP-013, APP-014
     pub fn function(&mut self, id: FunctionId) {
         let info = &self.world.functions[id];
         let tree = info.tree;
