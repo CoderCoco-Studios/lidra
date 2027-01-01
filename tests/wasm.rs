@@ -83,7 +83,7 @@ fn main(t: system.Terminal, clock: system.Clock) {
 #[test]
 fn a_bug_says_the_same_and_ends_with_the_same_code() {
     let ran = same("fn third(list: List<Int>) -> Int {\n  if list.count < 3 { bug \"There is no third.\" }\n  2\n}\nfn main(t: system.Terminal) {\n  t.print(\"first\")\n  const it = third([1])\n  t.print(\"{it}\")\n}\n", "");
-    assert_eq!((ran.code, ran.out.as_str()), (1, "first\n"));
+    assert_eq!((ran.code, ran.out.as_str()), (101, "first\n"));
     let ran = same("error Late(what: Text) \"{what} is late.\"\nfn run() fails Late { fail Late(\"Lunch\") }
 
 fn main() exits 1 {
@@ -99,7 +99,7 @@ fn main() exits 1 {
 fn calls_go_as_deep_as_in_a_native_program() {
     let code = |deep: u32| format!("recursive fn down(n: Int) -> Int\n  ends \"At zero.\"\n{{\n  if n == 0 {{ return 0 }}\n  1 + down(n - 1)\n}}\nfn main(t: system.Terminal) {{ t.print(\"{{down({deep})}}\") }}\n");
     assert_eq!(same(&code(9_000), "").out, "9000\n");
-    assert_eq!(same(&code(20_000), "").code, 1);
+    assert_eq!(same(&code(20_000), "").code, 101);
 }
 
 // @spec LLVM-040
@@ -223,11 +223,11 @@ fn is_given_words_and_settings() {
 #[test]
 fn what_cannot_work_there_is_refused_with_its_line() {
     let shown = refused("fn run(net: system.Network) fails NetworkError {\n  const it = try net.get(\"https://example.com\")\n  if it == \"\" { bug \"No.\" }\n}\n\nfn main(net: system.Network) exits 1 {\n  match run(net) {\n    NetworkError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
-    has(&plain(&shown.err), "3: a .wasm file for the command line cannot reach the network yet");
+    has(&plain(&shown.err), "8: a .wasm file for the command line cannot reach the network yet");
     let shown = refused("fn put(queue: Queue<Int>) { queue.put(1) }\nfn main() {\n  const queue: Queue<Int> = Queue(2)\n  put(queue)\n}\n");
     has(&plain(&shown.err), "5: in a .wasm file for the command line, tasks run one after another, so a Queue would never be read");
     let shown = refused("fn run(programs: system.Programs) fails ProgramError {\n  const it = try programs.run(\"ls\")\n  if it.code > 0 { bug \"No.\" }\n}\n\nfn main(programs: system.Programs) exits 1 {\n  match run(programs) {\n    ProgramError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
-    has(&plain(&shown.err), "3: a .wasm file for the command line cannot start other programs");
+    has(&plain(&shown.err), "8: a .wasm file for the command line cannot start other programs");
     let folder = Folder::with("calculator_screen.lid", include_str!("../examples/calculator_screen.lid"));
     let shown = folder.lidra(&["build", "calculator_screen.lid", "--wasm"]);
     has(&plain(&shown.err), "143: a .wasm file for the command line has no Screen");

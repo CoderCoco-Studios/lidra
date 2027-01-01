@@ -99,7 +99,7 @@ fn the_check_says_what_keeps_an_app_off_a_phone() {
     holds_words(&fine.out, "phone: yes.");
     let barred = of("fn run(screen: system.Screen, programs: system.Programs) fails ProgramError {\n  const it = try programs.run(\"ls\")\n  if it.code == 0 { screen.run(Front) }\n}\n\nfn main(screen: system.Screen, programs: system.Programs) exits 1 {\n  match run(screen, programs) {\n    ProgramError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert_eq!(barred.code, 1, "{}", barred.out);
-    holds_words(&barred.err, "try.lid:6:25: an app on a phone cannot start other programs");
+    holds_words(&barred.err, "try.lid:11:32: an app on a phone cannot start other programs");
 }
 
 // @spec PHONE-008

@@ -267,7 +267,9 @@ terminal.print(name else \"\")").replace("CError as why => terminal.print(\"stop
 // @spec LIB-019
 #[test]
 fn a_number_that_does_not_fit_fails_the_call() {
-    let code = main_of("match tiny(300) {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}\nmatch huge() {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}").replace(" fails CError", "");
+    let code = main_of("match tiny(300) {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}\nmatch huge() {\n  CError as it => terminal.print(it.message)\n  _ => {}\n}")
+        .replace("fn run(terminal: system.Terminal) fails CError", "fn main(terminal: system.Terminal)");
+    let code = code.split_once("\n\n").unwrap().0.to_string() + "\n";
     assert_eq!(prints("tiny, huge", "fn tiny(a: Int) -> Int\nfn huge() -> Int\n", &code), "tiny's a: 300 does not fit an unsigned char\nhuge gave a number too big for an Int\n");
 }
 
@@ -425,7 +427,7 @@ fn a_built_program_has_its_helper_beside_it() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn compress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\nfn uncompress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\n");
     let code = "fn run(terminal: system.Terminal) fails CError, NotText {\n  const small = try compress(room: 100, source: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\".bytes)\n  const again = try uncompress(room: 100, source: small)\n  terminal.print(\"{small.count} {again.count}\")\n}\n\nfn main(terminal: system.Terminal) exits 1 {\n  match run(terminal) {\n    CError | NotText as problem => system.exit(1, saying: problem.message)\n  }\n}\n";
-    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\"\n\n{}", code.replace(", NotText", "")));
+    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\"\n\n{}", code.replace(", NotText", "").replace(" | NotText", "")));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert!(ran.out.contains("Another machine needs zlib, and the file try.zlib beside the program."), "{}", ran.out);
@@ -1019,7 +1021,7 @@ fn main(terminal: system.Terminal, clock: system.Clock) exits 1 {
 ";
     for says in PLACES {
         let ran = with(BELLS_C, "total, freed", says, BELLS, code).lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, "too slow\n0\n"), "{says}{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, "too slow\n0\n"), "{says}{}", ran.err);
         assert!(ran.err.contains("On purpose."), "{says}{}", ran.err);
     }
 }
@@ -1107,10 +1109,10 @@ fn a_shape_with_a_function_is_held_to_the_header() {
 fn a_mock_runs_the_function_that_a_c_library_would() {
     for (says, name) in [("", "total"), (UNSAFE, "total"), (UNSAFE, "step_with")] {
         let input = if name == "total" { "ask" } else { "run" };
-        let code = format!("fn whole() -> Int32 fails CError {{ try {name}({input}: fn(n) {{ if n == 1 {{ 6 }} else {{ 0 }} }}, n: 3) }}\n\nfn run(terminal: system.Terminal) fails CError {{ terminal.print(\"{{try whole()}}\") }}
+        let code = format!("fn whole() -> Int32 fails CError {{ try {name}({input}: fn(n) {{ if n == 1 {{ 6 }} else {{ 0 }} }}, n: 3) }}\n\nfn work(terminal: system.Terminal) fails CError {{ terminal.print(\"{{try whole()}}\") }}
 
 fn main(terminal: system.Terminal) exits 1 {{
-  match run(terminal) {{
+  match work(terminal) {{
     CError as problem => system.exit(1, saying: problem.message)
   }}
 }}\n");

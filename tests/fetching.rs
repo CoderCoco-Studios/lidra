@@ -205,7 +205,7 @@ fn update_lists_and_takes_one_when_asked() {
     assert_eq!(machine.read("project.lid"), before);
     // The program imports only the one.
     machine.says(&["remove", "js", "made"]);
-    assert!(machine.says(&["update", "js", "shout"]).starts_with(&"Updated shout from 1.0.0 to 1.1.0.\nOK: 1 module, 1 function, 0 tests\nNeeds Node 22.22, for shout\n".replace("22.22", &node())));
+    assert!(machine.says(&["update", "js", "shout"]).starts_with(&"Updated shout from 1.0.0 to 1.1.0.\nOK: 1 module, 2 functions, 0 tests\nNeeds Node 22.22, for shout\n".replace("22.22", &node())));
     assert_eq!(machine.locked(), ["\"echo\" 2.0.0", "\"shout\" 1.1.0"]);
     assert_eq!(machine.says(&["update"]), "Every package is at its newest version.\n");
 }

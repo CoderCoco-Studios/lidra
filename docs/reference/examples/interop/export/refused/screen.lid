@@ -1,3 +1,3 @@
 module Screen "Try what cannot cross."
 
-export fn draw(_: Screen) -> Int { 1 }
+export fn draw(_: system.Screen) -> Int { 1 }

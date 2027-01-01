@@ -106,7 +106,7 @@ grep -o 'GET [^ ]*' asked.txt"
 fn a_bug_that_ends_the_program_stays_in_the_window_until_it_is_closed() {
     let folder = built(&NOTES.replace("Adder()\n    for", "Words(broken(0))\n    for").replace("fn main", "fn broken(n: Int) -> Text {\n  if n == 0 { bug \"zero is bad\" }\n  \"fine\"\n}\n\nfn main"));
     let ran = seen(&folder, "start; window Try; sleep 1.5; kill -0 $app && echo 'still shown'; import -window root shown.png 2>/dev/null; shut; finish");
-    assert_eq!(ran.out, "still shown\ncode 1\n", "{}", ran.err);
+    assert_eq!(ran.out, "still shown\ncode 101\n", "{}", ran.err);
     assert!(ran.err.contains("zero is bad"), "{}", ran.err);
 }
 

@@ -9,7 +9,8 @@ Trust this page and the checker, not habit.
     lidra run file.lid words
     lidra guide while         any word of the language or name of a function
     lidra guide List          what a type can do: Text, Int, Decimal, Map, Set, Option, Date,
-                              Json, Files, Terminal, Agents (MCP), ...
+                              Json, system.Files, ...
+    lidra guide system        files, network, settings ..., and exit codes
     lidra guide word_count    a whole example. Also todo (saves), links (work at once),
                               sums (types inside themselves), calculator (typed commands)
     lidra guide screens       programs with buttons and pages
@@ -83,16 +84,12 @@ test {
   report(files, name: "a.csv") == ["Ann: 0.50", "Bo: 1.25"]
 }
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
-  fails BadLine, NoSuchFile, FileError
-{
-  const name = settings.words.first() else "loans.csv"
-  for line in try report(files, name) { terminal.print(line) }
-}
-
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
-  match run(terminal, files, settings) {
-    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+fn main(terminal: system.Terminal, files: system.Files) exits 1 {
+  match report(files, name: "loans.csv") {
+    lines => terminal.print(lines.join("\n"))
+    BadLine | NoSuchFile | FileError as problem => {
+      system.exit(1, saying: problem.message)
+    }
   }
 }
 ```
@@ -153,8 +150,9 @@ test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
 - **Results.** The last expression is the result. `return` only leaves early.
 - **Errors** are given back. List them after `fails`. A call that can fail needs
   `try` (pass it on) or `match` (a branch for the result and one for each error; only the
-  errors when it gives nothing). An error that leaves `main` prints its words and
-  exits with code 1.
+  errors when it gives nothing). `main` handles all.
+- **Exit codes.** `system.exit(2, saying: "...")` works anywhere. The function lists
+  `exits 2` after `fails`, and so does each caller.
 - **Tests** cannot call `main`, so keep it short.
   `lidra cover file.lid` lists what no test runs.
 - **Nothing there** is `None` of an `Option`. `list[0]` and `map[key]` give an
@@ -167,12 +165,11 @@ test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
 - **Numbers.** `Int` and exact `Decimal`. `/` gives `Decimal`; for whole ones use
   `n.quotient(2)` and `n.remainder(2)`. `1 to 10` holds 10, `0 until 10` does not.
   `5.seconds` is a time.
-- **Access.** Files, network, clock and chance reach a function only as inputs, from
-  `main`. Tests use `system.Files.mock(...)`.
+- **Access.** Files, network, clock and chance come as inputs, from `main`:
+  `files: system.Files`.
 - **`and` with `or`** needs parentheses. Join text: `"{a} and {b}"`. Code
-  inside the braces has no quotes. An error there is `{problem.message}`.
+  inside the braces has no quotes.
 - **`text.words()`** drops punctuation, so `-5` becomes `5`. `split(" ")` does not.
-- **Loops** are `for` and `while`. A range is for loops.
 - **A function that calls itself** is `recursive fn` with a line `ends "why it stops"`.
 - **Several files.** `module Prices in Shop`. `export fn`, then `import total from Orders` for `orders.lid`.
 - **Packages**: `lidra guide packages`. JS, Python, Java, C, Rust,
@@ -184,7 +181,5 @@ test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
 | `throw`, `catch` | `fail`, `match` |
 | `null` | `Option` |
 | `a ? b : c` | `if a { b } else { c }` |
-| `x => x + 1` | `fn(x) { x + 1 }` |
-| `reduce` | a `for` that changes a `var` |
 | regular expressions | `match` with `"add {title}"`, `split`, `after`, `before` |
 | `async`, `await` | `together { ... }`, `map_together` |

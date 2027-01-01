@@ -31,7 +31,7 @@ fn program(names: &str, code: &str) -> Folder {
 
 fn main_of(fails: &str, lines: &str) -> String {
     let lines: String = lines.lines().map(|line| format!("  {line}\n")).collect();
-    format!("fn main(terminal: system.Terminal) fails {fails} {{\n{lines}}}\n")
+    format!("fn run(terminal: system.Terminal) fails {fails} {{\n{lines}}}\n{}", main_for(fails))
 }
 
 const FILE: &str = "typings/no-types-here.js.types.lid";

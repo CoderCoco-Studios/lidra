@@ -127,7 +127,7 @@ fn far(n: Int) -> Bool fails NoSuchDate {\n  const from = Date(year: 1, month: 1
         ],
     );
     let ran = run("fn main(t: system.Terminal) {\n  t.print(\"{Date(year: 9999, month: 12, day: 31).add_days(1).year}\")\n}\n", &[]);
-    assert!(ran.code == 1 && ran.err.contains("A Date is in a year from 1 to 9999."), "{}", ran.err);
+    assert!(ran.code == 101 && ran.err.contains("A Date is in a year from 1 to 9999."), "{}", ran.err);
 }
 
 // @spec TIME-012

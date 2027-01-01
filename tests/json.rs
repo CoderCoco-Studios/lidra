@@ -106,7 +106,7 @@ fn back(tasks: List<Task>) -> List<Task> fails BadJson { try Json.read(Json.writ
         &["whole(tree)", "whole(leaf)", "deep(tree) == leaf.name"],
     );
     let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  const n = Float(1) / 0\n  t.print(Json.write([n]))\n}}\n")).lidra(&["run", "try.lid"]);
-    assert!(ran.code == 1 && ran.err.contains("JSON has no way to write a Float that is not a number or is infinite"), "{}", ran.err);
+    assert!(ran.code == 101 && ran.err.contains("JSON has no way to write a Float that is not a number or is infinite"), "{}", ran.err);
 }
 
 // @spec JSON-004

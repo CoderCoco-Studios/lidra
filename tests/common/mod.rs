@@ -269,3 +269,10 @@ pub fn app_passes(code: &str) {
 }
 
 pub const GOAL: &str = "  module Try: Try something.\n";
+
+/// A `main` that runs `run` and ends with its error's words, for a `run` that lists these errors.
+#[allow(dead_code)]
+pub fn main_for(errors: &str) -> String {
+    let errors = errors.replace(", ", " | ");
+    format!("\nfn main(terminal: system.Terminal) exits 1 {{\n  match run(terminal) {{\n    {errors} as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")
+}

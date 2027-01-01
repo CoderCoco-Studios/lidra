@@ -716,5 +716,5 @@ test late(net: system.Network.mock([:], never_answers: [a]), clock: system.Clock
 "#,
     );
     let stuck = problems("fn b(net: system.Network) -> Text fails NetworkError { try net.get(\"https://a.example\") }\ntest b(system.Network.mock([:], never_answers: [\"https://a.example\"])) == \"\"");
-    assert!(stuck.contains("waiting at try.lid:3:53: net.get(\"https://a.example\")"), "{stuck}");
+    assert!(stuck.contains("waiting at try.lid:3:60: net.get(\"https://a.example\")"), "{stuck}");
 }

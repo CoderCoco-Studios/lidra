@@ -127,7 +127,7 @@ fn add_line(shared basket: List<Line>, line: Line) { basket = basket.add(line) }
 add_line(shared basket, line)    add_line(basket: shared order.lines, line)    the call says it too. A failure changes nothing.
 [test]
 test price(tea, count: 2) == 5    test never_twice: sell(1) fails Sold    test for any n: Int { n + 0 == n }
-test { const files = Files.mock([:])  report(files) == [] }    the last line holds or not
+test { const files = system.Files.mock([:])  report(files) == [] }    the last line holds or not
 test after [add("a")] tasks.count == 1    test typing ["add a"] shows ["1. a"]    test doing [Press("Add")] shows ["a: off"]
 After typing, shows has one entry for each line typed. After doing, it has lines to be found
 on the screen, not all of them. A test beside the code cannot call main. More: lidra guide tests
@@ -151,8 +151,11 @@ fn sell(seat: Int) -> Sale keeps never_twice { ... }    links code to the rules 
 [fails]
 fn sell(seat: Int) -> Sale fails Sold, Closed { ... }    every error it can give back
 In a test: test sell(1) fails Sold
+[exits]
+fn load() -> Config exits 2, 10 to 12 { ... }    every code it can end the whole program with, itself or through what it calls
+In a test: test load() exits 2. More: lidra guide system
 [fail]
-if taken { fail Sold }    gives back an error. From main, its words go to standard error and the exit code is 1.
+if taken { fail Sold }    gives back an error. main cannot: it ends with system.exit(1, saying: "Sold out.").
 [try]
 const sale = try sell(1)    passes any error on. One try covers all of its line.
 [match]

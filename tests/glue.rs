@@ -312,7 +312,7 @@ fn a_bug_or_a_stop_inside_a_function_leaves_the_library_well() {
         let checked = folder.lidra(&["check", "try.lid"]);
         assert_eq!(checked.code, 0, "{says}{}", checked.err);
         let ran = folder.lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, "too slow\nstill-here\n"), "{says}{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, "too slow\nstill-here\n"), "{says}{}", ran.err);
         same_as_wasm(&folder, &ran);
         assert!(ran.err.contains("On purpose."), "{}", ran.err);
     }

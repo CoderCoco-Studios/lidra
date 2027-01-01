@@ -170,7 +170,7 @@ fn a_part_that_is_not_there_is_a_bug() {
         ("  var all = [\"a\": 1]\n  bump(shared all[\"b\"])\n  t.print(\"{all.count}\")", "all[\"b\"]"),
     ] {
         let ran = Folder::with("try.lid", format!("{TOP}fn bump(shared n: Int) {{ n += 1 }}\nfn main(t: system.Terminal) {{\n{lines}\n}}\n")).lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{}", ran.err);
+        assert_eq!((ran.code, ran.out.as_str()), (101, ""), "{}", ran.err);
         assert!(ran.err.contains(what), "{}", ran.err);
     }
 }
@@ -300,7 +300,7 @@ fn one_thing_in_a_pool_changes_alone() {
     for line in ["stations[north] = Station(name: \"x\", next: [])", "rename(station: shared stations[north])"] {
         let folder = Folder::with("try.lid", format!("{TOP}{LINE}fn rename(shared station: Station) {{ station.name = \"x\" }}\nfn main(t: system.Terminal) {{\n  var stations: Pool<Station> = Pool()\n  const north = put(name: \"North\", shared stations)\n  stations = stations.remove(north)\n  const _ = put(name: \"New\", shared stations)\n  {line}\n  t.print(names(stations))\n}}\ntest true\n"));
         let ran = folder.lidra(&["run", "try.lid"]);
-        assert_eq!(ran.code, 1, "{}", ran.err);
+        assert_eq!(ran.code, 101, "{}", ran.err);
         assert!(ran.err.contains("stations[north] has nothing to change, because what this Ref points at was removed"), "{}", ran.err);
     }
 }

@@ -132,9 +132,9 @@ fn a_view_has_a_capital_and_only_a_body() {
 #[test]
 fn a_view_is_given_data_views_and_functions_of_data() {
     let of = |input: &str| problems(&format!("error Bad \"Bad.\"\ntype Odd {{\n  f: fn() -> Int\n}}\nview Hello(given: {input}) {{ Words(\"a\") }}"));
-    has(&of("Terminal"), "7: given is a system.Terminal, and a view is given only data, a View, or a function from data to data or an Action");
+    has(&of("system.Terminal"), "7: given is a system.Terminal, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("Odd"), "7: given is an Odd, and a view is given only data, a View, or a function from data to data or an Action");
-    has(&of("fn(Terminal) -> Int"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
+    has(&of("fn(system.Terminal) -> Int"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("fn(Int) -> Int fails Bad"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     has(&of("fn(Int)"), "7: given is a function, and a view is given only data, a View, or a function from data to data or an Action");
     passes("view Hello(size: fn(Int) -> Int, inside: View) {\n  Words(\"{size(2)}\")\n  inside\n}\nview Both() {\n  Hello(fn(n) { n + 1 }) { Words(\"in\") }\n}\ntest Both().read() == [\"3\", \"in\"]");

@@ -30,7 +30,7 @@ fn rejects_an_error_that_is_not_listed() {
     let give = "fn a() -> Text fails Worse { fail Worse }\n";
     has(&problems(&bad(&format!("{give}fn b() -> Text {{ try a() }}"))), "6: a() can fail with Worse, and b does not list it");
     has(&problems("fn a(n: Decimal) -> Decimal { 1 / n }"), "3: 1 / n can fail with DivideByZero, and a does not list it");
-    has(&problems(&bad(&format!("{give}fn main(t: system.Terminal) {{ t.print(a()) }}"))), "6: a() can fail with Worse, and main does not list it");
+    has(&problems(&bad(&format!("{give}fn main(t: system.Terminal) {{ t.print(a()) }}"))), "6: a() can fail with Worse, and main has to handle it");
 }
 
 // @spec ERR-003

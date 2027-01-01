@@ -264,7 +264,7 @@ fn says_when_it_runs_out_of_memory() {
     let folder = Folder::with("try.lid", format!("{TOP}{}fn main(t: system.Terminal) {{ t.print(huge()) }}", too_big()));
     assert_eq!(folder.lidra(&["build", "try.lid"]).code, 0);
     let ran = ran(std::process::Command::new("sh").current_dir(&folder.0).args(["-c", "ulimit -v 500000; ./try"]));
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "", "this program ran out of memory\n"));
+    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (101, "", "this program ran out of memory\n"));
 }
 
 // @spec TOOL-018
@@ -283,9 +283,9 @@ fn reports_a_test_that_stops_before_it_finishes() {
 // @spec LANG-040
 #[test]
 fn rejects_a_main_with_the_wrong_shape() {
-    has(&problems("fn main() -> Text { \"\" }"), "3: main gives nothing back. It ends well, or with an error that it lists");
-    has(&problems("fn main(a: Text) { b(a) }\nfn b(_: Text) { c() }\nfn c() { bug \"No.\" }"), "3: main asks for what the program may touch, such as a Terminal, and a Text is not that");
-    has(&problems("fn main(t: system.Terminal, u: system.Terminal) {\n  t.print(\"\")\n  u.print(\"\")\n}"), "3: main already asks for a Terminal");
+    has(&problems("fn main() -> Text { \"\" }"), "3: main gives nothing back. system.exit(2) ends the program with an exit code");
+    has(&problems("fn main(a: Text) { b(a) }\nfn b(_: Text) { c() }\nfn c() { bug \"No.\" }"), "3: main asks for what the program may touch, and a Text is not that");
+    has(&problems("fn main(t: system.Terminal, u: system.Terminal) {\n  t.print(\"\")\n  u.print(\"\")\n}"), "3: main already asks for a system.Terminal");
 }
 
 // @spec LANG-041

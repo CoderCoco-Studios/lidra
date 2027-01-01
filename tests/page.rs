@@ -124,7 +124,7 @@ fn a_page_says_when_its_program_has_ended() {
   const words = await page.evaluate(() => document.body.innerText);
   assert.match(words, /zero <b>bad<\\/b>/);
   assert.match(words, /The count stays low\\./);
-  assert.equal(await app.ended, 1);
+  assert.equal(await app.ended, 101);
   assert.match(app.err, /zero <b>bad/);
 ");
 }

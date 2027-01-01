@@ -288,7 +288,7 @@ fn calls_nested_too_deep_are_a_bug() {
     let run = |count: u32| Folder::with("try.lid", format!("{TOP}{COUNT_DOWN}{}", main(&format!("  t.print(\"{{long(made({count}))}}\")")))).lidra(&["run", "try.lid"]);
     assert_eq!(run(9_999).out, "9999\n");
     let deep = run(10_000);
-    assert_eq!((deep.code, deep.out.as_str()), (1, ""));
+    assert_eq!((deep.code, deep.out.as_str()), (101, ""));
     assert_eq!(deep.err, format!("try.lid:4:14: long calls itself more than 10,000 calls deep. Use a loop\n{GOAL}"));
 }
 

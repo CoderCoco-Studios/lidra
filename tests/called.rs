@@ -186,7 +186,7 @@ fn a_package_holds_what_its_library_needs() {
     let folder = Folder::with("orders.lid", ORDERS);
     folder.write("project.lid", "project Orders\n  exports js \"orders\"\n");
     let ran = folder.lidra(&["check", "orders.lid"]);
-    assert!(ran.out.ends_with("exports js: yes, for Node only, because save is given Files (orders.lid:5).\n"), "{}{}", ran.out, ran.err);
+    assert!(ran.out.ends_with("exports js: yes, for Node only, because save is given system.Files (orders.lid:5).\n"), "{}{}", ran.out, ran.err);
     exported(&folder, "orders.lid", "js");
     let other = folder.0.join("orders_js/plan9-mips");
     std::fs::create_dir(&other).unwrap();

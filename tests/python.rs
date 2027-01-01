@@ -564,7 +564,13 @@ fn big(names: &str, code: &str) -> Ran {
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", NUMPY);
     folder.write("sums.py", SUMS);
-    folder.write("try.lid", format!("{START}\nimport {names} from python \"sums.py\"\n\nfn numbers(count: Int) -> List<Float> {{\n  var made: List<Float> = []\n  for at in 1 to count {{ made = made.add(Float(at) + 0.5) }}\n  made\n}}\n\n{}", main_of(code).replace("fails PythonError", if code.contains(".whole()") { "fails PythonError, TooBig" } else { "fails PythonError" })));
+    let mut main = main_of(code);
+    if code.contains(".whole()") {
+        main = main
+            .replace("fails PythonError", "fails PythonError, TooBig")
+            .replace("    PythonError as", "    PythonError | TooBig as");
+    }
+    folder.write("try.lid", format!("{START}\nimport {names} from python \"sums.py\"\n\nfn numbers(count: Int) -> List<Float> {{\n  var made: List<Float> = []\n  for at in 1 to count {{ made = made.add(Float(at) + 0.5) }}\n  made\n}}\n\n{main}"));
     // Writes the typings first, which the tool says.
     folder.lidra(&["check", "try.lid"]);
     folder.lidra(&["run", "try.lid"])
@@ -654,7 +660,7 @@ fn a_big_list_comes_out_of_an_any_without_a_message() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/sums.py.python.types.lid", "typings for python \"sums.py\"\n\nfn halves(count: Int) -> Any\n\nfn table(count: Int) -> Any\n\nfn quiet() -> Text\n");
     let code = "  const all: List<Float> = try Any.read(halves(20000))\n  const said = try quiet()\n  const whole: Map<Text, Json> = try Any.read(table(9000))\n  terminal.print(\"{all.count} {all[3] else 0.0} {whole.count} {said}\")\n";
-    folder.write("try.lid", format!("{START}\nimport halves, quiet, table from python \"sums.py\"\n\n{}", main_of(code).replace("fails PythonError", "fails PythonError, WrongKind")));
+    folder.write("try.lid", format!("{START}\nimport halves, quiet, table from python \"sums.py\"\n\n{}", main_of(code).replace("fails PythonError", "fails PythonError, WrongKind").replace("    PythonError as", "    PythonError | WrongKind as")));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, quietly(&ran.out).as_str(), ran.err.as_str()), (0, "20000 1.5 2 quietly\n", ""));
 }
@@ -667,7 +673,7 @@ fn only_a_program_with_python_keeps_lists_where_others_can_see_them() {
         let folder = Folder::new();
         folder.write("project.lid", "project Try\n  needs python 3.10\n");
         folder.write("sums.py", "def one(all: list[float]) -> int:\n    return len(all)\n");
-        folder.write("try.lid", format!("{START}{import}\nfn main(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError{} {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n{call}  terminal.print(\"{{all.count}}\")\n  terminal.print(seen)\n}}\n", if call.is_empty() { "" } else { ", PythonError" }));
+        folder.write("try.lid", format!("{START}{import}\nfn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError{} {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n{call}  terminal.print(\"{{all.count}}\")\n  terminal.print(seen)\n}}\n{}", if call.is_empty() { "" } else { ", PythonError" }, main_for(if call.is_empty() { "NoSuchFile, FileError" } else { "NoSuchFile, FileError, PythonError" }).replace("terminal: system.Terminal)", "terminal: system.Terminal, files: system.Files)").replace("run(terminal)", "run(terminal, files)")));
         let ran = folder.lidra(&["run", "try.lid"]);
         assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{}", ran.out);
         assert!(ran.out.contains("20000\n") && ran.out.contains("[stack]"), "{}", ran.out);

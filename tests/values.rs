@@ -13,7 +13,7 @@ fn a_file_may_use_a_library_name_for_its_own() {
     for (code, what) in [
         ("type List {\n  a: Int\n}", "a type called List"),
         ("type Option {\n  a: Int\n}", "a type called Option"),
-        ("type Files {\n  a: Int\n}", "a type called Files"),
+        ("type Bytes {\n  a: Int\n}", "a type called Bytes"),
         ("type Text {\n  a: Int\n}", "a type called Text"),
         ("error FileError \"Mine.\"", "an error called FileError"),
         ("error TooSlow \"Mine.\"", "an error called TooSlow"),
@@ -192,7 +192,7 @@ fn makes_a_whole_number_of_any_other() {
 fn gives_a_number_without_its_sign() {
     holds("fn low() -> Int { -9223372036854775807 - 1 }", &["(-5).size() == 5", "5.size() == 5", "(-1.5).size() == 1.5", "\"{Float(-1.5).size()}\" == \"1.5\""]);
     let ran = Folder::with("try.lid", format!("{TOP}fn low() -> Int {{ -9223372036854775807 - 1 }}\nfn main(t: system.Terminal) {{\n  t.print(\"{{low().size()}}\")\n}}\n")).lidra(&["run", "try.lid"]);
-    assert_eq!(ran.code, 1);
+    assert_eq!(ran.code, 101);
     assert!(ran.err.contains("too big for an Int"), "{}", ran.err);
 }
 
@@ -242,7 +242,7 @@ fn writes_numbers_in_groups_and_bases() {
         ],
     );
     let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  t.print(5.to_text(base: 1))\n}}\n")).lidra(&["run", "try.lid"]);
-    assert!(ran.code == 1 && ran.err.contains("a base from 2 to 36"), "{}", ran.err);
+    assert!(ran.code == 101 && ran.err.contains("a base from 2 to 36"), "{}", ran.err);
 }
 
 // @spec VAL-025
@@ -294,7 +294,7 @@ fn gives_a_decimal_root_to_34_digits() {
         ],
     );
     let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  t.print(\"{{(-1).sqrt()}}\")\n}}\n")).lidra(&["run", "try.lid"]);
-    assert!(ran.code == 1 && ran.err.contains("has no root, because it is below zero"), "{}", ran.err);
+    assert!(ran.code == 101 && ran.err.contains("has no root, because it is below zero"), "{}", ran.err);
 }
 
 // @spec VAL-030
@@ -368,7 +368,7 @@ fn adds_up_a_list_and_finds_its_largest() {
     );
     has(&problems("fn a() { const n = [\"a\"].sum() }"), "3: a List<Text> cannot sum");
     let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  const n = [9223372036854775807, 1]\n  t.print(\"{{n.sum()}}\")\n}}\n")).lidra(&["run", "try.lid"]);
-    assert!(ran.code == 1 && ran.err.contains("too big for an Int") && ran.err.contains("try.lid:5"), "{}", ran.err);
+    assert!(ran.code == 101 && ran.err.contains("too big for an Int") && ran.err.contains("try.lid:5"), "{}", ran.err);
 }
 
 // @spec VAL-034, VAL-035, VAL-036
@@ -390,7 +390,7 @@ const by = words.grouped_by(fn(word) { word.characters[0] else \"\" })",
     );
     for (code, why) in [("[1].pieces(of: 0)", "Pieces hold at least 1 item."), ("[1].paired(with: [1, 2])", "Lists that are paired have as many items as each other.")] {
         let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n  t.print(\"{{{code}.count}}\")\n}}\n")).lidra(&["run", "try.lid"]);
-        assert!(ran.code == 1 && ran.err.contains(why), "{}", ran.err);
+        assert!(ran.code == 101 && ran.err.contains(why), "{}", ran.err);
     }
 }
 

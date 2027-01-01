@@ -1169,13 +1169,13 @@ fn main(t: system.Terminal) exits 1 {{
 fn a_compiled_library_says_what_is_not_there() {
     let folder = on_command_line(
         "draw, pid, ask, loud",
-        "fn run(t: system.Terminal) fails JSError {
+        "fn work(t: system.Terminal) fails JSError {
   for said in [heard(fn() { try draw() }), heard(fn() { \"{try pid()}\" }), heard(fn() { try ask(\"http://localhost\") })] { t.print(said) }
   t.print(try loud(\"on\"))
 }
 
 fn main(t: system.Terminal) exits 1 {
-  match run(t) {
+  match work(t) {
     JSError as problem => system.exit(1, saying: problem.message)
   }
 }

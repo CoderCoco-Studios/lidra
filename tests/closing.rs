@@ -56,7 +56,7 @@ fn closes_however_the_block_is_left() {
 #[test]
 fn closes_when_a_bug_ends_the_program() {
     let (folder, ran) = run("fn run(files: system.Files) fails FileError {\n  try with file = files.create(\"out.txt\") {\n    try file.write(\"kept\")\n    if 1 + 1 == 2 { bug \"This is on purpose.\" }\n  }\n}\n\nfn main(files: system.Files) exits 1 {\n  match run(files) {\n    FileError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
-    assert_eq!(ran.code, 1);
+    assert_eq!(ran.code, 101);
     assert!(ran.err.contains("This is on purpose."), "{}", ran.err);
     assert_eq!(std::fs::read_to_string(folder.0.join("out.txt")).unwrap(), "kept");
 }
@@ -100,7 +100,7 @@ fn a_with_can_fail_as_opening_and_closing_can() {
 // @spec FLOW-054, FLOW-055
 #[test]
 fn an_error_from_the_block_wins_over_one_from_closing() {
-    let of = |last: &str| run(&format!("error Mine \"Mine.\"\nfn run(files: system.Files) fails FileError, Mine {{\n  try with file = files.create(\"/dev/full\") {{\n    try file.write(\"x\")\n    if 1 + 1 == 2 {{ {last} }}\n  }}\n}}\n\nfn main(files: system.Files) exits 1 {{\n  match run(files) {{\n    FileError | Mine as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n").replace(", Mine {", if last.contains("Mine") { ", Mine {" } else { " {" }).replace("error Mine \"Mine.\"\n", if last.contains("Mine") { "error Mine \"Mine.\"\n" } else { "" })).1;
+    let of = |last: &str| run(&format!("error Mine \"Mine.\"\nfn run(files: system.Files) fails FileError, Mine {{\n  try with file = files.create(\"/dev/full\") {{\n    try file.write(\"x\")\n    if 1 + 1 == 2 {{ {last} }}\n  }}\n}}\n\nfn main(files: system.Files) exits 1 {{\n  match run(files) {{\n    FileError | Mine as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n").replace(", Mine {", if last.contains("Mine") { ", Mine {" } else { " {" }).replace("FileError | Mine as", if last.contains("Mine") { "FileError | Mine as" } else { "FileError as" }).replace("error Mine \"Mine.\"\n", if last.contains("Mine") { "error Mine \"Mine.\"\n" } else { "" })).1;
     let full = "/dev/full could not be used: no space left on device.\n";
     assert_eq!((of("fail Mine").err.as_str(), of("return").err.as_str(), of("try file.write(\"y\")").err.as_str()), ("Mine.\n", full, full));
 }
@@ -115,7 +115,7 @@ fn a_with_gives_the_value_of_its_block() {
 #[test]
 fn using_it_after_the_block_is_a_bug() {
     let (_, ran) = run("fn run(files: system.Files) fails FileError {\n  const later = try with file = files.create(\"out.txt\") {\n    fn() { try file.write(\"late\") }\n  }\n  try later()\n}\n\nfn main(files: system.Files) exits 1 {\n  match run(files) {\n    FileError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
-    assert_eq!(ran.code, 1);
+    assert_eq!(ran.code, 101);
     assert!(ran.err.starts_with("try.lid:5:16: file.write(\"late\") uses something after the with that opened it has closed it\n"), "{}", ran.err);
     let (_, ran) = run("fn run(files: system.Files) fails NoSuchFile, FileError {\n  const later = try with file = files.open(\"notes.txt\") { file.lines() }\n  for line in try later { bug \"{line}\" }\n}\n\nfn main(files: system.Files) exits 1 {\n  match run(files) {\n    NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)\n  }\n}\n");
     assert!(ran.err.contains("uses something after the with that opened it has closed it"), "{}", ran.err);

@@ -134,7 +134,7 @@ fn a_bug_counts_only_if_its_task_comes_first() {
     let of = |first: &str, second: &str| run(&format!("{ODD}fn broken(n: Int) -> Int {{\n  if n > 0 {{ bug \"On purpose.\" }}\n  n\n}}\nfn run(t: system.Terminal) fails Odd {{\n  together {{\n    const a = {first}\n    const b = {second}\n  }}\n  t.print(\"{{a + b}}\")\n}}\n\nfn main(t: system.Terminal) exits 1 {{\n  match run(t) {{\n    Odd as problem => system.exit(1, saying: problem.message)\n  }}\n}}\n")).0;
     assert_eq!(of("try even(3)", "broken(1)").err, "3 is odd.\n");
     let shown = of("broken(1)", "try even(3)");
-    assert_eq!((shown.code, shown.err.as_str()), (1, "try.lid:9:14: On purpose.\n  module Try: Try something.\n"));
+    assert_eq!((shown.code, shown.err.as_str()), (101, "try.lid:9:14: On purpose.\n  module Try: Try something.\n"));
 }
 
 // @spec TOG-013, ERR-022
@@ -192,14 +192,14 @@ fn a_queue_hands_items_over_in_order() {
 #[test]
 fn putting_after_finish_is_a_bug() {
     let (ran, _) = run("fn main() {\n  const queue: Queue<Int> = Queue(5)\n  queue.finish()\n  queue.put(1)\n}\n");
-    assert_eq!((ran.code, ran.err.as_str()), (1, "try.lid:6:3: queue.put(1) comes after this queue was finished\n  module Try: Try something.\n"));
+    assert_eq!((ran.code, ran.err.as_str()), (101, "try.lid:6:3: queue.put(1) comes after this queue was finished\n  module Try: Try something.\n"));
 }
 
 // @spec TOG-033
 #[test]
 fn says_when_every_task_waits_on_a_queue() {
     let (ran, _) = run("fn take(queue: Queue<Int>) -> Int {\n  var all = 0\n  for n in queue { all += n }\n  all\n}\nfn give(queue: Queue<Int>, other: Queue<Int>) {\n  queue.put(1)\n  for n in other { queue.put(n) }\n}\nfn main(t: system.Terminal) {\n  const queue: Queue<Int> = Queue(5)\n  const other: Queue<Int> = Queue(5)\n  together {\n    give(queue, other)\n    const all = take(queue)\n  }\n  t.print(\"{all}\")\n}\n");
-    assert_eq!(ran.code, 1);
+    assert_eq!(ran.code, 101);
     assert_eq!(ran.err, "try.lid:10:12: every task is waiting on a queue, so none can go on\n  waiting at try.lid:10:12: other\n  waiting at try.lid:5:12: queue\n  module Try: Try something.\n");
     // A task that ends may leave the others with nothing to wait for.
     let (ran, _) = run("fn take(queue: Queue<Int>) -> Int {\n  var all = 0\n  for n in queue { all += n }\n  all\n}\nfn main(t: system.Terminal) {\n  const queue: Queue<Int> = Queue(5)\n  together {\n    queue.put(1)\n    const all = take(queue)\n  }\n  t.print(\"{all}\")\n}\n");

@@ -103,7 +103,7 @@ fn a_part_of_a_var_can_be_given_a_new_value() {
 fn writing_past_the_end_of_a_list_is_a_bug() {
     let stops = |body: &str| {
         let ran = Folder::with("try.lid", format!("{TOP}fn main(t: system.Terminal) {{\n{body}\n  t.print(\"{{x.count}}\")\n}}")).lidra(&["run", "try.lid"]);
-        assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+        assert_eq!((ran.code, ran.out.as_str()), (101, ""));
         ran.err
     };
     has(&stops("  var x = [1]\n  x[1] = 2"), "try.lid:5:3: x[1] has nothing to change, because the list has 1 item");
