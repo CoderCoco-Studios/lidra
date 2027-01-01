@@ -315,7 +315,7 @@ fn rejects_code_that_never_runs() {
 fn a_bug_stops_the_program_with_its_reason() {
     let folder = Folder::with("try.lid", format!("{TOP}fn a(list: List<Int>) -> Int {{ list[0] else bug \"Never empty.\" }}\nfn main(t: Terminal) {{\n  t.print(\"{{a([1])}}\")\n  t.print(\"{{a([])}}\")\n}}"));
     let ran = folder.lidra(&["run", "try.lid"]);
-    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "1\n", "try.lid:3:45: Never empty.\n  goal Try: Try something.\n"));
+    assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "1\n", "try.lid:3:45: Never empty.\n  module Try: Try something.\n"));
     has(&problems("fn a() { bug \"\" }"), "3: this bug does not say why it should be impossible");
     has(&problems("fn a() { bug }"), "3: expected the reason in quotes, but found }");
 }

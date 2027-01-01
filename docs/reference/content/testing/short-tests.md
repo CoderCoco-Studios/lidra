@@ -13,10 +13,8 @@ form that can stand there. Tests with steps, mocks and shared setup go in a
 The simplest test is the word `test` and a condition:
 
 ```lidra
-goal Labels "Say how many items a list holds, in words a person would use."
+module Labels "Say how many items a list holds, in words a person would use."
   rule one_item "One item is called an item, not items."
-
-module Labels for Labels
 
 fn label(count: Int) -> Text
   keeps one_item
@@ -31,7 +29,7 @@ fn main(terminal: Terminal) { terminal.print(label(3)) }
 
 ```console
 $ lidra check labels.lid
-OK: 1 goal, 2 functions, 2 tests (2 run)
+OK: 1 module, 2 functions, 2 tests (2 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -40,23 +38,23 @@ of `"1 item"` in the function:
 
 ```console
 $ lidra check labels.lid
-labels.lid:12:1: test failed
+labels.lid:10:1: test failed
   test one_item: label(1) == "1 item"
   ^
   label(1) gave "1 items"
   expected "1 item"
   rule one_item: One item is called an item, not items.
-  goal Labels: Say how many items a list holds, in words a person would use.
+  module Labels: Say how many items a list holds, in words a person would use.
 ```
 
 The condition must give a `Bool`. The checker refuses anything else:
 
 ```console
 $ lidra check labels.lid
-labels.lid:12:6: a test needs something that holds or not, but this gives a Text
+labels.lid:10:6: a test needs something that holds or not, but this gives a Text
   test label(2)
        ^
-  goal Labels: Say how many items a list holds.
+  module Labels: Say how many items a list holds.
 ```
 
 A test may call a function that can fail without `try`. An error the test did not expect
@@ -78,16 +76,16 @@ learn and more to get wrong.
 
 ## Naming the rule a test proves
 
-A name and a colon after `test` say which rule or choice of the file's goal the test
+A name and a colon after `test` say which rule or choice of the file the test
 proves: `test one_item: label(1) == "1 item"`. The name must be a rule or choice that
 exists:
 
 ```console
 $ lidra check labels.lid
-labels.lid:13:6: there is no rule or choice called plural
+labels.lid:11:6: there is no rule or choice called plural
   test plural: label(2) == "2 items"
        ^
-  goal Labels: Say how many items a list holds.
+  module Labels: Say how many items a list holds.
 ```
 
 Naming matters in three ways.
@@ -105,7 +103,7 @@ $ lidra test labels.lid
 labels.lid:2:8: rule one_item has no test
     rule one_item "One item is called an item, not items."
          ^
-  goal Labels: Say how many items a list holds, in words a person would use.
+  module Labels: Say how many items a list holds, in words a person would use.
 ```
 
 Several tests may prove one rule. `lidra check` lists rules without a test under `Not
@@ -120,10 +118,8 @@ Rules and choices themselves are described in
 its values to require those too:
 
 ```lidra
-goal Days "Read how long a task takes, as a person types it."
+module Days "Read how long a task takes, as a person types it."
   rule says_what "A line that is not understood is given back, so the person sees what was wrong."
-
-module Days for Days
 
 error BadLine(line: Text) "Not a number of days: {line}"
 error TooLong "A task takes at most 365 days."
@@ -152,19 +148,19 @@ A failure says what happened in place of the error expected:
 
 ```console
 $ lidra check days.lid
-days.lid:20:1: test failed
+days.lid:18:1: test failed
   test says_what: read_days("soon") fails BadLine("later")
   ^
   read_days("soon") failed with BadLine("soon")
   expected BadLine("later")
   rule says_what: A line that is not understood is given back, so the person sees what was wrong.
-  goal Days: Read how long a task takes, as a person types it.
-days.lid:21:1: test failed
+  module Days: Read how long a task takes, as a person types it.
+days.lid:19:1: test failed
   test read_days("40") fails TooLong
   ^
   read_days("40") gave 40
   expected it to fail with TooLong
-  goal Days: Read how long a task takes, as a person types it.
+  module Days: Read how long a task takes, as a person types it.
 ```
 
 The checker knows which errors a call lists after `fails`, and refuses a test of an error
@@ -172,10 +168,10 @@ the call can never give:
 
 ```console
 $ lidra check days.lid
-days.lid:19:34: share(days: 1, of: 3) cannot fail with TooLong
+days.lid:17:34: share(days: 1, of: 3) cannot fail with TooLong
   test share(days: 1, of: 3) fails TooLong
                                    ^
-  goal Days: Read how long a task takes, as a person types it.
+  module Days: Read how long a task takes, as a person types it.
 ```
 
 `fails` belongs to a test of one line. Inside a test of several lines, match on the result
@@ -183,11 +179,11 @@ instead (an example is in [Mocks](mocks.md#trouble)):
 
 ```console
 $ lidra check days.lid
-days.lid:22:20: fails stands only in a test of one line
+days.lid:20:20: fails stands only in a test of one line
     read_days("400") fails TooLong
                      ^
   try: test read_days("400") fails TooLong
-  goal Days: Read how long a task takes, as a person types it.
+  module Days: Read how long a task takes, as a person types it.
 ```
 
 ## A test of several lines
@@ -207,12 +203,12 @@ The message points at the check that failed:
 
 ```console
 $ lidra check tally.lid
-tally.lid:44:3: test failed
+tally.lid:42:3: test failed
     show(start) == "Count: 6"
     ^
   show(start) gave "Count: 5"
   expected "Count: 6"
-  goal Tally: Count things in the terminal, one line at a time.
+  app Tally: Count things in the terminal, one line at a time.
 ```
 
 A block test that proves a rule is written `test never_negative { ... }`, with no colon. A
@@ -220,14 +216,14 @@ test needs at least one check, and its last line must be one:
 
 ```console
 $ lidra check labels.lid
-labels.lid:16:1: nothing in this test holds or not, so it proves nothing
+labels.lid:14:1: nothing in this test holds or not, so it proves nothing
   test { const two = label(2) }
   ^
-  goal Labels: Say how many items a list holds.
-labels.lid:17:8: the last line of a test holds or not, but this gives a Text
+  module Labels: Say how many items a list holds.
+labels.lid:15:8: the last line of a test holds or not, but this gives a Text
   test { label(2) }
          ^
-  goal Labels: Say how many items a list holds.
+  module Labels: Say how many items a list holds.
 ```
 
 A block test in the program's own file may make stand-ins such as `Files.mock()`: see
@@ -243,11 +239,9 @@ may use any state by its name.
 The next four sections use this terminal app, `tally.lid`:
 
 ```lidra
-goal Tally "Count things in the terminal, one line at a time."
+app Tally "Count things in the terminal, one line at a time."
   rule never_negative "The count never goes below zero."
   rule says_so "A line that is not understood gets a message, and the count stays."
-
-app Tally for Tally
   state count: Int = 0
 
 error NotUnderstood "Type: more, less or reset."
@@ -293,7 +287,7 @@ test {
 
 ```console
 $ lidra check tally.lid
-OK: 1 goal, 3 functions, 3 actions, 5 tests (5 run)
+OK: 1 app, 3 functions, 3 actions, 5 tests (5 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -301,13 +295,13 @@ A failing `after` test shows the value the state had:
 
 ```console
 $ lidra check tally.lid
-tally.lid:36:1: test failed
+tally.lid:34:1: test failed
   test never_negative: after [more(), less(), less()] count == 1
   ^
   after [more(), less(), less()] count gave 0
   expected 1
   rule never_negative: The count never goes below zero.
-  goal Tally: Count things in the terminal, one line at a time.
+  app Tally: Count things in the terminal, one line at a time.
 ```
 
 `after` needs a file that declares an `app`. In a file with a `module` the checker says
@@ -325,12 +319,12 @@ test typing ["more", "more", "less"] shows ["Count: 1", "Count: 2", "Count: 1"]
 
 ```console
 $ lidra check tally.lid
-tally.lid:37:1: test failed
+tally.lid:35:1: test failed
   test typing ["more", "more", "less"] shows ["Count: 1", "Count: 2", "Count: 0"]
   ^
   after "less" it showed "Count: 1"
   expected "Count: 0"
-  goal Tally: Count things in the terminal, one line at a time.
+  app Tally: Count things in the terminal, one line at a time.
 ```
 
 An error that the app answers with is compared by its words, as in the `says_so` test
@@ -338,10 +332,10 @@ above. Lists of unequal length are refused before anything runs:
 
 ```console
 $ lidra check tally.lid
-tally.lid:37:1: typing has 3 lines, but shows has 2
+tally.lid:35:1: typing has 3 lines, but shows has 2
   test typing ["more", "more", "less"] shows ["Count: 1", "Count: 2"]
   ^
-  goal Tally: Count things in the terminal, one line at a time.
+  app Tally: Count things in the terminal, one line at a time.
 ```
 
 In a `typing` test, `main` is given a mock of every access it asks for: no files, no
@@ -358,10 +352,8 @@ run`.
 person would, and then looks for each line on the screen:
 
 ```lidra
-goal Clicker "Count presses on a screen."
+app Clicker "Count presses on a screen."
   rule starts_empty "A fresh screen shows zero."
-
-app Clicker for Clicker
   state count: Int = 0
 
 action more() { count += 1 }
@@ -385,12 +377,12 @@ A failure lists what the screen did show:
 
 ```console
 $ lidra check clicker.lid
-clicker.lid:21:1: test failed
+clicker.lid:19:1: test failed
   test doing [Press("More"), Press("More")] shows ["Count: 3"]
   ^
   Count: 3 is not on the screen
   it shows: "Clicker", "Count: 2", "More"
-  goal Clicker: Count presses on a screen.
+  app Clicker: Count presses on a screen.
 ```
 
 `doing` needs a `main` that asks for a `Screen`. The steps (`Press`, `Type`, `Enter`,
@@ -404,10 +396,8 @@ A program can offer its actions and functions as tools to an AI agent (see
 `main`, sends each call as an agent would, and compares the words of each answer.
 
 ```lidra
-goal Pantry "Keep a shopping list that a person's AI app can add to."
+app Pantry "Keep a shopping list that a person's AI app can add to."
   rule once "A thing is on the list once."
-
-app Pantry for Pantry
   state things: List<Text> = []
 
 error AlreadyThere(name: Text) "{name} is on the list already."
@@ -440,13 +430,13 @@ test once: asking [add("Tea"), add("Tea"), add("Milk")] shows [
 
 ```console
 $ lidra check pantry.lid
-pantry.lid:28:1: test failed
+pantry.lid:26:1: test failed
   test once: asking [add("Tea"), add("Tea"), add("Milk")] shows [
   ^
   after "add(\"Milk\")" it showed "On it: Tea, Milk"
   expected "On it: Milk, Tea"
   rule once: A thing is on the list once.
-  goal Pantry: Keep a shopping list that a person's AI app can add to.
+  app Pantry: Keep a shopping list that a person's AI app can add to.
 ```
 
 `asking` needs a `main` that asks for `Agents`. A call of something that is not offered as
@@ -484,10 +474,10 @@ its rule counts as having no test:
 
 ```console
 $ lidra check tally.lid
-OK: 1 goal, 3 functions, 2 actions, 3 tests (1 run, 2 skipped)
+OK: 1 app, 3 functions, 2 actions, 3 tests (1 run, 2 skipped)
 Skipped:
-  tally.lid:29  The floor moves to -10 next week.
-  tally.lid:32  Waits for the new wording.
+  tally.lid:27  The floor moves to -10 next week.
+  tally.lid:30  Waits for the new wording.
 Not proved yet:
   rule never_negative: The count never goes below zero.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -495,7 +485,7 @@ $ lidra test tally.lid
 tally.lid:2:8: rule never_negative has no test
     rule never_negative "The count never goes below zero."
          ^
-  goal Tally: Count things in the terminal, one line at a time.
+  app Tally: Count things in the terminal, one line at a time.
 ```
 
 :::why
@@ -525,7 +515,7 @@ with its reason:
 $ lidra cover tally.lid
 ...
 Untested:
-  tally.lid:15 fn chime: Only a person can hear the bell.
+  tally.lid:13 fn chime: Only a person can hear the bell.
 ```
 
 A function that keeps a rule cannot be `untested`, since the rule needs a test that runs
@@ -533,11 +523,11 @@ it:
 
 ```console
 $ lidra check tickets.lid
-tickets.lid:17:12: price keeps the rule cheaper_young, so a test has to run it
+tickets.lid:15:12: price keeps the rule cheaper_young, so a test has to run it
     untested "Too dull to test."
              ^
   rule cheaper_young: A child pays half, rounded down to a whole cent.
-  goal Tickets: Sell seats for one evening, and never more than there are.
+  module Tickets: Sell seats for one evening, and never more than there are.
 ```
 
 `untested` comes last among the clauses of a function, and its reason cannot be empty.

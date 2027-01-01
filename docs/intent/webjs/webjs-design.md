@@ -14,7 +14,7 @@ The import stays the same, and so do the types, the calls and `JSError`. Figures
 [trials](../../trials/webjs/README.md).
 
 ```
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 lidra build blog.lid            Node runs slugify
 lidra build blog.lid --page     the browser runs it
@@ -54,10 +54,10 @@ A call that still meets something missing gives back a `JSError` which says what
 Some packages, and most of what a browser can do, are only there on the page itself. An import says so:
 
 ```
-import confetti from js "canvas-confetti" for Orders
+import confetti from js "canvas-confetti"
   access Browser
 
-import share from js "browser:navigator" for Orders
+import share from js "browser:navigator"
   access Browser
 ```
 

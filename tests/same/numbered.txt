@@ -1,5 +1,5 @@
 > check
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Not proved yet:
   choice line_by_line: Reads and writes one line at a time. Whole file at once lost: logs can be larger than memory.
 native: yes. page: no, it has no Screen. wasm: yes.

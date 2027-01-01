@@ -1,9 +1,7 @@
-goal Spans "Read how long something takes."
+module Spans "Read how long something takes."
   rule minutes "1h 30m is 90 minutes."
 
-module Spans for Spans
-
-import parse_duration from rust "humantime" for Spans
+import parse_duration from rust "humantime"
 
 fn minutes(text: Text) -> Decimal fails RustError {
   const span = try parse_duration(text)

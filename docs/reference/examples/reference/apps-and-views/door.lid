@@ -1,6 +1,4 @@
-goal Door "Show who is at the door."
-
-app Door for Door
+app Door "Show who is at the door."
   state seen: Int = 0
 
 action saw(count: Int) { seen = count }
@@ -9,7 +7,7 @@ import view Eye(
   label: Text,
   back: Bool,
   tell: fn(Int) -> Action,
-) from file "eye.js" for Door
+) from file "eye.js"
   device "camera" "It shows the door."
 
 view Front(door: Door) {

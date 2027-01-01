@@ -12,10 +12,8 @@ This is Lidra's replacement for objects with fields and methods. There are no cl
 The file `counter.lid` counts the people in a room.
 
 ```lidra
-goal Counter "Count the people who come through a door."
+app Counter "Count the people who come through a door."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
 
 error AtZero "It is already zero."
@@ -66,13 +64,13 @@ The sections below take the parts one at a time.
 ## The app line and its state
 
 ```lidra
-app Counter for Counter
+app Counter "Count the people who come through a door."
   state count: Int = 0
 ```
 
-`app Counter for Counter` takes the place of the `module` line of an ordinary file. The first name is the app, and the name after `for` is the [goal](intent.md) that it serves. As with a module, the file is named after it: `Counter` lives in `counter.lid`.
+The `app` line takes the place of the `module` line of an ordinary file. It names the app and says what it is for, which is the [goal](intent.md) of the file. As with a module, the file is named after it: `Counter` lives in `counter.lid`.
 
-Each `state` line under it, indented by two spaces, names one thing that the app remembers. A state has a type and a starting value, and both are required. A state may carry a `choice` on the line below it, two spaces further in, as a `const` may.
+The app's rules and choices stand under it, and after them its `state` lines. Each `state` line, indented by two spaces, names one thing that the app remembers. A state has a type and a starting value, and both are required. A state may carry a `choice` on the line below it, two spaces further in, as a `const` may.
 
 Three rules apply:
 
@@ -83,10 +81,10 @@ Three rules apply:
 An app with no state is refused:
 
 ```text
-counter.lid:3:1: an app remembers something, so it needs a state. Without one, use module
-  app Counter for Counter
+counter.lid:1:1: an app remembers something, so it needs a state. Without one, use module
+  app Counter "Count."
   ^
-  goal Counter: Count.
+  app Counter: Count.
 ```
 
 :::why
@@ -138,10 +136,10 @@ fn reset() { count = 0 }
 ```
 
 ```text
-counter.lid:8:14: only an action can change count
+counter.lid:6:14: only an action can change count
   fn reset() { count = 0 }
                ^
-  goal Counter: Count the people who come through a door.
+  app Counter: Count the people who come through a door.
 ```
 
 Make it an action: `action reset() { count = 0 }`.
@@ -176,10 +174,10 @@ fn main(terminal: Terminal) {
 ```
 
 ```text
-counter.lid:9:3: this gives an Action that nothing uses
+counter.lid:7:3: this gives an Action that nothing uses
     enter()
     ^
-  goal Counter: Count the people who come through a door.
+  app Counter: Count the people who come through a door.
 ```
 
 ## Reading the state
@@ -193,10 +191,10 @@ fn show(counter: Counter) -> Text { "Inside: {counter.count}" }
 A function that uses a state by its bare name is refused:
 
 ```text
-counter.lid:8:32: count is state, so a function sees it only through a parameter of type Counter
+counter.lid:6:32: count is state, so a function sees it only through a parameter of type Counter
   fn label() -> Text { "Inside: {count}" }
                                  ^
-  goal Counter: Count the people who come through a door.
+  app Counter: Count the people who come through a door.
 ```
 
 A function that is given the app receives a value, like any other record. It can read it and cannot change the app through it.
@@ -241,8 +239,8 @@ $ printf 'drop\ndrop\ndrop\nfirst\ndrop\n' | lidra run crash.lid
 2 left
 1 left
 0 left
-crash.lid:11:32: The list is never empty here.
-  goal Crash: Show that a bug in an action leaves the state alone.
+crash.lid:9:32: The list is never empty here.
+  app Crash: Show that a bug in an action leaves the state alone.
 0 left
 ```
 
@@ -253,11 +251,9 @@ The fourth line met the bug, the state stayed an empty list, and the fifth line 
 The next app keeps two states, and writes them to `piggy.json` after every change.
 
 ```lidra
-goal Piggy "Keep count of pocket money, and still know it tomorrow."
+app Piggy "Keep count of pocket money, and still know it tomorrow."
   rule no_debt "Taking out more than there is changes nothing."
   rule shown_is_saved "A change that could not be saved is not made."
-
-app Piggy for Piggy
   state saved: Decimal = 0
   state moves: Int = 0
     choice counted "Counts every change. A full history lost: nobody reads it."
@@ -420,9 +416,7 @@ In an `after` test, the condition uses each state by its bare name, and an actio
 An app can show its state as views in place of lines of text. `main` then asks for a `Screen` and hands it the app's first view:
 
 ```lidra
-goal Clicker "Count presses of one button."
-
-app Clicker for Clicker on terminal, page
+app Clicker on terminal, page "Count presses of one button."
   state count: Int = 0
 
 action press() { count += 1 }

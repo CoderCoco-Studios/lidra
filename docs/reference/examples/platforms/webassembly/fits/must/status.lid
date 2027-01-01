@@ -1,6 +1,4 @@
-goal Status "Say whether a site answers."
-
-module Status for Status
+module Status "Say whether a site answers."
 
 fn main(terminal: Terminal, net: Network) {
   match net.get("https://example.com/") {

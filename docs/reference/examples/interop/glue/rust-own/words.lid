@@ -1,8 +1,6 @@
-goal Words "Change each word of a line."
+module Words "Change each word of a line."
 
-module Words for Words
-
-import Counter, sorted from rust "words.rs" for Words
+import Counter, sorted from rust "words.rs"
 
 error Rude(word: Text) "{word} is rude"
 

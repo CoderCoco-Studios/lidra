@@ -18,12 +18,10 @@ state between runs, and how one action is run without the terminal.
 ## The calculator
 
 ```
-goal Calculator "Quick sums in the terminal, with a running total."
+app Calculator "Quick sums in the terminal, with a running total."
   rule safe_divide "Dividing by zero shows a message and keeps the total."
   choice in_order "2, then + 3, then * 4 gives 20. Math-class order (14) lost: people expect a running total."
   choice ten_places "Shows up to 10 decimal places. All 34 digits lost: too long to read. The total still keeps them."
-
-app Calculator for Calculator
   state total: Decimal = 0
 
 error CannotDivide(total: Text) "Can't divide by 0. Still {total}."
@@ -68,8 +66,8 @@ test ten_places: typing ["1", "/ 3", "* 3"] shows ["1", "0.3333333333", "1"]
 
 ## The parts
 
-**App and state.** `app Name for Goal` takes the place of the `module` line, one
-to a file. Its `state` lines name what it remembers, each with a type and a
+**App and state.** `app Name "why"` takes the place of the `module` line, one
+to a file, and has the same form. Its `state` lines name what it remembers, each with a type and a
 starting value.
 
 **Actions.** An `action` is the only code that can give `state` a new value. It
@@ -84,7 +82,7 @@ running an app.
 A function sees the state only when it is given the app, as `show` is. It cannot
 change it.
 
-**Rules and choices.** They are indented under a goal, with a name and a reason.
+**Rules and choices.** They are indented under the `app` or `module` line, with a name and a reason.
 `keeps name` under a function or action says that its code upholds one, and
 `test name:` proves one. Messages about that code or test show the reason. One
 without a test is listed by `check` as not proved yet, so that a rule can be
@@ -125,7 +123,7 @@ no 128-bit decimal type.
 
 ## Seeing the intent
 
-`lidra intent file.lid` prints the goals, rules and choices as a tree. Under
+`lidra intent file.lid` prints the app or modules, with their rules and choices, as a tree. Under
 each it says which code keeps it and which lines hold tests that prove it. It runs
 the tests first, because a failing one proves nothing.
 

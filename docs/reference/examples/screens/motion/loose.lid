@@ -1,6 +1,4 @@
-goal Loose "Count presses under words that fade as a list scrolls."
-
-app Loose for Loose
+app Loose "Count presses under words that fade as a list scrolls."
   state count: Int = 0
 
 action more() { count += 1 }

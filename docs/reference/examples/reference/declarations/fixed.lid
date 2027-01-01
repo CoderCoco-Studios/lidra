@@ -1,6 +1,4 @@
-goal Fixed "Show a parameter given a new value."
-
-module Fixed for Fixed
+module Fixed "Show a parameter given a new value."
 
 fn next(count: Int) -> Int {
   count += 1

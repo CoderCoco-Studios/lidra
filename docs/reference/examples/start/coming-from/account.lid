@@ -1,7 +1,5 @@
-goal Account "Keep the balance of one bank account."
+app Account "Keep the balance of one bank account."
   rule never_overdrawn "The balance never goes below zero."
-
-app Account for Account
   state owner: Text = "Ann"
   state balance: Decimal = 0
 

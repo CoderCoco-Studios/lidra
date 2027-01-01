@@ -55,7 +55,7 @@ fn a_record_has_the_fields_of_its_parts() {
 // @spec REUSE-002
 #[test]
 fn a_part_can_come_from_another_file() {
-    let folder = Folder::with("parts.lid", "goal Parts \"Parts of others.\"\nmodule Parts for Parts\n\nconst least = 3\nexport type Sized {\n  size: Int\n  rule big_enough \"It can be seen.\" { size >= least }\n}\ntest Sized(size: 3).size == least\n");
+    let folder = Folder::with("parts.lid", "module Parts \"Parts of others.\"\n\nconst least = 3\nexport type Sized {\n  size: Int\n  rule big_enough \"It can be seen.\" { size >= least }\n}\ntest Sized(size: 3).size == least\n");
     folder.write("try.lid", format!("{TOP}import Sized from Parts\n\ntype Box {{\n  include Sized\n  name: Text\n}}\n\nfn a(size: Int) -> Box fails Box.big_enough {{ try Box(size, name: \"b\") }}\ntest a(2) fails Box.big_enough\ntest a(4).size == 4\n"));
     let ran = folder.lidra(&["test", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""), "{}", ran.out);
@@ -188,14 +188,14 @@ fn a_part_and_a_promise_can_be_asked_for() {
 #[test]
 fn likeness_is_a_warning() {
     let like = |first: &str, second: &str| {
-        let folder = Folder::with("try.lid", format!("goal Try \"Try something.\"\n  choice apart \"A letter and a bill change for their own reasons.\"\n\nmodule Try for Try\n\ntype Bill{first} {{\n  made: Int\n  city: Text\n  changed: Option<Int>\n  total: Int\n}}\n\ntype Letter {{\n  changed: Option<Int>\n  made: Int\n  words: Text\n  city: {second}\n}}\n\nfn a(bill: Bill, letter: Letter) -> Bool {{ bill.made == letter.made }}\n\ntest apart: true\n"));
+        let folder = Folder::with("try.lid", format!("module Try \"Try something.\"\n  choice apart \"A letter and a bill change for their own reasons.\"\n\ntype Bill{first} {{\n  made: Int\n  city: Text\n  changed: Option<Int>\n  total: Int\n}}\n\ntype Letter {{\n  changed: Option<Int>\n  made: Int\n  words: Text\n  city: {second}\n}}\n\nfn a(bill: Bill, letter: Letter) -> Bool {{ bill.made == letter.made }}\n\ntest apart: true\n"));
         let ran = folder.lidra(&["check", "try.lid"]);
         assert_eq!(ran.code, 0, "{}", ran.err);
         ran.err
     };
     assert!(like("", "Text").contains("warning: Bill and Letter both have made, city and changed. Put them in a type and include it"), "{}", like("", "Text"));
     assert_eq!((like("", "Int").as_str(), like(" keeps apart", "Text").as_str()), ("", ""));
-    let folder = Folder::with("try.lid", format!("goal Try \"Try something.\"\n  choice apart \"For its own reasons.\"\n\nmodule Try for Try\n\ntype Letter keeps apart {{\n  made: Int\n}}\n\nfn a(it: Letter) -> Int {{ it.made }}\n\ntest apart: true\n"));
+    let folder = Folder::with("try.lid", format!("module Try \"Try something.\"\n  choice apart \"For its own reasons.\"\n\ntype Letter keeps apart {{\n  made: Int\n}}\n\nfn a(it: Letter) -> Int {{ it.made }}\n\ntest apart: true\n"));
     assert!(folder.lidra(&["intent", "try.lid"]).out.contains("kept by type Letter"));
     has(&problems("type A keeps nothing { x: Int }\nfn a(it: A) -> Int { it.x }"), "3: there is no rule or choice called nothing");
 }

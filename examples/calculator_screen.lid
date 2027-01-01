@@ -1,12 +1,10 @@
-goal CalculatorScreen "Quick sums on a keypad, with a running total."
+app CalculatorScreen "Quick sums on a keypad, with a running total."
   rule safe_divide "Dividing by zero shows a message and keeps the total."
   choice in_order "2, then + 3, then × 4 gives 20. Math-class order (14) lost: people expect a running total."
   choice ten_places "Shows up to 10 decimal places. All 34 digits lost: too long to read. The total still keeps them."
   choice later_sign "A sign pressed straight after a sign takes its place. A minus that makes the next number negative lost: + then - would mean two things."
   choice equals_once "Pressing = again changes nothing. Repeating the last step lost: it is too easy to do by accident."
   choice fresh_start "After =, a digit starts a new sum and a sign carries on from the total. Always carrying on lost: only Clear could start again."
-
-app CalculatorScreen for CalculatorScreen
   state total: Decimal = 0
   state pending: Sign = Fresh
   state typed: Text = ""

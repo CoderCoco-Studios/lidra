@@ -9,10 +9,8 @@ use std::fs;
 use std::path::PathBuf;
 
 /// A counter with some of each first element. What follows it is `Below`.
-const COUNTER: &str = "goal Try \"Try something.\"
+const COUNTER: &str = "app Try \"Try something.\"
   rule less \"The count stays low.\"
-
-app Try for Try
   state count: Int = 0
   state notes: List<Text> = []
 

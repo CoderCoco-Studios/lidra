@@ -1,9 +1,7 @@
-goal Calculator "Quick sums in the terminal, with a running total."
+app Calculator "Quick sums in the terminal, with a running total."
   rule safe_divide "Dividing by zero shows a message and keeps the total."
   choice in_order "2, then + 3, then * 4 gives 20. Math-class order (14) lost: people expect a running total."
   choice ten_places "Shows up to 10 decimal places. All 34 digits lost: too long to read. The total still keeps them."
-
-app Calculator for Calculator
   state total: Decimal = 0
 
 error CannotDivide(total: Text) "Can't divide by 0. Still {total}."

@@ -1,7 +1,7 @@
 $ lidra check shop.lid
-shop.lid:6:3: a List<Text> cannot push
+shop.lid:4:3: a List<Text> cannot push
     names.push("Ann")
     ^
   try: add
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

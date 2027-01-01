@@ -1,6 +1,4 @@
-goal Shapes "Show every kind of pattern."
-
-module Shapes for Shapes
+module Shapes "Show every kind of pattern."
 
 type Payment = Cash | Card(last4: Text) | Gift(code: Text, left: Decimal)
 

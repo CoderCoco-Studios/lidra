@@ -277,25 +277,21 @@ impl Layout<'_> {
 
     fn file(&self, file: &File) -> Doc {
         let mut parts = Vec::new();
-        for goal in &file.goals {
-            let mut lines = vec![text("goal "), self.name(&goal.name)];
-            if let Some(above) = &goal.above {
-                lines.extend([text(" in "), self.name(above)]);
-            }
-            lines.extend([text(" "), self.words(goal.why.span)]);
-            for promise in &goal.promises {
-                lines.push(further_in(all(vec![new_line(false), self.promise(promise)])));
-            }
-            parts.push(all(lines));
-        }
         if let Some(name) = &file.tests_of {
             parts.push(all(vec![text("tests for "), self.name(name)]));
         }
         if let Some(module) = &file.module {
-            let mut lines = vec![text(if module.app { "app " } else { "module " }), self.name(&module.name), text(" for "), self.name(&module.goal)];
+            let mut lines = vec![text(if module.app { "app " } else { "module " }), self.name(&module.name)];
+            if let Some(above) = &module.above {
+                lines.extend([text(" in "), self.name(above)]);
+            }
             for (at, layer) in module.layers.iter().enumerate() {
                 lines.extend([text(if at == 0 { " on " } else { ", " }), self.name(layer)]);
             }
+            if let Some(why) = &module.why {
+                lines.extend([text(" "), self.words(why.span)]);
+            }
+            lines.extend(module.promises.iter().map(|promise| further_in(all(vec![new_line(false), self.promise(promise)]))));
             lines.extend(module.states.iter().map(|state| further_in(all(vec![new_line(false), self.state(state)]))));
             parts.push(all(lines));
         }
@@ -329,8 +325,8 @@ impl Layout<'_> {
             From::Module(name) => self.name(name),
             From::Tests(name) => all(vec![text("tests "), self.name(name)]),
             From::Packed(words) => all(vec![text("file "), self.words(words.span)]),
-            From::Library { language, goal, says, .. } | From::Package { language, goal, says, .. } => {
-                let first = text(self.written(language.to(goal.span)).split_whitespace().collect::<Vec<_>>().join(" "));
+            From::Library { language, named, says, .. } | From::Package { language, named, says, .. } => {
+                let first = text(self.written(language.to(*named)).split_whitespace().collect::<Vec<_>>().join(" "));
                 let mut says: Vec<&Says> = says.iter().collect();
                 // @spec IMP-009
                 says.sort_by_key(|says| says.kind.place());
@@ -415,7 +411,7 @@ impl Layout<'_> {
 
     fn function(&self, function: &Function) -> Doc {
         if let Some(brought) = &function.brought {
-            let first = all(vec![text("import view "), self.name(&function.name), self.params(&function.params), text(" from file "), self.words(brought.file.span), text(" for "), self.name(&brought.goal)]);
+            let first = all(vec![text("import view "), self.name(&function.name), self.params(&function.params), text(" from file "), self.words(brought.file.span)]);
             let device = |device: &Device| further_in(all(vec![new_line(false), text("device "), self.words(device.name.span), text(" "), self.words(device.why.span)]));
             return all(std::iter::once(first).chain(brought.devices.iter().map(device)).collect());
         }

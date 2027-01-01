@@ -7,10 +7,8 @@ the program in a window of its own, or in the browser where no window can open. 
 File `shopping.lid`:
 
 ```
-goal Shopping "A list to tick off in the shop."
+app Shopping "A list to tick off in the shop."
   rule no_blanks "An item without a name is not added."
-
-app Shopping for Shopping
   state items: List<Item> = []
   state made: Int = 0
 
@@ -97,14 +95,14 @@ test doing [
   `DayField(label:, day:, change:)` a `Date`, and `Field(kind: Secret)` hides a password. Tests
   use `Pick(label:, option:)`, and `Type` with a day such as `2026-12-26`.
 - **JavaScript that draws**, such as a map or 3D, is a view of its own: `import view Map(label:
-  Text, places: List<Place>, tell: fn(Place) -> Action) from file "map.js" for Trips`. The file
+  Text, places: List<Place>, tell: fn(Place) -> Action) from file "map.js"`. The file
   has `export function view(place)`, which draws in `place.node` and gives back `show(inputs)`
   and `gone()`. It has no network. A line under the import lets it ask for a device: `device
   "camera" "why"`.
 - **Tests** need no browser. `doing [steps] shows [lines]` runs the program and looks for
   each line among those on the screen, and
   `lidra guide Step` lists the steps. `Front(state).read()` gives the lines of one view.
-- **In a terminal:** `app Shopping for Shopping on terminal, page` opens in the terminal,
+- **In a terminal:** `app Shopping on terminal, page "why"` opens in the terminal,
   and `lidra run shopping.lid --on page` in the browser. The views are the same.
   `look: [InTerminal([Hidden])]` leaves something out there. `lidra guide journal`
   shows a whole program.
@@ -112,10 +110,10 @@ test doing [
   where there is no web view, on macOS for now, for JavaScript that draws and for a library
   with `access Browser`. With no desktop it only prints the page's address. To pick another
   place, write `lidra run shopping.lid --on page`, or `on page` in the app line.
-- **With the system's own buttons on a computer:** `app Shopping for Shopping on native
-  window, window` has GTK's on Linux and Microsoft's on Windows, with no web view. On Windows
+- **With the system's own buttons on a computer:** `app Shopping on native window, window
+  "why"` has GTK's on Linux and Microsoft's on Windows, with no web view. On Windows
   `lidra build shopping.lid` makes a folder, `shopping_window`, that is handed on whole.
-- **On an Android phone:** `app Shopping for Shopping on phone, window`, and
+- **On an Android phone:** `app Shopping on phone, window "why"`, and
   `lidra run shopping.lid --on phone` puts it on the phone that is plugged in, with the
   phone's own buttons. With `app "com.example.shopping" 1.0.0` in `project.lid`,
   `lidra build shopping.lid --android` writes the files to hand out. A phone may end an

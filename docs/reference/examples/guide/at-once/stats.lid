@@ -1,7 +1,5 @@
-goal Stats "Sum up a table of numbers, using every processor."
+module Stats "Sum up a table of numbers, using every processor."
   rule same_answer "Working side by side gives the same answer as working in order."
-
-module Stats for Stats
 
 type Summary {
   sum: Int

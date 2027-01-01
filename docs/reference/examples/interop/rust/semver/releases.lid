@@ -1,10 +1,8 @@
-goal Releases "Read version numbers the way Cargo does."
+module Releases "Read version numbers the way Cargo does."
   rule major "The major part of 2.7.1 is 2."
   rule newer "2.10.0 is newer than 2.9.0."
 
-module Releases for Releases
-
-import Version from rust "semver" for Releases
+import Version from rust "semver"
 
 fn major_of(version: Text) -> UInt64 fails RustError {
   const read = try Version.parse(version)

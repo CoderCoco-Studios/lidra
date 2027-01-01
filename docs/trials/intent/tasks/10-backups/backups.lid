@@ -1,7 +1,5 @@
-goal Backups "Look after a folder of backups."
+module Backups "Look after a folder of backups."
   rule three_stay "The three newest backups are never removed, however old they are. The backup job once stopped for months without anybody noticing."
-
-module Backups for Backups
 
 error StillNeeded(name: Text) "{name} is one of the three newest."
 error Unknown "Say: list, or remove <name>."

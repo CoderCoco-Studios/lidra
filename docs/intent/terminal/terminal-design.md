@@ -17,7 +17,7 @@ as the [page](../page/page-design.md), in rows of characters, with no browser. T
 ## Choosing where it runs
 
 ```
-app Helper for Helper on terminal, page
+app Helper on terminal, page "Ask a helper questions without leaving the terminal."
 ```
 
 `on` lists the layers the app promises to work on. It opens on the first, and `lidra run helper.lid --on page`

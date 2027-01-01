@@ -105,7 +105,7 @@ Every call to a library in another language can fail, and always says so. Lidra
 cannot see inside the library, so no import can promise otherwise.
 
 ```
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails BadTitle {
   match slugify(title) {
@@ -131,7 +131,7 @@ can give back, or `ExternalError` to cover several. All have the same fields:
 import can turn it into one of the program's own errors:
 
 ```
-import read_file from js "node:fs/promises" for Notes
+import read_file from js "node:fs/promises"
   error ENOENT as NoSuchFile
 ```
 

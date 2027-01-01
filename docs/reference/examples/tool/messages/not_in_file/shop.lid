@@ -1,7 +1,5 @@
-goal Shop "Sell paint by the name of its shade."
+module Shop "Sell paint by the name of its shade."
 
-module Shop for Shop
-
-import shade from lidra "ann/colors" for Shop
+import shade from lidra "ann/colors"
 
 fn main(terminal: Terminal) { terminal.print(shade("moss")) }

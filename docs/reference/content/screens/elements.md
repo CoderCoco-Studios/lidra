@@ -853,9 +853,9 @@ Reads as nothing.
 
 ```console
 $ lidra check media.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 2 tests (2 run)
-Layers: page yes. terminal no: Video (media.lid:26), Sound (media.lid:35). window yes. phone no: Video (media.lid:26), Sound (media.lid:35). native window no: Video (media.lid:26), Sound (media.lid:35).
-native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (media.lid:3).
+OK: 1 app, 1 function, 2 actions, 1 view, 2 tests (2 run)
+Layers: page yes. terminal no: Video (media.lid:24), Sound (media.lid:33). window yes. phone no: Video (media.lid:24), Sound (media.lid:33). native window no: Video (media.lid:24), Sound (media.lid:33).
+native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (media.lid:1).
 ```
 
 [Video and sound](media.md) covers both in depth.

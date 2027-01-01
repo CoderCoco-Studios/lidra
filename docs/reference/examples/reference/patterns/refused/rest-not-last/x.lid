@@ -1,6 +1,4 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 fn last(numbers: List<Int>) -> Int {
   match numbers {

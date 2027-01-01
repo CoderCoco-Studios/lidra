@@ -1,6 +1,4 @@
-goal Numbers "Show how exact numbers are."
-
-module Numbers for Numbers
+module Numbers "Show how exact numbers are."
 
 fn main(terminal: Terminal) {
   terminal.print("{0.1 + 0.2}")

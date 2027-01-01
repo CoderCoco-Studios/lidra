@@ -143,7 +143,7 @@ fn lists_go_to_python_and_back_with_nothing_but_python_installed() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", "def twice(all: list[float]) -> list[float]:\n    return [one * 2 for one in all]\n");
-    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\" for Try\n\nfn main(terminal: Terminal, files: Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n"));
+    folder.write("try.lid", format!("{TOP}import twice from python \"tools.py\"\n\nfn main(terminal: Terminal, files: Files) fails PythonError, FileError, NoSuchFile {{\n  var all: List<Float> = []\n  for at in 1 to 20000 {{ all = all.add(Float(at)) }}\n  const seen = try files.read_text(\"/proc/self/maps\")\n  const both = try twice(all)\n  terminal.print(\"{{both.count}} {{both.last() else 0}}\")\n  terminal.print(seen)\n}}\n"));
     let bin = folder.0.join("only-python");
     fs::create_dir_all(&bin).unwrap();
     std::os::unix::fs::symlink("/usr/bin/python3", bin.join("python3")).unwrap();
@@ -178,12 +178,12 @@ fn a_fault_of_llvm_is_a_fault_in_lidra() {
 // @spec LLVM-002
 #[test]
 fn an_import_that_needs_clang_is_named() {
-    let folder = Folder::with("try.lid", format!("{TOP}\nimport twice from c \"own.h\" for Try\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try twice(n: 4)}}\")\n}}\n"));
+    let folder = Folder::with("try.lid", format!("{TOP}\nimport twice from c \"own.h\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(\"{{try twice(n: 4)}}\")\n}}\n"));
     folder.write("own.h", "int twice(int n);\n");
     folder.write("own.c", "int twice(int n) { return n * 2; }\n");
     let ran = ran(folder.command().args(["check", "try.lid"]).env("PATH", folder.0.join("no-tools")));
     assert_eq!(ran.code, 2);
-    assert!(ran.err.contains("own.h needs Clang, and it is not installed\n  import twice from c \"own.h\" for Try\n"), "{}", ran.err);
+    assert!(ran.err.contains("own.h needs Clang, and it is not installed\n  import twice from c \"own.h\"\n"), "{}", ran.err);
     assert!(ran.err.contains("\n  try: "), "{}", ran.err);
 }
 

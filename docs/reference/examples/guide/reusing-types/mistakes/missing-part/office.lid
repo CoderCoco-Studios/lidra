@@ -1,6 +1,4 @@
-goal Office "Keep the paperwork of a small office."
-
-module Office for Office
+module Office "Keep the paperwork of a small office."
 
 type Dated {
   made: Int

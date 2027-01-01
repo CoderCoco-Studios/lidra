@@ -1,5 +1,3 @@
-goal Cases "Show cases that are refused."
-
-module Cases for Cases
+module Cases "Show cases that are refused."
 
 type Payment = Cash | Cash | Card()

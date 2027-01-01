@@ -1,8 +1,6 @@
-goal Shelves "Keep things on labeled shelves."
+module Shelves "Keep things on labeled shelves."
 
-module Shelves for Shelves
-
-import Shelf from js "./shelf.js" for Shelves
+import Shelf from js "./shelf.js"
 
 fn main(terminal: Terminal) fails JSError {
   const top = try Shelf("top")

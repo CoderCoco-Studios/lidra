@@ -1,6 +1,4 @@
-goal Library "Keep track of books."
-
-module Library for Library
+module Library "Keep track of books."
 
 type Book {
   title: Text

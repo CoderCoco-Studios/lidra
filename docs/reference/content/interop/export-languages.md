@@ -8,9 +8,7 @@ summary: What lidra export writes for C, JavaScript, Python, Java, Rust and Go, 
 The examples use two libraries. `prices.lid` is the one from [Calling Lidra from other languages](export.md#a-library-to-export). `shapes.lid` holds one of every type, and its parts are shown where they are needed:
 
 ```lidra
-goal Shapes "Show how each kind of value looks in another language."
-
-module Shapes for Shapes
+module Shapes "Show how each kind of value looks in another language."
 
 export type Email: Text "An address, so that no other text is taken for one."
   rule has_at "An address has an @ in it." { value.contains("@") }
@@ -178,8 +176,8 @@ $ clang -I prices_c shop.c prices_c/linux-x64/libprices.a -o shop
 $ ./shop
 6.75
 HALF | No offer has the code HALF.
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 1 kept, the first is Tea
 ```
 
@@ -285,8 +283,8 @@ $ node shop.js
 7.5
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [ { name: 'Tea', price: '2.5', count: 3 } ]
 TypeError | order.lines[0].price has to be text with a Decimal such as 2.50, and is 2.5
 ```
@@ -351,8 +349,8 @@ $ python3 shop.py
 7.5
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [Line(name='Tea', price=Decimal('2.5'), count=3)]
 TypeError | order.lines[0].price has to be a Decimal, and is 2.5
 ```
@@ -414,8 +412,8 @@ $ java -cp prices_java/prices-0.1.0.jar:. Shop
 7.5
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [Line[name=Tea, price=2.5, count=3]]
 ```
 
@@ -470,8 +468,8 @@ $ cargo run -q
 6.75
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [Line { name: "Tea", price: "2.5", count: 3 }]
 ```
 
@@ -532,8 +530,8 @@ $ go run .
 6.75
 HALF | No offer has the code HALF.
 900 9000
-prices.lid:36:59: amount * rate is too big for an Int
-  goal Prices: Work out what an order costs.
+prices.lid:34:59: amount * rate is too big for an Int
+  module Prices: Work out what an order costs.
 [{Tea 2.5 3}]
 ```
 

@@ -32,7 +32,7 @@ Every command walks the same path and stops at a different point. `lidra check` 
 
 ## Reading
 
-The reader turns each file into a tree: the goal with its rules and choices, the `module` or `app` line, and the declarations. It reads the file named on the command line, the standard library, and every file and package that an import reaches. The grammar it accepts is the one in the [language reference](../reference/grammar.md).
+The reader turns each file into a tree: the `module` or `app` line with its goal, rules and choices, the imports, and the declarations. It reads the file named on the command line, the standard library, and every file and package that an import reaches. The grammar it accepts is the one in the [language reference](../reference/grammar.md).
 
 Lidra has one layout, and the reader knows it. `lidra check` rewrites a file into that layout before anything else, and says how many lines changed.
 
@@ -46,7 +46,7 @@ Checking is where almost every message comes from. The checker settles:
 | Types | Every expression has a type, and every call fits its function. Types are inferred inside a function and written at its edges |
 | Errors | Every error that can leave a function is in its `fails` list, and every `try` has somewhere to go |
 | Access | Code reaches files, the network, the clock and the screen only through values that `main` was handed |
-| Intent | Every `keeps` names a rule or choice of the goal, and every test of a rule names one that exists |
+| Intent | Every `keeps` names a rule or choice of the file or of a module above it, and every test of a rule names one that exists |
 | Places | An app that lists a place uses nothing that the place cannot show |
 | Outputs | What the program could be built as, for the last line of `lidra check` |
 
@@ -161,19 +161,19 @@ On Linux and macOS the temporary folder of `lidra run` is removed as soon as the
 
 ```console
 $ lidra debug shop.lid
-(gdb) break shop.lid:15
+(gdb) break shop.lid:13
 (gdb) run
 ...
 Thread 2 "program" hit Breakpoint 1, total (
     items=[Item(name: "Tea", price: 2.5), Item(name: "Milk", price: 1.2)])
-    at shop.lid:15
-15	  for item in items { sum += item.price }
+    at shop.lid:13
+13	  for item in items { sum += item.price }
 (gdb) backtrace
 #0  total (
     items=[Item(name: "Tea", price: 2.5), Item(name: "Milk", price: 1.2)])
-    at shop.lid:15
+    at shop.lid:13
 #1  0x0000555555555822 in main (terminal=0x5555555633f0 <lidra.real_terminal>)
-    at shop.lid:25
+    at shop.lid:23
 ...
 (gdb) continue
 Continuing.

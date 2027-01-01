@@ -1,5 +1,3 @@
-goal Shop "Sell paint by the name of its shade."
-
-module Shop for Shop
+module Shop "Sell paint by the name of its shade."
 
 fn main(terminal: Terminal) { terminal.print("moss") }

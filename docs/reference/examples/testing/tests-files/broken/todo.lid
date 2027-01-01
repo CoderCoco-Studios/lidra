@@ -1,8 +1,6 @@
-goal Todo "Keep a list of tasks in the terminal, and keep it between runs."
+app Todo "Keep a list of tasks in the terminal, and keep it between runs."
   rule nothing_lost "A task that was added is still there when the program starts again."
   rule real_number "Finishing a task that is not there gets a message, and changes nothing."
-
-app Todo for Todo
   state tasks: List<Task> = []
 
 type Task {

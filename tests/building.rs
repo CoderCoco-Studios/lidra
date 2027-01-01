@@ -4,9 +4,7 @@ mod common;
 use common::*;
 
 /// An app that a phone, a page and this computer all take.
-const APP: &str = "goal Try \"Try something.\"
-
-app Try for Try on page, phone
+const APP: &str = "app Try on page, phone \"Try something.\"
   state total: Int = 0
 
 view Front(now: Try) { Words(\"{now.total}\") }

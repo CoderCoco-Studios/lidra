@@ -1,8 +1,6 @@
-goal Blog "Give every post an address."
+module Blog "Give every post an address."
 
-module Blog for Blog
-
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError {
   try slugify(title, lower: true, strict: true)

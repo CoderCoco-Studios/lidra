@@ -8,7 +8,7 @@ You import a JavaScript library the same way everywhere, and Lidra picks what ru
 The import, the types, the calls and `JSError` stay the same in all three. This page covers the two WebAssembly outputs. Importing a library in the first place is on [JavaScript](../interop/javascript.md).
 
 ```lidra
-import slugify from js "slugify" for Blog
+import slugify from js "slugify"
 
 fn address(title: Text) -> Text fails JSError { try slugify(title) }
 test address("Hello, World") == "Hello-World"
@@ -34,21 +34,21 @@ The first two steps take about a second and are remembered. `lidra check` asks o
 
 ```console
 $ lidra check host.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 0 tests
+OK: 1 app, 1 function, 1 action, 1 view, 0 tests
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
 Needs Node 22.24, for node:os
 Node here cannot refuse the network, so nothing holds node:os back from it. Node 25 can
-native: yes. page: no, node:os needs Node's os (host.lid:6). wasm: no, it has a Screen. phone: no, it does not list phone (host.lid:3) and 1 more.
+native: yes. page: no, node:os needs Node's os (host.lid:4). wasm: no, it has a Screen. phone: no, it does not list phone (host.lid:1) and 1 more.
 ```
 
 `lidra build --page` then refuses at that line:
 
 ```console
 $ lidra build host.lid --page
-host.lid:6:1: node:os needs Node's os, which a web page does not have
-  import hostname from js "node:os" for Host
+host.lid:4:1: node:os needs Node's os, which a web page does not have
+  import hostname from js "node:os"
   ^
-  goal Host: Say what this machine is called.
+  app Host: Say what this machine is called.
 ```
 
 In a trial with 36 well-known packages, 31 fitted: lodash, zod, dayjs, axios, marked and others. sharp, express, pg and commander need Node. jQuery needs to be on the page itself, which [Calling the browser from Lidra](#calling-the-browser-from-lidra) covers.
@@ -78,8 +78,8 @@ In a page built with `--page`, a library runs in the program's own worker, besid
 Some packages, and most of what a browser can do, exist only on the page itself. An import says so with `access Browser`:
 
 ```lidra
-import slugify from js "slugify" for Titles
-import set_item from js "browser:localStorage" for Titles
+import slugify from js "slugify"
+import set_item from js "browser:localStorage"
   access Browser
 
 action typed(words: Text) { title = words }
@@ -106,7 +106,7 @@ You call such a function like any other Lidra function:
 2. It runs on the page, in the browser.
 3. Your program waits for the answer, as for a promise, and other tasks go on.
 
-A package from npm works the same way: `import confetti from js "canvas-confetti" for Orders` with `access Browser` under it.
+A package from npm works the same way: `import confetti from js "canvas-confetti"` with `access Browser` under it.
 
 ```console
 $ lidra build titles.lid --page
@@ -140,7 +140,7 @@ In a `.wasm` file for the command line there is no engine to borrow. A tool call
 
 ```console
 $ lidra check blog.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -166,7 +166,7 @@ The compiler is young. In a trial of 135 calls into 16 well-known packages, 123 
 
 ```console
 $ lidra test blog.lid --wasm
-OK: 1 goal, 2 functions, 1 test (unchanged)
+OK: 1 module, 2 functions, 1 test (unchanged)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 wasm: 1 test gave the same.

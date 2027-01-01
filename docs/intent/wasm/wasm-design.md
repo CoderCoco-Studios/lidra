@@ -49,7 +49,7 @@ lidra run calculator.lid --on web     shows the built page on this machine
 The checker finds what a program cannot have by following what `main` can reach, and names the line and what to do:
 
 ```
-OK: 3 goals, 12 functions, 9 tests
+OK: 3 modules, 12 functions, 9 tests
 native: yes. page: no, sharp needs Node's fs (blog.lid:3). wasm: no, it has a Screen
 ```
 

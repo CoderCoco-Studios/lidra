@@ -1,8 +1,6 @@
-goal Sign "Write the sign over the door."
+module Sign "Write the sign over the door."
 
-module Sign for Sign
-
-import shout, installed from js "shout" for Sign
+import shout, installed from js "shout"
   access Files
 
 fn main(terminal: Terminal) fails JSError {

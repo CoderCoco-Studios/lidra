@@ -1,6 +1,4 @@
-goal Wide "Hold every kind of value."
-
-module Wide for Wide
+module Wide "Hold every kind of value."
 
 export type Email: Text "An address, so that no other text is taken for one."
   rule has_at "An address has an @ in it." { value.contains("@") }

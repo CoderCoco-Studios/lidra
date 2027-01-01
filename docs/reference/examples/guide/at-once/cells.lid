@@ -1,7 +1,5 @@
-goal Cells "Count visits to the cells of a board from several tasks."
+module Cells "Count visits to the cells of a board from several tasks."
   rule every_visit "Every visit is counted exactly once."
-
-module Cells for Cells
 
 fn visits(size: Int, steps: List<Int>) -> List<Int>
   keeps every_visit

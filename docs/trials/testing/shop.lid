@@ -1,7 +1,5 @@
-goal Shop "Sell tea, and be able to prove every sale."
+app Shop "Sell tea, and be able to prove every sale."
   rule paid_once "However often Pay is pressed, the bank takes the money once."
-
-app Shop for Shop
   state order: Status = Open
   state tries: Int = 0
 

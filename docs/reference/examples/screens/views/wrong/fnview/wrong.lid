@@ -1,6 +1,4 @@
-goal Wrong "Show what the checker refuses."
-
-app Wrong for Wrong
+app Wrong "Show what the checker refuses."
   state names: List<Text> = ["Ada"]
 
 fn title(words: Text) -> View { Words(words) }

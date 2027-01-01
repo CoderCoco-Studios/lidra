@@ -1,6 +1,4 @@
-goal NotAbove "Show keeps of a goal that is not above this one."
-
-module NotAbove for NotAbove
+module NotAbove "Show keeps of a module that this one is not in."
 
 import base from Shop
 

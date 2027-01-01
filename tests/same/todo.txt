@@ -1,5 +1,5 @@
 > check
-OK: 1 goal, 7 functions, 3 actions, 6 tests (6 run)
+OK: 1 app, 7 functions, 3 actions, 6 tests (6 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ends with 0
 > draw

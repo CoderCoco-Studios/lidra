@@ -1,8 +1,6 @@
-goal Weather "Show the weather of a town, and say plainly when it cannot be fetched."
+app Weather "Show the weather of a town, and say plainly when it cannot be fetched."
   rule never_blank "The screen always says whether it is loading, has failed or has the weather."
   rule asks_once "Pressing Refresh while the weather is loading does not ask again."
-
-app Weather for Weather
   state town: Text = "Oslo"
   state report: Report = Loading
 

@@ -1,8 +1,6 @@
-goal Fees "Tell a library what each reader owes."
+module Fees "Tell a library what each reader owes."
   rule top_fee "One book never costs more than 5."
   choice whole_days "Counts whole days. Hours lost: the desk writes down only dates."
-
-module Fees for Fees
 
 const each = 0.25
   choice quarter "The desk has only quarters."

@@ -1,5 +1,3 @@
-goal Hello "Greet."
-
-module Hello for Hello
+module Hello "Greet."
 
 fn main(terminal: Terminal) { terminal.print("Hello") }

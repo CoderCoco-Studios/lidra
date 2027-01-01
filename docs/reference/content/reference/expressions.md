@@ -23,7 +23,7 @@ They stand only where an expression starts: at the start of a statement, after `
 else, such as on the right of `+`, the checker asks for parentheses (`EXPR-020`).
 
 ```text
-x.lid:9:40: try goes at the start of a value, or in parentheses
+x.lid:7:40: try goes at the start of a value, or in parentheses
   fn next(n: Int) -> Int fails Bad { 1 + try half(n) }
                                          ^
 ```
@@ -77,9 +77,7 @@ Consequences of the table that differ from other languages:
   when there is one, and `2` when there is none.
 
 ```lidra
-goal Operators "Show how operators group."
-
-module Operators for Operators
+module Operators "Show how operators group."
 
 test 2 + 3 * 4 == 14
 test (2 + 3) * 4 == 20
@@ -99,13 +97,13 @@ test 1 + 2 to 2 + 3 is _
 ```
 
 ```text
-x.lid:5:74: and and or do not mix. Put parentheses around one of them
+x.lid:3:74: and and or do not mix. Put parentheses around one of them
   fn open(member: Bool, paid: Bool, guest: Bool) -> Bool { member and paid or guest }
                                                                            ^
 ```
 
 ```text
-x.lid:5:38: comparisons do not chain
+x.lid:3:38: comparisons do not chain
   fn teen(age: Int) -> Bool { 12 < age < 20 }
                                        ^
   try: 12 < age and age < 20
@@ -142,7 +140,7 @@ Lidra has no `%`, `**`, `++`, `--`, `&&`, `||`, `!`, `? :`, `??`, `&`, `^`, `~`,
 | `a << b`, `a >> b` | `a.shift_left(b)`, `a.shift_right(b)` |
 
 ```text
-x.lid:5:28: Lidra writes a % b as a.remainder(b)
+x.lid:3:28: Lidra writes a % b as a.remainder(b)
   fn odd(n: Int) -> Bool { n % 2 == 1 }
                              ^
 ```
@@ -214,9 +212,7 @@ which of the two a bracket is: if a `:` follows it, every item is a pair.
 - A comma may follow the last item.
 
 ```lidra
-goal Literals "Show the values written in code."
-
-module Literals for Literals
+module Literals "Show the values written in code."
 
 fn kinds() -> Text {
   const whole = 1_000
@@ -254,7 +250,7 @@ test "\u{41}\t{ 1 + 1 }" == "A\t2"
 ```
 
 ```text
-x.lid:6:17: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
+x.lid:4:17: nothing here says what this list holds. Give the name a type, such as const names: List<Text> = []
     const names = []
                   ^
 ```
@@ -275,7 +271,7 @@ expression is worked out in order and its value is written in its place (`LANG-0
 - A plain brace is written `\{` or `\}`.
 
 ```text
-x.lid:5:39: only a Text or a number can go in braces, and done is a Bool
+x.lid:3:39: only a Text or a number can go in braces, and done is a Bool
   fn show(done: Bool) -> Text { "Done: {done}" }
                                         ^
 ```
@@ -283,7 +279,7 @@ x.lid:5:39: only a Text or a number can go in braces, and done is a Bool
 Joining texts is done with braces, never with `+`:
 
 ```text
-x.lid:5:32: + adds numbers, but got a Text. To join texts, put them in braces
+x.lid:3:32: + adds numbers, but got a Text. To join texts, put them in braces
   fn greet(name: Text) -> Text { "Hello, " + name }
                                  ^
   try: "Hello, {name}"
@@ -356,9 +352,7 @@ A call's value that nothing uses is refused, unless the function gives nothing
 (`LANG-025`).
 
 ```lidra
-goal Calls "Show how calls name their values."
-
-module Calls for Calls
+module Calls "Show how calls name their values."
 
 type Line {
   tea: Text
@@ -395,20 +389,20 @@ test "tea".uppercase().characters.count == 3
 ```
 
 ```text
-x.lid:7:6: price takes 2 values, so each needs its name
+x.lid:5:6: price takes 2 values, so each needs its name
   test price(2, 3) == 6
        ^
   try: price(tea: 2, count: 3)
 ```
 
 ```text
-x.lid:7:22: tea comes before count in price
+x.lid:5:22: tea comes before count in price
   test price(count: 3, tea: 2) == 6
                        ^
 ```
 
 ```text
-x.lid:11:20: double is a function of this program, so it is called by its name
+x.lid:9:20: double is a function of this program, so it is called by its name
   fn four() -> Int { Point(2).double() }
                      ^
   try: double(Point(2))
@@ -430,7 +424,7 @@ in `Bytes` by position, or in a `Pool` by a `Ref`. The result is always an `Opti
 The key has the type the collection is looked up by. A lookup on anything else is refused.
 
 ```text
-x.lid:5:29: g should give an Int, but its last line gives an Option<Int>
+x.lid:3:29: g should give an Int, but its last line gives an Option<Int>
   fn g(a: List<Int>) -> Int { a[0] }
                               ^
   try: a[0] else ...
@@ -504,7 +498,7 @@ takes one. It cannot be compared, stored in a record or given a name's type.
   promises `Ordered`.
 
 ```text
-x.lid:5:39: == cannot compare a Float, because two sums that should be equal rarely are. Use near
+x.lid:3:39: == cannot compare a Float, because two sums that should be equal rarely are. Use near
   fn same(a: Float, b: Float) -> Bool { a == b }
                                         ^
   try: a.near(other: b, within: 0.001)
@@ -529,7 +523,7 @@ fitted (`EXPR-041`, `EXPR-042`):
   outside such a condition.
 
 ```text
-x.lid:6:17: n is Some(value) may not fit, so value could not be used here. Use it in the condition of an if or while, joined by and
+x.lid:4:17: n is Some(value) may not fit, so value could not be used here. Use it in the condition of an if or while, joined by and
     const found = n is Some(value)
                   ^
 ```
@@ -558,7 +552,7 @@ works out `other` (`EXPR-030`, `EXPR-031`).
 - `else` stands on the line of its left operand.
 
 ```text
-x.lid:5:26: else gives what to use for None, but n is an Int, which is always there
+x.lid:3:26: else gives what to use for None, but n is an Int, which is always there
   fn next(n: Int) -> Int { n else 0 }
                            ^
 ```
@@ -596,7 +590,7 @@ error, the function that holds the `try` ends at once and gives back the same er
   (`EXPR-082`).
 
 ```text
-x.lid:5:26: nothing after this try can fail
+x.lid:3:26: nothing after this try can fail
   fn next(n: Int) -> Int { try n + 1 }
                            ^
 ```
@@ -618,9 +612,7 @@ as a bug: see [Bugs](../reference/evaluation.md#bugs). `lidra intent` lists ever
 with its reason (`FLOW-063`).
 
 ```lidra
-goal Failing "Show try, fail, bug and else."
-
-module Failing for Failing
+module Failing "Show try, fail, bug and else."
 
 error BadDay(day: Int) "Day {day} is not in the week."
 
@@ -690,7 +682,7 @@ The condition is a `Bool` (`EXPR-015`). When it holds, the first block runs. Oth
 - `=` in a condition is refused with a hint to use `==`.
 
 ```text
-x.lid:6:16: if n > 9 { "big" } gives nothing, so there is nothing to name
+x.lid:4:16: if n > 9 { "big" } gives nothing, so there is nothing to name
     const word = if n > 9 { "big" }
                  ^
 ```
@@ -724,9 +716,7 @@ block. `{}` there is a branch that does nothing (`FLOW-019`).
 the branches to fit every value.
 
 ```lidra
-goal Choosing "Show if, match and is as expressions."
-
-module Choosing for Choosing
+module Choosing "Show if, match and is as expressions."
 
 type Payment = Cash | Card(last4: Text)
 
@@ -790,9 +780,7 @@ A named function, or an action, is given as a value by its name alone where a fu
 is expected.
 
 ```lidra
-goal Functions "Show functions as values."
-
-module Functions for Functions
+module Functions "Show functions as values."
 
 fn twice(work: fn(Int) -> Int, start: Int) -> Int { work(work(start)) }
 
@@ -821,13 +809,13 @@ test shares([4, 0]) fails DivideByZero
 ```
 
 ```text
-x.lid:7:33: seen is a var, so a function value cannot use it. Give its value to a const first
+x.lid:5:33: seen is a var, so a function value cannot use it. Give its value to a const first
     const bump = fn(n: Int) { n + seen }
                                   ^
 ```
 
 ```text
-x.lid:6:28: a function without a name does not say what it gives. Lidra works it out
+x.lid:4:28: a function without a name does not say what it gives. Lidra works it out
     const twice = fn(n: Int) -> Int { n * 2 }
                              ^
   try: take -> and the type out
@@ -867,7 +855,7 @@ At run time:
    block's (`FLOW-055`).
 
 ```text
-x.lid:6:3: file holds a Reader, which must be closed, so only a with can name it
+x.lid:4:3: file holds a Reader, which must be closed, so only a with can name it
     const file = try files.open("a.txt")
     ^
 ```
@@ -894,9 +882,7 @@ the block only when every task has ended (`TOG-001`). It gives no value itself.
 share values.
 
 ```lidra
-goal Opening "Show with and together."
-
-module Opening for Opening
+module Opening "Show with and together."
 
 fn longest(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   try with file = files.open(name) {
@@ -928,7 +914,7 @@ test {
 ```
 
 ```text
-x.lid:8:18: sum is made by another line of this together, so it may not be there yet. Put this line after the block
+x.lid:6:18: sum is made by another line of this together, so it may not be there yet. Put this line after the block
       const more = sum + 1
                    ^
 ```

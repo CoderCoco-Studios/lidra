@@ -1,6 +1,4 @@
-goal Errors "Show errors as declarations and as values."
-
-module Errors for Errors
+module Errors "Show errors as declarations and as values."
 
 error TooFar(days: Int, limit: Int) "{days} days is {days - limit} too many."
 

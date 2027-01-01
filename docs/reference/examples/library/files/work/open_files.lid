@@ -1,6 +1,4 @@
-goal OpenFiles "Show files opened bit by bit."
-
-module OpenFiles for OpenFiles
+module OpenFiles "Show files opened bit by bit."
 
 fn longest(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   var found = ""

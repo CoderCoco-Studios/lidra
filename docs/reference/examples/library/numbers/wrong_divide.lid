@@ -1,6 +1,4 @@
-goal WrongDivide "Show a division that the checker refuses."
-
-module WrongDivide for WrongDivide
+module WrongDivide "Show a division that the checker refuses."
 
 fn share(bill: Decimal, people: Int) -> Decimal { bill / people }
 

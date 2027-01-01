@@ -1,6 +1,4 @@
-goal Names "Show how values get their names."
-
-module Names for Names
+module Names "Show how values get their names."
 
 const price = 2.50
 

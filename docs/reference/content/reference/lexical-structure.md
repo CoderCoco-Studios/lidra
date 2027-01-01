@@ -19,10 +19,10 @@ Any other character outside a text is refused. Inside a text literal, every char
 
 ```console
 $ lidra check semicolon.lid
-semicolon.lid:5:20: Lidra does not use ;
+semicolon.lid:3:20: Lidra does not use ;
   fn one() -> Int { 1; }
                      ^
-  goal Semicolon: Show a character Lidra does not use.
+  module Semicolon: Show a character Lidra does not use.
 ```
 
 ## No comments
@@ -31,10 +31,10 @@ Lidra has no comments. The character `#`, and the characters `//`, are refused a
 
 ```console
 $ lidra check comment.lid
-comment.lid:5:1: Lidra has no comments. Put the reason in a goal, where it is checked
+comment.lid:3:1: Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked
   // The price of one tea.
   ^
-  goal Comment: Show that a comment is refused.
+  module Comment: Show that a comment is refused.
 ```
 
 :::why
@@ -100,10 +100,10 @@ A line in a block may not start with `+`, `*`, `/`, `==`, `!=`, `<`, `>`, `<=` o
 
 ```console
 $ lidra check sign_first.lid
-sign_first.lid:7:3: a line does not start with +. Put it at the end of the line before, inside parentheses
+sign_first.lid:5:3: a line does not start with +. Put it at the end of the line before, inside parentheses
     + 2
     ^
-  goal SignFirst: Show a line that starts with a sign.
+  module SignFirst: Show a line that starts with a sign.
 ```
 
 ### The opening brace
@@ -112,10 +112,10 @@ The `{` that opens a block stands at the end of the line that it belongs to, nev
 
 ```console
 $ lidra check brace_line.lid
-brace_line.lid:5:15: { goes at the end of this line
+brace_line.lid:3:15: { goes at the end of this line
   fn one() -> Int
                 ^
-  goal BraceLine: Show a brace on a line of its own.
+  module BraceLine: Show a brace on a line of its own.
 ```
 
 ### The standard layout
@@ -145,10 +145,10 @@ A name may not hold a letter outside `a` to `z`, in either case (`LANG-007`). Le
 
 ```console
 $ lidra check letter.lid
-letter.lid:6:12: names use only the letters a to z, digits and _, not é
+letter.lid:4:12: names use only the letters a to z, digits and _, not é
     const café = 1
              ^
-  goal Letter: Show a letter outside a to z.
+  module Letter: Show a letter outside a to z.
 ```
 
 The name `_` alone is special: it stands for a value that is not needed, it declares nothing, and it cannot be read. See [Names and scopes](names-and-scopes.md#the-name-_).
@@ -171,10 +171,10 @@ while     with
 
 ```console
 $ lidra check word_name.lid
-word_name.lid:5:11: in is a Lidra word, so it cannot be a name
+word_name.lid:3:11: in is a Lidra word, so it cannot be a name
   fn double(in: Int) -> Int { in * 2 }
             ^
-  goal WordName: Show that a keyword is not a name.
+  module WordName: Show that a keyword is not a name.
 ```
 
 After `.`, any word is read as the name of a field or function, so a library can offer a function named like a keyword. [Keywords and operators](keywords.md) says where each keyword is used.
@@ -226,18 +226,18 @@ A literal without a fraction or exponent is a whole number, and a literal with e
 
 ```console
 $ lidra check too_big.lid
-too_big.lid:5:20: 9223372036854775808 is too big for an Int
+too_big.lid:3:20: 9223372036854775808 is too big for an Int
   fn size() -> Int { 9_223_372_036_854_775_808 }
                      ^
-  goal TooBig: Show a number no Int holds.
+  module TooBig: Show a number no Int holds.
 ```
 
 ```console
 $ lidra check exponent.lid
-exponent.lid:5:24: a name cannot start with a digit: 1E3
+exponent.lid:3:24: a name cannot start with a digit: 1E3
   fn size() -> Decimal { 1E3 }
                          ^
-  goal Exponent: Show a capital E.
+  module Exponent: Show a capital E.
 ```
 
 ## Texts
@@ -261,10 +261,10 @@ A short text starts and ends with `"` on one line (`LANG-033`).
 
 ```console
 $ lidra check open_text.lid
-open_text.lid:5:25: this text has no closing quote on its line
+open_text.lid:3:25: this text has no closing quote on its line
   fn greeting() -> Text { "Hello
                           ^
-  goal OpenText: Show a text that never closes.
+  module OpenText: Show a text that never closes.
 ```
 
 ### Escapes
@@ -283,10 +283,10 @@ Any other character after a backslash is refused, and so is a `\u{...}` whose nu
 
 ```console
 $ lidra check escape.lid
-escape.lid:5:24: a text cannot hold \d. It can hold \", \\, \n, \t, \r, \{, \} and \u{...}
+escape.lid:3:24: a text cannot hold \d. It can hold \", \\, \n, \t, \r, \{, \} and \u{...}
   fn path() -> Text { "C:\dir" }
                          ^
-  goal Escape: Show an unknown escape.
+  module Escape: Show an unknown escape.
 ```
 
 ### Inserts
@@ -302,19 +302,19 @@ Static rules:
 
 ```console
 $ lidra check insert.lid
-insert.lid:5:46: only a Text or a number can go in braces, and items is a List<Int>
+insert.lid:3:46: only a Text or a number can go in braces, and items is a List<Int>
   fn show(items: List<Int>) -> Text { "Items: {items}" }
                                                ^
   try: a const on a line before, with items.join(", ")
-  goal Insert: Show a value that cannot be inserted.
+  module Insert: Show a value that cannot be inserted.
 ```
 
 ```console
 $ lidra check brace.lid
-brace.lid:5:23: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
+brace.lid:3:23: braces in a text hold a value, without quotes. For a plain brace, write \{ or \}
   fn set() -> Text { "a } b" }
                         ^
-  goal Brace: Show a brace that holds no value.
+  module Brace: Show a brace that holds no value.
 ```
 
 ### Long texts
@@ -399,10 +399,10 @@ The reader knows the signs below from other languages. Each is refused with a me
 
 ```console
 $ lidra check percent.lid
-percent.lid:5:28: Lidra writes a % b as a.remainder(b)
+percent.lid:3:28: Lidra writes a % b as a.remainder(b)
   fn left(n: Int) -> Int { n % 2 }
                              ^
-  goal Percent: Show a sign of another language.
+  module Percent: Show a sign of another language.
 ```
 
 :::why

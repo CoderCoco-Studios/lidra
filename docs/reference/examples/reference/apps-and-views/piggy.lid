@@ -1,7 +1,5 @@
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
   state moves: Int = 0
 

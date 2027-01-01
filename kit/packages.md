@@ -7,8 +7,8 @@ A package is a folder of Lidra files in a repository on GitHub. Its name is wher
 1. `lidra find color` lists packages. `lidra add lidra ann/colors` writes the newest version into
    `project.lid`. After the name can stand a version, or `from` and a folder.
 2. `lidra guide lidra ann/colors` shows what it offers, with its goals and rules.
-3. `import shade, Shade from lidra "ann/colors" for Paint`. For another of its modules:
-   `from lidra "ann/colors" module "Palettes" for Paint`.
+3. `import shade, Shade from lidra "ann/colors"`. For another of its modules:
+   `from lidra "ann/colors" module "Palettes"`.
 
 - **Its functions** are like your own: they fail with the errors that they list, and reach only
   what you hand them.

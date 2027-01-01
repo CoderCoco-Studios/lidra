@@ -74,9 +74,7 @@ fn holds_words(all: &str, words: &str) {
     assert!(all.contains(words), "no \"{words}\" in:\n{all}");
 }
 
-const PLAIN: &str = "goal Try \"Try something.\"
-
-app Try for Try on phone
+const PLAIN: &str = "app Try on phone \"Try something.\"
   state total: Int = 0
 
 view Front(now: Try) { Words(\"{now.total}\") }
@@ -97,11 +95,11 @@ fn told(code: &str, packages: &str, args: &[&str]) -> Ran {
 fn the_check_says_what_keeps_an_app_off_a_phone() {
     let of = |main: &str| told(&format!("{PLAIN}{main}"), "", &["check", "try.lid"]);
     let fine = of("fn main(screen: Screen) { screen.run(Front) }\n");
-    holds_words(&fine.out, "page: no, it does not list page (try.lid:3).");
+    holds_words(&fine.out, "page: no, it does not list page (try.lid:1).");
     holds_words(&fine.out, "phone: yes.");
     let barred = of("fn main(screen: Screen, programs: Programs) fails ProgramError {\n  const it = try programs.run(\"ls\")\n  if it.code == 0 { screen.run(Front) }\n}\n");
     assert_eq!(barred.code, 1, "{}", barred.out);
-    holds_words(&barred.err, "try.lid:8:25: an app on a phone cannot start other programs");
+    holds_words(&barred.err, "try.lid:6:25: an app on a phone cannot start other programs");
 }
 
 // @spec PHONE-008
@@ -112,7 +110,7 @@ fn a_javascript_library_keeps_an_app_off_a_phone() {
     folder.write("typings/loud.js.js.types.lid", "typings for js \"./loud.js\"\n\nfn loud(text: Text) -> Text\n");
     folder.write("project.lid", "project Try\n  needs node 22.0\n");
     let of = |access: &str, main: &str| {
-        let import = format!("Int = 0\n\nimport loud from js \"./loud.js\" for Try\n{access}");
+        let import = format!("Int = 0\n\nimport loud from js \"./loud.js\"\n{access}");
         folder.write("try.lid", format!("{}{main}", PLAIN.replace("Int = 0\n", &import)));
         ran(folder.command().args(["check", "try.lid"]))
     };
@@ -121,7 +119,7 @@ fn a_javascript_library_keeps_an_app_off_a_phone() {
         let barred = of(access, calls);
         assert_eq!(barred.code, 1, "{}", barred.out);
         holds_words(&barred.err, "./loud.js is a JavaScript library, and an app on a phone has nothing to run it");
-        holds_words(&barred.err, "try.lid:6:");
+        holds_words(&barred.err, "try.lid:4:");
     }
 }
 
@@ -149,7 +147,7 @@ fn what_a_phone_would_lose_is_named() {
     let code = PLAIN.replace("Int = 0\n", "Int = 0\n  state odd: Option<Option<Int>> = None\n").replace("Words(\"{now.total}\")", "if now.odd is None { Words(\"{now.total}\") }");
     let found = told(&format!("{code}fn main(screen: Screen) {{ screen.run(Front) }}\n"), "", &["check", "try.lid"]);
     assert_eq!(found.code, 0, "{}", found.err);
-    holds_words(&found.err, "try.lid:5:9: warning: when a phone ends this app, all that the app remembers is lost");
+    holds_words(&found.err, "try.lid:3:9: warning: when a phone ends this app, all that the app remembers is lost");
     holds_words(&found.err, "Option<Option<Int>> would not read back as it was");
 }
 
@@ -269,9 +267,7 @@ fn an_app_on_a_real_phone() {
     assert_eq!(printed, "ready\n");
 }
 
-const KEEPER: &str = "goal Keeper \"Comes back as it was.\"
-
-app Keeper for Keeper on phone
+const KEEPER: &str = "app Keeper on phone \"Comes back as it was.\"
   state total: Int = 0
   state read: Text = \"nothing\"
 

@@ -1,5 +1,3 @@
-goal WrongTrim "Show a mistake that the checker refuses."
-
-module WrongTrim for WrongTrim
+module WrongTrim "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) { terminal.print(" tea ".trim()) }

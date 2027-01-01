@@ -1,6 +1,4 @@
-goal Holders "Show each element that holds others."
-
-app Holders for Holders
+app Holders "Show each element that holds others."
   state asking: Bool = false
   state picking: Bool = false
   state day: Text = "Monday"

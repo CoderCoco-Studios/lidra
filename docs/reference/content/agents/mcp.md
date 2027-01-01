@@ -129,13 +129,13 @@ Shows why a program is as it is: its goals, rules and choices, and the code and 
 With `{"file": "late_fees.lid"}`, where the file is the first program of the guide:
 
 ```text
-goal LateFees: Tell a library what each reader owes for late books.
+module LateFees: Tell a library what each reader owes for late books.
   rule never_negative: A book brought back early costs nothing.
     kept by fn fee
-    proved by the test on line 30
+    proved by the test on line 28
   rule top_fee: One book never costs more than 5.
     kept by fn fee
-    proved by the test on line 31
+    proved by the test on line 29
   fn fee
     choice whole_days: Counts whole days. Hours lost: the desk writes only dates.
       not proved yet
@@ -156,7 +156,7 @@ Checks a program and runs the tests that a change could affect. Gives OK, or eac
 With `{"file": "late_fees.lid"}` the result is not an error:
 
 ```text
-OK: 1 goal, 5 functions, 4 tests (unchanged)
+OK: 1 module, 5 functions, 4 tests (unchanged)
 Not proved yet:
   choice whole_days: Counts whole days. Hours lost: the desk writes only dates.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -165,9 +165,7 @@ native: yes. page: no, it has no Screen. wasm: yes.
 A file `bad.lid` holds one function with a misspelled name:
 
 ```lidra
-goal Bad "Show what a problem looks like."
-
-module Bad for Bad
+module Bad "Show what a problem looks like."
 
 fn doubled(count: Int) -> Int { cuont * 2 }
 ```
@@ -175,16 +173,16 @@ fn doubled(count: Int) -> Int { cuont * 2 }
 With `{"file": "bad.lid"}` the result has `"isError": true` and this text:
 
 ```text
-bad.lid:5:12: count is never used
+bad.lid:3:12: count is never used
   fn doubled(count: Int) -> Int { cuont * 2 }
              ^
   try: _ in its place, or take it out
-  goal Bad: Show what a problem looks like.
-bad.lid:5:33: nothing here is called cuont
+  module Bad: Show what a problem looks like.
+bad.lid:3:33: nothing here is called cuont
   fn doubled(count: Int) -> Int { cuont * 2 }
                                   ^
   try: count
-  goal Bad: Show what a problem looks like.
+  module Bad: Show what a problem looks like.
 ```
 
 :::warning
@@ -204,7 +202,7 @@ Does what check does, and fails if a rule has no test. Finish every change with 
 With `{"file": "late_fees.lid"}`:
 
 ```text
-OK: 1 goal, 5 functions, 4 tests (unchanged)
+OK: 1 module, 5 functions, 4 tests (unchanged)
 Not proved yet:
   choice whole_days: Counts whole days. Hours lost: the desk writes only dates.
 ```
@@ -227,9 +225,7 @@ Runs a program, which can do whatever its main asks for, such as writing files. 
 The answer has up to three texts: what the program printed, then `Standard error:` with what it wrote there if anything, then the exit code. This program repeats its input and its words:
 
 ```lidra
-goal Echo "Say back what was typed, and the words it was started with."
-
-module Echo for Echo
+module Echo "Say back what was typed, and the words it was started with."
 
 fn main(terminal: Terminal, settings: Settings) {
   for line in terminal.lines() { terminal.print("heard {line}") }

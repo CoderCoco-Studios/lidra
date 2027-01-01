@@ -1,8 +1,6 @@
-goal Words "Change each word of a line."
+module Sort "Change each word of a line."
 
-module Sort for Words
-
-import sorted from rust "words.rs" for Words
+import sorted from rust "words.rs"
 
 fn main(terminal: Terminal) fails RustError {
   const longest_first = try sorted(

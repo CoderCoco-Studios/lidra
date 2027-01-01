@@ -1,9 +1,7 @@
-goal WordCount "Show which words a set of files uses most."
+module WordCount "Show which words a set of files uses most."
   rule any_case "Capital letters make no difference: The and the are one word."
   rule first_problem "When several files cannot be read, the first one named is reported."
   choice whole_files "Reads each file at once. Line by line lost: books fit in memory easily."
-
-module WordCount for WordCount
 
 const shown = 10
 

@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 type Sum = Number(value: Decimal) | Both(left: Sum, right: Sum)
 

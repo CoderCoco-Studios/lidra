@@ -1,6 +1,4 @@
-goal People "Keep the people of a club."
-
-module People for People
+module People "Keep the people of a club."
 
 type Member {
   name: Text

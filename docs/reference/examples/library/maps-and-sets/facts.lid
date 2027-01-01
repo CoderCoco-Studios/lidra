@@ -1,6 +1,4 @@
-goal Facts "State what each function of Map and Set gives."
-
-module Facts for Facts
+module Facts "State what each function of Map and Set gives."
 
 type Point {
   x: Int

@@ -1,6 +1,4 @@
-goal Steady "Show what a stable sort keeps and an unstable sort may give up."
-
-module Steady for Steady
+module Steady "Show what a stable sort keeps and an unstable sort may give up."
 
 type Card {
   rank: Int

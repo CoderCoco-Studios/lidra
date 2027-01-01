@@ -21,10 +21,8 @@ step, the bank here is a small server on the same machine, at `http://127.0.0.1:
 your program it is the address of the service's sandbox.
 
 ```lidra
-goal Wallet "Show what is in the bank, and pay from it."
+module Wallet "Show what is in the bank, and pay from it."
   rule tells_truth "The balance shown is the one the bank gives."
-
-module Wallet for Wallet
 
 type Balance {
   owner: Text
@@ -102,12 +100,12 @@ $ lidra check wallet.lid
 wallet.tests.lid:3:1: this test stopped before it finished
   test tells_truth {
   ^
-  core.lid:529:3: the recording bank does not hold GET /balance?of=ann
+  core.lid:527:3: the recording bank does not hold GET /balance?of=ann
 try: lidra record wallet.lid bank
   bank was asked:
     GET /balance  failed
   rule tells_truth: The balance shown is the one the bank gives.
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 Nothing was sent to the bank. `lidra check`, `lidra test` and `lidra run` never reach a
@@ -131,7 +129,7 @@ From then on, every other command answers from the file:
 
 ```console
 $ lidra check wallet.lid
-OK: 1 goal, 3 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -167,13 +165,13 @@ $ lidra check wallet.lid
 wallet.tests.lid:3:1: this test stopped before it finished
   test tells_truth {
   ^
-  core.lid:529:3: the recording bank does not hold POST /payments  {"amount":5}
+  core.lid:527:3: the recording bank does not hold POST /payments  {"amount":5}
 try: lidra record wallet.lid bank
   bank was asked:
     GET /balance  200
     POST /payments  {"amount":5}  failed
   rule tells_truth: The balance shown is the one the bank gives.
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 A recording is part of each test that uses it. When the file changes, those tests run
@@ -203,11 +201,11 @@ $ lidra record wallet.lid bank
 wallet.tests.lid:3:1: this test stopped before it finished
   test tells_truth {
   ^
-  core.lid:539:43: BANK_KEY is not set, and this recording needs it. Set it only where lidra record runs.
+  core.lid:537:43: BANK_KEY is not set, and this recording needs it. Set it only where lidra record runs.
   bank was asked:
     GET /balance  failed
   rule tells_truth: The balance shown is the one the bank gives.
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 Runs that answer from the file do not need the variable.
@@ -272,10 +270,10 @@ If the mock's `GET` answer lacks the `owner` field that the real bank sends:
 
 ```console
 $ lidra check wallet.lid
-wallet.tests.lid:15:43: core.lid:615:64: Bank is not like the recording bank: in the answer to GET /balance?of=ann, owner is there, and Bank gives none
+wallet.tests.lid:15:43: core.lid:613:64: Bank is not like the recording bank: in the answer to GET /balance?of=ann, owner is there, and Bank gives none
   mock Bank at "http://127.0.0.1:8765" like "bank" {
                                             ^
-  goal Wallet: Show what is in the bank, and pay from it.
+  module Wallet: Show what is in the bank, and pay from it.
 ```
 
 `lidra intent` shows what each rule's tests lean on. A recording has its date, and a mock
@@ -283,7 +281,7 @@ held to none is marked `from memory`:
 
 ```console
 $ lidra intent wallet.lid
-goal Wallet: Show what is in the bank, and pay from it.
+module Wallet: Show what is in the bank, and pay from it.
   rule tells_truth: The balance shown is the one the bank gives.
     kept by fn balance
     proved by the test on line 3 of wallet.tests.lid
@@ -303,10 +301,8 @@ the test by hand is slow, and hard to read. `saved("name")` gives the text of
 `saved/name.txt` beside the program, to compare with `==`:
 
 ```lidra
-goal Receipt "Print a receipt that a buyer can check line by line."
+module Receipt "Print a receipt that a buyer can check line by line."
   rule shows_total "The last line is the total of the lines above it."
-
-module Receipt for Receipt
 
 type Line {
   name: Text
@@ -344,13 +340,13 @@ With no file yet, the test fails and gives the command that writes one:
 
 ```console
 $ lidra check receipt.lid
-receipt.lid:31:1: this test stopped before it finished
+receipt.lid:29:1: this test stopped before it finished
   test shows_total: receipt(sample) == saved("receipt")
   ^
-  core.lid:592:18: there is no saved result called receipt
+  core.lid:590:18: there is no saved result called receipt
 try: lidra test receipt.lid --save receipt
   rule shows_total: The last line is the total of the lines above it.
-  goal Receipt: Print a receipt that a buyer can check line by line.
+  module Receipt: Print a receipt that a buyer can check line by line.
 ```
 
 ```console
@@ -375,7 +371,7 @@ After that, the test compares. When the texts differ, the message shows the line
 
 ```console
 $ lidra check receipt.lid
-receipt.lid:31:1: test failed
+receipt.lid:29:1: test failed
   test shows_total: receipt(sample) == saved("receipt")
   ^
   receipt is not as it was saved:
@@ -383,7 +379,7 @@ receipt.lid:31:1: test failed
     line 4  + SUM  7.55
   if it should be: lidra test receipt.lid --save receipt
   rule shows_total: The last line is the total of the lines above it.
-  goal Receipt: Print a receipt that a buyer can check line by line.
+  module Receipt: Print a receipt that a buyer can check line by line.
 ```
 
 Either the code is wrong and you fix it, or the new text is right and you save it again by

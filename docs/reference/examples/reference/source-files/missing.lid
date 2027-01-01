@@ -1,6 +1,4 @@
-goal Missing "Show an import from a file that is not there."
-
-module Missing for Missing
+module Missing "Show an import from a file that is not there."
 
 import total from Billing
 

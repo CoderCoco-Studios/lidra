@@ -1,6 +1,4 @@
-goal Shop "Sell paint."
-
-module Shop for Shop
+module Shop "Sell paint."
 
 import price from Prices
 

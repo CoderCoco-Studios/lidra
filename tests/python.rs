@@ -5,7 +5,7 @@ mod common;
 use common::*;
 use std::fs;
 
-const START: &str = "goal Try \"Try something.\"\nmodule Try for Try\n";
+const START: &str = "module Try \"Try something.\"\n";
 
 /// A Python file beside the program.
 const TOOLS: &str = r#"
@@ -258,7 +258,7 @@ fn program(names: &str, says: &str, code: &str) -> Folder {
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", TOOLS);
     let says = if says.is_empty() { String::new() } else { format!("\n  {says}") };
-    folder.write("try.lid", format!("{START}\nimport {names} from python \"tools.py\" for Try{says}\n\n{code}"));
+    folder.write("try.lid", format!("{START}\nimport {names} from python \"tools.py\"{says}\n\n{code}"));
     // Writes the typings first, which the tool says.
     let checked = folder.lidra(&["check", "try.lid"]);
     assert_eq!(checked.code, 0, "{}{}\n{}", checked.out, checked.err, typings(&folder));
@@ -291,7 +291,7 @@ fn a_program_calls_a_function_of_a_file() {
 // @spec PKG-003, PY-010
 #[test]
 fn all_libraries_share_one_python() {
-    let folder = program("pid", "", "import getpid from python \"os\" for Try\n\nfn main(terminal: Terminal) fails PythonError {\n  const same = try pid() == getpid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("pid", "", "import getpid from python \"os\"\n\nfn main(terminal: Terminal) fails PythonError {\n  const same = try pid() == getpid()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""));
 }
@@ -390,7 +390,7 @@ fn a_second_form_of_a_function_gets_a_name_of_its_own() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", FORMS);
-    let code = |names: &str, second: &str| folder.write("try.lid", &format!("goal Try \"Try something.\"\nmodule Try for Try\n\nimport {names} from python \"tools.py\" for Try\n\n{}", main_of(&format!("  terminal.print(\"{{try size(it: 3, times: 2)}}\")\n{second}"))));
+    let code = |names: &str, second: &str| folder.write("try.lid", &format!("module Try \"Try something.\"\n\nimport {names} from python \"tools.py\"\n\n{}", main_of(&format!("  terminal.print(\"{{try size(it: 3, times: 2)}}\")\n{second}"))));
     code("size", "");
     assert_eq!(folder.lidra(&["run", "try.lid"]).out, "Wrote typings/tools.py.python.types.lid\n6\n");
     assert_eq!(typings(&folder), "typings for python \"tools.py\"\n\nfn size(it: Int, times: Int) -> Int\n");
@@ -442,7 +442,7 @@ fn an_array_is_held_and_copied_where_the_typings_say_so() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", numpy);
-    folder.write("try.lid", format!("{START}\nimport array from python \"numpy.py\" for Try\n\n{}", main_of("  const both = try array([1.5, 2.0]).twice()\n  terminal.print(\"{try both.total()}\")\n  terminal.print(\"{(try both.tolist()).count}\")\n")));
+    folder.write("try.lid", format!("{START}\nimport array from python \"numpy.py\"\n\n{}", main_of("  const both = try array([1.5, 2.0]).twice()\n  terminal.print(\"{try both.total()}\")\n  terminal.print(\"{(try both.tolist()).count}\")\n")));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.lines().rev().take(2).collect::<Vec<_>>()), (0, vec!["2", "7"]), "{}{}", ran.out, ran.err);
 }
@@ -564,7 +564,7 @@ fn big(names: &str, code: &str) -> Ran {
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("numpy.py", NUMPY);
     folder.write("sums.py", SUMS);
-    folder.write("try.lid", format!("{START}\nimport {names} from python \"sums.py\" for Try\n\nfn numbers(count: Int) -> List<Float> {{\n  var made: List<Float> = []\n  for at in 1 to count {{ made = made.add(Float(at) + 0.5) }}\n  made\n}}\n\n{}", main_of(code).replace("fails PythonError", if code.contains(".whole()") { "fails PythonError, TooBig" } else { "fails PythonError" })));
+    folder.write("try.lid", format!("{START}\nimport {names} from python \"sums.py\"\n\nfn numbers(count: Int) -> List<Float> {{\n  var made: List<Float> = []\n  for at in 1 to count {{ made = made.add(Float(at) + 0.5) }}\n  made\n}}\n\n{}", main_of(code).replace("fails PythonError", if code.contains(".whole()") { "fails PythonError, TooBig" } else { "fails PythonError" })));
     // Writes the typings first, which the tool says.
     folder.lidra(&["check", "try.lid"]);
     folder.lidra(&["run", "try.lid"])
@@ -654,7 +654,7 @@ fn a_big_list_comes_out_of_an_any_without_a_message() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/sums.py.python.types.lid", "typings for python \"sums.py\"\n\nfn halves(count: Int) -> Any\n\nfn table(count: Int) -> Any\n\nfn quiet() -> Text\n");
     let code = "  const all: List<Float> = try Any.read(halves(20000))\n  const said = try quiet()\n  const whole: Map<Text, Json> = try Any.read(table(9000))\n  terminal.print(\"{all.count} {all[3] else 0.0} {whole.count} {said}\")\n";
-    folder.write("try.lid", format!("{START}\nimport halves, quiet, table from python \"sums.py\" for Try\n\n{}", main_of(code).replace("fails PythonError", "fails PythonError, WrongKind")));
+    folder.write("try.lid", format!("{START}\nimport halves, quiet, table from python \"sums.py\"\n\n{}", main_of(code).replace("fails PythonError", "fails PythonError, WrongKind")));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, quietly(&ran.out).as_str(), ran.err.as_str()), (0, "20000 1.5 2 quietly\n", ""));
 }
@@ -674,7 +674,7 @@ fn only_a_program_with_python_keeps_lists_where_others_can_see_them() {
         ran.out.contains("lidra-lists")
     };
     assert!(!maps("", ""));
-    assert!(maps("import one from python \"sums.py\" for Try\n", "  terminal.print(\"{try one(all)}\")\n"));
+    assert!(maps("import one from python \"sums.py\"\n", "  terminal.print(\"{try one(all)}\")\n"));
 }
 
 // @spec PY-002, PY-007
@@ -849,7 +849,7 @@ fn python_cannot_be_unsafe() {
     let folder = Folder::new();
     folder.write("project.lid", "project Try\n  needs python 3.10\n");
     folder.write("tools.py", TOOLS);
-    folder.write("try.lid", format!("{START}\nimport loud from python \"tools.py\" for Try\n  unsafe \"It is quick.\"\n\n{}", main_of("  terminal.print(try loud(\"a\"))\n")));
+    folder.write("try.lid", format!("{START}\nimport loud from python \"tools.py\"\n  unsafe \"It is quick.\"\n\n{}", main_of("  terminal.print(try loud(\"a\"))\n")));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert!(ran.code == 1 && format!("{}{}", ran.out, ran.err).contains("Python runs beside the program, so its import cannot be unsafe"), "{}{}", ran.out, ran.err);
 }
@@ -879,7 +879,7 @@ const HELLO_PY: &str = "def hello(name: str) -> str:\n    return f'hello {name}'
 fn with_package(says: &str, files: &[(&str, &str)]) -> Folder {
     let folder = Folder::new();
     let file = wheel(&folder, "big-greet", "1.2", "", files);
-    folder.write("try.lid", format!("{START}\nimport hello from python \"big-greet\"{says} for Try\n\n{}", main_of("  terminal.print(try hello(\"zoë\"))\n")));
+    folder.write("try.lid", format!("{START}\nimport hello from python \"big-greet\"{says}\n\n{}", main_of("  terminal.print(try hello(\"zoë\"))\n")));
     let ran = folder.lidra(&["add", "python", "big-greet", "from", &file]);
     assert_eq!((ran.code, ran.out.as_str()), (0, "Added big-greet 1.2.\n"), "{}", ran.err);
     folder
@@ -924,7 +924,7 @@ fn a_name_that_several_modules_have_needs_the_module() {
 fn a_built_program_has_its_packages_beside_it() {
     let folder = with_package("", &[("big_greet.py", HELLO_PY)]);
     folder.write("mine.py", "import big_greet\n\ndef twice(name: str) -> str:\n    return big_greet.hello(big_greet.hello(name))\n");
-    folder.write("try.lid", format!("{START}\nimport hello from python \"big-greet\" for Try\nimport twice from python \"mine.py\" for Try\n\n{}", main_of("  terminal.print(try hello(twice(\"a\")))\n")));
+    folder.write("try.lid", format!("{START}\nimport hello from python \"big-greet\"\nimport twice from python \"mine.py\"\n\n{}", main_of("  terminal.print(try hello(twice(\"a\")))\n")));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     assert!(ran.out.contains("or newer, and the folder try.python beside the program."), "{}", ran.out);

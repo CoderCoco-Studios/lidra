@@ -12,7 +12,7 @@ No browser is packed into your program. A window is also where an app with no `o
 List `window` first in the `on` line, or list no place at all:
 
 ```lidra
-app Counter for Counter on window, page
+app Counter on window, page "Count things, one press at a time."
   state count: Int = 0
 ```
 
@@ -96,9 +96,9 @@ A window is more private than a page in the browser:
 
 ```console
 $ lidra check counter.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 1 test (1 run)
+OK: 1 app, 1 function, 1 action, 1 view, 1 test (1 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:3).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:1).
 ```
 
 The `Layers:` line says `window yes` when every view can be shown in a window, and names the line that is in the way when one cannot.

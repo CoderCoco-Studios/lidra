@@ -1,6 +1,4 @@
-goal WrongFit "Show a mistake that the checker refuses."
-
-module WrongFit for WrongFit
+module WrongFit "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const level: UInt8 = 300

@@ -1,6 +1,4 @@
-goal Tea "Work out what an order of tea costs."
-
-module Tea for Tea
+module Tea "Work out what an order of tea costs."
 
 fn price(cups: Int, each: Decimal) -> Decimal { cups * each }
 

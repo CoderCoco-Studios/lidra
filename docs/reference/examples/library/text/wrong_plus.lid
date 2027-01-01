@@ -1,6 +1,4 @@
-goal WrongPlus "Show a mistake that the checker refuses."
-
-module WrongPlus for WrongPlus
+module WrongPlus "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const name = "Mira"

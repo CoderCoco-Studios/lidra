@@ -1,7 +1,5 @@
-goal B "B."
+module B "B."
   rule two "Two."
-
-module B for B
 
 export fn b() -> Int
   keeps two

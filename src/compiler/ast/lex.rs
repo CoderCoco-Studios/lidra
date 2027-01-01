@@ -117,7 +117,7 @@ impl Lexer<'_> {
         let Some(letter) = self.next() else { return Ok(Kind::End) };
         let start = self.at;
         if self.rest().starts_with("//") || letter == '#' {
-            return Err(self.problem(start, "Lidra has no comments. Put the reason in a goal, where it is checked"));
+            return Err(self.problem(start, "Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked"));
         }
         if letter.is_ascii_digit() {
             return self.number();

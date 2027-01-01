@@ -1,6 +1,4 @@
-goal WrongQuote "Show a mistake that the checker refuses."
-
-module WrongQuote for WrongQuote
+module WrongQuote "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const names = ["Mira", "Ann"]

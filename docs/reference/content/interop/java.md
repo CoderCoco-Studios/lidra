@@ -12,12 +12,10 @@ This page covers what is particular to Java. The model that every language share
 The program below uses [jsoup](https://jsoup.org) to read the title of a web page.
 
 ```lidra
-goal Reader "Say what a web page is called."
+module Titles "Say what a web page is called."
   rule titled "The title of a page is the text of its title element."
 
-module Titles for Reader
-
-import Jsoup from java "org.jsoup:jsoup" for Reader
+import Jsoup from java "org.jsoup:jsoup"
 
 fn title(page: Text) -> Text fails JavaError {
   const document = try Jsoup.parse(html: page)
@@ -52,10 +50,10 @@ Then check and run:
 ```console
 $ lidra check titles.lid
 Wrote typings/org.jsoup-jsoup.java.types.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Needs Java 21, for org.jsoup:jsoup
 Java can no longer refuse a library anything, so nothing holds org.jsoup:jsoup to what its import says of access
-native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:6).
+native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:4).
 $ lidra run titles.lid
 Tea
 ```
@@ -95,8 +93,8 @@ Three things need no package line:
 When a program imports Java and the project file has no `needs java` line, the check says which line to add:
 
 ```text
-kitchen.lid:5:1: Tea.java needs Java, and project.lid has no line for it
-  import Tea, Leaf, Strength, Pot from java "Tea.java" for Kitchen
+kitchen.lid:3:1: Tea.java needs Java, and project.lid has no line for it
+  import Tea, Leaf, Strength, Pot from java "Tea.java"
   ^
   try: needs java 21
 ```
@@ -187,11 +185,9 @@ public class Tea {
 ```
 
 ```lidra
-goal Kitchen "Make tea with a Java class of our own."
+module Kitchen "Make tea with a Java class of our own."
 
-module Kitchen for Kitchen
-
-import Tea, Leaf, Strength, Pot from java "Tea.java" for Kitchen
+import Tea, Leaf, Strength, Pot from java "Tea.java"
 
 fn main(terminal: Terminal) fails JavaError {
   terminal.print("{try Tea.cups()} cups")
@@ -268,7 +264,7 @@ Input names come from the class file where it has them, then from the source tha
 Java forgets a generic type once the code is compiled. For a generic method, such as `static <T> T last(List<T> all)`, the call says what `T` is, as it does for a generic function in Lidra. A type parameter of a class is `Any`, which you read with `Any.read`:
 
 ```lidra
-import ArrayDeque from java "java.util" for Words
+import ArrayDeque from java "java.util"
 
 fn turned(line: Text) -> Text fails JavaError, WrongKind {
   const stack = try ArrayDeque()
@@ -302,7 +298,7 @@ You cannot write a class in Lidra that extends a library's class or fills an int
 Java allows several methods of one name. The typings file holds the form your call uses. When a second call uses another form, the check shows a line that gives it a name of its own:
 
 ```text
-links.lid:9:45: Jsoup.parse has no value called base_uri
+links.lid:7:45: Jsoup.parse has no value called base_uri
     const based = try Jsoup.parse(html: page, base_uri: base)
                                               ^
   its shape: fn Jsoup..parse(html: Text) -> Document
@@ -372,7 +368,7 @@ trace: Empty: the pot is empty
 To handle one kind of exception by a name of your own, add an `error` line under the import. It takes the class it names and every class that extends it, so `error IOException as Unreadable` also takes `FileNotFoundException`.
 
 ```lidra
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
   error Empty as NothingLeft
 
 error NothingLeft "nothing is left"
@@ -404,7 +400,7 @@ A method that gives a `CompletableFuture<T>` has the result type `T`. The call w
 Calls to one library run one at a time. With `together` under the import, each call has a thread of its own in the JVM, so calls that your program makes [at once](../guide/at-once.md) also run at once in Java:
 
 ```lidra
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
   together
 
 fn main(terminal: Terminal) fails JavaError {
@@ -447,11 +443,9 @@ A Kotlin function can say what an input is when nobody gives it. In Lidra you le
 Clikt's `UsageError` is declared in Kotlin with three inputs, of which `paramName` and `statusCode` have defaults:
 
 ```lidra
-goal Tool "Say why a command was refused."
+module Tool "Say why a command was refused."
 
-module Tool for Tool
-
-import UsageError from java "com.github.ajalt.clikt:clikt-core-jvm" for Tool
+import UsageError from java "com.github.ajalt.clikt:clikt-core-jvm"
 
 fn main(terminal: Terminal) fails JavaError {
   const refused = try UsageError(message: "no such file", status_code: 2)
@@ -546,7 +540,7 @@ Copy both to the other machine.
 | `lidra build file.lid --wasm` | `java.util needs Java, which a .wasm file for the command line does not have` |
 | `lidra build file.lid --android` | `org.jsoup:jsoup needs Java, which an app on a phone does not have` |
 
-A program that imports Java builds only as a native program. `lidra check` shows this in its last line: `wasm: no, org.jsoup:jsoup needs Java (titles.lid:6)`.
+A program that imports Java builds only as a native program. `lidra check` shows this in its last line: `wasm: no, org.jsoup:jsoup needs Java (titles.lid:4)`.
 
 In a trial with eight libraries, 17,550 of 23,086 public functions used only types that Lidra has a match for. For the rest, write a few lines of Java in a file beside the program that give the function a simpler form, and import that file.
 

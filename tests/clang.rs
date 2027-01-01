@@ -88,7 +88,7 @@ fn program(names: &str, says: &str, typings: &str, code: &str) -> Folder {
     if !typings.is_empty() {
         folder.write(FILE, format!("typings for c \"thing.h\"\n\n{typings}"));
     }
-    folder.write("try.lid", format!("{TOP}\nimport {names} from c \"thing.h\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from c \"thing.h\"\n{says}\n{code}"));
     folder
 }
 
@@ -280,13 +280,13 @@ fn a_header_that_leaves_nothing_open_writes_the_typings() {
 #[test]
 fn what_a_header_leaves_open_is_asked_once() {
     let said = |name: &str, call: &str| problems(name, "", "", &main_of(&format!("const _ = try {name}({call})")));
-    assert_eq!(said("add", "a: 1, b: 2"), format!("try.lid:5:8: thing.h leaves open what add's results mean
-  import add from c \"thing.h\" for Try
+    assert_eq!(said("add", "a: 1, b: 2"), format!("try.lid:3:8: thing.h leaves open what add's results mean
+  import add from c \"thing.h\"
          ^
   in C: int add(int a, int b)
   try in {FILE}, if every result is good: fn add(a: Int32, b: Int32) -> Int32
   or, if others than 0 are errors: fn add(a: Int32, b: Int32) fails unless 0
-  goal Try: Try something.
+  module Try: Try something.
 "));
     let two = said("open_box", "\"a\"");
     assert!(two.contains("leaves open what open_box's results mean, and whether made is filled in\n"), "{two}");
@@ -375,7 +375,7 @@ fn main(terminal: Terminal) fails CError {
   const _ = try run(db, sql: \"selec\")
 }
 ";
-    folder.write("try.lid", format!("{TOP}\nimport Sqlite3, sqlite3_open, sqlite3_prepare_v2, sqlite3_bind_text, sqlite3_step, sqlite3_column_text from c \"sqlite3\" for Try\n  access Files\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport Sqlite3, sqlite3_open, sqlite3_prepare_v2, sqlite3_bind_text, sqlite3_step, sqlite3_column_text from c \"sqlite3\"\n  access Files\n\n{code}"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert!(ran.out.contains("\nsqlite3 runs in a helper, since it is the system's own and there is no source to seal. Nothing holds it to its access lines"), "{}", ran.out);
@@ -393,7 +393,7 @@ fn check_names_a_system_that_a_library_is_not_there_on() {
     folder.write("project.lid", "project Try\n  c \"zlib\" from system\n");
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn zlibVersion() -> Text\n");
-    folder.write("try.lid", format!("{TOP}\nimport zlibVersion from c \"zlib\" for Try\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(try zlibVersion())\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport zlibVersion from c \"zlib\"\n\nfn main(terminal: Terminal) fails CError {{\n  terminal.print(try zlibVersion())\n}}\n"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     let line = 1 + fs::read_to_string(folder.0.join("try.lid")).unwrap().lines().position(|line| line.starts_with("import zlib")).unwrap();
@@ -413,7 +413,7 @@ fn a_built_program_has_its_helper_beside_it() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/zlib.c.types.lid", "typings for c \"zlib\"\n\nfn compress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\nfn uncompress(out dest: Bytes, dest_len = room, source: Bytes, source_len = source.count) fails unless Z_OK\n");
     let code = "fn main(terminal: Terminal) fails CError, NotText {\n  const small = try compress(room: 100, source: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\".bytes)\n  const again = try uncompress(room: 100, source: small)\n  terminal.print(\"{small.count} {again.count}\")\n}\n";
-    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\" for Try\n\n{}", code.replace(", NotText", "")));
+    folder.write("try.lid", format!("{TOP}\nimport compress, uncompress from c \"zlib\"\n\n{}", code.replace(", NotText", "")));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert!(ran.out.contains("Another machine needs zlib, and the file try.zlib beside the program."), "{}", ran.out);
@@ -436,7 +436,7 @@ fn ran_alone(folder: &Folder) -> String {
 fn a_c_file_beside_the_program_is_a_library() {
     let folder = Folder::new();
     folder.write("small.c", "#include <math.h>\nstatic double hidden(double a) { return a; }\ndouble rooted(double a) { return hidden(sqrt(a)); }\n");
-    folder.write("try.lid", format!("{TOP}\nimport rooted from c \"small.c\" for Try\n\n{}", main_of("terminal.print(\"{try rooted(9)}\")")));
+    folder.write("try.lid", format!("{TOP}\nimport rooted from c \"small.c\"\n\n{}", main_of("terminal.print(\"{try rooted(9)}\")")));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     assert_eq!(folder.lidra(&["run", "try.lid"]).out, "3\n");
@@ -449,7 +449,7 @@ fn calls_take_turns_unless_the_import_says_together() {
     let folder = slow();
     let code = "fn main(terminal: Terminal) fails CError {\n  together {\n    const a = try overlap()\n    const b = try overlap()\n  }\n  terminal.print(\"{a} {b} {try overlap()}\")\n}\n";
     for (says, most) in [("", '1'), ("  together\n", '2'), ("  together\n  unsafe \"Tried.\"\n", '2')] {
-        folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\" for Try\n{says}\n{code}"));
+        folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\"\n{says}\n{code}"));
         let ran = folder.lidra(&["run", "try.lid"]);
         assert_eq!((ran.code, ran.err.as_str()), (0, ""));
         assert_eq!(ran.out.trim_end().chars().last(), Some(most), "{}", ran.out);
@@ -470,7 +470,7 @@ fn a_call_that_is_stopped_starts_the_library_afresh() {
 fn a_task_inside_an_unsafe_library_is_waited_for() {
     let folder = slow();
     let code = "fn main(terminal: Terminal, clock: Clock) {\n  const work = fn() { try overlap() }\n  const start = clock.now()\n  match clock.within(limit: 10.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n    _ => terminal.print(\"in time\")\n  }\n  const waited = (clock.now() - start).in_seconds() >= 0.1\n  terminal.print(if waited { \"waited\" } else { \"left\" })\n}\n";
-    folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\" for Try\n  unsafe \"Tried.\"\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport overlap from c \"slow.c\"\n  unsafe \"Tried.\"\n\n{code}"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     same_as_wasm(&folder, &ran);
@@ -480,7 +480,7 @@ fn a_task_inside_an_unsafe_library_is_waited_for() {
 fn stopped(says: &str, name: &str) {
     let folder = slow();
     let code = "fn main(terminal: Terminal, clock: Clock) fails CError {\n  const work = fn() { try NAME() }\n  match clock.within(limit: 100.milliseconds, do: work) {\n    TooSlow => terminal.print(\"too slow\")\n    CError as it => terminal.print(it.message)\n  }\n  terminal.print(\"{try overlap()}\")\n}\n".replace("NAME", name);
-    folder.write("try.lid", format!("{TOP}\nimport {name}, overlap from c \"slow.c\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {name}, overlap from c \"slow.c\"\n{says}\n{code}"));
     // How long the library takes to build says nothing.
     let built = folder.lidra(&["build", "try.lid"]);
     assert_eq!(built.code, 0, "{}", built.err);
@@ -505,7 +505,7 @@ fn with(c: &str, names: &str, says: &str, typings: &str, code: &str) -> Folder {
     folder.write("own.c", c);
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/own.c.c.types.lid", format!("typings for c \"own.c\"\n\n{typings}"));
-    folder.write("try.lid", format!("{TOP}\nimport {names} from c \"own.c\" for Try\n{says}\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from c \"own.c\"\n{says}\n{code}"));
     folder
 }
 
@@ -1095,7 +1095,7 @@ fn main(terminal: Terminal) fails CError {
   }
 }
 ";
-    folder.write("try.lid", format!("{TOP}\nimport sqlite3_open, sqlite3_set_authorizer, sqlite3_exec from c \"sqlite3\" for Try\n  access Files\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport sqlite3_open, sqlite3_set_authorizer, sqlite3_exec from c \"sqlite3\"\n  access Files\n\n{code}"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "not authorized\n2\nit is not to be made.\n", ""));
 }

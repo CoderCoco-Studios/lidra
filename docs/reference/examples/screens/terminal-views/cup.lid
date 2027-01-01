@@ -1,6 +1,4 @@
-goal Cup "Choose a size under the command, without taking the whole window."
-
-app Cup for Cup on terminal
+app Cup on terminal "Choose a size under the command, without taking the whole window."
   state size: Text = "Medium"
   state loud: Decimal = 40
 

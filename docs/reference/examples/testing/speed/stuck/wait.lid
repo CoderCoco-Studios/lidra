@@ -1,6 +1,4 @@
-goal Wait "Count up to a number, however long it takes."
-
-module Wait for Wait
+module Wait "Count up to a number, however long it takes."
 
 fn count_to(most: Int) -> Int {
   var n = 0

@@ -1,6 +1,4 @@
-goal Tea "Price tea."
-
-module Tea for Tea
+module Tea "Price tea."
 
 const vat = 2
   rule low "The tax is low."

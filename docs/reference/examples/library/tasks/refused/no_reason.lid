@@ -1,6 +1,4 @@
-goal NoReason "Show Locked values that the checker refuses."
-
-module NoReason for NoReason
+module NoReason "Show Locked values that the checker refuses."
 
 fn main(terminal: Terminal) {
   const hits = Locked(start: 0, why: "")

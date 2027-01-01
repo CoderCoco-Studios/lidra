@@ -1,6 +1,4 @@
-goal Shapes "Show how each kind of value looks in another language."
-
-module Shapes for Shapes
+module Shapes "Show how each kind of value looks in another language."
 
 export type Email: Text "An address, so that no other text is taken for one."
   rule has_at "An address has an @ in it." { value.contains("@") }

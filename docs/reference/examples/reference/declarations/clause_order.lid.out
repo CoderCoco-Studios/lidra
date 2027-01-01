@@ -1,6 +1,6 @@
 $ lidra check clause_order.lid
-clause_order.lid:9:3: fails comes before keeps and ends
+clause_order.lid:7:3: fails comes before keeps and ends
     fails TooFar
     ^
-  goal ClauseOrder: Show clauses out of order.
+  module ClauseOrder: Show clauses out of order.
 [exit 1]

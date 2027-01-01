@@ -1,5 +1,3 @@
-goal Any "Show a type that stands only in typings."
-
-module Any for Any
+module Any "Show a type that stands only in typings."
 
 fn size(of: Any) -> Int { of.count }

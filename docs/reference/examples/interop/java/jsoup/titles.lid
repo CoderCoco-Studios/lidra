@@ -1,9 +1,7 @@
-goal Reader "Say what a web page is called."
+module Titles "Say what a web page is called."
   rule titled "The title of a page is the text of its title element."
 
-module Titles for Reader
-
-import Jsoup from java "org.jsoup:jsoup" for Reader
+import Jsoup from java "org.jsoup:jsoup"
 
 fn title(page: Text) -> Text fails JavaError {
   const document = try Jsoup.parse(html: page)

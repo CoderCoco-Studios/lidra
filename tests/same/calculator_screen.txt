@@ -1,7 +1,7 @@
 > check
-OK: 1 goal, 7 functions, 5 actions, 4 views, 14 tests (14 run)
+OK: 1 app, 7 functions, 5 actions, 4 views, 14 tests (14 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (calculator_screen.lid:9).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (calculator_screen.lid:1).
 ends with 0
 > draw
   Calculator

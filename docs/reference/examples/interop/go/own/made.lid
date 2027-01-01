@@ -1,8 +1,6 @@
-goal Shop "Keep count of what is on a shelf."
+module Made "Keep count of what is on a shelf."
 
-module Made for Shop
-
-import Shelf from go "stock.go" for Shop
+import Shelf from go "stock.go"
 
 fn main(terminal: Terminal) fails GoError {
   const shelf = try Shelf.new(label: "Spices")

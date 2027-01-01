@@ -1,6 +1,4 @@
-goal Endless "Show a type that would never end."
-
-module Endless for Endless
+module Endless "Show a type that would never end."
 
 type Folder {
   name: Text

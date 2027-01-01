@@ -1,6 +1,4 @@
-goal Fees "Tell a library what each reader owes for late books."
-
-module Fees for Fees
+module Fees "Tell a library what each reader owes for late books."
 
 const most_per_book = 5
   choice five "The fee readers accepted. Ten lost: people stopped coming."

@@ -1,6 +1,4 @@
-goal SettingsLine "Read one line of a settings file into its name and value."
-
-module SettingsLine for SettingsLine
+module SettingsLine "Read one line of a settings file into its name and value."
 
 type Setting {
   name: Text

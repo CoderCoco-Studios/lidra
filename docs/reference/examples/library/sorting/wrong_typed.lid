@@ -1,6 +1,4 @@
-goal WrongTyped "Show a mistake that the checker refuses."
-
-module WrongTyped for WrongTyped
+module WrongTyped "Show a mistake that the checker refuses."
 
 type Player {
   name: Text

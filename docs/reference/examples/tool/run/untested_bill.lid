@@ -1,8 +1,6 @@
-goal UntestedBill "Split a restaurant bill fairly."
+module UntestedBill "Split a restaurant bill fairly."
   rule adds_up "The shares always add up to the whole bill."
   rule no_one_free "Nobody pays nothing while another pays more than a cent."
-
-module UntestedBill for UntestedBill
 
 error NoPeople "A bill is split between one person or more."
 

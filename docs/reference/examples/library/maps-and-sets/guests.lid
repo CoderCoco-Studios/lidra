@@ -1,6 +1,4 @@
-goal Guests "Compare who was invited with who came."
-
-module Guests for Guests
+module Guests "Compare who was invited with who came."
 
 fn names(set: Set<Text>) -> Text {
   var all: List<Text> = []

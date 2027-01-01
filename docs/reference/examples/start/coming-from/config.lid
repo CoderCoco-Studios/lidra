@@ -1,7 +1,5 @@
-goal Config "Read the port a server listens on from its settings file."
+module Config "Read the port a server listens on from its settings file."
   rule has_default "Without a settings file the port is 8080."
-
-module Config for Config
 
 error BadPort(line: Text) "\"{line}\" is not a port."
 

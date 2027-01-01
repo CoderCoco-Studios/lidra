@@ -1,7 +1,5 @@
-goal Split "Split a bill between friends."
+module Split "Split a bill between friends."
   rule adds_up "The shares add up to the bill to the cent. Whoever collects the money pays any difference, and there were quarrels about it."
-
-module Split for Split
 
 error Usage "Give the bill and the names of who shares it."
 

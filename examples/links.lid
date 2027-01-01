@@ -1,10 +1,8 @@
-goal Links "Say which of a list of web addresses still answer."
+module Links "Say which of a list of web addresses still answer."
   rule every_address "Every address gets exactly one line, whatever went wrong."
   rule never_stuck "No address is waited on for more than five seconds."
   choice one_printer "One task prints, fed by a queue. Printing from every task lost: two tasks would share the terminal."
   choice as_they_come "Lines print as answers arrive. The order of the file lost: one slow address would hold back the rest."
-
-module Links for Links
 
 const patience = 5.seconds
 const at_once = 8

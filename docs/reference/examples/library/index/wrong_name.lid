@@ -1,6 +1,4 @@
-goal WrongName "Show a name that a program cannot take."
-
-module WrongName for WrongName
+module WrongName "Show a name that a program cannot take."
 
 type List {
   first: Text

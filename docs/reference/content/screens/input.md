@@ -395,11 +395,11 @@ The other key is a case of [`Key`](drawing.md#the-keys): a named key such as `Sp
 
 ```console
 $ lidra check same.lid
-same.lid:19:1: this test stopped before it finished
+same.lid:17:1: this test stopped before it finished
   test doing [Press("More")] shows ["Count: 1"]
   ^
-  core.lid:3571:37: the shortcuts More and Less have the same keys
-  goal Same: Count with two shortcuts.
+  core.lid:3569:37: the shortcuts More and Less have the same keys
+  app Same: Count with two shortcuts.
 ```
 
 - **Give a shortcut and a button different labels**, or `Press` in a test cannot tell which you mean: "2 things here called Clear can be pressed". Both send the same action anyway, so press the button.
@@ -410,20 +410,20 @@ A terminal cannot send every combination of keys. For an app that lists `termina
 
 ```console
 $ lidra check inbox.lid
-OK: 1 goal, 1 function, 3 actions, 1 view, 3 tests (3 run)
-Layers: page yes. terminal yes. window yes. phone no: Picker (inbox.lid:29), given (inbox.lid:37). native window no: Picker (inbox.lid:29), given (inbox.lid:37).
-Some terminals cannot tell these keys from others: Clear the list (inbox.lid:48).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (inbox.lid:4).
+OK: 1 app, 1 function, 3 actions, 1 view, 3 tests (3 run)
+Layers: page yes. terminal yes. window yes. phone no: Picker (inbox.lid:27), given (inbox.lid:35). native window no: Picker (inbox.lid:27), given (inbox.lid:35).
+Some terminals cannot tell these keys from others: Clear the list (inbox.lid:46).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (inbox.lid:1).
 ```
 
 Control with `c` always closes an app in a terminal, so a shortcut may not take it there:
 
 ```console
 $ lidra check keys.lid
-keys.lid:12:5: Control and c always close an app in a terminal, so no Shortcut can have them there
+keys.lid:10:5: Control and c always close an app in a terminal, so no Shortcut can have them there
       Shortcut(label: "More", keys: [ControlKey, Character("c")], press: more())
       ^
-  goal Keys: Count with two shortcuts.
+  app Keys: Count with two shortcuts.
 ```
 
 Keys that a terminal uses itself, such as Tab, Enter and Escape, are listed on [Terminal views](terminal-views.md#keys).

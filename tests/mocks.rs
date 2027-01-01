@@ -271,12 +271,10 @@ fn sorted(words: List<Text>, by: fn(Text) -> Int) -> List<Text>
 fn known(about: Any) -> Any
 ";
 
-const RECEIPTS: &str = "goal Receipts \"A person who paid can prove it.\"
+const RECEIPTS: &str = "module Receipts \"A person who paid can prove it.\"
   rule one_each \"Each payment gets one receipt.\"
 
-module Receipts for Receipts
-
-import Mail, connect, tidy, sorted, known from js \"post\" for Receipts
+import Mail, connect, tidy, sorted, known from js \"post\"
   access Network
   rule arrives \"A receipt that is sent arrives.\"
 

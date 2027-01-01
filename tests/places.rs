@@ -3,9 +3,7 @@
 mod common;
 use common::*;
 
-const DAY: &str = "goal Try \"Try something.\"
-
-app Try for Try on page, terminal
+const DAY: &str = "app Try on page, terminal \"Try something.\"
   state picking: Bool = false
   state day: Text = \"none\"
 
@@ -48,7 +46,7 @@ fn drawn(program: &str, columns: u32, rows: u32) -> String {
 
 fn front(inside: &str) -> String {
     let it = if inside.contains("it.") { "it" } else { "_" };
-    format!("goal Try \"Try something.\"\n\napp Try for Try on terminal, page\n  state on: Bool = true\n\naction flip() {{ on = not on }}\n\nview Front({it}: Try) {{ {inside} }}\nview Two() {{ Column {{ Words(\"Mon\")\nWords(\"Tue\") }} }}\nfn main(screen: Screen) {{ screen.run(Front) }}\n")
+    format!("app Try on terminal, page \"Try something.\"\n  state on: Bool = true\n\naction flip() {{ on = not on }}\n\nview Front({it}: Try) {{ {inside} }}\nview Two() {{ Column {{ Words(\"Mon\")\nWords(\"Tue\") }} }}\nfn main(screen: Screen) {{ screen.run(Front) }}\n")
 }
 
 // @spec PLACE-020, PLACE-021, PLACE-022
@@ -66,8 +64,8 @@ fn a_popup_is_there_while_it_is_open() {
 #[test]
 fn a_popup_says_how_it_is_closed() {
     let wrong = |inside: &str| whole_file_problems(&front(inside));
-    has(&wrong("Popup(shows: Words(\"a\"), open: it.on) { Words(\"b\") }"), "8: Popup needs a value for close");
-    has(&wrong("Popup(shows: Words(\"a\"), open: it.on, close: flip(), side: Left) { Words(\"b\") }"), "8: there is no case called Left");
+    has(&wrong("Popup(shows: Words(\"a\"), open: it.on) { Words(\"b\") }"), "6: Popup needs a value for close");
+    has(&wrong("Popup(shows: Words(\"a\"), open: it.on, close: flip(), side: Left) { Words(\"b\") }"), "6: there is no case called Left");
 }
 
 // @spec PLACE-003

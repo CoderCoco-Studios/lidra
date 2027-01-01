@@ -1,6 +1,4 @@
-goal Wrong "Show what the checker refuses."
-
-app Wrong for Wrong
+app Wrong "Show what the checker refuses."
   state title: Text = "Milk"
 
 const pink = [Fill(Tint(light: 0x1FFFFFF, dark: 0))]

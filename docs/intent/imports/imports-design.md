@@ -24,7 +24,7 @@ when it crashes.
 2. **Write** the import and the call.
 
    ```
-   import slugify from js "slugify" for Blog
+   import slugify from js "slugify"
 
    fn address(title: Text) -> Text fails JSError {
      try slugify(title, lower: true, strict: true)
@@ -69,7 +69,7 @@ from a file of the program.
 
 ## What goes where
 
-The typings file says what the library is. The import says why this program uses it, and how far it is trusted:
+The typings file says what the library is. The import says what this program relies on, and how far the library is trusted. It serves the goal of the file it stands in:
 
 ```
 typings for js "better-sqlite3"
@@ -85,7 +85,7 @@ fn Statement.all() -> List<Note>
 ```
 
 ```
-import Database from js "better-sqlite3" for Notes
+import Database from js "better-sqlite3"
   access everything "SQLite is native code."
   error SQLITE_BUSY as Busy
   rule newest_first "Notes come back with the newest first."
@@ -147,7 +147,7 @@ Some functions have no place in Lidra, such as one that takes a generic type of 
 language, in a file beside the program, give them a simple form:
 
 ```
-import headings from rust "headings.rs" for Outline
+import headings from rust "headings.rs"
 ```
 
 It is an import like any other: read, sealed and called the same way, with typings of its own. It can use every package of its language that
@@ -202,6 +202,7 @@ and run again when its version changes.
 | Where types are written | A typings file for each library, written by the tool | Under each import | Two files that use a library would repeat them, and a C library's answers could differ |
 | | | Only in the library, as Kotlin does with Java | The reader would have to open a type file in another language, and a correction would have no place |
 | | | Always written by hand | An agent would copy types that a tool can read without mistakes |
+| What a library is for | The goal of the file that imports it | `for Goal` at the end of each import | A file serves one goal, so the ending could only repeat it |
 | Correcting a library's types | `own` with a reason | Silently winning over them | A later version may fix the mistake, and the reason says when to look again |
 | What the shape holds | What the program uses | Everything the library has | Some have hundreds of options |
 | A type that is not clear | `Any`, which a program has to read before using | Stop and ask | The library would be unusable until somebody had answered |

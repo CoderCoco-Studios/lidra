@@ -1,5 +1,3 @@
-goal Nothing "Try what cannot cross."
-
-module Nothing for Nothing
+module Nothing "Try what cannot cross."
 
 fn own() -> Int { 1 }

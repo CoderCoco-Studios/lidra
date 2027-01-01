@@ -1,6 +1,4 @@
-goal Durations "Show what Duration does."
-
-module Durations for Durations
+module Durations "Show what Duration does."
 
 fn main(terminal: Terminal) {
   terminal.print("{250.milliseconds.in_seconds()}")

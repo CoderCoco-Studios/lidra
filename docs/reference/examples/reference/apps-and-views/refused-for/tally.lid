@@ -1,6 +1,4 @@
-goal Tally "Count visitors by name."
-
-app Tally for Tally
+app Tally "Count visitors by name."
   state names: List<Text> = []
 
 action add(name: Text) { names = names.add(name) }

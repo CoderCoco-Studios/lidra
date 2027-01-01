@@ -1,6 +1,4 @@
-goal WrongUnpromised "Show a mistake that the checker refuses."
-
-module WrongUnpromised for WrongUnpromised
+module WrongUnpromised "Show a mistake that the checker refuses."
 
 fn has<T>(items: List<T>, wanted: T) -> Bool {
   for item in items {

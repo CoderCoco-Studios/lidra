@@ -1,6 +1,6 @@
 $ lidra check fixed.lid
-fixed.lid:6:3: count is a parameter, so it never changes
+fixed.lid:4:3: count is a parameter, so it never changes
     count += 1
     ^
-  goal Fixed: Show a parameter given a new value.
+  module Fixed: Show a parameter given a new value.
 [exit 1]

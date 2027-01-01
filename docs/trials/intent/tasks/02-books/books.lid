@@ -1,7 +1,5 @@
-goal Books "Keep the books of a small club."
+app Books "Keep the books of a small club."
   rule all_kept "Nothing is ever taken out of the history. The tax office can ask for any line of the last ten years."
-
-app Books for Books
   state balance: Decimal = 0
   state history: List<Text> = []
 

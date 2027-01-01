@@ -1,6 +1,4 @@
-goal Counter "Count what people click."
-
-app Counter for Counter
+app Counter "Count what people click."
   state count: Int = 0
 
 export fn double(n: Int) -> Int { n * 2 }

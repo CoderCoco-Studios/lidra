@@ -1,6 +1,4 @@
-goal WrongTruthy "Show a mistake that the checker refuses."
-
-module WrongTruthy for WrongTruthy
+module WrongTruthy "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const names = ["Mira"]

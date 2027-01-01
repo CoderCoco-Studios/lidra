@@ -1,8 +1,6 @@
-goal Loose "End a sentence the way the reader expects."
+module Loose "End a sentence the way the reader expects."
 
-module Loose for Loose
-
-import finish, parts, say from python "loose.py" for Loose
+import finish, parts, say from python "loose.py"
 
 fn main(terminal: Terminal) fails PythonError, WrongKind {
   const done = try finish("Buy tea", end: "!")

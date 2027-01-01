@@ -1,9 +1,7 @@
-goal Guests "Keep the list of guests for a dinner, and who has arrived."
+app Guests "Keep the list of guests for a dinner, and who has arrived."
   rule no_blanks "A guest without a name is not added."
   rule no_twice "Nobody is on the list twice."
   rule seats_enough "There are never fewer seats than guests."
-
-app Guests for Guests
   state names: List<Text> = []
   state here: Set<Text> = Set([])
   state seats: Decimal = 4

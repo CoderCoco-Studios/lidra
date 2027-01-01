@@ -1,6 +1,4 @@
-goal Fees "Work out a late fee."
-
-module Fees for Fees
+module Fees "Work out a late fee."
 
 error NoDays "A loan lasts a day or more."
 

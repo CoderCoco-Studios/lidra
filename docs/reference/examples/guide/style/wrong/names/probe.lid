@@ -1,7 +1,5 @@
-goal probe "Probe names."
+module Probe "Probe names."
   rule TopFee "One book never costs more than 5."
-
-module Probe for probe
 
 type loan {
   Days: Int

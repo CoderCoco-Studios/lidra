@@ -4,8 +4,7 @@ mod common;
 use common::*;
 
 /// An app with a counter, its view and its `main`. What follows starts on line 27.
-const COUNTER: &str = "goal Try \"Try something.\"
-app Try for Try
+const COUNTER: &str = "app Try \"Try something.\"
   state count: Int = 0
   state notes: List<Text> = []
 
@@ -229,7 +228,7 @@ fn a_view_is_given_the_app() {
 fn a_press_runs_its_action() {
     counter_passes(&format!("{NOTHING}test doing [Press(\"More\"), Press(\"More\")] shows [\"Count: 2\"]\ntest doing [] shows [\"Counter\", \"Count: 0\", \"More\"]\n"));
     let failed = counter_problems(&format!("{NOTHING}test doing [Press(\"More\")] shows [\"Count: 2\", \"More\"]\n"));
-    assert_eq!(failed, "28: test failed\n  Count: 2 is not on the screen\n  it shows: \"Counter\", \"Count: 1\", \"More\", \"Lots\"\n  goal Try: Try something.\n");
+    assert_eq!(failed, "27: test failed\n  Count: 2 is not on the screen\n  it shows: \"Counter\", \"Count: 1\", \"More\", \"Lots\"\n  app Try: Try something.\n");
 }
 
 // @spec VIEW-023, VIEW-024, VIEW-021
@@ -483,8 +482,8 @@ test after(files: Files.mock([:]), screen: Screen.mock(steps: [Type(into: \"Note
 #[test]
 fn run_needs_a_view_of_the_whole_app() {
     let of = |given: &str| counter_problems(&format!("{NOTHING}view Other(n: Int) {{ Words(\"{{n}}\") }}\nfn go(screen: Screen) {{ screen.run({given}) }}"));
-    has(&of("Other"), "29: run needs a view that takes the app for show, and Other is not one");
-    has(&of("Front(Try())"), "29: run needs a view that takes the app for show, and Front(Try()) is not one");
+    has(&of("Other"), "28: run needs a view that takes the app for show, and Other is not one");
+    has(&of("Front(Try())"), "28: run needs a view that takes the app for show, and Front(Try()) is not one");
     has(&problems("view Other(n: Int) { Words(\"{n}\") }\nfn go(screen: Screen) { screen.run(Other) }"), "4: run needs an app, and this file has a module");
 }
 
@@ -516,9 +515,7 @@ fn doing_needs_a_main_with_a_screen() {
 // Files, links, keys and addresses
 
 /// A screen whose list says what reached the program.
-const HEARD: &str = "goal Try \"Try something.\"
-
-app Try for Try
+const HEARD: &str = "app Try \"Try something.\"
   state said: List<Text> = []
 
 action say(words: Text) { said = said.add(words) }
@@ -728,12 +725,12 @@ test doing [Press(\"More\"), Press(\"Move\")] shows [\"Pair: 6 0\"]
 #[test]
 fn a_views_action_changes_only_its_view() {
     let of = |action: &str| counter_problems(&format!("view Below(_: Try) {{\n  state open: Bool = false\n  action turn() {{ open = not open }}\n  {action}\n  Toggle(label: \"a\", on: open, press: other())\n}}"));
-    has(&of("action other() fails Full { open = true }"), "30: a view's action cannot fail");
-    has(&of("action other() { fail Full }"), "30: other gives back Full, but does not list it");
-    has(&of("action other() { count = 3 }"), "30: only an action of the app can change count");
-    has(&of("action other() -> Int { 3 }"), "30: a view's action gives back an Action or an Option<Action>, and nothing else");
-    has(&of("action other() -> Action { turn() }"), "30: other cannot give back turn, an action of its own view. Call a function from both");
-    has(&of("action other(files: Files) { open = true }"), "30: an action holds only data, and a Files is not data");
+    has(&of("action other() fails Full { open = true }"), "29: a view's action cannot fail");
+    has(&of("action other() { fail Full }"), "29: other gives back Full, but does not list it");
+    has(&of("action other() { count = 3 }"), "29: only an action of the app can change count");
+    has(&of("action other() -> Int { 3 }"), "29: a view's action gives back an Action or an Option<Action>, and nothing else");
+    has(&of("action other() -> Action { turn() }"), "29: other cannot give back turn, an action of its own view. Call a function from both");
+    has(&of("action other(files: Files) { open = true }"), "29: an action holds only data, and a Files is not data");
 }
 
 // @spec VIEW-106, VIEW-108
@@ -794,9 +791,9 @@ test doing [Press(\"Say\"), Press(\"Say\")] shows [\"Last: 2\", \"told 1\", \"to
 #[test]
 fn what_a_view_remembers_is_its_own() {
     let view = "view Below(_: Try) {\n  state open: Bool = false\n  action turn() { open = not open }\n  Toggle(label: \"a\", on: open, press: turn())\n}\n";
-    has(&counter_problems(&format!("{view}fn a() -> Bool {{ open }}")), "32: nothing here is called open");
-    has(&counter_problems(&format!("{view}view Other() {{ Button(label: \"a\", press: turn()) }}")), "32: there is no function called turn");
-    has(&counter_problems("view Below(_: Try) {\n  state open: Bool = false\n  open = true\n  Words(\"{open}\")\n}"), "29: only an action of Below can change open");
+    has(&counter_problems(&format!("{view}fn a() -> Bool {{ open }}")), "31: nothing here is called open");
+    has(&counter_problems(&format!("{view}view Other() {{ Button(label: \"a\", press: turn()) }}")), "31: there is no function called turn");
+    has(&counter_problems("view Below(_: Try) {\n  state open: Bool = false\n  open = true\n  Words(\"{open}\")\n}"), "28: only an action of Below can change open");
     counter_passes("view Below(_: Try) {\n  state extra: Int = 4\n  action turn(by: Int) { extra += by }\n  Words([1, 2].map(fn(n) { \"{n + extra}\" }).join(\" \"))\n  Row { Button(label: \"Go\", press: turn(3)) }\n}\ntest doing [Press(\"Go\")] shows [\"8 9\"]");
 }
 

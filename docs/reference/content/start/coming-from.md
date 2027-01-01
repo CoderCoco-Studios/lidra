@@ -26,7 +26,7 @@ Every Lidra program on this page was checked and run, and every message is the c
 Data is a `type`. Behavior is functions that take the data. Functions of the standard library are called with a dot, as in `name.uppercase()`. Functions you declare are called by name:
 
 ```text
-habit.lid:8:13: double is a function of this program, so it is called by its name
+habit.lid:6:13: double is a function of this program, so it is called by its name
     const n = 4.double()
               ^
   try: double(4)
@@ -35,7 +35,7 @@ habit.lid:8:13: double is a function of this program, so it is called by its nam
 State that outlives a call belongs to the one `app` of a program, and only its `action`s change it. A `var` outside a function is refused:
 
 ```text
-habit.lid:5:1: a var lives inside one function. Outside, use const, or a state in an app
+habit.lid:3:1: a var lives inside one function. Outside, use const, or a state in an app
   var count = 0
   ^
 ```
@@ -47,7 +47,7 @@ See [Apps: state and actions](../guide/apps.md) and [Reusing types](../guide/reu
 A function lists the errors it can give back, and the caller must do something with each call that can fail. Forgetting is a problem at check time, not a crash later:
 
 ```text
-habit.lid:13:13: half(4) can fail with Empty, and main does not list it
+habit.lid:11:13: half(4) can fail with Empty, and main does not list it
     const h = half(4)
               ^
 ```
@@ -57,7 +57,7 @@ Write `try half(4)` to pass the error on to your own caller, and list it after `
 ### No null
 
 ```text
-habit.lid:5:21: nothing here is called null
+habit.lid:3:21: nothing here is called null
   fn name() -> Text { null }
                       ^
 ```
@@ -65,7 +65,7 @@ habit.lid:5:21: nothing here is called null
 A `Text` is always a text. Where a value may be missing, the type says so, and the checker does not let an `Option<Text>` pass as a `Text`. Indexing a list is such a place:
 
 ```text
-habit.lid:7:18: print needs a Text, but got an Option<Text>
+habit.lid:5:18: print needs a Text, but got an Option<Text>
     terminal.print(names[0])
                    ^
   try: names[0] else ...
@@ -76,17 +76,17 @@ habit.lid:7:18: print needs a Text, but got an Option<Text>
 ### No comments
 
 ```text
-habit.lid:6:3: Lidra has no comments. Put the reason in a goal, where it is checked
+habit.lid:4:3: Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked
     // say hello
     ^
 ```
 
-What a file is for is its `goal`. "This must stay true" is a `rule` with a test. "This looks odd and is deliberate" is a `choice` that names what lost. See [Intent](../guide/intent.md#no-comments).
+What a file is for stands on its `module` line. "This must stay true" is a `rule` with a test. "This looks odd and is deliberate" is a `choice` that names what lost. See [Intent](../guide/intent.md#no-comments).
 
 ### Named arguments
 
 ```text
-habit.lid:7:48: price takes 2 values, so each needs its name
+habit.lid:5:48: price takes 2 values, so each needs its name
   fn main(terminal: Terminal) { terminal.print("{price(3, 2.50)}") }
                                                  ^
   try: price(cups: 3, each: 2.50)
@@ -99,7 +99,7 @@ A call with one argument needs no name. With two or more, each is named, in the 
 `7 / 2` is `3.5`, a `Decimal`, and `0.1 + 0.2 == 0.3` is true. Whole-number division is asked for by name:
 
 ```text
-habit.lid:5:26: half should give an Int, but its last line gives a Decimal
+habit.lid:3:26: half should give an Int, but its last line gives a Decimal
   fn half(n: Int) -> Int { n / 2 }
                            ^
   try: try Int(n / 2)
@@ -108,7 +108,7 @@ habit.lid:5:26: half should give an Int, but its last line gives a Decimal
 Write `n.quotient(2)`, with `n.remainder(2)` in place of `%`. Nothing converts between number types without being asked. `Float` exists for measurements and math, and `==` refuses it:
 
 ```text
-habit.lid:8:6: == cannot compare a Float, because two sums that should be equal rarely are. Use near
+habit.lid:6:6: == cannot compare a Float, because two sums that should be equal rarely are. Use near
     if x + y == 0.3 {
        ^
   try: a.near(other: b, within: 0.001)
@@ -119,7 +119,7 @@ habit.lid:8:6: == cannot compare a Float, because two sums that should be equal 
 There is no global `print`, `open`, `fetch`, `now` or `random`.
 
 ```text
-noprint.lid:6:3: there is no function called print
+noprint.lid:4:3: there is no function called print
     print("making a greeting")
     ^
 ```
@@ -129,7 +129,7 @@ noprint.lid:6:3: there is no function called print
 ### Values do not change
 
 ```text
-habit.lid:7:3: names.add("Bo") gives a new List<Text>, and nothing keeps it
+habit.lid:5:3: names.add("Bo") gives a new List<Text>, and nothing keeps it
     names.add("Bo")
     ^
 ```
@@ -174,7 +174,7 @@ Mixing `and` with `or` needs parentheses. [Operators](../guide/operators.md#oper
 | `import { f } from "./orders"` | `import f from Orders` |
 | `JSON.parse`, `JSON.stringify` | `Json.read`, `Json.write`, checked against a type |
 | `console.log` | `terminal.print`, with a `Terminal` handed in |
-| An npm package | `import slugify from js "slugify" for Blog`. See [JavaScript](../interop/javascript.md) |
+| An npm package | `import slugify from js "slugify"`. See [JavaScript](../interop/javascript.md) |
 
 What will surprise you:
 
@@ -184,10 +184,8 @@ What will surprise you:
 - **Records are not open bags.** A record has exactly its declared fields, and making one names each of them.
 
 ```lidra
-goal Users "Greet a user by the name they chose."
+module Users "Greet a user by the name they chose."
   rule guests_welcome "Somebody without a nickname is greeted by their login."
-
-module Users for Users
 
 type User {
   login: Text
@@ -270,10 +268,8 @@ What will surprise you:
 - **`text.words()` drops punctuation.** It is not `str.split()`. Use `text.split(" ")` to keep every character.
 
 ```lidra
-goal Cart "Add up a shopping cart to the cent."
+module Cart "Add up a shopping cart to the cent."
   rule to_the_cent "A total is exact: ten items at 0.10 cost 1."
-
-module Cart for Cart
 
 type Line {
   name: Text
@@ -353,10 +349,8 @@ What will surprise you:
 - **One name means one thing.** A pattern cannot reuse a name that is already visible, so a function `points` and a pattern name `points` in the same file collide.
 
 ```lidra
-goal Scores "Keep the scores of a game night."
+module Scores "Keep the scores of a game night."
   rule both_kept "Handing a list to a function leaves the caller's list as it was."
-
-module Scores for Scores
 
 type Round = Won(points: Int) | Lost | Skipped(why: Text)
 
@@ -440,10 +434,8 @@ What will surprise you:
 - **Unused names are problems**, as in Go, and so is an unused parameter.
 
 ```lidra
-goal Config "Read the port a server listens on from its settings file."
+module Config "Read the port a server listens on from its settings file."
   rule has_default "Without a settings file the port is 8080."
-
-module Config for Config
 
 error BadPort(line: Text) "\"{line}\" is not a port."
 
@@ -516,10 +508,8 @@ What will surprise you:
 - **No overloading and no default visibility rules to learn.** A name is declared once, and a file shows other files only what it marks `export`.
 
 ```lidra
-goal Account "Keep the balance of one bank account."
+app Account "Keep the balance of one bank account."
   rule never_overdrawn "The balance never goes below zero."
-
-app Account for Account
   state owner: Text = "Ann"
   state balance: Decimal = 0
 
@@ -593,10 +583,8 @@ What will surprise you:
 - **Views are close to SwiftUI**, with one difference: a button does not run code. It holds an action, a value, and the app runs it as one step that either happens fully or not at all.
 
 ```lidra
-goal Seats "Tell a guest where they sit."
+module Seats "Tell a guest where they sit."
   rule only_guests "Somebody who is not on the list gets no seat."
-
-module Seats for Seats
 
 type Seat: Int "The number on a chair."
 

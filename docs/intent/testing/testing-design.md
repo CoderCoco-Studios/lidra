@@ -125,7 +125,7 @@ A test holds what its recording holds, so it runs again when that changes.
 A library that only computes is called for real. One that sends something needs a mock:
 
 ```
-import Mail, Transporter from js "nodemailer" for Receipts
+import Mail, Transporter from js "nodemailer"
 
 mock Post for js "nodemailer" {
   state sent: List<Mail> = []

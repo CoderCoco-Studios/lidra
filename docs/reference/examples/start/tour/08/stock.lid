@@ -1,6 +1,4 @@
-goal Stock "Count what is on the shelf."
-
-module Stock for Stock
+module Stock "Count what is on the shelf."
 
 fn main(terminal: Terminal) {
   var shelf: Map<Text, Int> = ["tea": 4, "milk": 1]

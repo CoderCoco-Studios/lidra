@@ -23,9 +23,7 @@ A line that starts with `test` on this page states a fact that `lidra test` prov
 Use `Int` for counting, `Decimal` for amounts that people read, such as money, and `Float` for science, graphics and speed. The smaller types save space where there are many values: a list or a record keeps each at its real size. For a single value, `Int` and `Float` stay the first choice.
 
 ```lidra
-goal Exact "Show which number types are exact."
-
-module Exact for Exact
+module Exact "Show which number types are exact."
 
 fn main(terminal: Terminal) {
   const tenth = 0.1
@@ -82,10 +80,10 @@ A literal takes the number type that its place expects. So `const level: UInt8 =
 
 ```console
 $ lidra check wrong_fit.lid
-wrong_fit.lid:6:24: 300 is too big for a UInt8
+wrong_fit.lid:4:24: 300 is too big for a UInt8
     const level: UInt8 = 300
                          ^
-  goal WrongFit: Show a mistake that the checker refuses.
+  module WrongFit: Show a mistake that the checker refuses.
 ```
 
 A `Decimal` literal of more than 34 digits is refused with `a Decimal holds up to 34 digits`. [Lexical structure](../reference/lexical-structure.md) gives the grammar of number literals.
@@ -96,10 +94,10 @@ A `Decimal` literal of more than 34 digits is refused with `a Decimal holds up t
 
 ```console
 $ lidra check wrong_percent.lid
-wrong_percent.lid:6:18: Lidra writes a % b as a.remainder(b)
+wrong_percent.lid:4:18: Lidra writes a % b as a.remainder(b)
     const left = 7 % 2
                    ^
-  goal WrongPercent: Show a mistake that the checker refuses.
+  module WrongPercent: Show a mistake that the checker refuses.
 ```
 
 ### Mixing types
@@ -116,10 +114,10 @@ So a `Decimal` price times an `Int` quantity works. Every other mix needs a conv
 
 ```console
 $ lidra check wrong_mix.lid
-wrong_mix.lid:8:20: * cannot mix a Float and a Decimal. Convert one, such as Float(price)
+wrong_mix.lid:6:20: * cannot mix a Float and a Decimal. Convert one, such as Float(price)
     terminal.print("{ratio * price}")
                      ^
-  goal WrongMix: Show a mistake that the checker refuses.
+  module WrongMix: Show a mistake that the checker refuses.
 ```
 
 ### Division
@@ -137,18 +135,16 @@ Dividing an `Int` or a `Decimal` by zero is an error, `DivideByZero`, and the ch
 
 ```console
 $ lidra check wrong_divide.lid
-wrong_divide.lid:5:51: bill / people can fail with DivideByZero, and share does not list it
+wrong_divide.lid:3:51: bill / people can fail with DivideByZero, and share does not list it
   fn share(bill: Decimal, people: Int) -> Decimal { bill / people }
                                                     ^
-  goal WrongDivide: Show a division that the checker refuses.
+  module WrongDivide: Show a division that the checker refuses.
 ```
 
 There are two ways to satisfy it. The first is to pass the error on with `try`, or handle it with `match`:
 
 ```lidra
-goal Share "Split a bill between the people at a table."
-
-module Share for Share
+module Share "Split a bill between the people at a table."
 
 fn share(bill: Decimal, people: Int) -> Decimal fails DivideByZero {
   const each = try bill / people
@@ -197,9 +193,7 @@ Division by zero is an error to handle, not a bug, because the zero usually come
 If the result of `+`, `-` or `*` on `Int` or `Decimal` is too big to hold, that is a bug. A bug is a mistake in the program, not something to handle: the program reports the line and its goal, and ends with exit status 1. Inside an app's action, the action is abandoned and the app carries on. [Evaluation, errors and bugs](../reference/evaluation.md) defines this.
 
 ```lidra
-goal Overflow "Show what happens when a number is too big for an Int."
-
-module Overflow for Overflow
+module Overflow "Show what happens when a number is too big for an Int."
 
 fn doubled(times: Int) -> Int {
   var n = 1
@@ -216,16 +210,14 @@ fn main(terminal: Terminal) {
 ```console
 $ lidra run overflow.lid
 4611686018427387904
-overflow.lid:7:28: n *= 2 is too big for an Int
-  goal Overflow: Show what happens when a number is too big for an Int.
+overflow.lid:5:28: n *= 2 is too big for an Int
+  module Overflow: Show what happens when a number is too big for an Int.
 ```
 
 Where a number that is too big is expected, because it comes from outside the program, use `plus`, `minus` and `times`. They fail with `TooBig`, which the code handles like any error:
 
 ```lidra
-goal Careful "Handle a number that is too big for an Int."
-
-module Careful for Careful
+module Careful "Handle a number that is too big for an Int."
 
 fn doubled(times: Int) -> Int fails TooBig {
   var n = 1
@@ -269,9 +261,7 @@ Adding, subtracting or multiplying `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16` o
 Storing the result back in the small type is written out. `UInt8(n)` fails with `TooBig` when the number does not fit. `n.clamp()` stores the nearest value that the type holds.
 
 ```lidra
-goal Small "Show how the small number types calculate and store."
-
-module Small for Small
+module Small "Show how the small number types calculate and store."
 
 fn brighter(level: UInt8, by: UInt8) -> UInt8 { (level + by).clamp() }
 test brighter(level: 200, by: 100) == 255
@@ -310,11 +300,11 @@ Storing a sum in a small type without making it into that type is refused:
 
 ```console
 $ lidra check wrong_store.lid
-wrong_store.lid:7:23: more holds a UInt8, but this gives an Int
+wrong_store.lid:5:23: more holds a UInt8, but this gives an Int
     const more: UInt8 = level + 1
                         ^
   try: try UInt8(level + 1)
-  goal WrongStore: Show a mistake that the checker refuses.
+  module WrongStore: Show a mistake that the checker refuses.
 ```
 
 :::why
@@ -335,11 +325,11 @@ test 2 < 2.5
 
 ```console
 $ lidra check wrong_equal.lid
-wrong_equal.lid:7:6: == cannot compare a Float, because two sums that should be equal rarely are. Use near
+wrong_equal.lid:5:6: == cannot compare a Float, because two sums that should be equal rarely are. Use near
     if ratio == Float(0.3) { terminal.print("Equal.") }
        ^
   try: a.near(other: b, within: 0.001)
-  goal WrongEqual: Show a mistake that the checker refuses.
+  module WrongEqual: Show a mistake that the checker refuses.
 ```
 
 For the same reason a `Float` is not `Equal` and not `Ordered`: it cannot be a map's key, a set's item, or sorted with `sorted()`. [Bool, Option and comparison](bool-and-option.md#equal-and-ordered) explains these promises.
@@ -364,11 +354,11 @@ A literal in such a call takes the type directly: `Float(0.1)` is the `Float` ne
 
 ```console
 $ lidra check wrong_whole.lid
-wrong_whole.lid:7:24: Int needs a Text or a whole number, but got a Decimal
+wrong_whole.lid:5:24: Int needs a Text or a whole number, but got a Decimal
     terminal.print("{Int(price)}")
                          ^
   try: price.whole()
-  goal WrongWhole: Show a mistake that the checker refuses.
+  module WrongWhole: Show a mistake that the checker refuses.
 ```
 
 To round another way first, call `round(0)`, `floor()` or `ceiling()` and then `whole()`.
@@ -379,10 +369,10 @@ No call converts a `Float` to a `Decimal` directly, because most `Float` values 
 
 ```console
 $ lidra check wrong_clamp.lid
-wrong_clamp.lid:6:17: nothing here says which type to clamp to. Give the name a type, such as const level: UInt8 = n.clamp()
+wrong_clamp.lid:4:17: nothing here says which type to clamp to. Give the name a type, such as const level: UInt8 = n.clamp()
     const level = 300.clamp()
                   ^
-  goal WrongClamp: Show a mistake that the checker refuses.
+  module WrongClamp: Show a mistake that the checker refuses.
 ```
 
 A named type made from a number, such as `type Price: Decimal`, is made with `Price(2.50)` and gives its number back with `.value`. Two values of one such type compare with `<` and `==`. Arithmetic and the functions on this page work on the number inside.
@@ -409,9 +399,7 @@ test Price(1) < Price(2)
 A line end is not ignored: `Int("5\n")` fails, so call [`trimmed`](text.md#trimmed) first on a line that may still have its end. The forms of Lidra's own number literals, such as `_`, `0x` and an exponent, are for code, and are not read from text. For another base use [`Int.read`](#intread). To read a `Float`, read a `Decimal` and convert it: `Float(try Decimal(text))`.
 
 ```lidra
-goal Typed "Read numbers that someone typed."
-
-module Typed for Typed
+module Typed "Read numbers that someone typed."
 
 fn total(typed: List<Text>) -> Decimal fails NotANumber {
   var sum = 0.0
@@ -468,9 +456,7 @@ A number in the braces of a text is written in its shortest exact form. `to_text
 | `Float`, `Float32` | The shortest digits that read back as the same value; an exponent for very large values; `Infinity`, `-Infinity`, `NaN` | `places`, which must be given, and `grouped` |
 
 ```lidra
-goal Written "Show the forms in which a number is written as text."
-
-module Written for Written
+module Written "Show the forms in which a number is written as text."
 
 fn main(terminal: Terminal) {
   const count = 1234567
@@ -831,8 +817,8 @@ The root of a number below zero is a bug (`VAL-026`):
 
 ```console
 $ lidra run roots.lid
-roots.lid:7:20: given.sqrt() has no root, because it is below zero
-  goal Roots: Show a bug in a call to the library.
+roots.lid:5:20: given.sqrt() has no root, because it is below zero
+  module Roots: Show a bug in a call to the library.
 ```
 
 ```lidra
@@ -905,9 +891,7 @@ A `Float` is made with `Float(n)` from any number, or by a literal where a `Floa
 The functions give the same result on every system, because Lidra brings its own implementations and does not use the system's (`VAL-025`).
 
 ```lidra
-goal Floats "Show how Float values behave and are written."
-
-module Floats for Floats
+module Floats "Show how Float values behave and are written."
 
 fn main(terminal: Terminal) {
   const zero = Float(0)
@@ -1145,11 +1129,11 @@ When code calls a name that a number does not have and another language uses tha
 
 ```console
 $ lidra check wrong_abs.lid
-wrong_abs.lid:7:20: an Int cannot abs
+wrong_abs.lid:5:20: an Int cannot abs
     terminal.print("{n.abs()}")
                      ^
   try: size
-  goal WrongAbs: Show a mistake that the checker refuses.
+  module WrongAbs: Show a mistake that the checker refuses.
 ```
 
 | Elsewhere | In Lidra |

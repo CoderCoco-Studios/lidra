@@ -1,8 +1,6 @@
-goal OldBill "Split a restaurant bill fairly."
+module OldBill "Split a restaurant bill fairly."
   rule adds_up "The shares always add up to the whole bill."
   rule no_one_free "Nobody pays nothing while another pays more than a cent."
-
-module OldBill for OldBill
 
 error NoPeople "A bill is split between one person or more."
 

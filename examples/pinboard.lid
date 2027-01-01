@@ -1,10 +1,8 @@
-goal Pinboard "Notes on a board: new ones slide in, old ones slide out, and each can be moved by hand."
+app Pinboard "Notes on a board: new ones slide in, old ones slide out, and each can be moved by hand."
   rule stays_put "A note stays where it was dropped."
   rule on_board "A note cannot be dropped outside the board."
   rule gone_at_once "An unpinned note cannot be read or pressed while it slides away."
   choice calm_fades "With less motion asked for, rows fade and do not slide. No motion at all lost: a row that vanishes is easy to miss."
-
-app Pinboard for Pinboard
   state notes: List<Note> = []
   state made: Int = 0
 

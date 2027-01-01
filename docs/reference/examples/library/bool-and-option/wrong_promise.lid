@@ -1,6 +1,4 @@
-goal WrongPromise "Show a mistake that the checker refuses."
-
-module WrongPromise for WrongPromise
+module WrongPromise "Show a mistake that the checker refuses."
 
 type Point {
   x: Int

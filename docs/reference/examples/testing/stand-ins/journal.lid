@@ -1,9 +1,7 @@
-goal Journal "Keep a dated line a day in a file, and never lose one."
+module Journal "Keep a dated line a day in a file, and never lose one."
   rule dated "Every line starts with the day it was written."
   rule kept "Earlier lines stay when a new one is added."
   rule says_full "When the disk is full, the person is told and nothing is half written."
-
-module Journal for Journal
 
 error NotSaved(why: Text) "The line was not saved: {why}"
 

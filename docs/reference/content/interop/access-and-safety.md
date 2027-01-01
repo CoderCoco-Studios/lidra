@@ -14,11 +14,9 @@ A Lidra function reaches a file, the network or another program only through a v
 This program reads a file through Node's own `node:fs` module:
 
 ```lidra
-goal Notes "Show the note that is kept in a file."
+module Notes "Show the note that is kept in a file."
 
-module Notes for Notes
-
-import read_file_sync from js "node:fs" for Notes
+import read_file_sync from js "node:fs"
 
 fn main(terminal: Terminal) {
   match read_file_sync(path: "note.txt", encoding: "utf8") {
@@ -36,7 +34,7 @@ node:fs may not reach files here. Its import needs: access Files
 The call failed with a `JSError`, and the message names the line to add:
 
 ```lidra
-import read_file_sync from js "node:fs" for Notes
+import read_file_sync from js "node:fs"
   access Files
 ```
 
@@ -61,18 +59,18 @@ The names are fixed, and the checker refuses any other:
 
 ```console
 $ lidra check notes.lid
-notes.lid:6:10: a library can be given Files, Programs, Network, Browser, none or everything, not Disk
+notes.lid:4:10: a library can be given Files, Programs, Network, Browser, none or everything, not Disk
     access Disk
            ^
-  goal Notes: Show the note that is kept in a file.
+  module Notes: Show the note that is kept in a file.
 ```
 
 ```console
 $ lidra check notes.lid
-notes.lid:6:10: access everything needs a reason in quotes
+notes.lid:4:10: access everything needs a reason in quotes
     access everything
            ^
-  goal Notes: Show the note that is kept in a file.
+  module Notes: Show the note that is kept in a file.
 ```
 
 An access line is coarser than a program's own access. `access Files` allows every file, not one folder, because a library is not handed a `Files` value that could be narrowed.
@@ -83,17 +81,17 @@ A library runs in one place, so two imports of it say the same about `access` an
 
 ```console
 $ lidra check cart.lid
-cart.lid:7:1: another import of semver says access none, and a library runs in one place, so all of its imports say the same
-  import valid from js "semver" for Cart
+cart.lid:5:1: another import of semver says access none, and a library runs in one place, so all of its imports say the same
+  import valid from js "semver"
   ^
-  goal Cart: Say which version of a package comes next.
+  module Cart: Say which version of a package comes next.
 ```
 
 All JavaScript libraries of a program share one Node, all Python libraries one Python, and all Java libraries one JVM. What one import of a language allows, every library of that language can do. `lidra intent` shows the sum for each language (`JS-024`):
 
 ```console
 $ lidra intent notes.lid
-goal Notes: Show the note that is kept in a file.
+module Notes: Show the note that is kept in a file.
 packages
   js together may reach: Files
 ```
@@ -154,7 +152,7 @@ Lidra picks the first of these places that fits a library:
 
 ```console
 $ lidra check game.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 dice.h runs in a helper, since the tools that seal a library are not all here
   try: sudo apt install wabt lld wasi-libc libclang-rt-dev-wasm32
 ```
@@ -179,11 +177,9 @@ export function shutDown() { process.exit(3) }
 ```
 
 ```lidra
-goal Orders "Keep a basket through a crash of the library."
+module Orders "Keep a basket through a crash of the library."
 
-module Orders for Orders
-
-import Basket, shut_down from js "./stock.js" for Orders
+import Basket, shut_down from js "./stock.js"
 
 fn main(terminal: Terminal) fails JSError {
   const basket = try Basket()
@@ -228,13 +224,13 @@ A slow call is limited like any other work, with [`clock.within`](../guide/at-on
 A C, Rust or Go library can run directly inside the program, with nothing between them. A call is then as fast as a call in C, and a crash in the library ends the program. The import says so, with a reason:
 
 ```lidra
-import rolls_needed from c "dice.h" for Game
+import rolls_needed from c "dice.h"
   unsafe "Runs for every frame."
 ```
 
 ```console
 $ lidra check game.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 dice.h runs directly in the program
 ```
 
@@ -242,7 +238,7 @@ dice.h runs directly in the program
 
   ```console
   $ lidra intent game.lid
-  goal Game: Say how many rolls a game of dice needs.
+  module Game: Say how many rolls a game of dice needs.
   packages
     c dice.h for Game
       unsafe: Runs for every frame.
@@ -254,18 +250,18 @@ dice.h runs directly in the program
 
   ```console
   $ lidra check notes.lid
-  notes.lid:6:3: JavaScript runs in Node, beside the program, so its import cannot be unsafe
+  notes.lid:4:3: JavaScript runs in Node, beside the program, so its import cannot be unsafe
       unsafe "It is quick."
       ^
-    goal Notes: Show the note that is kept in a file.
+    module Notes: Show the note that is kept in a file.
   ```
 
   ```console
   $ lidra check stock.lid
-  stock.lid:6:3: Python runs beside the program, so its import cannot be unsafe
+  stock.lid:4:3: Python runs beside the program, so its import cannot be unsafe
       unsafe "It is called for every order."
       ^
-    goal Stock: Reserve what a customer orders.
+    module Stock: Reserve what a customer orders.
   ```
 
 Use `unsafe` when a measurement shows that the sealed library is too slow for the job, not before. [C](c.md), [Rust](rust.md) and [Go](go.md) say what is still caught in an `unsafe` library of each language.
@@ -288,7 +284,7 @@ Tasks can call one library at the same time, and each gets the result of its own
 `together` is a line under the import. It is a promise by the program's author that the library can run two calls at once, which a library's types do not say:
 
 ```lidra
-import count_slowly from python "stock.py" for Counting
+import count_slowly from python "stock.py"
   together
 ```
 
@@ -360,7 +356,7 @@ Two errors of the standard library come from reading a value and from limits, no
 An error with a clear meaning can become one of the program's own. An `error` line under the import names the library's error and the program's:
 
 ```lidra
-import reserve from js "./stock.js" for Orders
+import reserve from js "./stock.js"
   access none
   error E_SOLD_OUT as SoldOut
 

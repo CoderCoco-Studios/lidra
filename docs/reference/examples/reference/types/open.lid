@@ -1,6 +1,4 @@
-goal Open "Show a type parameter that nothing settles."
-
-module Open for Open
+module Open "Show a type parameter that nothing settles."
 
 fn none<T>() -> List<T> { [] }
 

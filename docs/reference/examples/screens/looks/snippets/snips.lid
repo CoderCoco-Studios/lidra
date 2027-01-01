@@ -1,6 +1,4 @@
-goal Snips "Check the small looks shown on the looks page."
-
-app Snips for Snips
+app Snips "Check the small looks shown on the looks page."
   state name: Text = "Ada"
 
 import brand from file "fonts/Brand.ttf"

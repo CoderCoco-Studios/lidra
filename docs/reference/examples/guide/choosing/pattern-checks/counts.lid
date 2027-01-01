@@ -1,6 +1,4 @@
-goal Counts "Add up what a tea shop sold."
-
-module Counts for Counts
+module Counts "Add up what a tea shop sold."
 
 type Payment = Cash | Voucher(code: Text, worth: Decimal)
 

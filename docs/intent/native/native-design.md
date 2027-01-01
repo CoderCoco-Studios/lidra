@@ -72,7 +72,7 @@ Each control gets the element's label for the screen reader. A `Drawing` lists i
 
 ## On computers
 
-`app Todo for Todo on native window` asks for these controls on a computer. `--on native window` and `LIDRA_ON="native window"` pick the layer when it runs.
+`app Todo on native window` asks for these controls on a computer. `--on native window` and `LIDRA_ON="native window"` pick the layer when it runs.
 
 | System | Controls | Where they come from |
 |---|---|---|

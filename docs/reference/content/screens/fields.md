@@ -188,8 +188,8 @@ $ lidra check picks.lid 2>&1 | tail -6
   ^
   Two: chosen is not on the screen
   it shows: "That did nothing, because of a mistake in the program.", "Picks", "One: chosen", "Two", "Repeat: Never", "Due:"
-  a step met a bug: core.lid:2752:9: these tabs are all selected, and one is at a time: One, Two
-  goal Picks: Pick how often a task repeats, and when it is due.
+  a step met a bug: core.lid:2750:9: these tabs are all selected, and one is at a time: One, Two
+  app Picks: Pick how often a task repeats, and when it is due.
 ```
 
 ## One of a list: Choice
@@ -209,18 +209,18 @@ view Choice(label: Text, options: List<Text>, chosen: Text, change: fn(Text) -> 
 - **`chosen` is one of the options.** Anything else is a bug that names the label and lists the options:
 
 ```lidra
-app Odd for Odd
+app Odd "Pick how often a task repeats."
   state repeat: Text = "Sometimes"
   state due: Option<Date> = None
 ```
 
 ```console
 $ lidra check odd.lid
-odd.lid:24:1: this test stopped before it finished
+odd.lid:22:1: this test stopped before it finished
   test doing [Pick(label: "Repeat", option: "Daily")] shows ["Repeat: Daily"]
   ^
-  core.lid:2743:11: Repeat holds "Sometimes", which is none of its options: Never, Daily
-  goal Odd: Pick how often a task repeats.
+  core.lid:2741:11: Repeat holds "Sometimes", which is none of its options: Never, Daily
+  app Odd: Pick how often a task repeats.
 ```
 
 - **The program decides.** When the program has handled a pick and the view still gives the option from before, because the action failed or chose otherwise, the element shows the view's option again.
@@ -329,16 +329,16 @@ A step that asks for what is not there fails and says what is:
 
 ```console
 $ lidra check picks.lid
-picks.lid:31:1: this test stopped before it finished
+picks.lid:29:1: this test stopped before it finished
   test doing [Pick(label: "Repeat", option: "Hourly")] shows ["Repeat: Hourly"]
   ^
   Repeat has no option called Hourly. It has: Never, Daily
-  goal Picks: Pick how often a task repeats, and when it is due.
-picks.lid:32:1: this test stopped before it finished
+  app Picks: Pick how often a task repeats, and when it is due.
+picks.lid:30:1: this test stopped before it finished
   test doing [Type(into: "Due", text: "tomorrow")] shows ["Due: tomorrow"]
   ^
   Due takes a day such as 2026-12-26, and "tomorrow" is not one
-  goal Picks: Pick how often a task repeats, and when it is due.
+  app Picks: Pick how often a task repeats, and when it is due.
 ...
 ```
 

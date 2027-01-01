@@ -1,6 +1,4 @@
-goal Probe "Open many files."
-
-module Probe for Probe
+module Probe "Open many files."
 
 export fn sizes(
   files: Files,

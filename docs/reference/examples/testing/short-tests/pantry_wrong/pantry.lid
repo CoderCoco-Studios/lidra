@@ -1,7 +1,5 @@
-goal Pantry "Keep a shopping list that a person's AI app can add to."
+app Pantry "Keep a shopping list that a person's AI app can add to."
   rule once "A thing is on the list once."
-
-app Pantry for Pantry
   state things: List<Text> = []
 
 error AlreadyThere(name: Text) "{name} is on the list already."

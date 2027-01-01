@@ -1,6 +1,4 @@
-goal A "A."
-
-module A for A
+module A "A."
 
 import b from B
 

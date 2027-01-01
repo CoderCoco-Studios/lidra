@@ -1,8 +1,6 @@
-goal Reader "Say what a web page is called."
+module Links "Say what a web page is called."
 
-module Links for Reader
-
-import Jsoup from java "org.jsoup:jsoup" for Reader
+import Jsoup from java "org.jsoup:jsoup"
 
 fn first_link(page: Text, base: Text) -> Text fails JavaError {
   const plain = try Jsoup.parse(html: page)

@@ -1,7 +1,5 @@
-goal Heating "Keep a holiday house at the right temperature."
+app Heating "Keep a holiday house at the right temperature."
   rule pipes_safe "The heater always runs below 5 degrees, whatever was asked for. The pipes froze and burst in 2024."
-
-app Heating for Heating
   state wanted: Decimal = 18
   state now: Decimal = 18
 

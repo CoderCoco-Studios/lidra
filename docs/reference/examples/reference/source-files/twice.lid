@@ -1,6 +1,4 @@
-goal Twice "Show a name imported and declared."
-
-module Twice for Twice
+module Twice "Show a name imported and declared."
 
 import total from Orders
 

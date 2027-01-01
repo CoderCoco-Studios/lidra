@@ -1,11 +1,9 @@
-goal Titles "Show the web address that a title gets."
-
-app Titles for Titles on page
+app Titles on page "Show the web address that a title gets."
   state title: Text = ""
   state made: Text = ""
 
-import slugify from js "slugify" for Titles
-import set_item from js "browser:localStorage" for Titles
+import slugify from js "slugify"
+import set_item from js "browser:localStorage"
   access Browser
 
 action typed(words: Text) { title = words }

@@ -1,6 +1,4 @@
-goal Delivery in Shop "Get each receipt to its customer."
-
-module Delivery for Delivery
+module Delivery in Shop "Get each receipt to its customer."
 
 export error DeliveryFailed(reason: Text) "The receipt could not be sent: {reason}"
 

@@ -340,15 +340,15 @@ impl<'a> Checker<'a> {
 }
 
 /// The rule or choice with a name, seen from one file, and the file it is in: one
-/// of the file's own, or `Goal.name` for one of a goal above.
+/// of the file's own, or `Module.name` for one of a module above.
 // @spec STR-022
 pub fn promise<'t>(trees: &'t [tree::File], file: usize, name: &str) -> Option<(usize, &'t tree::Promise)> {
     let file = home(trees, file);
     match name.split_once('.') {
         None => trees[file].promises().find(|promise| promise.name.text == name).map(|promise| (file, promise)),
         Some((above, name)) => {
-            let (file, goal) = goals_above(trees, file).into_iter().find(|(_, goal)| goal.name.text == above)?;
-            goal.promises.iter().find(|promise| promise.name.text == name).map(|promise| (file, promise))
+            let (file, module) = modules_above(trees, file).into_iter().find(|(_, module)| module.name.text == above)?;
+            module.promises.iter().find(|promise| promise.name.text == name).map(|promise| (file, promise))
         }
     }
 }
@@ -361,22 +361,31 @@ pub fn home(trees: &[tree::File], file: usize) -> usize {
 }
 
 fn is_above(trees: &[tree::File], file: usize, name: &str) -> bool {
-    goals_above(trees, home(trees, file)).iter().any(|(_, goal)| goal.name.text == name)
+    modules_above(trees, home(trees, file)).iter().any(|(_, module)| module.name.text == name)
 }
 
-/// Every goal above one of a file's own, each with the file it is in.
-fn goals_above(trees: &[tree::File], file: usize) -> Vec<(usize, &tree::Goal)> {
-    let mut above: Vec<(usize, &tree::Goal)> = Vec::new();
-    let mut waiting: Vec<&tree::Goal> = trees[file].goals.iter().collect();
-    while let Some(goal) = waiting.pop() {
-        let Some(name) = &goal.above else { continue };
-        let found = trees.iter().enumerate().skip(1).filter(|(_, tree)| tree.package == trees[file].package).find_map(|(file, tree)| tree.goals.iter().find(|goal| goal.name.text == name.text).map(|goal| (file, goal)));
-        if let Some((file, goal)) = found.filter(|(_, goal)| !above.iter().any(|(_, seen)| std::ptr::eq(*seen, *goal))) {
-            above.push((file, goal));
-            waiting.push(goal);
-        }
+/// Every module above a file's own, the nearest first, each with the file it is in.
+fn modules_above(trees: &[tree::File], file: usize) -> Vec<(usize, &tree::Module)> {
+    let mut all: Vec<(usize, &tree::Module)> = Vec::new();
+    let mut next = trees[file].head().and_then(|module| module.above.as_ref());
+    while let Some(name) = next {
+        let of_folder = trees.iter().enumerate().skip(1).filter(|(_, tree)| tree.package == trees[file].package);
+        let found = of_folder
+            .filter_map(|(file, tree)| tree.head().map(|module| (file, module)))
+            .find(|(_, module)| module.name.text == name.text);
+        let Some((at, module)) = found.filter(|(at, _)| !all.iter().any(|(seen, _)| seen == at)) else { break };
+        all.push((at, module));
+        next = module.above.as_ref();
     }
-    above
+    all
+}
+
+/// The goal that a file serves: its own, or that of the nearest module above it that has one.
+// @spec TOOL-011
+pub fn goal_served(trees: &[tree::File], file: usize) -> Option<(&tree::Module, &tree::Words)> {
+    let own = trees[file].head().into_iter();
+    own.chain(modules_above(trees, file).into_iter().map(|(_, module)| module))
+        .find_map(|module| Some((module, module.why.as_ref()?)))
 }
 
 /// The name of the file for a module, without its ending: `word_count` for `WordCount`.

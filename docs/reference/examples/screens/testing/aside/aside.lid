@@ -1,7 +1,5 @@
-goal Aside "Keep a half-written note when the phone puts the app away."
+app Aside "Keep a half-written note when the phone puts the app away."
   choice drafts_stay "A draft comes back after the app is set aside, but nothing is kept while a passphrase is on the screen."
-
-app Aside for Aside
   state sent: List<Text> = []
 
 action send(note: Text) { sent = sent.add(note) }

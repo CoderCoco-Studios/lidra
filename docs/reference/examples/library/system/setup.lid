@@ -1,6 +1,4 @@
-goal Setup "Show what Settings and Programs give."
-
-module Setup for Setup
+module Setup "Show what Settings and Programs give."
 
 fn greeting(settings: Settings) -> Text {
   const name = settings.words.first() else settings.variable(

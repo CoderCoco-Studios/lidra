@@ -1,10 +1,8 @@
-goal Pictures "Turn one kind of picture into another."
+module Pictures "Turn one kind of picture into another."
 
-module Pictures for Pictures
-
-import new_gray, rect from go "image" for Pictures
-import decode, encode as to_png from go "image/png" for Pictures
-import encode, Options from go "image/jpeg" for Pictures
+import new_gray, rect from go "image"
+import decode, encode as to_png from go "image/png"
+import encode, Options from go "image/jpeg"
 
 fn to_jpeg(png: Bytes) -> Bytes fails GoError {
   const picture = try decode(png)

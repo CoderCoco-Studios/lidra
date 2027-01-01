@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 fn main(terminal: Terminal) {
   const twice = fn(n) { n * 2 }

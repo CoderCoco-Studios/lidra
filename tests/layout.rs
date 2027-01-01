@@ -16,16 +16,16 @@ fn laid_out(code: &str) -> String {
     laid
 }
 
-const START: &str = "goal Try \"Try something.\"\n\nmodule Try for Try\n\n";
+const START: &str = "module Try \"Try something.\"\n\n";
 
-/// Code after a goal and module becomes this.
+/// Code after the module line becomes this.
 #[track_caller]
 fn becomes(code: &str, wanted: &str) {
     let laid = laid_out(&format!("{START}{code}"));
     assert_eq!(laid.strip_prefix(START), Some(wanted), "got:\n{laid}");
 }
 
-/// Code after a goal and module is already in the layout.
+/// Code after the module line is already in the layout.
 #[track_caller]
 fn stays(code: &str) {
     becomes(code, code);
@@ -34,14 +34,14 @@ fn stays(code: &str) {
 // @spec LANG-060, LANG-064
 #[test]
 fn check_writes_the_layout_and_says_so() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"\nmodule Try for Try\n\nfn a()->Int{1}\n\n\ntest a()==1");
+    let folder = Folder::with("try.lid", "module Try \"Try something.\"\n\nfn a()->Int{1}\n\n\ntest a()==1");
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
-    assert_eq!(ran.out, "Put try.lid in Lidra's layout: 3 lines changed.\nOK: 1 goal, 1 function, 1 test (1 run)\n");
+    assert_eq!(ran.out, "Put try.lid in Lidra's layout: 3 lines changed.\nOK: 1 module, 1 function, 1 test (1 run)\n");
     let laid = fs::read_to_string(folder.0.join("try.lid")).unwrap();
     assert_eq!(laid, format!("{START}fn a() -> Int {{ 1 }}\n\ntest a() == 1\n"));
     let written = fs::metadata(folder.0.join("try.lid")).unwrap().modified().unwrap();
-    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 goal, 1 function, 1 test (unchanged)\n");
+    assert_eq!(folder.lidra(&["check", "try.lid"]).out, "OK: 1 module, 1 function, 1 test (unchanged)\n");
     assert_eq!(fs::metadata(folder.0.join("try.lid")).unwrap().modified().unwrap(), written);
 }
 
@@ -52,7 +52,7 @@ fn problems_are_shown_at_their_new_lines() {
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
     assert!(ran.out.starts_with("Put try.lid in Lidra's layout: "), "{}", ran.out);
-    assert!(ran.err.starts_with("try.lid:7:"), "{}", ran.err);
+    assert!(ran.err.starts_with("try.lid:5:"), "{}", ran.err);
 }
 
 // @spec LANG-060
@@ -68,16 +68,16 @@ fn a_file_that_cannot_be_read_is_left_alone() {
 // @spec LANG-060
 #[test]
 fn only_check_writes_and_it_writes_every_file_of_the_program() {
-    let folder = Folder::with("try.lid", "goal Try \"Try something.\"\nmodule Try for Try\nimport one from Other\ntest one()==1\n");
-    folder.write("other.lid", "goal Other \"Help.\"\nmodule Other for Other\nexport fn one()->Int{1}\n");
+    let folder = Folder::with("try.lid", "module Try \"Try something.\"\nimport one from Other\ntest one()==1\n");
+    folder.write("other.lid", "module Other \"Help.\"\nexport fn one()->Int{1}\n");
     let before = (fs::read_to_string(folder.0.join("try.lid")).unwrap(), fs::read_to_string(folder.0.join("other.lid")).unwrap());
     folder.lidra(&["test", "try.lid"]);
     folder.lidra(&["intent", "try.lid"]);
     assert_eq!((fs::read_to_string(folder.0.join("try.lid")).unwrap(), fs::read_to_string(folder.0.join("other.lid")).unwrap()), before);
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.err, "");
-    assert_eq!(fs::read_to_string(folder.0.join("other.lid")).unwrap(), "goal Other \"Help.\"\n\nmodule Other for Other\n\nexport fn one() -> Int { 1 }\n");
-    assert_eq!(fs::read_to_string(folder.0.join("try.lid")).unwrap(), "goal Try \"Try something.\"\n\nmodule Try for Try\n\nimport one from Other\n\ntest one() == 1\n");
+    assert_eq!(fs::read_to_string(folder.0.join("other.lid")).unwrap(), "module Other \"Help.\"\n\nexport fn one() -> Int { 1 }\n");
+    assert_eq!(fs::read_to_string(folder.0.join("try.lid")).unwrap(), "module Try \"Try something.\"\n\nimport one from Other\n\ntest one() == 1\n");
 }
 
 // @spec LANG-061
@@ -241,8 +241,8 @@ fn blank_lines_set_long_declarations_apart() {
     becomes("const a = 1\nconst b = 2\n\n\n\nconst c = 3\n", "const a = 1\nconst b = 2\n\nconst c = 3\n");
     becomes("const a = 1\nfn b() {\n\n  c()\n\n\n  d()\n\n}\nconst e = 1\n", "const a = 1\n\nfn b() {\n  c()\n\n  d()\n}\n\nconst e = 1\n");
     becomes("fn b() {\n  c()\n  d()\n}\ntest b() == 1\ntest {\n  b()\n  c()\n}\n", "fn b() {\n  c()\n  d()\n}\ntest b() == 1\ntest {\n  b()\n  c()\n}\n");
-    let laid = laid_out("goal A \"A.\"\n\n rule b \"B.\"\ngoal C in A \"C.\"\napp Try for A\nstate d :Int=0\nstate e:Text = \"\"\nimport x as y,z from M\nimport w from W\nconst f = 1\n");
-    assert_eq!(laid, "goal A \"A.\"\n  rule b \"B.\"\n\ngoal C in A \"C.\"\n\napp Try for A\n  state d: Int = 0\n  state e: Text = \"\"\n\nimport x as y, z from M\nimport w from W\n\nconst f = 1\n");
+    let laid = laid_out("app   Try in C  on page,terminal   \"A.\"\n\n rule b \"B.\"\nstate d :Int=0\nstate e:Text = \"\"\nimport x as y,z from M\nimport w from W\nconst f = 1\n");
+    assert_eq!(laid, "app Try in C on page, terminal \"A.\"\n  rule b \"B.\"\n  state d: Int = 0\n  state e: Text = \"\"\n\nimport x as y, z from M\nimport w from W\n\nconst f = 1\n");
 }
 
 // @spec LANG-061

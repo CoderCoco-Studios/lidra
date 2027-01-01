@@ -1,6 +1,4 @@
-goal AfterFinish "Show a put after finish."
-
-module AfterFinish for AfterFinish
+module AfterFinish "Show a put after finish."
 
 fn main(terminal: Terminal) {
   const found: Queue<Int> = Queue(limit: 2)

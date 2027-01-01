@@ -62,7 +62,7 @@ fn sums(cells: List<Int>) -> Int {
 ```
 
 ```text
-x.lid:7:34: total is outside this function value, which cannot change it
+x.lid:5:34: total is outside this function value, which cannot change it
     cells.each_together(fn(cell) { total += cell })
                                    ^
 ```
@@ -127,9 +127,7 @@ that any task waits for (`TOG-041`).
 This test passes in the first order and fails in the second.
 
 ```lidra
-goal Names "Show a test that depends on the order of tasks."
-
-module Names for Names
+module Names "Show a test that depends on the order of tasks."
 
 fn names() -> List<Text> {
   const seen: Locked<List<Text>> = Locked(start: [], why: "Both tasks write down their name.")
@@ -145,14 +143,14 @@ test names() == ["first", "second"]
 
 ```console
 $ lidra test names.lid
-names.lid:14:1: test failed
+names.lid:12:1: test failed
   test names() == ["first", "second"]
   ^
   names() gave ["second", "first"]
   expected ["first", "second"]
-  goal Names: Show a test that depends on the order of tasks.
+  module Names: Show a test that depends on the order of tasks.
 $ lidra test names.lid --order 1
-OK: 1 goal, 1 function, 1 test (1 run)
+OK: 1 module, 1 function, 1 test (1 run)
 ```
 
 `--order 2` gives the first message again.
@@ -171,7 +169,7 @@ task fills, so the tool refuses to build such a program if it makes a `Queue`
 
 ```console
 $ lidra build stuck.lid --wasm
-stuck.lid:6:28: in a .wasm file for the command line, tasks run one after another, so a Queue would never be read
+stuck.lid:4:28: in a .wasm file for the command line, tasks run one after another, so a Queue would never be read
 ```
 
 See [WebAssembly](../platforms/webassembly.md).
@@ -193,9 +191,7 @@ The error that a block gives back therefore does not depend on which task failed
 by the clock.
 
 ```lidra
-goal Race "Show which error a together block gives back."
-
-module Race for Race
+module Race "Show which error a together block gives back."
 
 error Failed(who: Text) "{who} failed."
 
@@ -253,9 +249,7 @@ on, and the program acts on the bug only if its task comes first among those tha
 acting on a bug means.
 
 ```lidra
-goal Halves "Show a bug in one task of a block."
-
-module Halves for Halves
+module Halves "Show a bug in one task of a block."
 
 fn left(terminal: Terminal, pieces: Int, eaten: Int) -> Int {
   terminal.print("eating {eaten} of {pieces}")
@@ -275,11 +269,11 @@ fn main(terminal: Terminal) {
 
 ```console
 $ lidra run halves.lid
+eating 9 of 8
 eating 3 of 9
 eating 2 of 8
-eating 9 of 8
-halves.lid:7:23: Nobody eats more than there is.
-  goal Halves: Show a bug in one task of a block.
+halves.lid:5:23: Nobody eats more than there is.
+  module Halves: Show a bug in one task of a block.
 ```
 
 The three `eating` lines can come in any order. The last two lines go to the error
@@ -314,9 +308,7 @@ passes first, the work is stopped as a task is, and the call fails with `TooSlow
 (`TOG-025`).
 
 ```lidra
-goal Patience "Show work that is given a time limit."
-
-module Patience for Patience
+module Patience "Show work that is given a time limit."
 
 fn answer(clock: Clock, takes: Duration) -> Text {
   const work = fn() {
@@ -342,7 +334,7 @@ A `Queue<T>` carries items from the tasks that put them to the tasks that take t
 `T` is a type that keeps `Data`, so a queue of functions is refused:
 
 ```text
-x.lid:6:39: make_queue needs data, and a function is not data
+x.lid:4:39: make_queue needs data, and a function is not data
     const line: Queue<fn(Int) -> Int> = Queue(limit: 2)
                                         ^
 ```
@@ -364,9 +356,7 @@ Two mistakes with a queue are bugs.
 A `put` after `finish` (`TOG-032`):
 
 ```lidra
-goal Finished "Show a put after finish."
-
-module Finished for Finished
+module Finished "Show a put after finish."
 
 fn main(terminal: Terminal) {
   const line: Queue<Int> = Queue(limit: 2)
@@ -379,16 +369,14 @@ fn main(terminal: Terminal) {
 
 ```console
 $ lidra run finished.lid
-finished.lid:9:3: line.put(2) comes after this queue was finished
+finished.lid:7:3: line.put(2) comes after this queue was finished
 ```
 
 Every task of the program waiting on a queue, with no block holding a task that gave
 back an error (`TOG-033`). The message names the line that each task waits on:
 
 ```lidra
-goal Stuck "Show a program whose tasks all wait."
-
-module Stuck for Stuck
+module Stuck "Show a program whose tasks all wait."
 
 fn main(terminal: Terminal) {
   const line: Queue<Int> = Queue(limit: 1)
@@ -400,8 +388,8 @@ fn main(terminal: Terminal) {
 
 ```console
 $ lidra run stuck.lid
-stuck.lid:8:17: every task is waiting on a queue, so none can go on
-  waiting at stuck.lid:8:17: line
+stuck.lid:6:17: every task is waiting on a queue, so none can go on
+  waiting at stuck.lid:6:17: line
 ```
 
 Both end the program with status 1.
@@ -431,25 +419,25 @@ The static rules:
   access, or uses a queue or another `Locked` is refused (`TOG-038`).
 
 ```text
-x.lid:6:16: this Locked does not say why its data must be shared
+x.lid:4:16: this Locked does not say why its data must be shared
     const seen = Locked(start: 0, why: "")
                  ^
 ```
 
 ```text
-x.lid:7:15: change takes a function that cannot fail, but this one can fail with DivideByZero
+x.lid:5:15: change takes a function that cannot fail, but this one can fail with DivideByZero
     seen.change(fn(n) { try n.quotient(parts) })
                 ^
 ```
 
 ```text
-x.lid:8:15: a change only computes, and this one uses other, a Locked<Int>
+x.lid:6:15: a change only computes, and this one uses other, a Locked<Int>
     seen.change(fn(n) { n + other.value })
                 ^
 ```
 
 ```text
-x.lid:7:15: a change only computes, and this one uses terminal, a Terminal
+x.lid:5:15: a change only computes, and this one uses terminal, a Terminal
     seen.change(fn(n) {
                 ^
 ```
@@ -465,11 +453,9 @@ in opposite orders, at the price of doing the slow work outside the change.
 The file below uses each of the forms on this page. Its six tests pass.
 
 ```lidra
-goal Tasks "Show tasks, queues and locked values."
+module Tasks "Show tasks, queues and locked values."
   rule in_order "Results stand in the order of the list, whichever task ends first."
   rule every_count "No count is lost when many tasks count at once."
-
-module Tasks for Tasks
 
 error TooLong(word: Text) "\"{word}\" is too long."
 
@@ -532,14 +518,14 @@ test relayed(["tea", "milk", "jam"]) == ["TEA", "MILK", "JAM"]
 
 ```console
 $ lidra intent tasks.lid
-goal Tasks: Show tasks, queues and locked values.
+module Tasks: Show tasks, queues and locked values.
   rule in_order: Results stand in the order of the list, whichever task ends first.
     kept by fn lengths
-    proved by the test on line 58, in every order
+    proved by the test on line 56, in every order
   rule every_count: No count is lost when many tasks count at once.
     kept by fn counted
-    proved by the test on line 62
-shared on line 32: Every task adds the words it saw.
+    proved by the test on line 60
+shared on line 30: Every task adds the words it saw.
 ```
 
 ## See also

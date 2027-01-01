@@ -1,9 +1,7 @@
-goal Releases "Compare version numbers the way Go modules do."
+module Releases "Compare version numbers the way Go modules do."
   rule newer "2.10.0 is newer than 2.9.0."
 
-module Releases for Releases
-
-import new_version from go "github.com/Masterminds/semver/v3" for Releases
+import new_version from go "github.com/Masterminds/semver/v3"
 
 fn is_newer(left: Text, right: Text) -> Bool fails GoError {
   const old = try new_version(right)

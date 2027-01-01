@@ -1,7 +1,5 @@
-goal Bill "Split a restaurant bill fairly."
+module Bill "Split a restaurant bill fairly."
   rule no_one_free "Nobody pays nothing while another pays more than a cent."
-
-module Bill for Bill
 
 fn spread(shares: List<Int>) -> Int
   keeps no_one_free

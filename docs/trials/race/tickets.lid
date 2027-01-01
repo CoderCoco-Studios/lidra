@@ -1,7 +1,5 @@
-goal Tickets "Sell the seats of a show, and never one seat twice."
+module Tickets "Sell the seats of a show, and never one seat twice."
   rule never_oversold "No more tickets are sold than there are seats."
-
-module Tickets for Tickets
 
 const seats = 1
 

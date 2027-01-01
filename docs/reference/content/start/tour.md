@@ -5,16 +5,14 @@ summary: The whole language in 24 short steps, each with one idea, a small progr
 
 This tour takes 15 to 20 minutes. Each step shows one idea in a whole program and what it prints. You can read it straight through, or save each program under the file name given and run it with `lidra run`. It assumes that you know another programming language and that `lidra` is installed, as [Install Lidra](install.md) describes.
 
-Every program starts with the same two lines: a `goal` saying what the file is for, and a `module` line naming the file's contents and the goal they serve. A file is named after its module, so the module `Names` is saved as `names.lid`. [Your first program](hello.md) explains both.
+Every program starts with a `module` line that names the file's contents and says what the file is for, which is its goal. A file is named after its module, so the module `Names` is saved as `names.lid`. [Your first program](hello.md) explains both.
 
 ## Basics
 
 ### 1. Hello
 
 ```lidra
-goal Hello "Greet someone. The smallest useful program."
-
-module Hello for Hello
+module Hello "Greet someone. The smallest useful program."
 
 fn greeting(name: Text) -> Text { "Hello, {name}!" }
 test greeting("world") == "Hello, world!"
@@ -32,9 +30,7 @@ A program starts at `main`. `main` asks for what the program may touch, here a `
 ### 2. Names and values
 
 ```lidra
-goal Names "Show how values get their names."
-
-module Names for Names
+module Names "Show how values get their names."
 
 const price = 2.50
 
@@ -58,9 +54,7 @@ More: [Names and values](../guide/values.md).
 ### 3. Numbers are exact
 
 ```lidra
-goal Numbers "Show that sums come out exact."
-
-module Numbers for Numbers
+module Numbers "Show that sums come out exact."
 
 fn main(terminal: Terminal) {
   terminal.print("{0.1 + 0.2}")
@@ -89,9 +83,7 @@ More: [Types](../guide/types.md#numbers), [Operators](../guide/operators.md).
 ### 4. Text
 
 ```lidra
-goal Words "Show what a text can do."
-
-module Words for Words
+module Words "Show what a text can do."
 
 fn main(terminal: Terminal) {
   const name = "Ada Lovelace"
@@ -117,9 +109,7 @@ More: [Text](../library/text.md).
 ### 5. Functions and named arguments
 
 ```lidra
-goal Tea "Work out what an order of tea costs."
-
-module Tea for Tea
+module Tea "Work out what an order of tea costs."
 
 fn price(cups: Int, each: Decimal) -> Decimal { cups * each }
 
@@ -148,9 +138,7 @@ More: [Functions and calls](../guide/functions.md).
 ### 6. `if` gives a value
 
 ```lidra
-goal Shipping "Tell a customer what shipping costs."
-
-module Shipping for Shipping
+module Shipping "Tell a customer what shipping costs."
 
 fn shipping(total: Decimal) -> Decimal {
   if total >= 50 { 0 } else { 5 }
@@ -177,9 +165,7 @@ More: [Choosing: if and match](../guide/choosing.md).
 ### 7. Lists
 
 ```lidra
-goal Shopping "Keep a shopping list."
-
-module Shopping for Shopping
+module Shopping "Keep a shopping list."
 
 fn main(terminal: Terminal) {
   const list = ["milk", "eggs"]
@@ -208,9 +194,7 @@ More: [List](../library/lists.md), [Changing data](../guide/changing-data.md).
 ### 8. Maps
 
 ```lidra
-goal Stock "Count what is on the shelf."
-
-module Stock for Stock
+module Stock "Count what is on the shelf."
 
 fn main(terminal: Terminal) {
   var shelf: Map<Text, Int> = ["tea": 4, "milk": 1]
@@ -237,9 +221,7 @@ More: [Map and Set](../library/maps-and-sets.md).
 ### 9. Loops
 
 ```lidra
-goal Loops "Show the two loops."
-
-module Loops for Loops
+module Loops "Show the two loops."
 
 fn main(terminal: Terminal) {
   var sum = 0
@@ -275,9 +257,7 @@ More: [Repeating: for and while](../guide/repeating.md).
 ### 10. Records
 
 ```lidra
-goal Library "Keep track of books."
-
-module Library for Library
+module Library "Keep track of books."
 
 type Book {
   title: Text
@@ -308,9 +288,7 @@ More: [Types](../guide/types.md#records).
 ### 11. Types with cases, and `match`
 
 ```lidra
-goal Shapes "Work out how much paint a shape needs."
-
-module Shapes for Shapes
+module Shapes "Work out how much paint a shape needs."
 
 type Shape =
   | Square(side: Decimal)
@@ -346,9 +324,7 @@ More: [Types with cases](../guide/types.md#types-with-cases), [match](../guide/c
 ### 12. Nothing there: `Option`
 
 ```lidra
-goal Phonebook "Find somebody's number."
-
-module Phonebook for Phonebook
+module Phonebook "Find somebody's number."
 
 const numbers = ["Ann": "555 0101", "Bo": "555 0199"]
 
@@ -380,9 +356,7 @@ More: [Bool, Option and comparison](../library/bool-and-option.md).
 ### 13. Matching text
 
 ```lidra
-goal Commands "Understand what somebody typed."
-
-module Commands for Commands
+module Commands "Understand what somebody typed."
 
 fn answer(line: Text) -> Text {
   match line {
@@ -416,9 +390,7 @@ More: [Patterns](../guide/choosing.md#patterns).
 ### 14. Errors are given back
 
 ```lidra
-goal Ages "Read an age that somebody typed."
-
-module Ages for Ages
+module Ages "Read an age that somebody typed."
 
 error NotAnAge(typed: Text) "\"{typed}\" is not an age."
 error TooOld(age: Int) "Nobody is {age}."
@@ -464,11 +436,9 @@ More: [Errors](../guide/errors.md).
 ### 15. Rules, choices and their tests
 
 ```lidra
-goal Fees "Tell a library what a late book costs."
+module Fees "Tell a library what a late book costs."
   rule top_fee "One book never costs more than 5."
   choice whole_days "Counts whole days. Hours lost: the desk writes only dates."
-
-module Fees for Fees
 
 fn fee(days: Int) -> Decimal
   keeps top_fee, whole_days
@@ -491,26 +461,26 @@ This is what sets Lidra apart. A `rule` states what must always hold, and a `cho
 
 ```console
 $ lidra intent fees.lid
-goal Fees: Tell a library what a late book costs.
+module Fees: Tell a library what a late book costs.
   rule top_fee: One book never costs more than 5.
     kept by fn fee
-    proved by the test on line 13
+    proved by the test on line 11
   choice whole_days: Counts whole days. Hours lost: the desk writes only dates.
     kept by fn fee
-    proved by the test on line 14
+    proved by the test on line 12
 ```
 
 Raise the cap to 6 in the code, and the failure names the rule:
 
 ```console
 $ lidra test fees.lid
-fees.lid:13:1: test failed
+fees.lid:11:1: test failed
   test top_fee: fee(90) == 5
   ^
   fee(90) gave 6
   expected 5
   rule top_fee: One book never costs more than 5.
-  goal Fees: Tell a library what a late book costs.
+  module Fees: Tell a library what a late book costs.
 ```
 
 `lidra test` also fails while a rule has no test at all. There are no comments in Lidra: a reason that matters is a goal, a rule or a choice, and those are checked.
@@ -520,9 +490,7 @@ More: [Intent: goals, rules and choices](../guide/intent.md).
 ### 16. Types that keep a rule
 
 ```lidra
-goal Percents "Keep a share between nothing and all."
-
-module Percents for Percents
+module Percents "Keep a share between nothing and all."
 
 type Percent: Int "A share of a whole."
   rule in_range "A percent is from 0 to 100." { value >= 0 and value <= 100 }
@@ -553,9 +521,7 @@ More: [Types with rules](../guide/types.md#types-with-rules).
 ### 17. Functions as values
 
 ```lidra
-goal Prices "Show a price list with tax."
-
-module Prices for Prices
+module Prices "Show a price list with tax."
 
 fn with_tax(price: Decimal) -> Decimal { price * 1.2 }
 
@@ -586,9 +552,7 @@ More: [Functions as values](../guide/functions.md#functions-as-values).
 ### 18. Access is handed over
 
 ```lidra
-goal Notes "Count the lines of a note."
-
-module Notes for Notes
+module Notes "Count the lines of a note."
 
 fn lines_in(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   const text = try files.read_text(name)
@@ -621,10 +585,8 @@ More: [Access: what a program can reach](../guide/access.md), [Stand-ins](../tes
 ### 19. An app remembers
 
 ```lidra
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
 
 error NotEnough(saved: Decimal) "There is only {saved}."
@@ -672,10 +634,8 @@ More: [Apps: state and actions](../guide/apps.md).
 ### 20. An app in the terminal
 
 ```lidra
-goal Piggy "Keep count of pocket money."
+app Piggy "Keep count of pocket money."
   rule no_debt "Taking out more than there is changes nothing."
-
-app Piggy for Piggy
   state saved: Decimal = 0
 
 error NotEnough(saved: Decimal) "There is only {saved}."
@@ -733,10 +693,8 @@ More: [Running an app in the terminal](../guide/apps.md#running-an-app-in-the-te
 ### 21. An app with a screen
 
 ```lidra
-goal Counter "Count things, one press at a time."
+app Counter "Count things, one press at a time."
   rule not_below_zero "The count never goes below zero."
-
-app Counter for Counter
   state count: Int = 0
 
 error AtZero "It is already zero."
@@ -786,9 +744,7 @@ More: [Screens overview](../screens/overview.md).
 ### 22. Doing things at once
 
 ```lidra
-goal Lengths "Measure several texts at once."
-
-module Lengths for Lengths
+module Lengths "Measure several texts at once."
 
 fn measure(text: Text) -> Int { text.words().count }
 
@@ -820,9 +776,7 @@ More: [Doing things at once](../guide/at-once.md).
 `prices.lid` shows a function to other files with `export`:
 
 ```lidra
-goal Prices "Know what each tea costs."
-
-module Prices for Prices
+module Prices "Know what each tea costs."
 
 export fn price(tea: Text) -> Decimal {
   match tea {
@@ -836,9 +790,7 @@ test price("green") == 2.50
 `order.lid`, in the same folder, imports it by the module's name:
 
 ```lidra
-goal Order "Add up an order of tea."
-
-module Order for Order
+module Order "Add up an order of tea."
 
 import price from Prices
 
@@ -855,7 +807,7 @@ $ lidra run order.lid green green black
 8
 ```
 
-Each file has its own goal. What a file does not export stays its own.
+Each file says what it is for. What a file does not export stays its own.
 
 More: [Files, modules and imports](../guide/files-and-modules.md).
 
@@ -865,7 +817,7 @@ One command-line tool does everything. Run on the file from step 15:
 
 ```console
 $ lidra check fees.lid
-OK: 1 goal, 2 functions, 3 tests (3 run)
+OK: 1 module, 2 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

@@ -1,6 +1,4 @@
-goal Params "Show parameters that are refused."
-
-module Params for Params
+module Params "Show parameters that are refused."
 
 fn area(width: Int = 1, height: Int) -> Int { width * height }
 

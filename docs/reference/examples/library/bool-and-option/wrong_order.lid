@@ -1,6 +1,4 @@
-goal WrongOrder "Show a mistake that the checker refuses."
-
-module WrongOrder for WrongOrder
+module WrongOrder "Show a mistake that the checker refuses."
 
 type Point {
   x: Int

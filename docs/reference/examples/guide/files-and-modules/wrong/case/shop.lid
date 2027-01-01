@@ -1,7 +1,5 @@
-goal Shop "Sell tea, and give every customer a receipt."
+module Shop "Sell tea, and give every customer a receipt."
   rule every_sale "Every sale is charged with tax."
-
-module Shop for Shop
 
 import Order, Line, Card, vat from Orders
 import receipt from Receipts

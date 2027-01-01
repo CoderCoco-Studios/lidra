@@ -1,6 +1,4 @@
-goal Opening "Show with and together."
-
-module Opening for Opening
+module Opening "Show with and together."
 
 fn longest(files: Files, name: Text) -> Int fails NoSuchFile, FileError {
   try with file = files.open(name) {

@@ -1,6 +1,4 @@
-goal Odd "Pick how often a task repeats."
-
-app Odd for Odd
+app Odd "Pick how often a task repeats."
   state repeat: Text = "Sometimes"
   state due: Option<Date> = None
 

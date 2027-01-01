@@ -1,5 +1,3 @@
-goal A in Nowhere "A."
-
-module A for A
+module A in Nowhere "A."
 
 export fn a() -> Int { 1 }

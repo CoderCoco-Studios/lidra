@@ -1,6 +1,4 @@
-goal Clicker "Count presses of one button."
-
-app Clicker for Clicker on terminal, page
+app Clicker on terminal, page "Count presses of one button."
   state count: Int = 0
 
 action press() { count += 1 }

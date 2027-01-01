@@ -1,6 +1,4 @@
-goal More "Show the elements for choosing, pictures, files and keys."
-
-app More for More
+app More "Show the elements for choosing, pictures, files and keys."
   state place: Place = Tasks
   state repeat: Text = "Never"
   state due: Option<Date> = None

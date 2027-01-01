@@ -1,7 +1,5 @@
-goal Board "Move cards between two columns by dragging them."
+app Board "Move cards between two columns by dragging them."
   rule one_place "A card is in exactly one column."
-
-app Board for Board
   state todo: List<Text> = ["Write", "Test"]
   state done: List<Text> = ["Plan"]
 

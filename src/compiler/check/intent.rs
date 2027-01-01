@@ -4,7 +4,7 @@ use crate::compiler::check::checker::{self, Checked};
 use crate::compiler::check::tests::places::{word, Counted};
 use crate::compiler::check::tests::stands::leaned_on;
 use crate::compiler::ast::source::Span;
-use crate::compiler::ast::tree::{Goal, ItemKind, Promise, Reasons, Role, State};
+use crate::compiler::ast::tree::{File, ItemKind, Module, Promise, Reasons, Role, State};
 use crate::compiler::check::typed::FunctionId;
 use crate::compiler::check::world::{FunctionInfo, ViewMemory};
 use std::collections::BTreeSet;
@@ -65,12 +65,17 @@ pub fn not_proved(checked: &Checked, not_reached: &[(Span, String)]) -> String {
 pub fn intent(checked: &Checked, every: &BTreeSet<usize>, missed: &[(&Counted, &Promise)]) -> String {
     let world = &checked.world;
     let mut lines = Vec::new();
-    let all: Vec<(usize, &Goal)> = world.trees.iter().enumerate().skip(1).filter(|(_, tree)| tree.package == 0).flat_map(|(file, tree)| tree.goals.iter().map(move |goal| (file, goal))).collect();
-    for (file, goal) in &all {
-        // Those with a goal above them come under it.
-        if goal.above.is_none() {
-            under(checked, &all, *file, goal, 0, every, missed, &mut lines);
-        }
+    let all: Vec<(usize, &Module)> = world
+        .trees
+        .iter()
+        .enumerate()
+        .skip(1)
+        .filter(|(_, tree)| tree.package == 0)
+        .filter_map(|(file, tree)| Some((file, File::head(tree)?)))
+        .collect();
+    for (file, module) in all.iter().filter(|(_, module)| module.above.is_none()) {
+        // Those that are in another come under it.
+        under(checked, &all, *file, module, 0, every, missed, &mut lines);
     }
     let app = world.trees.iter().filter_map(|tree| tree.module.as_ref()).find(|module| !module.states.is_empty());
     if let Some(app) = app {
@@ -142,19 +147,30 @@ fn remembered(checked: &Checked, states: &[State], view: Option<&ViewMemory>, li
     }
 }
 
-/// A goal, what stands behind it, and the goals under it.
+/// A module or app with its goal, what stands behind it, and those that are in it.
 #[allow(clippy::too_many_arguments)]
-fn under(checked: &Checked, all: &[(usize, &Goal)], file: usize, goal: &Goal, deep: usize, every: &BTreeSet<usize>, missed: &[(&Counted, &Promise)], lines: &mut Vec<String>) {
+fn under(
+    checked: &Checked,
+    all: &[(usize, &Module)],
+    file: usize,
+    module: &Module,
+    deep: usize,
+    every: &BTreeSet<usize>,
+    missed: &[(&Counted, &Promise)],
+    lines: &mut Vec<String>,
+) {
     let world = &checked.world;
-    let below: Vec<&(usize, &Goal)> = all.iter().filter(|(_, other)| other.above.as_ref().is_some_and(|above| above.text == goal.name.text)).collect();
+    let is_below = |other: &Module| other.above.as_ref().is_some_and(|above| above.text == module.name.text);
+    let below: Vec<&(usize, &Module)> = all.iter().filter(|(_, other)| is_below(other)).collect();
     let part = world.trees[file].module.is_some();
-    // A goal of another program in the folder is only here for what is under it.
-    if !part && !reaches(checked, all, goal) {
+    // A module of another program in the folder is only here for what is under it.
+    if !part && !reaches(checked, all, module) {
         return;
     }
     let space = "  ".repeat(deep);
-    lines.push(format!("{space}goal {}: {}", goal.name.text, world.why(&goal.why)));
-    for promise in goal.promises.iter().filter(|_| part) {
+    let goal = module.why.as_ref().map_or(String::new(), |why| format!(": {}", world.why(why)));
+    lines.push(format!("{space}{} {}{goal}", module.word(), module.name.text));
+    for promise in module.promises.iter().filter(|_| part) {
         lines.push(format!("{space}  {}", why(checked, promise)));
         let keeps = |function: &&FunctionInfo| {
             function.tree.keeps.iter().any(|name| checker::promise(world.trees, function.file, &name.text).is_some_and(|(_, kept)| std::ptr::eq(kept, promise)))
@@ -171,13 +187,13 @@ fn under(checked: &Checked, all: &[(usize, &Goal)], file: usize, goal: &Goal, de
         lines.push(if keeping.is_empty() { format!("{space}    no code says it keeps this") } else { format!("{space}    kept by {}", and(&keeping)) });
         proved(checked, file, promise, &space, every, missed, lines);
     }
-    if part && world.trees[file].module.as_ref().is_some_and(|module| module.goal.text == goal.name.text) {
+    if part {
         for reasons in world.trees[file].reasons.iter().filter(|reasons| reasons.within.is_none()) {
             standing(checked, file, reasons, &format!("{space}  "), every, missed, lines);
         }
     }
-    for (file, goal) in below {
-        under(checked, all, *file, goal, deep + 1, every, missed, lines);
+    for (file, module) in below {
+        under(checked, all, *file, module, deep + 1, every, missed, lines);
     }
 }
 
@@ -215,10 +231,10 @@ fn proved(checked: &Checked, file: usize, promise: &Promise, space: &str, every:
     lines.extend(leaned_on(checked, &tests).into_iter().map(|line| format!("{space}      {line}")));
 }
 
-/// Whether a goal of this program is somewhere under this one.
-fn reaches(checked: &Checked, all: &[(usize, &Goal)], goal: &Goal) -> bool {
+/// Whether a module of this program is somewhere under this one.
+fn reaches(checked: &Checked, all: &[(usize, &Module)], module: &Module) -> bool {
     all.iter().any(|(file, other)| {
-        other.above.as_ref().is_some_and(|above| above.text == goal.name.text) && (checked.world.trees[*file].module.is_some() || reaches(checked, all, other))
+        other.above.as_ref().is_some_and(|above| above.text == module.name.text) && (checked.world.trees[*file].module.is_some() || reaches(checked, all, other))
     })
 }
 
@@ -247,9 +263,17 @@ pub fn summary(checked: &Checked, ran: usize, left_out: usize) -> String {
     let unchanged = tests - ran - skipped - left_out;
     let how = [(ran, "run"), (unchanged, "unchanged"), (skipped, "skipped"), (left_out, "left out")].iter().filter(|(count, _)| *count > 0).map(|(count, what)| format!("{count} {what}")).collect::<Vec<_>>();
     let how = if unchanged > 0 && unchanged == tests { " (unchanged)".to_string() } else if how.is_empty() { String::new() } else { format!(" ({})", how.join(", ")) };
-    let goals: usize = files(checked).map(|file| world.trees[file].goals.len()).sum();
     let of = |role: Role| world.functions.iter().filter(|function| function.file > 0 && world.trees[function.file].library.is_none() && world.trees[function.file].package == 0 && function.tree.role == role).count();
-    let mut parts = vec![count(goals, "goal"), count(of(Role::Function), "function")];
+    let apps = files(checked).filter(|file| world.trees[*file].module.as_ref().is_some_and(|module| module.app)).count();
+    let modules = files(checked).count() - apps;
+    let mut parts = Vec::new();
+    if apps > 0 {
+        parts.push(count(apps, "app"));
+    }
+    if modules > 0 {
+        parts.push(count(modules, "module"));
+    }
+    parts.push(count(of(Role::Function), "function"));
     if world.app.is_some() {
         parts.push(count(of(Role::Action), "action"));
     }

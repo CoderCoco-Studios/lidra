@@ -1,11 +1,11 @@
 $ lidra check shop.lid
 Put shop.lid in Lidra's layout: 1 line changed.
-shop.lid:12:30: sell(seat) can fail with Sold, and free does not list it
+shop.lid:10:30: sell(seat) can fail with Sold, and free does not list it
   fn free(seat: Int) -> Bool { sell(seat) is Sold }
                                ^
-  goal Shop: Sell tea.
-shop.lid:12:44: an Int has no case called Sold
+  module Shop: Sell tea.
+shop.lid:10:44: an Int has no case called Sold
   fn free(seat: Int) -> Bool { sell(seat) is Sold }
                                              ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

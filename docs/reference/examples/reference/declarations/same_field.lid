@@ -1,6 +1,4 @@
-goal SameField "Show two fields with one name."
-
-module SameField for SameField
+module SameField "Show two fields with one name."
 
 type Order {
   buyer: Text

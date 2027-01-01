@@ -1,6 +1,4 @@
-goal Shop "Take orders for tea."
-
-module Shop for Shop
+module Shop "Take orders for tea."
 
 type Cents: Int "Money, in whole cents."
 

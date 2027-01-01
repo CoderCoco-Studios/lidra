@@ -15,18 +15,15 @@ first lines what it is for and what it uses.
 
 A program is the file that holds `main` and every file it imports, directly or
 through others, all in one folder. Each file holds one `module`, or the one `app`,
-and is named after it: `word_count.lid` holds `WordCount`. A file has its goals,
-then the `module` or `app` line, then its imports, then everything else in any
-order.
+and is named after it: `word_count.lid` holds `WordCount`. A file has its `module` or `app` line with the
+rules and choices under it, then its imports, then everything else in any order.
 
 ```
-goal Receipts in Shop "Every customer can prove what they paid."
+module Receipts in Shop "Every customer can prove what they paid."
   rule adds_up "A receipt always shows the total that was charged."
 
-module Receipts for Receipts
-
 import Order, total from Orders
-import slugify from js "slugify" for Receipts
+import slugify from js "slugify"
 
 export fn receipt(order: Order) -> Text { ... }
 ```
@@ -45,11 +42,26 @@ A name that is never used is an error; `_` takes a value that is not needed.
 
 ## Reasons across files
 
-`goal Receipts in Shop` puts one goal under another, perhaps in another file. Each
-goal has one name across the program. `keeps` and `test` name a rule or choice of
-the file's own goals, or one of a goal above as `Shop.every_sale`. An imported
-function brings its reason along, so a message about misusing it shows the rule it
-keeps.
+`in Shop` puts a module under the module `Shop`, in `shop.lid` of the same folder:
+
+| First line | The file serves |
+|---|---|
+| `module Shop "Sell tea over a counter."` | A goal of its own |
+| `module Prices in Shop` | The goal of `Shop`, and nothing more needs saying |
+| `module Receipts in Shop "Print what was paid."` | A goal of its own, which is a part of `Shop`'s |
+
+So the modules of a folder form one or more trees, which `lidra intent` prints.
+`in` is about reasons only. It gives a file nothing to use, which an import does, and
+a module can be `in` the app.
+
+`keeps` and `test` name a rule or choice of the file itself, or one of a module above
+as `Shop.every_sale`. An imported function brings its reason along, so a message
+about misusing it shows the rule it keeps.
+
+**A goal over several modules** may need no code of its own. Its file then holds only the
+`module` line and its rules and choices. Their tests stand in the modules below, so
+checking or testing this file takes in every module of the folder that is under it. That
+makes them one program, so at most one of them may hold `main`.
 
 ## Reasons beside the code
 
@@ -81,6 +93,7 @@ test top_fee: fee(90) == 5
 - **Its name is one of the file's.** A test proves it by that name, and no two reasons of a file share one.
 - **A rule still needs a test.** A choice on a value needs none, since it promises nothing.
 - **They come after `fails` and before `keeps`, `ends` and `untested`**, and the `{` or `=` that follows starts a line.
+- **On an app**, the rules and choices of the `app` line come before the first `state`. A `choice` after a `state` is that state's.
 - **A type made of another**, such as `type Cents: Int "Money in cents."`, has its reason after the type already, so it takes
   only `choice` lines. The `rule` lines under it check its value.
 - **A tests file has none.** Its reasons are those of the program's file.
@@ -179,6 +192,8 @@ program that must differ by system asks `Settings` while it runs.
 | Decision | Chosen | Alternatives Considered | Rationale |
 |---|---|---|---|
 | Public or private | Private unless `export` | A capital letter; `private` | Forgetting a word should show too little, not too much |
+| `in` a module | Only says whose goal is served | Shares names as well, like a folder | The imports would no longer show everything a file uses |
+| A file that serves another's goal | `in Shop`, with no words of its own | Every file states a goal | Small files would repeat the same sentence in other words |
 | Imports | Every name listed | The whole module | The first lines show exactly what is used |
 | A rule on a variable | Not allowed | Checked at each change | It would slow loops down. A rule about a value goes in its type, and is checked wherever that is used |
 | A goal on a variable | Not allowed | Allowed | Its name says what it is for, and nothing could check the goal |

@@ -19,7 +19,7 @@ A page built with [`--page`](../wasm/wasm-design.md) opens in a phone's browser.
 ## Building one
 
 ```
-app Todo for Todo on phone, window
+app Todo on phone, window "Keep track of what is left to do."
 ```
 
 ```

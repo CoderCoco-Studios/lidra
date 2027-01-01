@@ -1,13 +1,11 @@
-goal Buffers "Hand texts and bytes to C."
-
-module Buffers for Buffers
+module Buffers "Hand texts and bytes to C."
 
 import shout,
   checksum,
   greeting,
   mirrored,
   raised,
-  Point from c "text.h" for Buffers
+  Point from c "text.h"
 
 fn main(terminal: Terminal) fails CError {
   terminal.print(try shout("tea"))

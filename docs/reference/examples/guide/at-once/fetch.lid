@@ -1,8 +1,6 @@
-goal Fetch "Load a customer's page from two services at once."
+module Fetch "Load a customer's page from two services at once."
   rule never_stuck "A page is never waited on for more than five seconds."
   rule first_error "When both services fail, the error is the customer service's."
-
-module Fetch for Fetch
 
 type Page {
   customer: Text

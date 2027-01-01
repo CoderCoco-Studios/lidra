@@ -1,5 +1,3 @@
-goal Shop "Sell tea."
-
-module Shop for Shop
+module Shop "Sell tea."
 
 fn label(n: Int) -> Text { "n" + n.to_text() }

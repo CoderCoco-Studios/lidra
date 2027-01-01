@@ -1,6 +1,4 @@
-goal Twice "Show a drawing with two parts."
-
-app Twice for Twice
+app Twice "Show a drawing with two parts."
   state count: Int = 0
 
 action more() { count += 1 }

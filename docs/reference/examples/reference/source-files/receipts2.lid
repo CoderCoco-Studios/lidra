@@ -1,6 +1,4 @@
-goal Receipts2 "Hold a main of its own."
-
-module Receipts2 for Receipts2
+module Receipts2 "Hold a main of its own."
 
 export fn total() -> Int { 1 }
 

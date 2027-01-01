@@ -2,5 +2,5 @@ $ lidra test unproved.lid
 unproved.lid:2:8: rule never_negative has no test
     rule never_negative "A fee is never below zero."
          ^
-  goal Unproved: Show a rule that no test proves.
+  module Unproved: Show a rule that no test proves.
 [exit 1]

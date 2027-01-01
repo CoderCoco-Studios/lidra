@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:3:8: this file holds Other, so its name should be other.lid
-  module Other for Other
+shop.lid:1:8: this file holds Other, so its name should be other.lid
+  module Other "Sell tea."
          ^
-  goal Other: Sell tea.
+  module Other: Sell tea.
 [exit 1]

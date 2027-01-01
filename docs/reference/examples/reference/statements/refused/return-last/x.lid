@@ -1,5 +1,3 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 fn next(n: Int) -> Int { return n + 1 }

@@ -33,7 +33,7 @@ fn sqlite3_column_text(statement: Sqlite3Stmt, column: Int32) -> Option<Text>
 ```
 
 ```
-import sqlite3_open, sqlite3_prepare_v2, sqlite3_step, sqlite3_column_text from c "sqlite3" for Notes
+import sqlite3_open, sqlite3_prepare_v2, sqlite3_step, sqlite3_column_text from c "sqlite3"
   access Files
 
 fn first_title(path: Text) -> Option<Text> fails CError {

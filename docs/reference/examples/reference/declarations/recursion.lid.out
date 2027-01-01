@@ -1,18 +1,18 @@
 $ lidra check recursion.lid
-recursion.lid:5:4: down calls itself. Use a loop, or mark it recursive if its data is nested
+recursion.lid:3:4: down calls itself. Use a loop, or mark it recursive if its data is nested
   fn down(count: Int) -> Int {
      ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:9:14: nothing says where endless stops calling itself. Add a line such as ends "At zero."
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:7:14: nothing says where endless stops calling itself. Add a line such as ends "At zero."
   recursive fn endless(count: Int) -> Int {
                ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:13:1: plain is marked recursive, but never calls itself
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:11:1: plain is marked recursive, but never calls itself
   recursive fn plain(count: Int) -> Int
   ^
-  goal Recursion: Show functions that call themselves wrongly.
-recursion.lid:19:14: forever says where it ends, but every way through it calls itself again
+  module Recursion: Show functions that call themselves wrongly.
+recursion.lid:17:14: forever says where it ends, but every way through it calls itself again
   recursive fn forever(count: Int) -> Int
                ^
-  goal Recursion: Show functions that call themselves wrongly.
+  module Recursion: Show functions that call themselves wrongly.
 [exit 1]

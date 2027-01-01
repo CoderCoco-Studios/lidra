@@ -13,8 +13,9 @@ pub struct Name {
 
 #[derive(Default, Debug, Clone)]
 pub struct File {
-    pub goals: Vec<Goal>,
     pub module: Option<Module>,
+    /// For a file that is read only because a module of the program is `in` it: its first line.
+    pub around: Option<Module>,
     pub imports: Vec<Import>,
     pub items: Vec<Item>,
     pub reasons: Vec<Reasons>,
@@ -67,14 +68,6 @@ pub struct Library {
     pub name: String,
 }
 
-#[derive(Debug, Clone)]
-pub struct Goal {
-    pub name: Name,
-    pub above: Option<Name>,
-    pub why: Words,
-    pub promises: Vec<Promise>,
-}
-
 /// A rule or a choice.
 #[derive(Debug, Clone)]
 pub struct Promise {
@@ -95,24 +88,48 @@ pub struct Reasons {
     pub promises: Vec<Promise>,
 }
 
+impl Module {
+    pub fn word(&self) -> &'static str {
+        if self.app { "app" } else { "module" }
+    }
+}
+
 impl File {
     /// The reasons that stand on what has its name here.
     pub fn reasons_on(&self, name: &Name) -> Option<&Reasons> {
         self.reasons.iter().find(|reasons| reasons.name.span == name.span)
     }
 
-    /// Every rule and choice of the file: those of its goals, then those that stand on something.
+    /// The file's `module` or `app` line, also where the file is not one of the program's.
+    pub fn head(&self) -> Option<&Module> {
+        self.module.as_ref().or(self.around.as_ref())
+    }
+
+    /// Whether the file holds only its first line and the reasons under it.
+    pub fn is_bare(&self) -> bool {
+        self.module.as_ref().is_some_and(|module| !module.app) && self.imports.is_empty() && self.items.is_empty()
+    }
+
+    /// Every rule and choice of the file: those of the file itself, then those that stand on something.
     pub fn promises(&self) -> impl Iterator<Item = &Promise> {
-        self.goals.iter().flat_map(|goal| &goal.promises).chain(self.reasons.iter().flat_map(|reasons| &reasons.promises))
+        self.head()
+            .into_iter()
+            .flat_map(|module| &module.promises)
+            .chain(self.reasons.iter().flat_map(|reasons| &reasons.promises))
     }
 }
 
+/// The `module` or `app` line, with what stands under it.
 #[derive(Debug, Clone)]
 pub struct Module {
     pub span: Span,
     pub app: bool,
     pub name: Name,
-    pub goal: Name,
+    /// The module that follows `in`.
+    pub above: Option<Name>,
+    /// Its goal, which only one that is `in` another can lack.
+    pub why: Option<Words>,
+    pub promises: Vec<Promise>,
     /// What follows `on`: the layers an app runs on.
     pub layers: Vec<Name>,
     pub states: Vec<State>,
@@ -139,11 +156,11 @@ pub enum From {
     Tests(Name),
     /// A file packed into the program.
     Packed(Words),
-    /// A library in another language, and the goal it is for.
-    Library { library: Library, language: Span, named: Span, goal: Name, says: Vec<Says> },
-    /// A package written in Lidra, one of its modules if not its first, and the goal it is
-    /// for. Its file is known once that is read.
-    Package { name: String, module: Option<String>, language: Span, named: Span, goal: Name, says: Vec<Says>, file: Option<usize> },
+    /// A library in another language.
+    Library { library: Library, language: Span, named: Span, says: Vec<Says> },
+    /// A package written in Lidra, one of its modules if not its first. Its
+    /// file is known once that is read.
+    Package { name: String, module: Option<String>, language: Span, named: Span, says: Vec<Says>, file: Option<usize> },
 }
 
 /// A line under an import of a library or package.
@@ -258,7 +275,6 @@ pub struct Brought {
     /// The whole import.
     pub span: Span,
     pub file: Words,
-    pub goal: Name,
     pub devices: Vec<Device>,
     /// The file with all that it imports, once that is made.
     pub made: Option<std::path::PathBuf>,

@@ -1,6 +1,4 @@
-goal Payments in Shop "Take money for an order through the bank."
-
-module Payments for Payments
+module Payments in Shop "Take money for an order through the bank."
 
 export type OrderId: Text "Identifies one order."
 

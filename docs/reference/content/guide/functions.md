@@ -10,9 +10,7 @@ This page covers declaring and calling functions, the rule that arguments are na
 ## Declaring and calling
 
 ```lidra
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 fn price(tea: Decimal, count: Int = 1) -> Decimal { tea * count }
 
@@ -53,7 +51,7 @@ price(tea: 3.00, count: 2)
 Leaving the names out is a problem, and the message shows the call as it should be written:
 
 ```text
-tea.lid:7:48: price takes 2 values, so each needs its name
+tea.lid:5:48: price takes 2 values, so each needs its name
   fn main(terminal: Terminal) { terminal.print("{price(2.50, 2)}") }
                                                  ^
   try: price(tea: 2.50, count: 2)
@@ -73,7 +71,7 @@ The same rule applies wherever values are given by name: calling an action, and 
 Names do not make the order free. Values stand in the declared order:
 
 ```text
-tea.lid:7:64: tea comes before count in price
+tea.lid:5:64: tea comes before count in price
   fn main(terminal: Terminal) { terminal.print("{price(count: 2, tea: 2.50)}") }
                                                                  ^
 ```
@@ -111,13 +109,13 @@ Because `if` and `match` are expressions, a body that ends in one of them gives 
 The checker holds the body to the declared result in both directions:
 
 ```text
-tea.lid:5:37: price should give a Decimal, but its last line gives a Text
+tea.lid:3:37: price should give a Decimal, but its last line gives a Text
   fn price(tea: Decimal) -> Decimal { "{tea}" }
                                       ^
 ```
 
 ```text
-tea.lid:5:16: nothing gives an Int, but does not say so
+tea.lid:3:16: nothing gives an Int, but does not say so
   fn nothing() { 3 }
                  ^
 ```
@@ -147,7 +145,7 @@ fn greet(terminal: Terminal, name: Text) {
 In a function with no result, `return` stands alone. Where the value would be the result anyway, `return` is a problem:
 
 ```text
-tea.lid:5:49: return is for leaving early, and this is the result anyway
+tea.lid:3:49: return is for leaving early, and this is the result anyway
   fn price(tea: Decimal, count: Int) -> Decimal { return tea * count }
                                                   ^
 ```
@@ -161,7 +159,7 @@ With `return` allowed everywhere, every function has two ways to write its endin
 The standard library's functions on a value are called with a dot: `name.uppercase()`, `items.count`, `[1, 2, 3].sum()`. Functions that you declare are called by name, with the value as an argument. The checker says so when the two are mixed up:
 
 ```text
-tea.lid:7:48: double is a function of this program, so it is called by its name
+tea.lid:5:48: double is a function of this program, so it is called by its name
   fn main(terminal: Terminal) { terminal.print("{4.double()}") }
                                                  ^
   try: double(4)
@@ -174,7 +172,7 @@ This keeps one reading for each form: a dot after a value is a field or a librar
 Every parameter must be used. A parameter that a function has to accept and does not need is written `_`:
 
 ```text
-tea.lid:5:24: count is never used
+tea.lid:3:24: count is never used
   fn price(tea: Decimal, count: Int) -> Decimal { tea }
                          ^
   try: _ in its place, or take it out
@@ -204,7 +202,7 @@ tea, cake
 The word appears in the declaration and again in the call, so a reader of the call can see that `mine` may be different afterwards. Leaving it out of the call is a problem:
 
 ```text
-tea.lid:9:20: add_line may change basket, so the call says shared too
+tea.lid:7:20: add_line may change basket, so the call says shared too
     add_line(basket: mine, line: "cake")
                      ^
   try: basket: shared mine
@@ -274,7 +272,7 @@ $ lidra run tea.lid
 A function value is `fn(parameters) { body }`. Its result type and the errors it can give back are worked out from its body. Its parameter types come from the place it is given to, as with `fn(n) { n * n }` above. Where no place supplies them, write them:
 
 ```text
-tea.lid:6:20: nothing here says what n is. Give it a type, such as fn(n: Int)
+tea.lid:4:20: nothing here says what n is. Give it a type, such as fn(n: Int)
     const twice = fn(n) { n * 2 }
                      ^
 ```
@@ -286,7 +284,7 @@ Inside a function value, `return` leaves the function value, not the function ar
 A function value can use the `const` names and parameters around it. It takes their values when it is made, and keeps them. It cannot use a `var`:
 
 ```text
-tea.lid:8:33: total is a var, so a function value cannot use it. Give its value to a const first
+tea.lid:6:33: total is a var, so a function value cannot use it. Give its value to a const first
     const more = fn(n: Int) { n + total }
                                   ^
 ```
@@ -313,7 +311,7 @@ fn main(terminal: Terminal) {
 ```
 
 ```text
-tea.lid:5:32: a function type with 2 values names each one, such as fn(count: Int, size: Int)
+tea.lid:3:32: a function type with 2 values names each one, such as fn(count: Int, size: Int)
   fn apply(a: Int, b: Int, join: fn(Int, Int) -> Int) -> Int { join(a, b) }
                                  ^
 ```
@@ -373,7 +371,7 @@ tea and tea
 `T` stands for whatever type the call supplies. The checker works it out from the arguments, or from the type wanted of the result. A call never writes its types:
 
 ```text
-tea.lid:8:20: a call does not write its types. Give the name that holds the result a type, such as const found: List<Text> = ...
+tea.lid:6:20: a call does not write its types. Give the name that holds the result a type, such as const found: List<Text> = ...
     const teas = pair<Text>("tea")
                      ^
 ```
@@ -391,7 +389,7 @@ With a bare `<T>`, the function can only move values of `T` around. To compare t
 Using `>` without the promise is a problem, and the message names the promise to add:
 
 ```text
-tea.lid:8:8: > needs to know that every T can be put in order
+tea.lid:6:8: > needs to know that every T can be put in order
       if item > best { best = item }
          ^
   try: <T: Ordered>
@@ -400,7 +398,7 @@ tea.lid:8:8: > needs to know that every T can be put in order
 A call with a type that does not keep the promise is refused at the call:
 
 ```text
-tea.lid:14:16: largest needs a type that < works on, and a Bool is not a number or a text
+tea.lid:12:16: largest needs a type that < works on, and a Bool is not a number or a text
     const best = largest(items: [true, false], start: false)
                  ^
 ```
@@ -426,7 +424,7 @@ When a function has any clause other than `fails`, its `{` stands alone on the n
 A program starts at the function called `main`. Lidra calls it, and nothing else can:
 
 ```text
-tea.lid:5:32: only Lidra itself calls main
+tea.lid:3:32: only Lidra itself calls main
   fn again(terminal: Terminal) { main(terminal) }
                                  ^
   try: move what main does to a function that both can call
@@ -435,13 +433,13 @@ tea.lid:5:32: only Lidra itself calls main
 The parameters of `main` are the program's request for access: a `Terminal`, `Files`, a `Network` and so on. `main` hands them on to the functions that need them, and no function can reach the outside world in any other way. `main` takes nothing else and gives nothing back:
 
 ```text
-tea.lid:5:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
+tea.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
   fn main(terminal: Terminal, count: Int) { terminal.print("{count}") }
                                      ^
 ```
 
 ```text
-tea.lid:5:32: main gives nothing back. It ends well, or with an error that it lists
+tea.lid:3:32: main gives nothing back. It ends well, or with an error that it lists
   fn main(terminal: Terminal) -> Int {
                                  ^
 ```

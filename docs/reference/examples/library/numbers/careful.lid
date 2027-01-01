@@ -1,6 +1,4 @@
-goal Careful "Handle a number that is too big for an Int."
-
-module Careful for Careful
+module Careful "Handle a number that is too big for an Int."
 
 fn doubled(times: Int) -> Int fails TooBig {
   var n = 1

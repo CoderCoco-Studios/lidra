@@ -1,9 +1,7 @@
-goal Paint "Paint walls in colors that can be read."
+module Paint "Paint walls in colors that can be read."
 
-module Paint for Paint
-
-import shade, Shade, TooBright from lidra "ann/colors" for Paint
-import both from lidra "ann/colors" module "Palettes" for Paint
+import shade, Shade, TooBright from lidra "ann/colors"
+import both from lidra "ann/colors" module "Palettes"
 
 fn wall(brightness: Int) -> Text {
   match shade(brightness) {

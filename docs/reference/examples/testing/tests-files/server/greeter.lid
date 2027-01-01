@@ -1,7 +1,5 @@
-goal Greeter "Answer a greeting over HTTP, and say so in the terminal when it has waited long."
+module Greeter "Answer a greeting over HTTP, and say so in the terminal when it has waited long."
   rule polite "Every path gets an answer, and an unknown one gets 404."
-
-module Greeter for Greeter
 
 fn answer(request: Request) -> Answer
   keeps polite

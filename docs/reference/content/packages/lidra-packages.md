@@ -40,9 +40,9 @@ When every library of another language in the package is [sealed](security.md#se
 $ lidra guide lidra ann/colors
 ann/colors 1.2.0
 
-import ... from lidra "ann/colors" for YourGoal
+import ... from lidra "ann/colors"
 
-goal Colors: Make every color easy to read.
+module Colors: Make every color easy to read.
   rule readable: Text can be read on every shade.
 
 type Shade = Light | Dark
@@ -50,9 +50,9 @@ error TooBright(brightness: Int) "{brightness} is over 100."
 fn shade(brightness: Int) -> Shade fails TooBright
   keeps readable
 
-import ... from lidra "ann/colors" module "Palettes" for YourGoal
+import ... from lidra "ann/colors" module "Palettes"
 
-goal Palettes: Colors that go together.
+module Palettes: Colors that go together.
 
 fn both() -> List<Shade>
 ```
@@ -68,12 +68,10 @@ fn shade(brightness: Int) -> Shade fails TooBright
 ### Import from it
 
 ```lidra
-goal Paint "Paint walls in colors that can be read."
+module Paint "Paint walls in colors that can be read."
 
-module Paint for Paint
-
-import shade, Shade, TooBright from lidra "ann/colors" for Paint
-import both from lidra "ann/colors" module "Palettes" for Paint
+import shade, Shade, TooBright from lidra "ann/colors"
+import both from lidra "ann/colors" module "Palettes"
 
 fn wall(brightness: Int) -> Text {
   match shade(brightness) {
@@ -102,16 +100,16 @@ no wall as bright as 120
 An import from a package has the same form as an import from a file of your own, with `lidra` and the package's name in quotes where the module's name would stand:
 
 ```grammar
-Import = "import" Names "from" "lidra" Text [ "module" Text ] "for" Name .
+Import = "import" Names "from" "lidra" Text [ "module" Text ] .
 ```
 
 - **Without `module`** the names come from the package's main module, the one that its project file names on its first line.
 - **With `module "Palettes"`** they come from another module that the package offers.
-- **`for` and a goal** says why your program has the package. `lidra intent` lists it:
+- **The import serves the goal of its file**, so it names none. `lidra intent` lists the package with that goal:
 
   ```console
   $ lidra intent paint.lid
-  goal Paint: Paint walls in colors that can be read.
+  module Paint: Paint walls in colors that can be read.
   packages
     lidra ann/colors 1.2.0 for Paint
   ```
@@ -127,7 +125,7 @@ Everything that holds for your own code holds across the import. The error `TooB
 | an import of a name that is not exported | `ann/colors has nothing called half` |
 | a module that the package does not offer | `ann/colors has no module called Numbers. It offers Colors and Palettes` |
 | a package that the project file does not list | `ann/colours is not in project.lid`, with `try: lidra add lidra ann/colours` |
-| an import without `for` | `expected for and the name of a goal, but found the end of the line` |
+| an import that ends with `for` and a goal | `an import names no goal. It serves the goal of its file` |
 | a line that nothing imports | `nothing imports ann/colors`, with `try: lidra remove lidra ann/colors` |
 
 ## Write a package
@@ -155,11 +153,9 @@ project Colors
 The main module, in `colors.lid`:
 
 ```lidra
-goal Colors "Make every color easy to read."
+module Colors "Make every color easy to read."
   rule readable "Text can be read on every shade."
   choice two "There are two shades. More lost: a scale of shades, which nobody asked for."
-
-module Colors for Colors
 
 import half from Numbers
 
@@ -182,9 +178,7 @@ const most = 100
 A second offered module, in `palettes.lid`:
 
 ```lidra
-goal Palettes "Colors that go together."
-
-module Palettes for Palettes
+module Palettes "Colors that go together."
 
 import Shade from Colors
 
@@ -195,9 +189,7 @@ test both().count == 2
 And a module that the package keeps to itself, in `numbers.lid`:
 
 ```lidra
-goal Numbers "Count."
-
-module Numbers for Numbers
+module Numbers "Count."
 
 export fn half(number: Int) -> Int { number.quotient(2) }
 test half(9) == 4

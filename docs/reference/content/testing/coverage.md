@@ -19,12 +19,10 @@ always on.
 The examples use this program, `tickets.lid`:
 
 ```lidra
-goal Tickets "Sell seats for one evening, and never more than there are."
+module Tickets "Sell seats for one evening, and never more than there are."
   rule never_oversold "No more tickets are sold than there are seats."
   rule cheaper_young "A child pays half, rounded down to a whole cent."
   choice groups "Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them."
-
-module Tickets for Tickets
 
 type Buyer = Adult | Child
 
@@ -91,7 +89,7 @@ Every rule and choice has a test, and all three pass:
 
 ```console
 $ lidra test tickets.lid
-OK: 1 goal, 7 functions, 3 tests (3 run)
+OK: 1 module, 7 functions, 3 tests (3 run)
 ```
 
 ## The report
@@ -103,20 +101,20 @@ Lines     35%    6 of 17
 Branches  33%    4 of 12
 
 Never run:
-  tickets.lid:25 fn total
+  tickets.lid:23 fn total
     choice groups: Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them.
-    line 29, never true: if buyers.count >= 10 { sum - sum.quotient(10) } else { sum }
-  tickets.lid:33 fn sell
+    line 27, never true: if buyers.count >= 10 { sum - sum.quotient(10) } else { sum }
+  tickets.lid:31 fn sell
     rule never_oversold: No more tickets are sold than there are seats.
-    line 36, never false: if sold + wanted > seats { fail SoldOut(seats - sold) }
-    line 37: sold + wanted
-  tickets.lid:41 fn shown
+    line 34, never false: if sold + wanted > seats { fail SoldOut(seats - sold) }
+    line 35: sold + wanted
+  tickets.lid:39 fn shown
     Nothing here gives it a reason. Test it, or remove it.
-  tickets.lid:50 fn refund
-  tickets.lid:62 fn main
+  tickets.lid:48 fn refund
+  tickets.lid:60 fn main
 
 Untested:
-  tickets.lid:56 fn beep: Only a person can hear the bell.
+  tickets.lid:54 fn beep: Only a person can hear the bell.
 ```
 
 The report is a list of places. The percentages come second, and for a reason: a place
@@ -132,7 +130,7 @@ What was not run comes in this order:
    reason to exist, which the report says.
 3. **Code marked `untested`**, with its reason.
 
-`never true` and `never false` name a branch: the `if` on line 36 was reached, and its
+`never true` and `never false` name a branch: the `if` on line 34 was reached, and its
 condition was true every time.
 
 ### What is counted
@@ -158,15 +156,15 @@ Suppose the test of `cheaper_young` were `test cheaper_young: full_price.quotien
 
 ```console
 $ lidra check tickets.lid
-OK: 1 goal, 7 functions, 3 tests (3 run)
+OK: 1 module, 7 functions, 3 tests (3 run)
 Not proved yet:
-  tickets.lid:15  no test of rule cheaper_young runs fn price, which keeps it
+  tickets.lid:13  no test of rule cheaper_young runs fn price, which keeps it
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra test tickets.lid
-tickets.lid:15:4: no test of rule cheaper_young runs fn price, which keeps it
+tickets.lid:13:4: no test of rule cheaper_young runs fn price, which keeps it
   fn price(buyer: Buyer) -> Int
      ^
-  goal Tickets: Sell seats for one evening, and never more than there are.
+  module Tickets: Sell seats for one evening, and never more than there are.
 ```
 
 `lidra cover` then says `Rules 1 of 2`, and `lidra intent` says `not proved: no test of it
@@ -189,12 +187,12 @@ This is called mutation testing elsewhere.
 
 ```console
 $ lidra cover tickets.lid --break
-tickets.lid:29: the tests did not notice
+tickets.lid:27: the tests did not notice
   if buyers.count >= 10 { sum - sum.quotient(10) } else { sum }
   if buyers.count > 10 { sum - sum.quotient(10) } else { sum }     1 test still passes
   choice groups: Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them.
 
-tickets.lid:36: the tests did not notice
+tickets.lid:34: the tests did not notice
   if sold + wanted > seats { fail SoldOut(seats - sold) }
   if sold + wanted >= seats { fail SoldOut(seats - sold) }     1 test still passes
   rule never_oversold: No more tickets are sold than there are seats.
@@ -274,7 +272,7 @@ days_before: 1) == 750`, and neither stands on the boundary of seven days:
 
 ```console
 $ lidra cover tickets.lid --break --all
-tickets.lid:57: the tests did not notice
+tickets.lid:55: the tests did not notice
   if days_before >= 7 { return cents }
   if days_before > 7 { return cents }     2 tests still pass
 
@@ -317,7 +315,7 @@ Lines     0%     0 of 1, of what changed
 Branches  0%     0 of 2, of what changed
 
 Never run:
-  tickets.lid:50 fn refund
+  tickets.lid:48 fn refund
     Nothing here gives it a reason. Test it, or remove it.
 ```
 
@@ -373,12 +371,12 @@ $ lidra test tickets.lid --lines 60
 Tests run 58% of the lines (10 of 17), and 60% was asked for.
 
 Never run:
-  tickets.lid:47 fn shown
+  tickets.lid:45 fn shown
     Nothing here gives it a reason. Test it, or remove it.
-  tickets.lid:71 fn main
+  tickets.lid:69 fn main
 
 Untested:
-  tickets.lid:65 fn beep: Only a person can hear the bell.
+  tickets.lid:63 fn beep: Only a person can hear the bell.
 ```
 
 That run ends with exit status 1. `--lines` takes a share of lines from 0 to 100, and

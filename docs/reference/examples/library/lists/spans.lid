@@ -1,6 +1,4 @@
-goal Spans "Show what a range holds."
-
-module Spans for Spans
+module Spans "Show what a range holds."
 
 fn listed(from: Int, last: Int) -> List<Int> {
   var all: List<Int> = []

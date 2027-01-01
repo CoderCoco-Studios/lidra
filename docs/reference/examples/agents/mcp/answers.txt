@@ -205,7 +205,7 @@
     "content": [
       {
         "type": "text",
-        "text": "goal LateFees: Tell a library what each reader owes for late books.\n  rule never_negative: A book brought back early costs nothing.\n    kept by fn fee\n    proved by the test on line 30\n  rule top_fee: One book never costs more than 5.\n    kept by fn fee\n    proved by the test on line 31\n  fn fee\n    choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\n      not proved yet"
+        "text": "module LateFees: Tell a library what each reader owes for late books.\n  rule never_negative: A book brought back early costs nothing.\n    kept by fn fee\n    proved by the test on line 28\n  rule top_fee: One book never costs more than 5.\n    kept by fn fee\n    proved by the test on line 29\n  fn fee\n    choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\n      not proved yet"
       }
     ],
     "isError": false,
@@ -226,7 +226,7 @@
     "content": [
       {
         "type": "text",
-        "text": "OK: 1 goal, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\nnative: yes. page: no, it has no Screen. wasm: yes."
+        "text": "OK: 1 module, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates.\nnative: yes. page: no, it has no Screen. wasm: yes."
       }
     ],
     "isError": false,
@@ -247,7 +247,7 @@
     "content": [
       {
         "type": "text",
-        "text": "bad.lid:5:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  goal Bad: Show what a problem looks like.\nbad.lid:5:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  goal Bad: Show what a problem looks like."
+        "text": "bad.lid:3:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  module Bad: Show what a problem looks like.\nbad.lid:3:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  module Bad: Show what a problem looks like."
       }
     ],
     "isError": true,
@@ -268,7 +268,7 @@
     "content": [
       {
         "type": "text",
-        "text": "OK: 1 goal, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates."
+        "text": "OK: 1 module, 5 functions, 4 tests (unchanged)\nNot proved yet:\n  choice whole_days: Counts whole days. Hours lost: the desk writes only dates."
       }
     ],
     "isError": false,
@@ -289,7 +289,7 @@
     "content": [
       {
         "type": "text",
-        "text": "Ann: 0.50\nBo: 1.25"
+        "text": ""
       },
       {
         "type": "text",
@@ -487,7 +487,7 @@
     "content": [
       {
         "type": "text",
-        "text": "bad.lid:3:1: there is no main to run\n  module Bad for Bad\n  ^\n  try: fn main(terminal: Terminal) { ... }\n  goal Bad: Show what a problem looks like.\nbad.lid:5:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  goal Bad: Show what a problem looks like.\nbad.lid:5:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  goal Bad: Show what a problem looks like."
+        "text": "bad.lid:1:1: there is no main to run\n  module Bad \"Show what a problem looks like.\"\n  ^\n  try: fn main(terminal: Terminal) { ... }\n  module Bad: Show what a problem looks like.\nbad.lid:3:12: count is never used\n  fn doubled(count: Int) -> Int { cuont * 2 }\n             ^\n  try: _ in its place, or take it out\n  module Bad: Show what a problem looks like.\nbad.lid:3:33: nothing here is called cuont\n  fn doubled(count: Int) -> Int { cuont * 2 }\n                                  ^\n  try: count\n  module Bad: Show what a problem looks like."
       }
     ],
     "isError": true,

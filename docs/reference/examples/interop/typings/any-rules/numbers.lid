@@ -1,8 +1,6 @@
-goal Numbers "Write a number in Chinese words."
+module Numbers "Write a number in Chinese words."
 
-module Numbers for Numbers
-
-import to_words from js "number-to-chinese-words" for Numbers
+import to_words from js "number-to-chinese-words"
 
 type Written {
   number: Int

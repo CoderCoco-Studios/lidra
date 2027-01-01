@@ -40,13 +40,13 @@ commas and two short forms. [Layout and naming conventions](../guide/style.md) d
 it.
 
 ```text
-x.lid:6:19: expected a line break or }, but found const
+x.lid:4:19: expected a line break or }, but found const
     const more = n  const most = more
                     ^
 ```
 
 ```text
-x.lid:5:22: { goes at the end of this line
+x.lid:3:22: { goes at the end of this line
   fn next(n: Int) -> Int
                        ^
 ```
@@ -67,13 +67,13 @@ how the blocks of an `if` and the branches of a `match` give theirs.
   `continue`, `fail` or `bug` (`FLOW-045`).
 
 ```text
-x.lid:6:3: this gives an Int that nothing uses
+x.lid:4:3: this gives an Int that nothing uses
     n + 1
     ^
 ```
 
 ```text
-x.lid:8:3: this never runs, because return always leaves before it
+x.lid:6:3: this never runs, because return always leaves before it
     n
     ^
 ```
@@ -117,19 +117,19 @@ At run time, giving a value to a name gives it its own value. Later changes to e
 name or the value it came from do not affect the other (`LANG-053`).
 
 ```text
-x.lid:6:7: more never changes, so it is a const
+x.lid:4:7: more never changes, so it is a const
     var more = n + 1
         ^
 ```
 
 ```text
-x.lid:7:9: more is already a const on line 6, and one name means one thing
+x.lid:5:9: more is already a const on line 4, and one name means one thing
     const more = more + 1
           ^
 ```
 
 ```text
-x.lid:6:9: more is never used
+x.lid:4:9: more is never used
     const more = n + 1
           ^
   try: _ in its place, or take it out
@@ -186,20 +186,20 @@ At run time:
 - Assigning to a position that a list does not have is a bug.
 
 ```text
-x.lid:7:3: more is a const, so it never changes
+x.lid:5:3: more is a const, so it never changes
     more += 1
     ^
 ```
 
 ```text
-x.lid:7:11: people may be 0 here, and /= cannot fail
+x.lid:5:11: people may be 0 here, and /= cannot fail
     each /= people
             ^
   try: each = try each / people
 ```
 
 ```text
-x.lid:7:3: seen[word] may not be there to change
+x.lid:5:3: seen[word] may not be there to change
     seen[word] += 1
     ^
   try: seen[word] = (seen[word] else 0) + 1
@@ -209,7 +209,7 @@ Functions of the standard library never change the value they are called on
 (`VAL-003`). `names.add("Bo")` gives a new list, and a statement that drops it is refused:
 
 ```text
-x.lid:6:3: names.add("Bo") gives a new List<Text>, and nothing keeps it
+x.lid:4:3: names.add("Bo") gives a new List<Text>, and nothing keeps it
     names.add("Bo")
     ^
 ```
@@ -252,13 +252,13 @@ the loop goes through (`FLOW-032`). A range whose start is above its end runs th
 times.
 
 ```text
-x.lid:7:12: for cannot go through a Text. Its characters can be, with name.characters
+x.lid:5:12: for cannot go through a Text. Its characters can be, with name.characters
     for _ in name { count += 1 }
              ^
 ```
 
 ```text
-x.lid:6:15: for gives no value, so it stands on a line of its own
+x.lid:4:15: for gives no value, so it stands on a line of its own
     const all = for n in numbers { n * 2 }
                 ^
 ```
@@ -318,7 +318,7 @@ expression, it gives that value back as the result (`FLOW-040`).
 - A `with` block that `return` leaves closes what it named first (`FLOW-051`).
 
 ```text
-x.lid:5:26: return is for leaving early, and this is the result anyway
+x.lid:3:26: return is for leaving early, and this is the result anyway
   fn next(n: Int) -> Int { return n + 1 }
                            ^
 ```
@@ -334,7 +334,7 @@ turn: the next item of a `for`, or the test of a `while` (`FLOW-036`).
 - Neither leaves a `together` block.
 
 ```text
-x.lid:6:14: break leaves a loop, and there is none here
+x.lid:4:14: break leaves a loop, and there is none here
     if n > 3 { break }
                ^
 ```
@@ -342,9 +342,7 @@ x.lid:6:14: break leaves a loop, and there is none here
 ## Example
 
 ```lidra
-goal Tally "Show the statements of a block."
-
-module Tally for Tally
+module Tally "Show the statements of a block."
 
 type Basket {
   owner: Text
@@ -421,7 +419,7 @@ test first_long(["tea", "milk"]) == Some("milk")
 
 ```console
 $ lidra test tally.lid
-OK: 1 goal, 8 functions, 8 tests (8 run)
+OK: 1 module, 8 functions, 8 tests (8 run)
 ```
 
 ## See also

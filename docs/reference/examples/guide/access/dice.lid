@@ -1,7 +1,5 @@
-goal Dice "Roll two dice and say when."
+module Dice "Roll two dice and say when."
   rule fair "Each die shows a number from 1 to 6."
-
-module Dice for Dice
 
 fn roll(random: Random) -> Int
   keeps fair

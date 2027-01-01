@@ -1,6 +1,4 @@
-goal Basket "Show that a failed call changes nothing."
-
-module Basket for Basket
+module Basket "Show that a failed call changes nothing."
 
 error Full(limit: Int) "The basket holds only {limit} things."
 

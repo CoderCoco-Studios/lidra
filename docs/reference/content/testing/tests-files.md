@@ -18,11 +18,9 @@ The program is a to-do list for the terminal that keeps its tasks in a file. Thi
 `todo.lid`:
 
 ```lidra
-goal Todo "Keep a list of tasks in the terminal, and keep it between runs."
+app Todo "Keep a list of tasks in the terminal, and keep it between runs."
   rule nothing_lost "A task that was added is still there when the program starts again."
   rule real_number "Finishing a task that is not there gets a message, and changes nothing."
-
-app Todo for Todo
   state tasks: List<Task> = []
 
 type Task {
@@ -153,10 +151,10 @@ You run the program's file. The tool finds the tests file by its name:
 
 ```console
 $ lidra check todo.lid
-OK: 1 goal, 7 functions, 2 actions, 4 tests (4 run)
+OK: 1 app, 7 functions, 2 actions, 4 tests (4 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra intent todo.lid
-goal Todo: Keep a list of tasks in the terminal, and keep it between runs.
+app Todo: Keep a list of tasks in the terminal, and keep it between runs.
   rule nothing_lost: A task that was added is still there when the program starts again.
     kept by fn save
     proved by the test on line 33 of todo.tests.lid
@@ -190,7 +188,7 @@ shop.tests.lid:1:11: a tests file starts with the name of the file beside it
   tests for Shops
             ^
   try: tests for Shop
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 A tests file is never checked alone:
@@ -241,7 +239,7 @@ todo.tests.lid:52:5: test failed
     expected ["1 [x] Milk", "2 [ ] Bread", "3 [ ] Eggs"]
     it printed: 1 [ ] Eggs
   rule nothing_lost: A task that was added is still there when the program starts again.
-  goal Todo: Keep a list of tasks in the terminal, and keep it between runs.
+  app Todo: Keep a list of tasks in the terminal, and keep it between runs.
 ```
 
 The message reads as the story did: what went well, where it broke, what the program had
@@ -257,7 +255,7 @@ shop.tests.lid:4:24: test failed
     price(Cup(size: 1)) gave 2
     expected 3
   not run   a big cup
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 A step stands directly in a test or a `test fn`, never inside an `if`, a loop or another
@@ -268,7 +266,7 @@ $ lidra check shop.lid
 shop.tests.lid:5:5: a step stands straight in a test, not inside something else
       step "nested" { true }
       ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 ## Shared setup with test fn
@@ -288,18 +286,18 @@ tests file:
 
 ```console
 $ lidra check shop.lid
-shop.lid:9:1: a test fn stands only in a tests file, which is shop.tests.lid for shop.lid
+shop.lid:7:1: a test fn stands only in a tests file, which is shop.tests.lid for shop.lid
   test fn big() -> Cup { Cup(size: 3) }
   ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 ```console
 $ lidra check shop.lid
-shop.lid:10:3: a step stands only in a tests file, which is shop.tests.lid for shop.lid
+shop.lid:8:3: a step stands only in a tests file, which is shop.tests.lid for shop.lid
     step "a big cup" { price(Cup(size: 3)) == 6 }
     ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 ## Running the whole program
@@ -337,11 +335,11 @@ That is the whole of the `nothing_lost` test: close, start again, look.
 
 ```console
 $ lidra check shop.lid
-shop.lid:13:19: only a tests file starts main
+shop.lid:11:19: only a tests file starts main
     const program = main.start()
                     ^
   try: a test in shop.tests.lid
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 ### A program that serves, waits or ends
@@ -350,10 +348,8 @@ This program answers over HTTP, prints a line after five minutes, and with `--ve
 prints its version and ends:
 
 ```lidra
-goal Greeter "Answer a greeting over HTTP, and say so in the terminal when it has waited long."
+module Greeter "Answer a greeting over HTTP, and say so in the terminal when it has waited long."
   rule polite "Every path gets an answer, and an unknown one gets 404."
-
-module Greeter for Greeter
 
 fn answer(request: Request) -> Answer
   keeps polite
@@ -420,7 +416,7 @@ test {
 
 ```console
 $ lidra check greeter.lid
-OK: 1 goal, 3 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -473,10 +469,10 @@ made-up data.
 
 ```console
 $ lidra check shop.lid
-shop.lid:11:12: Cup.mock is only for a tests file
+shop.lid:9:12: Cup.mock is only for a tests file
   test price(Cup.mock()) == 2
              ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 ```
 
 ## Sharing between tests files
@@ -485,10 +481,8 @@ Put `export` before a `test fn` or a `mock`, and another tests file can import i
 `from tests`. Here `prices.lid` exports a type and a function:
 
 ```lidra
-goal Prices "Say what things cost, in whole cents."
+module Prices "Say what things cost, in whole cents."
   rule never_free "Nothing costs less than one cent."
-
-module Prices for Prices
 
 export type Item {
   name: Text
@@ -521,7 +515,7 @@ test adds_up {
 
 ```console
 $ lidra check basket.lid
-OK: 2 goals, 4 functions, 4 tests (4 run)
+OK: 2 modules, 4 functions, 4 tests (4 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

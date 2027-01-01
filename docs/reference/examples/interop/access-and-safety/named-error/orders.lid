@@ -1,9 +1,7 @@
-goal Orders "Reserve what a customer orders, and say so when the stock runs out."
+module Orders "Reserve what a customer orders, and say so when the stock runs out."
   rule sold_out "An order for more than the stock has fails with SoldOut."
 
-module Orders for Orders
-
-import reserve from js "./stock.js" for Orders
+import reserve from js "./stock.js"
   access none
   error E_SOLD_OUT as SoldOut
 

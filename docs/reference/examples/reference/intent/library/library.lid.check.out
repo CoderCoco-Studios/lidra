@@ -1,0 +1,5 @@
+$ lidra check library.lid
+OK: 3 modules, 2 functions, 2 tests (2 run)
+Not proved yet:
+  choice three_weeks: Two lost: slow readers brought books back unread.
+[exit 0]

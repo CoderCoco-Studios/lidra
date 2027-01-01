@@ -1,6 +1,6 @@
 $ lidra check order.lid
-order.lid:8:3: goal, rule and choice come before keeps and ends
+order.lid:6:3: goal, rule and choice come before keeps and ends
     choice whole_days "Counts whole days."
     ^
-  goal Order: Show reasons after keeps.
+  module Order: Show reasons after keeps.
 [exit 1]

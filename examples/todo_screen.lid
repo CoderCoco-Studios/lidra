@@ -1,4 +1,4 @@
-goal TodoScreen "A to-do list on a screen that is still there tomorrow."
+app TodoScreen "A to-do list on a screen that is still there tomorrow."
   rule nothing_lost "A finished task stays on the list until it is cleared."
   rule needs_words "A task with no words is not added."
   rule shown_is_saved "A change that could not be saved is not made."
@@ -6,8 +6,6 @@ goal TodoScreen "A to-do list on a screen that is still there tomorrow."
   rule draft_kept "Words that could not be added are still in their box."
   choice own_number "Each task keeps the number it was given. Its place in the list lost: a row would take over the cursor of the row removed above it."
   choice draft_in_view "A half-typed task belongs to its box and is gone when the window closes. Keeping it in the app lost: every letter would be saved."
-
-app TodoScreen for TodoScreen
   state tasks: List<Task> = []
   state made: Int = 0
 

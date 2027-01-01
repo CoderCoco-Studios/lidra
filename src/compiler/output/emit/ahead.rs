@@ -8,7 +8,7 @@ use crate::compiler::output::llvm::ready::{Library, Made, Ready};
 use std::collections::BTreeSet;
 
 /// A program with nothing of its own, for which the whole runtime is made.
-const PLAIN: &str = "goal Plain \"Hold the runtime.\"\nmodule Plain for Plain\n\nfn main(terminal: system.Terminal) {}\n";
+const PLAIN: &str = "module Plain \"Hold the runtime.\"\n\nfn main(terminal: system.Terminal) {}\n";
 
 /// What takes the place of a compiler's own files where the tool links.
 const START: &str = include_str!("../../../library/native/core/start.c");

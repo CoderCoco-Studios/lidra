@@ -1,6 +1,4 @@
-goal Dates "Show what Date and Duration do."
-
-module Dates for Dates
+module Dates "Show what Date and Duration do."
 
 fn main(terminal: Terminal) fails NotADate {
   const due = Date(year: 2027, month: 1, day: 31)

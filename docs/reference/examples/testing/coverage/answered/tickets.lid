@@ -1,9 +1,7 @@
-goal Tickets "Sell seats for one evening, and never more than there are."
+module Tickets "Sell seats for one evening, and never more than there are."
   rule never_oversold "No more tickets are sold than there are seats."
   rule cheaper_young "A child pays half, rounded down to a whole cent."
   choice groups "Ten or more seats in one sale get a tenth off. A coupon lost: nobody kept them."
-
-module Tickets for Tickets
 
 type Buyer = Adult | Child
 

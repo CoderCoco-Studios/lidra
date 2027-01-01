@@ -1,10 +1,8 @@
-goal Receipts "A person who paid can prove it."
+module Receipts "A person who paid can prove it."
   rule one_each "Each payment gets one receipt."
   rule owns_up "When the post is down, the buyer is told that no receipt was sent."
 
-module Receipts for Receipts
-
-import Mail, connect from js "postbox" for Receipts
+import Mail, connect from js "postbox"
   access Network
   test real "This copy of postbox only counts, and sends nothing."
 

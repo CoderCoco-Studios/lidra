@@ -1,6 +1,4 @@
-goal X "Try things."
-
-module X for X
+module X "Try things."
 
 fn size(files: Files) -> Int fails NoSuchFile, FileError {
   const file = try files.open("a.txt")

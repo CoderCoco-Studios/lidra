@@ -1,12 +1,12 @@
 $ lidra check cases.lid
-cases.lid:9:5: this is a case of Payment, which this file does not import
+cases.lid:7:5: this is a case of Payment, which this file does not import
       Cash => true
       ^
   try: import Payment from Orders
-  goal Cases: Show a case of a type that is not imported.
-cases.lid:10:5: this is a case of Payment, which this file does not import
+  module Cases: Show a case of a type that is not imported.
+cases.lid:8:5: this is a case of Payment, which this file does not import
       Card(_) => false
       ^
   try: import Payment from Orders
-  goal Cases: Show a case of a type that is not imported.
+  module Cases: Show a case of a type that is not imported.
 [exit 1]

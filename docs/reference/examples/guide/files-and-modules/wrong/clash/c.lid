@@ -1,5 +1,3 @@
-goal C "C."
-
-module C for C
+module C "C."
 
 export fn total() -> Int { 2 }

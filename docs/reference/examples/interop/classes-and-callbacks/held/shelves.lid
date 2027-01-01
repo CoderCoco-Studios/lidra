@@ -1,8 +1,6 @@
-goal Shelves "Keep things on labeled shelves."
+module Shelves "Keep things on labeled shelves."
 
-module Shelves for Shelves
-
-import Shelf, find, empty_shelf, shelves_made from js "./shelf.js" for Shelves
+import Shelf, find, empty_shelf, shelves_made from js "./shelf.js"
 
 fn stocked(label: Text) -> Shelf fails JSError {
   const shelf = try Shelf(label)

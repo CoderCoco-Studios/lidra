@@ -12,7 +12,7 @@ and signs are read.
 These 44 words are reserved: none can be the name of anything you declare (`LANG-007`).
 
 ```text
-x.lid:5:6: in is a Lidra word, so it cannot be a name
+x.lid:3:6: in is a Lidra word, so it cannot be a name
 ```
 
 After a `.`, and before the `:` of a named argument, a reserved word is read as a name,
@@ -37,11 +37,11 @@ so a library can have a field or a parameter that is spelled like one.
 | `fails` | Lists the errors a function can give back. In a test, claims that an expression fails. | [Declarations](../reference/declarations.md#the-fails-clause) |
 | `false` | The `Bool` value that is not true. | [Expressions](../reference/expressions.md#literals) |
 | `fn` | Declares a function, writes a function value, or writes a function type. | [Declarations](../reference/declarations.md#function-declarations) |
-| `for` | Loops over a collection. Also joins a module, app, import or mock to its goal or target, and starts `for any` in a test. | [Statements](../reference/statements.md#for) |
+| `for` | Loops over a collection. Also joins a tests file, typings file or mock to what it is for, and starts `for any` in a test. | [Statements](../reference/statements.md#for) |
 | `goal` | Declares a goal, or gives a function or type a goal of its own. | [Intent declarations](../reference/intent.md#goals) |
 | `if` | Chooses between blocks by a condition, or guards a branch of a `match`. | [Expressions](../reference/expressions.md#if) |
 | `import` | Makes names of another file or a library usable. `import view` declares a view drawn by JavaScript. | [Source files](../reference/source-files.md#imports) |
-| `in` | Separates the name from the collection in a `for`, the name from its values in `for any`, and a goal from the goal above it. | [Statements](../reference/statements.md#for) |
+| `in` | Separates the name from the collection in a `for`, the name from its values in `for any`, and a module or app from the larger one it is in. | [Statements](../reference/statements.md#for) |
 | `is` | Tests whether a value fits a pattern. | [Expressions](../reference/expressions.md#fitting-a-pattern-with-is) |
 | `keeps` | Says which rules and choices a declaration keeps. | [Intent declarations](../reference/intent.md#keeping-a-reason) |
 | `keyed` | Gives each child of a view made in a loop a key that stays with it. | [Apps, actions and views](../reference/apps-and-views.md#children-and-keys) |
@@ -79,7 +79,7 @@ and these are the others.
 | `goal`, `rule`, `choice` | [Reasons on a function or a type](../reference/intent.md#reasons-on-a-function-or-a-type) |
 | `if` | [Match](../reference/expressions.md#match) |
 | `import` | [Views drawn by JavaScript](../reference/apps-and-views.md#views-drawn-by-javascript) |
-| `in` | [Goals under goals](../reference/intent.md#goals-under-goals), [For any](../reference/tests.md#for-any) |
+| `in` | [Modules in a larger one](../reference/intent.md#modules-in-a-larger-one), [For any](../reference/tests.md#for-any) |
 | `to`, `until` | [Numbers and ranges](../reference/patterns.md#numbers-and-ranges) |
 | `with` | [Steps and swaps](../reference/tests.md#steps-and-swaps) |
 
@@ -90,7 +90,7 @@ or inside parentheses: `try`, `fail`, `bug`, `if`, `match`, `with`, `together`, 
 `break` and `continue`. As the right side of an operator, each is refused.
 
 ```text
-x.lid:5:27: try goes at the start of a value, or in parentheses
+x.lid:3:27: try goes at the start of a value, or in parentheses
 ```
 
 [Expressions](../reference/expressions.md#overview) gives the rule.
@@ -168,7 +168,7 @@ Lidra has 30 signs. Where two could be read, the longer is taken.
 | `{` `}` | Enclose a block, the body of a record, view, match or mock, and inside a text an expression whose value is put there. | [Statements](../reference/statements.md#blocks-and-lines) |
 | `,` | Separates the items of a list of parameters, arguments, names, types, errors or patterns. | [Expressions](../reference/expressions.md#calls) |
 | `:` | Between a name and its type, a parameter's name and its argument, a key and its value, a rule's name and its test, and a named type and what it is made of. | [Expressions](../reference/expressions.md#calls) |
-| `.` | Before a field, a property, a function of a value, a case of a type or a rule of a goal. | [Expressions](../reference/expressions.md#fields-and-properties) |
+| `.` | Before a field, a property, a function of a value, a case of a type or a rule of a module. | [Expressions](../reference/expressions.md#fields-and-properties) |
 | `\|` | Between the cases of a choice type, and between alternatives in a pattern. | [Patterns](../reference/patterns.md#alternatives) |
 | `"` | Starts and ends a short text. | [Lexical structure](../reference/lexical-structure.md#short-texts) |
 | `"""` | Starts and ends a long text. | [Lexical structure](../reference/lexical-structure.md#long-texts) |
@@ -206,7 +206,7 @@ rule.
 | `@` | `Lidra does not use @` |
 | `$` | `Lidra does not use $` |
 | `\\` | `Lidra does not use \\` |
-| `//` `#` | `Lidra has no comments. Put the reason in a goal, where it is checked` |
+| `//` `#` | `Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked` |
 
 A backquote is refused with the same words as `@`. Every function named in these
 messages is in [Numbers](../library/numbers.md).

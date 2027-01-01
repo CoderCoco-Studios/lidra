@@ -1,6 +1,4 @@
-goal WrongIndex "Show a mistake that the checker refuses."
-
-module WrongIndex for WrongIndex
+module WrongIndex "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const name = "Mira"

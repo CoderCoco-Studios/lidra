@@ -1,6 +1,4 @@
-goal Wrong "Show what the checker refuses."
-
-app Wrong for Wrong
+app Wrong "Show what the checker refuses."
   state title: Text = "Milk"
 
 const faint = [Fill(Paper), Inked(Tint(light: 0xBBBBBB, dark: 0x444444))]

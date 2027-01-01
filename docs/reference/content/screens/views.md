@@ -71,10 +71,10 @@ view Front(wrong: Wrong) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:7:3: a view says what to show, so a var belongs in a function
+wrong.lid:5:3: a view says what to show, so a var belongs in a function
     var total = 0
     ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 A line that gives a value which is not a `View` is refused as unused, because it would show nothing:
@@ -88,10 +88,10 @@ view Front(wrong: Wrong) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:7:3: this gives an Int that nothing uses
+wrong.lid:5:3: this gives an Int that nothing uses
     wrong.names.count
     ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 :::why
@@ -110,7 +110,7 @@ A view cannot be given an access such as `Files` or `Screen`, so it cannot read 
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:7:11: screen is a Screen, and a view is given only data, a View, or a function from data to data or an Action
+wrong.lid:5:11: screen is a Screen, and a view is given only data, a View, or a function from data to data or an Action
 ```
 
 Only the view given to `screen.run` has to take the whole app. Give the views below it the part they show, as `Names(title: "To do", names: board.todo)` does. A view with narrow inputs is skipped more often, as [Only what changed is worked out](#only-what-changed-is-worked-out) explains.
@@ -196,10 +196,10 @@ view Nest(depth: Int) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:12:6: a view cannot show itself: Nest, Nest
+wrong.lid:10:6: a view cannot show itself: Nest, Nest
   view Nest(depth: Int) {
        ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 ### Only a view gives a View
@@ -212,10 +212,10 @@ fn title(words: Text) -> View { Words(words) }
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:6:26: only a view gives a View. Write view, and a capital
+wrong.lid:4:26: only a view gives a View. Write view, and a capital
   fn title(words: Text) -> View { Words(words) }
                            ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 A function may work out data that a view then shows, and it may give back a [look](looks.md), which is data. What is shown is always written in a view.
@@ -242,11 +242,11 @@ view Front(wrong: Wrong) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:8:17: a for in a view ends with keyed, so that each line keeps its own memory
+wrong.lid:6:17: a for in a view ends with keyed, so that each line keeps its own memory
       for name in wrong.names { Words(name) }
                   ^
   try: for name in wrong.names keyed name
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 The key can be any value that can be compared with `==`. Use something that stays with the item, such as an id. Its position in the list is a poor key, because the row after a removed row would take over that row's cursor.
@@ -254,7 +254,7 @@ The key can be any value that can be compared with `==`. Use something that stay
 Two items of one loop with equal keys are a bug. The program stops where the views are worked out and names the key:
 
 ```text
-wrong.lid:8:46: two lines of this for have the key "Ada"
+wrong.lid:6:46: two lines of this for have the key "Ada"
 ```
 
 :::why
@@ -267,7 +267,7 @@ A line that uses a view may also end with `keyed`, before its block if it has on
 
 ## Keeping rules
 
-A view can say which rules and choices of its goal it keeps, on an indented line before its `{`, exactly as a function does:
+A view can say which rules and choices of its file it keeps, on an indented line before its `{`, exactly as a function does:
 
 ```lidra
 view AddName(send: fn(Text) -> Action)

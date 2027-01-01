@@ -1,7 +1,5 @@
-goal Login "Let members in."
+module Login "Let members in."
   rule same_answer "A wrong password and an unknown address get exactly the same answer. Otherwise anybody can find out who is a member, and this is a clinic."
-
-module Login for Login
 
 const members = ["ann@example.com": "tulip", "bo@example.com": "maple"]
 

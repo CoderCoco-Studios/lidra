@@ -1,8 +1,6 @@
-goal Notes "List the notes that are still open."
+module Notes "List the notes that are still open."
 
-module Notes for Notes
-
-import all from js "./store.js" for Notes
+import all from js "./store.js"
 
 export type Note {
   title: Text

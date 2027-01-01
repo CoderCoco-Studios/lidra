@@ -1,6 +1,4 @@
-goal Sales "Report the sales of a day by product."
-
-module Sales for Sales
+module Sales "Report the sales of a day by product."
 
 type Sale {
   product: Text

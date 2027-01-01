@@ -1,9 +1,7 @@
-goal Headlines "Show today's headlines, and say plainly when they cannot be fetched."
+app Headlines "Show today's headlines, and say plainly when they cannot be fetched."
   rule never_blank "The screen always says whether it is loading, has failed or has the headlines."
   rule never_stuck "The network is waited on for ten seconds at most."
   rule asks_once "Pressing Refresh while the headlines are loading does not ask again."
-
-app Headlines for Headlines
   state feed: Feed = Loading
   state reading: Option<Story> = None
 

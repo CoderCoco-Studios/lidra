@@ -12,11 +12,9 @@ Use a view's state for what only that view shows. Use the app's state for what t
 This app keeps a guest list. The name being typed is not a guest yet, so it is state of the view that holds the field:
 
 ```lidra
-goal Guests "Keep the guest list for a dinner."
+app Guests "Keep the guest list for a dinner."
   rule no_blanks "A guest without a name is not added."
   rule typing_is_free "Typing changes no guest list. Only a finished name does."
-
-app Guests for Guests
   state names: List<Text> = []
 
 error NoName "Give the guest a name."
@@ -129,10 +127,10 @@ view Edit(title: Text) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:14:35: a view's action cannot fail
+wrong.lid:12:35: a view's action cannot fail
     action typed(words: Text) fails NoWords {
                                     ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 Checking what was typed is the app's business. Let the app's action fail, as `add` does, and the message shows on the screen while the draft stays.
@@ -141,20 +139,20 @@ An action that changes a state of the app from inside a view:
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:14:5: only an action of the app can change title
+wrong.lid:12:5: only an action of the app can change title
       title = "Eggs"
       ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 A view's action cannot give back another action of its own view. Put what both do in a function and call it from both:
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:16:5: show cannot give back counted, an action of its own view. Call a function from both
+wrong.lid:14:5: show cannot give back counted, an action of its own view. Call a function from both
       counted()
       ^
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 `-> Option<Action>` is for a press that sometimes has something to tell the app. In the next example `finish` gives `None` when nothing was edited.
@@ -173,11 +171,11 @@ view Edit(title: Text) {
 
 ```console
 $ lidra check wrong.lid
-wrong.lid:13:23: a state's starting value is known while building, so it cannot use title, which the view is given
+wrong.lid:11:23: a state's starting value is known while building, so it cannot use title, which the view is given
     state draft: Text = title
                         ^
   try: state draft: Option<Text> = None, and show draft else title
-  goal Wrong: Show what the checker refuses.
+  app Wrong: Show what the checker refuses.
 ```
 
 :::why
@@ -242,13 +240,13 @@ test doing [Press("Reword"), Press("Done")] shows ["Water the plants"]
 
 ```console
 $ lidra intent guests.lid
-goal Guests: Keep the guest list for a dinner.
+app Guests: Keep the guest list for a dinner.
   rule no_blanks: A guest without a name is not added.
     kept by action add
-    proved by the test on line 53
+    proved by the test on line 51
   rule typing_is_free: Typing changes no guest list. Only a finished name does.
     kept by view AddName
-    proved by the test on line 57
+    proved by the test on line 55
 app Guests
   state names: List<Text>
   action add(name: Text) keeps no_blanks
@@ -302,7 +300,7 @@ With `keyed card.id` removed, that test fails:
 
 ```console
 $ lidra test quiz.lid
-quiz.lid:41:1: test failed
+quiz.lid:39:1: test failed
   test doing [Press("Show the answer"), Press("Next")] shows [
   ^
   Show the answer is not on the screen
@@ -316,7 +314,7 @@ It is the app's state if any of these holds:
 
 - it must be there tomorrow, so `save` has to see it
 - it starts [slow work](slow-work.md), so `jobs` has to see it
-- a rule of the goal is about it, so a test with `after` has to see it
+- a rule of the app is about it, so a test with `after` has to see it
 
 Otherwise it is the view's. The checker holds the line from one side: only the app's state reaches `save`, `jobs` and `after`.
 

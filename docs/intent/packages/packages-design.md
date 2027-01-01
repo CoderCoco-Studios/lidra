@@ -34,7 +34,7 @@ project Shop
 
 - **One line for each package**: language, the name its own registry uses, and an exact version.
 - **`needs`** names a runtime and the lowest version, as described below.
-- **An import names no version**: `import slugify from js "slugify" for Blog`. The checker
+- **An import names no version**: `import slugify from js "slugify"`. The checker
   rejects an import of a package that is not in the file, and a line in the file that nothing imports.
 - **Standard modules need no line**: `node:path`, Go's and Python's own.
 - **`features "png", "jpeg"`** under a Rust or Python line asks for optional parts of the package, which Python calls extras.
@@ -144,7 +144,7 @@ When a tool is missing, the check says how to install it.
   reason. Harmful packages often act through install scripts.
 - **A fingerprint that differs stops the build.**
 - **Source comes over `https` only**, and nothing in it may link to a file outside its own folder.
-- `lidra intent` lists each package with the goal that its imports serve, and those with `scripts`.
+- `lidra intent` lists each package with the modules that import it, and those with `scripts`.
 - `lidra update` says when a package newly wants scripts, or can no longer be
   [sealed](../libraries/libraries-design.md).
 

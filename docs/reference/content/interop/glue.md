@@ -12,12 +12,10 @@ Between a compiled library and your function there have to be a few lines of Go,
 Go's `regexp` package can ask a function what to put in place of each match:
 
 ```lidra
-goal Letters "Make the names in a line stand out."
+module Letters "Make the names in a line stand out."
   rule shout "A name after an @ is written in capitals."
 
-module Letters for Letters
-
-import must_compile from go "regexp" for Letters
+import must_compile from go "regexp"
 
 fn shout(line: Text) -> Text fails GoError {
   const names = try must_compile("@[a-z]+")
@@ -40,7 +38,7 @@ Reading regexp
 Wrote typings/regexp.go.types.lid
 Writing glue for regexp: Regexp.replace_all_string_func
 Building regexp
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 regexp is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run letters.lid
@@ -69,7 +67,7 @@ pub fn sorted(mut words: Vec<String>, by: impl Fn(&str, &str) -> Ordering) -> Ve
 ```
 
 ```lidra
-import sorted from rust "words.rs" for Words
+import sorted from rust "words.rs"
 
 fn main(terminal: Terminal) fails RustError {
   const longest_first = try sorted(
@@ -92,12 +90,10 @@ Rust's `Ordering` is an `Int` in Lidra: below 0, 0 or above 0. So `b - a` sorts 
 Some Rust functions take a trait that both a plain value and every closure of one form implement. The regex crate's `replace_all` takes a `Replacer`, which a text is and a closure is. Lidra offers such a function in two forms: the plain one, and a second that takes a Lidra function. The second form's name ends in `_with`.
 
 ```lidra
-goal Dates "Shorten the dates in a line to their years."
+module Dates "Shorten the dates in a line to their years."
   rule years "A date of a year and a month becomes the year alone."
 
-module Dates for Dates
-
-import Regex from rust "regex" for Dates
+import Regex from rust "regex"
 
 fn years(line: Text) -> Text fails RustError {
   const dates = try Regex.new("(?P<year>[0-9]\{4\})-[0-9]\{2\}")
@@ -126,7 +122,7 @@ Reading regex 1.13.2
 Wrote typings/regex.rust.types.lid
 Writing glue for regex: Regex.replace_all_with
 Building regex
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 regex is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run dates.lid
@@ -163,7 +159,7 @@ A function you give a library may fail, like any Lidra function. What happens th
 **Where the library's function type can give an error**, your error goes in as one. The library stops as it would for an error of its own. Go's `filepath.WalkDir` takes a `func(...) error`, and ends its walk:
 
 ```lidra
-import walk_dir from go "path/filepath" for Letters
+import walk_dir from go "path/filepath"
   access Files
 
 error Secret(path: Text) "{path} is not to be read"
@@ -256,7 +252,7 @@ impl Counter {
 ```
 
 ```lidra
-import Counter, sorted from rust "words.rs" for Words
+import Counter, sorted from rust "words.rs"
 
 error Rude(word: Text) "{word} is rude"
 
@@ -385,14 +381,14 @@ int bell_ring(bell *it);
 The check asks, for each function that takes one, whether the library keeps it:
 
 ```text
-rings.lid:6:3: bell.h leaves open whether it keeps step, and what sum_each_with's results mean
+rings.lid:4:3: bell.h leaves open whether it keeps step, and what sum_each_with's results mean
     sum_each_with,
     ^
   in C: int sum_each_with(int count, int (*step)(void *, int), void *data)
   try in typings/bell.h.c.types.lid, if every result is good: fn sum_each_with(count: Int32, step: fn(data = None, Int32) -> Int32, data = None) -> Int32
   or, if others than 0 are errors: fn sum_each_with(count: Int32, step: fn(data = None, Int32) -> Int32, data = None) fails unless 0
   or, if it keeps step after the call: add kept by library after step's type
-rings.lid:8:3: bell.h leaves open whether it keeps run
+rings.lid:6:3: bell.h leaves open whether it keeps run
     bell_on_ring,
     ^
   in C: void bell_on_ring(bell *it, void (*run)(int))
@@ -423,15 +419,13 @@ fn bell_new() -> Bell
 ```
 
 ```lidra
-goal Rings "Let a C library call the program."
-
-module Rings for Rings
+module Rings "Let a C library call the program."
 
 import sum_each,
   sum_each_with,
   bell_new,
   bell_on_ring,
-  bell_ring from c "bell.h" for Rings
+  bell_ring from c "bell.h"
 
 fn main(terminal: Terminal) fails CError {
   const all = try sum_each(
@@ -558,7 +552,7 @@ LibraryRestarted: the library has restarted since this was made, so it is gone
 An `unsafe` import runs inside your program and cannot be stopped. There, a function that can fail needs `fails if`, and the check refuses a call without it:
 
 ```text
-direct.lid:16:54: sum_each_with takes a function that cannot fail, but this one can fail with TooFar
+direct.lid:14:54: sum_each_with takes a function that cannot fail, but this one can fail with TooFar
     terminal.print("{try sum_each_with(count: 4, step: careful)}")
                                                        ^
   its import says unsafe, so nothing can stop bell.h when that fails. Handle the failure inside it, or say in typings/bell.h.c.types.lid what C gets then: fails if, after what the function gives
@@ -576,7 +570,7 @@ Lidra finds each library function that your program calls with a function of its
 A call from a sealed library back into your program is quick: 0.2 µs for Go in one trial. From a helper process it takes about as long as a call into the helper, some 30 µs, because it crosses between two processes. A sort that asks your function for every comparison is then slow, and `lidra check` warns:
 
 ```text
-sorting.lid:9:29: warning: sorted runs in a helper, so each time it compares two things it crosses to this program and back, about 30 microseconds
+sorting.lid:7:29: warning: sorted runs in a helper, so each time it compares two things it crosses to this program and back, about 30 microseconds
     const longest_first = try sorted(
                               ^
   for a long list, Lidra's own sorted_by needs no library

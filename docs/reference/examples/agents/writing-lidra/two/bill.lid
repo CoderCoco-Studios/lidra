@@ -1,6 +1,4 @@
-goal Bill "Print what a customer owes."
-
-module Bill for Bill
+module Bill "Print what a customer owes."
 
 import total, Line from Orders
 

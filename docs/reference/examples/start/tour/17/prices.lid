@@ -1,6 +1,4 @@
-goal Prices "Show a price list with tax."
-
-module Prices for Prices
+module Prices "Show a price list with tax."
 
 fn with_tax(price: Decimal) -> Decimal { price * 1.2 }
 

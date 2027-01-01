@@ -17,11 +17,9 @@ rule. This page gives the map. Each part has a page of its own.
 A short test stands right under the code it tests. This is `bill.lid`:
 
 ```lidra
-goal Bill "Split a dinner bill so that nobody argues."
+module Bill "Split a dinner bill so that nobody argues."
   rule adds_up "The shares add up to the bill, to the cent."
   rule fair "No two people pay more than one cent apart."
-
-module Bill for Bill
 
 error NobodyPays "A bill needs at least one person."
 
@@ -58,7 +56,7 @@ fn main(terminal: Terminal) fails NobodyPays {
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 3 functions, 5 tests (5 run)
+OK: 1 module, 3 functions, 5 tests (5 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -82,12 +80,12 @@ Change `"{whole}.0{part}"` to `"{whole},0{part}"` and check again:
 
 ```console
 $ lidra check bill.lid
-bill.lid:31:1: test failed
+bill.lid:29:1: test failed
   test shown(1005) == "10.05"
   ^
   shown(1005) gave "10,05"
   expected "10.05"
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 ```
 
 A failure gives the file, line and position, the test as written, the value the left side
@@ -99,7 +97,7 @@ A program with a failing test does not run:
 
 ```console
 $ lidra run bill.lid
-bill.lid:31:1: test failed
+bill.lid:29:1: test failed
   test shown(1005) == "10.05"
   ...
 ```
@@ -156,7 +154,7 @@ its result could not differ.
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 3 functions, 5 tests (unchanged)
+OK: 1 module, 3 functions, 5 tests (unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -165,7 +163,7 @@ affected:
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 3 functions, 5 tests (2 run, 3 unchanged)
+OK: 1 module, 3 functions, 5 tests (2 run, 3 unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -184,14 +182,14 @@ mocks, recordings, saved results and typings files.
 
 ```console
 $ lidra test bill.lid fair
-OK: 1 goal, 3 functions, 5 tests (1 run, 4 left out)
+OK: 1 module, 3 functions, 5 tests (1 run, 4 left out)
 ```
 
 `lidra check` reports a rule without a test, and does not fail:
 
 ```console
 $ lidra check labels.lid
-OK: 1 goal, 2 functions, 1 test (1 run)
+OK: 1 module, 2 functions, 1 test (1 run)
 Not proved yet:
   rule one_item: One item is called an item, not items.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -199,7 +197,7 @@ $ lidra test labels.lid
 labels.lid:2:8: rule one_item has no test
     rule one_item "One item is called an item, not items."
          ^
-  goal Labels: Say how many items a list holds, in words a person would use.
+  module Labels: Say how many items a list holds, in words a person would use.
 ```
 
 Use `check` while you write, and `test` before you say that the work is done.
@@ -227,20 +225,20 @@ folder is saved, it runs what that change affects:
 
 ```console
 $ lidra test bill.lid --watch
-OK: 1 goal, 3 functions, 5 tests (unchanged)
+OK: 1 module, 3 functions, 5 tests (unchanged)
 Watching for changes. Ctrl+C stops it.
 
 bill.lid changed
-bill.lid:31:1: test failed
+bill.lid:29:1: test failed
   test shown(1005) == "10.05"
   ^
   shown(1005) gave "10,05"
   expected "10.05"
-  goal Bill: Split a dinner bill so that nobody argues.
+  module Bill: Split a dinner bill so that nobody argues.
 Watching for changes. Ctrl+C stops it.
 
 bill.lid changed
-OK: 1 goal, 3 functions, 5 tests (2 run, 3 unchanged)
+OK: 1 module, 3 functions, 5 tests (2 run, 3 unchanged)
 Watching for changes. Ctrl+C stops it.
 ```
 
@@ -252,7 +250,7 @@ marked as skipped with its reason.
 
 ```console
 $ lidra test bill.lid --junit report.xml
-OK: 1 goal, 3 functions, 5 tests (unchanged)
+OK: 1 module, 3 functions, 5 tests (unchanged)
 ```
 
 ```text
@@ -290,13 +288,13 @@ each rule to its code and its tests:
 
 ```console
 $ lidra intent bill.lid
-goal Bill: Split a dinner bill so that nobody argues.
+module Bill: Split a dinner bill so that nobody argues.
   rule adds_up: The shares add up to the bill, to the cent.
     kept by fn split
-    proved by the test on line 21
+    proved by the test on line 19
   rule fair: No two people pay more than one cent apart.
     kept by fn split
-    proved by the test on line 22
+    proved by the test on line 20
 ```
 
 ## See also

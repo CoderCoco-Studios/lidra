@@ -1,6 +1,4 @@
-goal Counter "Count things, one press at a time."
-
-app Counter for Counter on window, page
+app Counter on window, page "Count things, one press at a time."
   state count: Int = 0
 
 action more() { count += 1 }

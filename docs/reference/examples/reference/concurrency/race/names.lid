@@ -1,6 +1,4 @@
-goal Names "Show a test that depends on the order of tasks."
-
-module Names for Names
+module Names "Show a test that depends on the order of tasks."
 
 fn names() -> List<Text> {
   const seen: Locked<List<Text>> = Locked(start: [], why: "Both tasks write down their name.")

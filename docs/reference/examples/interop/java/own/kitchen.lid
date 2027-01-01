@@ -1,8 +1,6 @@
-goal Kitchen "Make tea with a Java class of our own."
+module Kitchen "Make tea with a Java class of our own."
 
-module Kitchen for Kitchen
-
-import Tea, Leaf, Strength, Pot from java "Tea.java" for Kitchen
+import Tea, Leaf, Strength, Pot from java "Tea.java"
 
 fn main(terminal: Terminal) fails JavaError {
   terminal.print("{try Tea.cups()} cups")

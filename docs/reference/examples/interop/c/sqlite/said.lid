@@ -1,8 +1,6 @@
-goal Notes "Keep notes in a database."
+module Said "Keep notes in a database."
 
-module Said for Notes
-
-import sqlite3_open, sqlite3_exec from c "sqlite3" for Notes
+import sqlite3_open, sqlite3_exec from c "sqlite3"
 
 fn main(terminal: Terminal) {
   match sqlite3_open(":memory:") {

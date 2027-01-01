@@ -1,6 +1,4 @@
-goal NoAccess "Show code that reaches for a clock it was not given."
-
-module NoAccess for NoAccess
+module NoAccess "Show code that reaches for a clock it was not given."
 
 fn stamp() -> Text { clock.now().to_text() }
 

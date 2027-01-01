@@ -1,7 +1,7 @@
 $ lidra check unknown.lid
-unknown.lid:7:9: there is no rule or choice called top_fe
+unknown.lid:5:9: there is no rule or choice called top_fe
     keeps top_fe
           ^
   try: top_fee
-  goal Unknown: Show keeps with a name that is not there.
+  module Unknown: Show keeps with a name that is not there.
 [exit 1]

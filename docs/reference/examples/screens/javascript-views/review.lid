@@ -1,14 +1,12 @@
-goal Review "Rate something from one to five stars."
+app Review "Rate something from one to five stars."
   rule in_range "A rating is from 1 to 5."
-
-app Review for Review
   state count: Int = 0
 
 import view Stars(
   label: Text,
   count: Int,
   tell: fn(Int) -> Action,
-) from file "stars.js" for Review
+) from file "stars.js"
 
 error OutOfRange "A rating is from 1 to 5."
 

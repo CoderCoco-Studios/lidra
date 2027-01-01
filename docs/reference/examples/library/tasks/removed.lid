@@ -1,6 +1,4 @@
-goal Removed "Show a change to something that was removed from its pool."
-
-module Removed for Removed
+module Removed "Show a change to something that was removed from its pool."
 
 type Station {
   name: Text

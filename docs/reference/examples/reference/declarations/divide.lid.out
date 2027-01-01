@@ -1,6 +1,6 @@
 $ lidra check divide.lid
-divide.lid:5:7: share cannot be worked out: Can't divide by 0.
+divide.lid:3:7: share cannot be worked out: Can't divide by 0.
   const share = 10.quotient(0)
         ^
-  goal Divide: Show a const that cannot be worked out.
+  module Divide: Show a const that cannot be worked out.
 [exit 1]

@@ -1,11 +1,9 @@
-goal Stock "Reserve what a customer orders."
-
-module Stock for Stock
+module Stock "Reserve what a customer orders."
 
 import reserve,
   read_stock,
   ask_supplier,
-  shut_down from python "stock.py" for Stock
+  shut_down from python "stock.py"
 
 fn main(terminal: Terminal, clock: Clock) fails PythonError {
   terminal.print(try reserve("kettles"))

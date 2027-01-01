@@ -1,6 +1,4 @@
-goal Case "Show names with the wrong first letter."
-
-module Case for Case
+module Case "Show names with the wrong first letter."
 
 type order {
   Buyer: Text

@@ -1,9 +1,7 @@
-goal Links "Take a web address apart."
+module Refused "Take a web address apart."
 
-module Refused for Links
-
-import after from go "time" for Links
-import handle from go "net/http" for Links
+import after from go "time"
+import handle from go "net/http"
 
 fn main(terminal: Terminal) fails GoError {
   const soon = try after(1.seconds)

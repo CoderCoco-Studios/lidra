@@ -1,7 +1,5 @@
-goal Office "Keep the paperwork of a small office."
+module Office "Keep the paperwork of a small office."
   choice apart "A loan and a hold look alike. They are kept apart: a hold has no due date in law."
-
-module Office for Office
 
 type Loan {
   reader: Text

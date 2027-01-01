@@ -289,7 +289,7 @@ For every program, with or without the line, the check ends by saying where it c
 
 ```console
 $ lidra check shop.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -310,9 +310,9 @@ The line does two things. `lidra export` takes the name and the `version` from t
 
 ```console
 $ lidra check orders.lid
-OK: 1 goal, 3 functions, 0 tests
+OK: 1 module, 3 functions, 0 tests
 exports c: yes.
-exports js: yes, for Node only, because save is given Files (orders.lid:7).
+exports js: yes, for Node only, because save is given Files (orders.lid:5).
 ```
 
 The name follows the rules of the language's own registry, and one that breaks them is refused on the line. [Calling Lidra from other languages](../interop/export.md#the-packages-name-and-version) lists them. `lidra export` works without the line as well. The line is there for the name and for the early check.
@@ -341,10 +341,10 @@ One line for each package: the language, the name that the language's own regist
 
 **The version is exact.** There are no ranges: `^1.6`, `~1.6` and `1.x` are refused with `expected an exact version, such as 1.6.6, but found ^1.6`. The version changes when you run `lidra update` and at no other time.
 
-**An import names no version.** The code says `import slugify from js "slugify" for Blog`, and the file says which slugify. An import of a package that the file does not list is refused, and so is a line that nothing imports:
+**An import names no version.** The code says `import slugify from js "slugify"`, and the file says which slugify. An import of a package that the file does not list is refused, and so is a line that nothing imports:
 
 ```text
-blog.lid:5:1: slugify is not in project.lid
+blog.lid:3:1: slugify is not in project.lid
   try: lidra add js slugify
 ```
 

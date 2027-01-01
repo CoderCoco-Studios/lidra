@@ -148,9 +148,9 @@ A window drawn by WKWebView, a native window with AppKit, a download, and tests 
 
 ```console
 $ lidra check shell.lid
-OK: 1 goal, 1 function, 0 tests
+OK: 1 module, 1 function, 0 tests
 zlib runs in a helper, since it is the system's own and there is no source to seal
-native: linux, mac. not windows: c "zlib" is not there (shell.lid:5). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:5).
+native: linux, mac. not windows: c "zlib" is not there (shell.lid:3). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:3).
 ```
 
 Here the program imports a C library `from system`, which Windows does not have. The check knows this from the package, not by trying: a C library taken from the system is not there on Windows, and npm's packages name the systems they support.
@@ -165,10 +165,10 @@ project Shell
 
 ```console
 $ lidra check shell.lid
-shell.lid:5:1: c "zlib" is not there on windows, and project.lid says that the program must run there
-  import zlibVersion from c "zlib" for Shell
+shell.lid:3:1: c "zlib" is not there on windows, and project.lid says that the program must run there
+  import zlibVersion from c "zlib"
   ^
-  goal Shell: Say which zlib this machine has.
+  module Shell: Say which zlib this machine has.
 ```
 
 With the `builds` line, `lidra build` makes the program for the system it runs on, and lists the other systems named as still to be built there.

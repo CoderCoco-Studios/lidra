@@ -1,6 +1,4 @@
-goal WrongItem "Show a mistake that the checker refuses."
-
-module WrongItem for WrongItem
+module WrongItem "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const sizes = Set([Float(1.5), Float(2.5)])

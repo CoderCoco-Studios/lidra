@@ -14,7 +14,7 @@ design has what all languages share. Figures come from [trials](../../trials/lib
 ## An example
 
 ```
-import new_version, Version from go "github.com/Masterminds/semver/v3" for Releases
+import new_version, Version from go "github.com/Masterminds/semver/v3"
 
 fn is_newer(left: Text, right: Text) -> Bool fails GoError {
   const old = try new_version(right)
@@ -69,7 +69,7 @@ In ten packages, 399 of 478 functions map.
 ## Generic functions
 
 ```
-import uniq_by from go "github.com/samber/lo" for Guests
+import uniq_by from go "github.com/samber/lo"
 
 const each_once = try uniq_by(collection: guests, iteratee: fn(guest) { guest.email })
 ```

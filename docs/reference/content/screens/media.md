@@ -113,9 +113,9 @@ fn main(screen: Screen, network: Network) {
 
 ```console
 $ lidra check film.lid
-OK: 1 goal, 2 functions, 5 actions, 2 views, 8 tests (8 run)
-Layers: page yes. terminal no: Video (film.lid:67), Sound (film.lid:94). window yes. phone no: Video (film.lid:67), Sound (film.lid:94). native window no: Video (film.lid:67), Sound (film.lid:94).
-native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (film.lid:5).
+OK: 1 app, 2 functions, 5 actions, 2 views, 8 tests (8 run)
+Layers: page yes. terminal no: Video (film.lid:65), Sound (film.lid:92). window yes. phone no: Video (film.lid:65), Sound (film.lid:92). native window no: Video (film.lid:65), Sound (film.lid:92).
+native: yes. page: yes. wasm: no, it has a Screen and 1 more. phone: no, it does not list phone (film.lid:1).
 ```
 
 ## What the player reports
@@ -178,10 +178,10 @@ view Front(nowords: Nowords) {
 
 ```console
 $ lidra check nowords.lid
-nowords.lid:10:5: Video needs a value for captions. A film without them says captions: None
+nowords.lid:8:5: Video needs a value for captions. A film without them says captions: None
       Video(
       ^
-  goal Nowords: Play a film.
+  app Nowords: Play a film.
 ...
 ```
 
@@ -253,7 +253,7 @@ fn main(screen: Screen, network: Network) {
 With no `net`, nothing is fetched and the player sends `Failed`. So the first line of `main` still lists everything the program can reach, and the film cannot be used to reach anything else. `net` takes a `Network` and no other access:
 
 ```text
-nowords.lid:21:64: run needs a Network for net, but got a Files
+nowords.lid:19:64: run needs a Network for net, but got a Files
 ```
 
 Which kinds of file and stream play is the system's matter. `Failed` says when one does not.
@@ -312,7 +312,7 @@ test doing [Tell(
 An app whose app line lists such a place is refused:
 
 ```text
-nowords.lid:10:5: Video cannot be shown on terminal, which this app says it runs on
+nowords.lid:8:5: Video cannot be shown on terminal, which this app says it runs on
 ```
 
 ## Common mistakes

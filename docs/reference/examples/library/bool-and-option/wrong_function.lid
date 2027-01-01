@@ -1,6 +1,4 @@
-goal WrongFunction "Show a mistake that the checker refuses."
-
-module WrongFunction for WrongFunction
+module WrongFunction "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const double = fn(n: Int) { n * 2 }

@@ -1,6 +1,4 @@
-goal App "Try it."
-
-module App for App
+module App "Try it."
 
 import Line, NoSuchCode, Order, total, twice, deep, keep_those from Prices
 

@@ -34,7 +34,7 @@ When there is no problem and every test that ran passes, the summary goes to sta
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 2 functions, 2 tests (2 run)
+OK: 1 module, 2 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -42,7 +42,7 @@ native: yes. page: no, it has no Screen. wasm: yes.
 
 | Line | Says | Printed when |
 | --- | --- | --- |
-| `OK: 1 goal, 2 functions, 2 tests (2 run)` | What the program holds: goals, functions, actions and views if it is an app, and tests. In brackets: how many tests ran, how many were unchanged since they last passed, and how many were left out | Always |
+| `OK: 1 module, 2 functions, 2 tests (2 run)` | What the program holds: its app and modules, functions, actions and views if it is an app, and tests. In brackets: how many tests ran, how many were unchanged since they last passed, and how many were left out | Always |
 | `Not proved yet:` | Each rule and choice that no test is named for, and each rule whose tests never run the code that keeps it | There is one |
 | `Layers: page yes. terminal yes. ...` | Which places the app's screen can be shown in | The program has a `Screen` |
 | `Needs Node 22.24, for slugify` | The runtimes that the program's libraries need, and what holds each library back from the network and the disk | The program imports a library |
@@ -107,8 +107,7 @@ Files of a package written in Lidra are read and never rewritten.
 This file is correct Lidra in a layout of its own:
 
 ```lidra
-goal Shop "Take a share off a price."
-module Shop for Shop
+module Shop "Take a share off a price."
 fn off(price: Int,share: Int) -> Int {
       price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
@@ -117,17 +116,15 @@ fn main(terminal: Terminal) { terminal.print("{off(price: 200, share: 50)}") }
 
 ```console
 $ lidra check shop.lid
-Put shop.lid in Lidra's layout: 3 lines changed.
-OK: 1 goal, 2 functions, 1 test (unchanged)
+Put shop.lid in Lidra's layout: 2 lines changed.
+OK: 1 module, 2 functions, 1 test (unchanged)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
 Afterwards the file reads:
 
 ```lidra
-goal Shop "Take a share off a price."
-
-module Shop for Shop
+module Shop "Take a share off a price."
 
 fn off(price: Int, share: Int) -> Int { price - (price * share).quotient(100) }
 test off(price: 200, share: 50) == 100
@@ -141,21 +138,21 @@ Every problem is reported, in line order, and no test runs:
 ```console
 $ lidra check bill.lid
 Put bill.lid in Lidra's layout: 2 lines changed.
-bill.lid:13:17: else gives what to use for None, but cents.quotient(people) is an Int, which is always there
+bill.lid:11:17: else gives what to use for None, but cents.quotient(people) is an Int, which is always there
     const share = cents.quotient(people) else 0
                   ^
   rule adds_up: The shares always add up to the whole bill.
-  goal Bill: Split a restaurant bill fairly.
-bill.lid:14:17: else gives what to use for None, but cents.remainder(people) is an Int, which is always there
+  module Bill: Split a restaurant bill fairly.
+bill.lid:12:17: else gives what to use for None, but cents.remainder(people) is an Int, which is always there
     const extra = cents.remainder(people) else 0
                   ^
   rule adds_up: The shares always add up to the whole bill.
-  goal Bill: Split a restaurant bill fairly.
-bill.lid:25:20: only a Text or a number can go in braces, and try split(cents: 1000, people: 3) is a List<Int>
+  module Bill: Split a restaurant bill fairly.
+bill.lid:23:20: only a Text or a number can go in braces, and try split(cents: 1000, people: 3) is a List<Int>
     terminal.print("{try split(cents: 1000, people: 3)}")
                      ^
   try: a const on a line before, with try split(cents: 1000, people: 3).join(", ")
-  goal Bill: Split a restaurant bill fairly.
+  module Bill: Split a restaurant bill fairly.
 ```
 
 The first line shows that the layout was applied although the file has problems. The exit status is 1.
@@ -166,12 +163,12 @@ A second run finds every test remembered. `--all` runs them all the same:
 
 ```console
 $ lidra check bill.lid
-OK: 1 goal, 2 functions, 2 tests (unchanged)
+OK: 1 module, 2 functions, 2 tests (unchanged)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra check bill.lid --all
-OK: 1 goal, 2 functions, 2 tests (2 run)
+OK: 1 module, 2 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.
@@ -181,21 +178,21 @@ native: yes. page: no, it has no Screen. wasm: yes.
 
 ```console
 $ lidra check counter.lid
-OK: 1 goal, 1 function, 2 actions, 1 view, 3 tests (3 run)
+OK: 1 app, 1 function, 2 actions, 1 view, 3 tests (3 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:4).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (counter.lid:1).
 ```
 
 ### A warning
 
 ```console
 $ lidra check people.lid
-people.lid:11:6: warning: Member and Guest both have name, street and town. Put them in a type and include it
+people.lid:9:6: warning: Member and Guest both have name, street and town. Put them in a type and include it
   type Guest {
        ^
-  or, if they only look alike, say so with a choice under the goal, and keeps with its name after the type's name
-  goal People: Keep the people of a club.
-OK: 1 goal, 1 function, 1 test (1 run)
+  or, if they only look alike, say so with a choice under the module line, and keeps with its name after the type's name
+  module People: Keep the people of a club.
+OK: 1 module, 1 function, 1 test (1 run)
 ```
 
 The exit status is 0.

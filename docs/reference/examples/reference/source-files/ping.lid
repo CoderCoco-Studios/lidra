@@ -1,6 +1,4 @@
-goal Ping "Show two files that import each other."
-
-module Ping for Ping
+module Ping "Show two files that import each other."
 
 import pong from Pong
 

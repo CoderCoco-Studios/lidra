@@ -52,11 +52,9 @@ The program below is a list of chores that a person uses from a terminal and an 
 **1. Write the app as usual.** Nothing here is about agents.
 
 ```lidra
-goal Chores "Remember what has to be done at home, for a person and for their AI app."
+app Chores "Remember what has to be done at home, for a person and for their AI app."
   rule named "A chore has a name."
   rule person_clears "An agent cannot empty the list. A person does that."
-
-app Chores for Chores
   state open: List<Text> = []
 
 error NoName "A chore needs a name."
@@ -156,7 +154,7 @@ test typing ["add Cook", "clear"] shows ["Cook", "Nothing to do."]
 
 ```console
 $ lidra test chores.lid
-OK: 1 goal, 7 functions, 2 actions, 5 tests (unchanged)
+OK: 1 app, 7 functions, 2 actions, 5 tests (unchanged)
 ```
 
 **4. Build it and connect it.** `lidra build` writes the program beside the file. Tell your AI app where it is, with the word `mcp` after it, because this `main` asks for that word. For Claude Code:
@@ -298,18 +296,16 @@ The rules of a call:
 A tool's inputs and result must be data, because an agent sends and gets only JSON. A function that takes an access such as `Files` cannot be listed as it is:
 
 ```text
-tea_notes.lid:19:33: an agent sends and gets only data, and a Files is not data. Look at files
+tea_notes.lid:17:33: an agent sends and gets only data, and a Files is not data. Look at files
     agents.serve(tools: [Tool(do: note, why: "Read a note.")])
                                   ^
-  goal TeaNotes: Let an AI app read the tea notes, and nothing else on the disk.
+  module TeaNotes: Let an AI app read the tea notes, and nothing else on the disk.
 ```
 
 Wrap it in a function written on the spot, which hands it the access and takes only the data. The agent then sees only `name`. Here `notes` is `files.inside("notes")`, so the tool can read nothing outside that folder. The program has no app, so it uses `agents.serve`:
 
 ```lidra
-goal TeaNotes "Let an AI app read the tea notes, and nothing else on the disk."
-
-module TeaNotes for TeaNotes
+module TeaNotes "Let an AI app read the tea notes, and nothing else on the disk."
 
 fn note(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   try files.read_text("{name}.txt")

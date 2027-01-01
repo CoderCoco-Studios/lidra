@@ -1,6 +1,4 @@
-goal Forever "Never end, to show the limit."
-
-module Forever for Forever
+module Forever "Never end, to show the limit."
 
 fn main(terminal: Terminal) {
   terminal.print("started")

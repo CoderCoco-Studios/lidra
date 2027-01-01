@@ -1,7 +1,5 @@
-goal Alarm "Watch the temperature of a cold store."
+app Alarm "Watch the temperature of a cold store."
   rule until_seen "Once the alarm is on, it stays on until a person types ok, even when the temperature is fine again. Food that was warm for a while must be looked at."
-
-app Alarm for Alarm
   state latest: Decimal = 0
   state ringing: Bool = false
 

@@ -1,6 +1,4 @@
-goal GenericPart "Show a part asked of a type's parameter."
-
-module GenericPart for GenericPart
+module GenericPart "Show a part asked of a type's parameter."
 
 type Dated {
   made: Int

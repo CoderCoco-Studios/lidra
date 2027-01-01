@@ -18,7 +18,7 @@ use problem::{show, Problem};
 use source::{File, Files, Span};
 use std::fs;
 use std::io::ErrorKind;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Reads Lidra's own library, the file given, and every file it imports, each put
 /// in Lidra's layout first if `lay_out`.
@@ -75,6 +75,12 @@ pub fn load(path: &str, files: &mut Files, lay_out: bool, race: bool, how: clang
                 if there.exists() {
                     known_file(files, &mut paths, &mut homes, &mut within, &there, &packs.all[0], 0)?;
                 }
+            }
+        }
+        // @spec STR-025
+        if let Some(module) = tree.module.as_ref().filter(|_| next == 1 && tree.is_bare()) {
+            for under in files_under(&Path::new(path).with_file_name(""), &module.name.text) {
+                known_file(files, &mut paths, &mut homes, &mut within, &under, &packs.all[0], 0)?;
             }
         }
         for import in &mut tree.imports {
@@ -137,7 +143,7 @@ pub fn load(path: &str, files: &mut Files, lay_out: bool, race: bool, how: clang
     if problems.is_empty() {
         rules_of_imports(&mut trees);
         for (at, pack) in packs.all.iter().enumerate() {
-            goals_of_the_folder(&pack.folder, at, files, &mut trees);
+            modules_above(&pack.folder, at, files, &mut trees);
         }
         libraries::complete(path, files, &mut trees, lay_out, &mut libraries, &mut problems)?;
         if problems.is_empty() {
@@ -149,6 +155,9 @@ pub fn load(path: &str, files: &mut Files, lay_out: bool, race: bool, how: clang
     }
     if problems.is_empty() {
         return Ok((trees, libraries));
+    }
+    if trees.len() == files.0.len() {
+        modules_above(&packs.all[0].folder, 0, files, &mut trees);
     }
     let purposes = purposes(files, &trees);
     Err(Stop::Problems(show(files, problems, &purposes)))
@@ -173,14 +182,14 @@ fn known_file(files: &mut Files, paths: &mut Vec<String>, homes: &mut Vec<Option
     Ok(files.0.len() - 1)
 }
 
-/// Puts the rules under an import with those of the goal it is for.
+/// Puts the rules under an import with those of the file.
 // @spec IMP-011
 fn rules_of_imports(trees: &mut [tree::File]) {
     for tree in trees {
+        let Some(module) = &mut tree.module else { continue };
         for import in &tree.imports {
-            let (tree::From::Library { goal, says, .. } | tree::From::Package { goal, says, .. }) = &import.from else { continue };
-            let Some(goal) = tree.goals.iter_mut().find(|known| known.name.text == goal.text) else { continue };
-            goal.promises.extend(says.iter().filter_map(|says| if let tree::SaysKind::Rule(rule) = &says.kind { Some(rule.clone()) } else { None }));
+            let (tree::From::Library { says, .. } | tree::From::Package { says, .. }) = &import.from else { continue };
+            module.promises.extend(says.iter().filter_map(|says| if let tree::SaysKind::Rule(rule) = &says.kind { Some(rule.clone()) } else { None }));
         }
     }
 }
@@ -198,42 +207,66 @@ fn put_in_layout(path: &str, file: &File, tree: &tree::File) -> Result<Option<Fi
     Ok(Some(File::new(file.name.clone(), laid)))
 }
 
-/// Reads the goals of the folder's other files while a goal here is in one that the
-/// program's own files do not hold.
+/// Reads the first line of every file that holds a module above one of the program's.
 // @spec STR-020
-fn goals_of_the_folder(folder: &Path, at: usize, files: &mut Files, trees: &mut Vec<tree::File>) {
-    let folder = if folder.as_os_str().is_empty() { Path::new(".") } else { folder };
-    let mut names: Option<Vec<String>> = None;
+fn modules_above(folder: &Path, at: usize, files: &mut Files, trees: &mut Vec<tree::File>) {
+    let mut tried: Vec<String> = Vec::new();
     loop {
-        let goals = || trees.iter().filter(|tree| tree.package == at).flat_map(|tree| &tree.goals);
-        if goals().filter_map(|goal| goal.above.as_ref()).all(|above| goals().any(|goal| goal.name.text == above.text)) {
-            return;
-        }
-        let names = names.get_or_insert_with(|| {
-            let mut names: Vec<String> = fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|entry| entry.file_name().into_string().ok()).collect();
-            names.retain(|name| name.ends_with(".lid") && !name.ends_with(TESTS) && !files.0.iter().any(|file| file.name == *name));
-            names.sort_by(|a, b| b.cmp(a));
-            names
-        });
-        let Some(name) = names.pop() else { return };
+        let heads = || trees.iter().filter(|tree| tree.package == at).filter_map(tree::File::head);
+        let mut missing = heads().filter_map(|module| module.above.as_ref()).filter(|above| !heads().any(|module| module.name.text == above.text));
+        let Some(name) = missing.find(|above| !tried.contains(&above.text)).map(|above| above.text.clone()) else { return };
+        let path = folder.join(packs::file_of(&name));
+        tried.push(name);
         // Another program's file may be half written, and that is no problem of this one.
-        let Ok(text) = open(&folder.join(&name).to_string_lossy()) else { continue };
+        let Ok(text) = open(&path.to_string_lossy()) else { continue };
         let (tree, _) = reader::read(&text, files.0.len(), false);
-        files.0.push(File::new(name, text));
-        trees.push(tree::File { goals: tree.goals, package: at, ..tree::File::default() });
+        files.0.push(File::new(name_of(&path.to_string_lossy()), text));
+        trees.push(tree::File { around: tree.module, package: at, ..tree::File::default() });
     }
 }
 
-/// The goal of a file, as messages show it.
-// @spec TOOL-011
-pub fn purposes(files: &Files, trees: &[tree::File]) -> Vec<Option<String>> {
-    (0..trees.len()).map(|file| purpose(files, &trees[checker::home(trees, file)])).collect()
+/// The files of a folder whose modules are in this one, directly or through others.
+// @spec STR-025
+fn files_under(folder: &Path, module: &str) -> Vec<PathBuf> {
+    let here = if folder.as_os_str().is_empty() { Path::new(".") } else { folder };
+    let mut names: Vec<String> = fs::read_dir(here)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .collect();
+    names.retain(|name| name.ends_with(".lid") && !name.ends_with(TESTS) && !name.ends_with(".types.lid"));
+    names.sort();
+    let heads: Vec<(PathBuf, tree::Module)> = names
+        .into_iter()
+        .filter_map(|name| {
+            let path = folder.join(name);
+            let text = open(&path.to_string_lossy()).ok()?;
+            Some((path, reader::read(&text, 0, false).0.module?))
+        })
+        .collect();
+    let mut under = Vec::new();
+    let mut waiting = vec![module];
+    while let Some(above) = waiting.pop() {
+        for (path, head) in heads.iter().filter(|(_, head)| head.above.as_ref().is_some_and(|name| name.text == above)) {
+            if head.name.text != module && !under.contains(path) {
+                under.push(path.clone());
+                waiting.push(&head.name.text);
+            }
+        }
+    }
+    under
 }
 
-fn purpose(files: &Files, tree: &tree::File) -> Option<String> {
-    let module = tree.module.as_ref()?;
-    let goal = tree.goals.iter().find(|goal| goal.name.text == module.goal.text)?;
-    Some(format!("  goal {}: {}\n", goal.name.text, world::reason(files, &goal.why)))
+/// The goal that each file serves, as messages show it.
+// @spec TOOL-011
+pub fn purposes(files: &Files, trees: &[tree::File]) -> Vec<Option<String>> {
+    (0..trees.len())
+        .map(|file| {
+            let (module, why) = checker::goal_served(trees, checker::home(trees, file))?;
+            Some(format!("  {} {}: {}\n", module.word(), module.name.text, world::reason(files, why)))
+        })
+        .collect()
 }
 
 // @spec TOOL-020

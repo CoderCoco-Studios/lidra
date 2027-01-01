@@ -1,6 +1,4 @@
-goal Basket "Show a long basket with the total always in sight."
-
-app Basket for Basket
+app Basket "Show a long basket with the total always in sight."
   state items: List<Text> = [
     "Apples",
     "Bread",

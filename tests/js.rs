@@ -51,7 +51,7 @@ fn program(names: &str, typings: &str, code: &str) -> Folder {
     folder.write("shout/index.js", SHOUT);
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/shout.js.types.lid", format!("typings for js \"shout\"\n\n{typings}"));
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"shout\" for Try\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"shout\"\n\n{code}"));
     // Fetches the package first, which the tool says.
     folder.lidra(&["check", "try.lid"]);
     folder
@@ -81,7 +81,7 @@ fn nodes_own_modules_need_no_package() {
     fs::create_dir(folder.0.join("typings")).unwrap();
     folder.write("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
     folder.write("project.lid", "project Try\n  needs node 22.0\n");
-    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\" for Try\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a/b.txt\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport basename from js \"node:path\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try basename(\"a/b.txt\"))\n}}\n"));
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "b.txt\n", ""));
 }
@@ -89,7 +89,7 @@ fn nodes_own_modules_need_no_package() {
 // @spec JS-010
 #[test]
 fn all_libraries_share_one_node() {
-    let folder = program("pid as one", "fn pid() -> Int\n", "import pid as other from js \"node:process\" for Try\n\nfn main(terminal: Terminal) fails JSError {\n  const same = try one() == other()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
+    let folder = program("pid as one", "fn pid() -> Int\n", "import pid as other from js \"node:process\"\n\nfn main(terminal: Terminal) fails JSError {\n  const same = try one() == other()\n  terminal.print(if same { \"one\" } else { \"two\" })\n}\n");
     folder.write("typings/node-process.js.types.lid", "typings for js \"node:process\"\n\nfn pid() -> Int\n");
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (0, "one\n", ""));
@@ -481,7 +481,7 @@ fn a_node_too_old_to_hold_libraries_back_says_so() {
 fn the_tool_says_where_node_cannot_refuse_the_network() {
     let said = |says: &str| {
         let folder = program("loud", "fn loud(text: Text) -> Text\n", CALLS);
-        let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\" for Try\n", &format!("\"shout\" for Try\n{says}"));
+        let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\"\n", &format!("\"shout\"\n{says}"));
         folder.write("try.lid", code);
         let ran = folder.lidra(&["check", "try.lid"]);
         assert_eq!((ran.code, ran.err.as_str()), (0, ""));
@@ -498,7 +498,7 @@ fn the_tool_says_where_node_cannot_refuse_the_network() {
 #[test]
 fn a_rule_of_an_import_wants_a_test() {
     let folder = program("loud", "fn loud(text: Text) -> Text\n", CALLS);
-    let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\" for Try\n", "\"shout\" for Try\n  rule all_loud \"What comes back is loud.\"\n");
+    let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\"\n", "\"shout\"\n  rule all_loud \"What comes back is loud.\"\n");
     folder.write("try.lid", &code);
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}{}", ran.out, ran.err, code);
@@ -518,7 +518,7 @@ fn a_library_reaches_only_what_its_import_allows() {
         folder.write("typings/node-fs.js.types.lid", "typings for js \"node:fs\"\n\nfn read_file_sync(path: Text, encoding: Text) -> Text\n");
         folder.write("project.lid", "project Try\n  needs node 22.0\n");
         folder.write("some.txt", "inside");
-        folder.write("try.lid", format!("{TOP}\nimport read_file_sync from js \"node:fs\" for Try\n{access}\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try read_file_sync(path: \"some.txt\", encoding: \"utf8\"))\n}}\n"));
+        folder.write("try.lid", format!("{TOP}\nimport read_file_sync from js \"node:fs\"\n{access}\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try read_file_sync(path: \"some.txt\", encoding: \"utf8\"))\n}}\n"));
         folder.lidra(&["run", "try.lid"])
     };
     let ran = write("");
@@ -531,7 +531,7 @@ fn a_library_reaches_only_what_its_import_allows() {
 #[test]
 fn an_import_gives_one_of_its_errors_a_name() {
     let folder = program("refuse, plainly", "fn refuse() -> Text\nfn plainly() -> Text\n", "error Loud \"That is too loud.\"\n\nfn main(terminal: Terminal) fails JSError, Loud {\n  match plainly() {\n    JSError as it => terminal.print(it.message)\n    Loud => terminal.print(\"loud\")\n    text => terminal.print(text)\n  }\n  terminal.print(try refuse())\n}\n");
-    let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("for Try\n\nerror", "for Try\n  error E_LOUD as Loud\n\nerror");
+    let code = fs::read_to_string(folder.0.join("try.lid")).unwrap().replace("\"shout\"\n\nerror", "\"shout\"\n  error E_LOUD as Loud\n\nerror");
     folder.write("try.lid", code);
     let ran = folder.lidra(&["run", "try.lid"]);
     assert_eq!((ran.code, ran.out.as_str(), ran.err.as_str()), (1, "just words\n", "That is too loud.\n"));
@@ -549,7 +549,7 @@ fn a_function_says_what_the_any_that_it_gets_is() {
 fn beside(names: &str, mine: &str, code: &str) -> Folder {
     let folder = Folder::new();
     folder.write("mine.js", mine);
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"./mine.js\" for Try\n\nfn main(terminal: Terminal) fails JSError {{\n{code}}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"./mine.js\"\n\nfn main(terminal: Terminal) fails JSError {{\n{code}}}\n"));
     folder
 }
 
@@ -579,7 +579,7 @@ fn a_file_uses_packages_and_other_files() {
     folder.write("mine.js", "import { loud } from 'shout';\nimport { end } from './more/end.js';\n/** @param {string} it @returns {string} */\nexport const louder = (it) => loud(it) + end();\n");
     folder.write("more/end.js", "import { sign } from '../sign.cjs';\nexport const end = () => sign;\n");
     folder.write("sign.cjs", "exports.sign = '?';\n");
-    folder.write("try.lid", format!("{TOP}\nimport louder from js \"./mine.js\" for Try\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try louder(\"a\"))\n}}\n"));
+    folder.write("try.lid", format!("{TOP}\nimport louder from js \"./mine.js\"\n\nfn main(terminal: Terminal) fails JSError {{\n  terminal.print(try louder(\"a\"))\n}}\n"));
     let ran = folder.lidra(&["build", "try.lid"]);
     assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
     // Somewhere else, without the folder that it was built from.

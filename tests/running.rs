@@ -5,7 +5,7 @@ use common::*;
 
 /// A program, and a file of tests for it.
 fn folder(program: &str, tests: &str) -> Folder {
-    let name = program.lines().find_map(|line| line.strip_prefix("goal ")).and_then(|line| line.split(' ').next()).expect("a goal");
+    let name = program.lines().find_map(|line| line.strip_prefix("module ").or(line.strip_prefix("app "))).and_then(|line| line.split(' ').next()).expect("a module or app");
     let file = name.to_lowercase();
     let folder = Folder::with("program.txt", &file);
     folder.write(&format!("{file}.lid"), program);
@@ -33,10 +33,8 @@ fn fails(program: &str, tests: &str, wanted: &[&str]) {
 }
 
 const COUNTER: &str = "\
-goal Counter \"Count, and remember it.\"
+app Counter \"Count, and remember it.\"
   rule counts \"Each press counts once.\"
-
-app Counter for Counter
   state count: Int = 0
 
 action more() { count += 1 }
@@ -162,10 +160,8 @@ fn only_a_tests_file_starts_main() {
 }
 
 const LIST: &str = "\
-goal Items \"Keep a list.\"
+app Items \"Keep a list.\"
   rule adds \"Each line is added.\"
-
-app Items for Items
   state items: List<Text> = []
 
 action add(item: Text) { items = items.add(item) }
@@ -198,10 +194,8 @@ fn a_line_is_typed_in_the_terminal() {
 }
 
 const WAITS: &str = "\
-goal Waits \"Wait, then say so.\"
+module Waits \"Wait, then say so.\"
   rule waits \"It says so after two minutes.\"
-
-module Waits for Waits
 
 error Tired \"I waited for too long.\"
 
@@ -243,10 +237,8 @@ test waits: for any more: Int {
 }
 
 const BROKEN: &str = "\
-goal Broken \"Meet a bug.\"
+module Broken \"Meet a bug.\"
   rule breaks \"It breaks when it is told to.\"
-
-module Broken for Broken
 
 fn main(terminal: Terminal, clock: Clock) {
   for line in terminal.lines() {
@@ -261,14 +253,12 @@ fn main(terminal: Terminal, clock: Clock) {
 #[test]
 fn a_bug_in_the_program_fails_the_test() {
     passes(BROKEN, "test breaks {\n  const it = main.start()\n  it.do(Say(\"on\"))\n  it.do(Say(\"and on\"))\n  it.read() == [\"on\", \"and on\"]\n}\n");
-    fails(BROKEN, "test breaks {\n  const it = main.start()\n  it.do(Say(\"on\"))\n  it.do(Say(\"break\"))\n  it.shows(\"on\")\n}\n", &["broken.lid:9:", "it broke", "it printed: on"]);
+    fails(BROKEN, "test breaks {\n  const it = main.start()\n  it.do(Say(\"on\"))\n  it.do(Say(\"break\"))\n  it.shows(\"on\")\n}\n", &["broken.lid:7:", "it broke", "it printed: on"]);
 }
 
 const SERVER: &str = "\
-goal Server \"Answer who asks.\"
+module Server \"Answer who asks.\"
   rule answers \"It says hello by name.\"
-
-module Server for Server
 
 fn answer(request: Request, clock: Clock) -> Answer {
   clock.wait(2.minutes)

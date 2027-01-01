@@ -1,7 +1,5 @@
-goal Fees "Work out a late fee."
+module Fees "Work out a late fee."
   rule whole_days "A loan lasts a day or more."
-
-module Fees for Fees
 
 type Days: Int
   keeps whole_days

@@ -1,6 +1,4 @@
-goal Forms "Show dates and times written in other forms."
-
-module Forms for Forms
+module Forms "Show dates and times written in other forms."
 
 const us = "month/day/year"
 

@@ -12,10 +12,8 @@ You need `with` less often than you might expect. Reading or writing a whole fil
 ## A first `with`
 
 ```lidra
-goal Longest "Find the longest line of a file of any size."
+module Longest "Find the longest line of a file of any size."
   rule one_at_a_time "Only one line is held in memory at a time."
-
-module Longest for Longest
 
 error NoName "Give the name of one file."
 
@@ -136,11 +134,11 @@ The file is closed before `first_with` returns the line, and the rest of the fil
 A `with` can fail with every error that its opening can give back, every error that its closing can give back, and whatever its block passes on with `try`. The checker treats all three alike. Leave out the `try`, and it lists them:
 
 ```text
-log.lid:9:24: closing log can fail with FileError, and note does not list it
+log.lid:7:24: closing log can fail with FileError, and note does not list it
     const written = with log = files.add_to("app.log") {
                          ^
   rule says_so: A line that could not be written is reported, not lost in silence.
-  goal Log: Add a line to a log, and say plainly when that did not work.
+  module Log: Add a line to a log, and say plainly when that did not work.
 ```
 
 Closing a `Writer` can fail because that is when the last of the data reaches the disk. On a full disk, the failure may show only then. This program handles it:
@@ -182,28 +180,28 @@ The checker makes sure that every open thing has a `with` around it. Four mistak
 ```
 
 ```text
-probe.lid:6:3: file holds a Reader, which must be closed, so only a with can name it
+probe.lid:4:3: file holds a Reader, which must be closed, so only a with can name it
     const file = try files.open(name)
     ^
-  goal Probe: Read the first line of a file.
+  module Probe: Read the first line of a file.
 ```
 
 **Opening it in the middle of an expression.**
 
 ```text
-probe.lid:6:7: files.open(name) gives a Reader, which must be closed, so only a with can open it
+probe.lid:4:7: files.open(name) gives a Reader, which must be closed, so only a with can open it
     try files.open(name).size
         ^
-  goal Probe: Read the size of a file.
+  module Probe: Read the size of a file.
 ```
 
 **Putting it in a list, map, queue or record.**
 
 ```text
-probe.lid:9:16: a List<Reader> would hold a Reader, which must be closed, and only a with can hold that
+probe.lid:7:16: a List<Reader> would hold a Reader, which must be closed, and only a with can hold that
     const open = try names.map(fn(name) { try files.open(name) })
                  ^
-  goal Probe: Open many files.
+  module Probe: Open many files.
 ```
 
 A record type with such a field is refused where it is declared: `Log's file must be closed, and only a with can hold that`.
@@ -211,11 +209,11 @@ A record type with such a field is refused where it is declared: `Log's file mus
 **Using `with` for something that needs no closing.**
 
 ```text
-probe.lid:6:19: with is for what must be closed, and this gives a Text
+probe.lid:4:19: with is for what must be closed, and this gives a Text
     try with text = files.read_text(name) { text.characters.count }
                     ^
   try: const text = files.read_text(name)
-  goal Probe: Read a file.
+  module Probe: Read a file.
 ```
 
 A `with` whose block is empty is refused too: `this with does nothing`.

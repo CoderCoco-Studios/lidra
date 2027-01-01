@@ -1,8 +1,6 @@
-goal Library "Keep books with a Rust file of our own."
+module PlaceNoreason "Keep books with a Rust file of our own."
 
-module PlaceNoreason for Library
-
-import initials from rust "shelf.rs" for Library
+import initials from rust "shelf.rs"
   unsafe
 
 fn main(terminal: Terminal) fails RustError {

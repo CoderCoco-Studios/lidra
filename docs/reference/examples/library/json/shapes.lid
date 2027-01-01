@@ -1,6 +1,4 @@
-goal Shapes "Show JSON of any shape, and what reading accepts."
-
-module Shapes for Shapes
+module Shapes "Show JSON of any shape, and what reading accepts."
 
 type User {
   name: Text

@@ -1,5 +1,5 @@
 > check
-OK: 1 goal, 5 functions, 2 tests (2 run)
+OK: 1 module, 5 functions, 2 tests (2 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ends with 0
 > run
@@ -11,10 +11,10 @@ Lines     85%    17 of 20
 Branches  75%    6 of 8
 
 Never run:
-  stations.lid:19 fn add
+  stations.lid:17 fn add
     Nothing here gives it a reason. Test it, or remove it.
-    line 20, never the value after else: const known = line[from] else bug "Both stations were just placed."
-  stations.lid:37 fn neighbors
-    line 42, never false: if line[ref] is Some(other) { found = found.add(other.name) }
-  stations.lid:54 fn main
+    line 18, never the value after else: const known = line[from] else bug "Both stations were just placed."
+  stations.lid:35 fn neighbors
+    line 40, never false: if line[ref] is Some(other) { found = found.add(other.name) }
+  stations.lid:52 fn main
 ends with 0

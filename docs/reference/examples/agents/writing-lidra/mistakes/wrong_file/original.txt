@@ -1,5 +1,3 @@
-goal Other "Sell tea."
-
-module Other for Other
+module Other "Sell tea."
 
 fn price(cost: Decimal, count: Int) -> Decimal { cost * count }

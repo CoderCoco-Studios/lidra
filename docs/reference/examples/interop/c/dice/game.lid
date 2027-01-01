@@ -1,9 +1,7 @@
-goal Game "Say how two dice can fall."
+module Game "Say how two dice can fall."
   rule pairs "Two dice of six sides fall in 36 ways."
 
-module Game for Game
-
-import ways, die_name, highest from c "dice.h" for Game
+import ways, die_name, highest from c "dice.h"
 
 fn pairs(sides: Int32) -> Int32 fails CError { try ways(sides, dice: 2) }
 

@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:5:20: to is a Lidra word, so it cannot be a name
+shop.lid:3:20: to is a Lidra word, so it cannot be a name
   fn move(from: Int, to: Int) -> Int { to - from }
                      ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

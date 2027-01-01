@@ -1,6 +1,4 @@
-goal WrongMixed "Show a mistake that the checker refuses."
-
-module WrongMixed for WrongMixed
+module WrongMixed "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const a = true

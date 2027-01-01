@@ -1,8 +1,6 @@
-goal Numbered "Copy a file of any size, with a number before each line."
+module Numbered "Copy a file of any size, with a number before each line."
   rule from_one "The first line is numbered 1."
   choice line_by_line "Reads and writes one line at a time. Whole file at once lost: logs can be larger than memory."
-
-module Numbered for Numbered
 
 error NoName "Give the name of one file."
 

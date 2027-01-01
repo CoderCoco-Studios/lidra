@@ -1,6 +1,4 @@
-goal Town "Show a town and the place that is chosen in it."
-
-app Town for Town
+app Town "Show a town and the place that is chosen in it."
   state chosen: Text = "Harbor"
 
 view Card(title: Text, inside: View) {

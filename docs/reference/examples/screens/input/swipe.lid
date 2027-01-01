@@ -1,7 +1,5 @@
-goal Swipe "Remove a message by swiping it away."
+app Swipe "Remove a message by swiping it away."
   rule far_enough "A message goes only when it was swiped at least 120 points, or thrown fast."
-
-app Swipe for Swipe
   state messages: List<Text> = ["Lunch?", "Call back", "Invoice"]
 
 fn goes(let_go: Drop) -> Bool

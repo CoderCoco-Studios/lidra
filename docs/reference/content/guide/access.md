@@ -10,9 +10,7 @@ The result is that a function's parameters say what it can do. This page shows h
 ## Main asks for access
 
 ```lidra
-goal Greet "Greet whoever is named on the command line."
-
-module Greet for Greet
+module Greet "Greet whoever is named on the command line."
 
 fn greeting(name: Text) -> Text { "Hello, {name}." }
 test greeting("Ann") == "Hello, Ann."
@@ -61,10 +59,10 @@ fn main(terminal: Terminal, name: Text) { terminal.print(name) }
 ```
 
 ```text
-probe.lid:5:35: main asks for what the program may touch, such as a Terminal, and a Text is not that
+probe.lid:3:35: main asks for what the program may touch, such as a Terminal, and a Text is not that
   fn main(terminal: Terminal, name: Text) { terminal.print(name) }
                                     ^
-  goal Probe: Greet.
+  module Probe: Greet.
 ```
 
 **Each access is asked for once.** A second `Terminal` gives `main already asks for a Terminal`.
@@ -82,10 +80,8 @@ probe.lid:5:35: main asks for what the program may touch, such as a Terminal, an
 Access travels as an ordinary argument. A function that needs files takes a `Files` parameter, and its caller passes one.
 
 ```lidra
-goal Notes "Keep short notes in one folder, and never touch anything else."
+module Notes "Keep short notes in one folder, and never touch anything else."
   rule stays_inside "A note is never read or written outside the notes folder."
-
-module Notes for Notes
 
 error NoNote(name: Text) "There is no note called {name}."
 
@@ -130,11 +126,11 @@ $ echo $?
 A parameter that is never used is an error in Lidra, and that holds for an access too. A function cannot quietly collect access that it has no use for:
 
 ```text
-probe.lid:5:13: files is never used
+probe.lid:3:13: files is never used
   fn greeting(files: Files, name: Text) -> Text { "Hello, {name}." }
               ^
   try: _ in its place, or take it out
-  goal Probe: Greet.
+  module Probe: Greet.
 ```
 
 ## Handing on less
@@ -278,10 +274,10 @@ fn main(terminal: Terminal) fails NoSuchFile, FileError {
 ```
 
 ```text
-probe.lid:6:17: only a test has mocks. Code is given its Files by whoever calls it
+probe.lid:4:17: only a test has mocks. Code is given its Files by whoever calls it
     const files = Files.mock(["secret.txt": "1234"])
                   ^
-  goal Probe: Read a secret.
+  module Probe: Read a secret.
 ```
 
 [Stand-ins for files, clock and network](../testing/stand-ins.md) describes every mock in full.

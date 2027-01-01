@@ -74,9 +74,7 @@ A program reads its environment only through `Settings`, which `main` must be ha
 This program prints a line, waits two seconds and prints another:
 
 ```lidra
-goal Lines "Print two lines with a wait between them."
-
-module Lines for Lines
+module Lines "Print two lines with a wait between them."
 
 fn main(terminal: Terminal, clock: Clock) {
   terminal.print("first")

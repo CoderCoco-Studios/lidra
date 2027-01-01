@@ -1,9 +1,7 @@
-goal Slide "Slide a block along a track with the arrow keys and count the trips."
+app Slide "Slide a block along a track with the arrow keys and count the trips."
   rule on_track "The block never leaves the track."
   rule trips_kept "A trip counts when the block reaches the right end, and only then."
   choice block_in_view "Where the block is lives in the view. The app's state lost: it would be saved at every frame."
-
-app Slide for Slide
   state trips: Int = 0
 
 action arrived()

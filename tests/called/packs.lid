@@ -1,9 +1,7 @@
-goal Packs "Say how much fits in a box."
+module Packs "Say how much fits in a box."
 
-module Packs for Packs
-
-import box_new, box_size, boxes, text_of, crash, deep from c "box.h" for Packs
-import file_size from c "file.h" for Packs
+import box_new, box_size, boxes, text_of, crash, deep from c "box.h"
+import file_size from c "file.h"
   access Files
 
 export fn words(of: Int32) -> Text fails CError { try text_of(of) }

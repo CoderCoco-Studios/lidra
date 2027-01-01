@@ -1,6 +1,6 @@
 $ lidra check not_above.lid
-not_above.lid:8:9: Shop is not a goal above this file's own, so its rules are not kept here
+not_above.lid:6:9: this file is not in Shop, so its rules are not kept here
     keeps Shop.fair
           ^
-  goal NotAbove: Show keeps of a goal that is not above this one.
+  module NotAbove: Show keeps of a module that this one is not in.
 [exit 1]

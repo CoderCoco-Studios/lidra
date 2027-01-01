@@ -1,6 +1,4 @@
-goal Tea "Tell people what their tea costs."
-
-module Tea for Tea
+module Tea "Tell people what their tea costs."
 
 const prices = [2.50, 3.00, 4.25]
 const dearest = prices.largest() else 0

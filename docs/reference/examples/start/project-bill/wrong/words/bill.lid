@@ -1,11 +1,9 @@
-goal Bill "Split a bill so that nobody feels cheated."
+module Bill "Split a bill so that nobody feels cheated."
   rule adds_up "The shares add up to the whole bill."
   rule whole_cents "An amount is in whole cents and is not negative."
   rule receipt_or_nothing "A receipt with a line that cannot be read gives no shares at all."
   choice first_pay_more "Leftover cents go to the first people. Rounding up lost: the table would overpay."
   choice asks_when_bare "With no words after its name the program asks. Printing help lost: at a table, people answer questions faster than they read."
-
-module Bill for Bill
 
 type Share {
   name: Text

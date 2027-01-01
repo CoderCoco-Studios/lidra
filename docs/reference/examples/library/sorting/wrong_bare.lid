@@ -1,6 +1,4 @@
-goal WrongBare "Show a mistake that the checker refuses."
-
-module WrongBare for WrongBare
+module WrongBare "Show a mistake that the checker refuses."
 
 type Player {
   name: Text

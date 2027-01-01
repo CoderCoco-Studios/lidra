@@ -34,9 +34,7 @@ Lidra works expressions out in the order they are written.
   place in the order.
 
 ```lidra
-goal Order "Show the order in which values are worked out."
-
-module Order for Order
+module Order "Show the order in which values are worked out."
 
 fn say(terminal: Terminal, what: Text, n: Int) -> Int {
   terminal.print(what)
@@ -85,9 +83,7 @@ its constants and functions does not matter. If working one out stops with an er
 build fails with that error (`LANG-055`).
 
 ```lidra
-goal Table "Show a constant that cannot be worked out."
-
-module Table for Table
+module Table "Show a constant that cannot be worked out."
 
 const sizes = [3, 2, 1]
 
@@ -98,10 +94,10 @@ fn main(terminal: Terminal) { terminal.print("{share}") }
 
 ```console
 $ lidra run table.lid
-table.lid:7:7: share cannot be worked out: Can't divide by 0.
+table.lid:5:7: share cannot be worked out: Can't divide by 0.
   const share = 10.quotient(sizes.count - 3)
         ^
-  goal Table: Show a constant that cannot be worked out.
+  module Table: Show a constant that cannot be worked out.
 ```
 
 ## Values and copies
@@ -124,9 +120,7 @@ place of the change:
   is what it was before the action.
 
 ```lidra
-goal Basket "Show that a failed call changes nothing."
-
-module Basket for Basket
+module Basket "Show that a failed call changes nothing."
 
 error Full(limit: Int) "The basket holds only {limit} things."
 
@@ -184,9 +178,7 @@ decides, and a text comes before a longer one that starts with it (`EXPR-053`). 
 uppercase Latin letter therefore comes before every lowercase one.
 
 ```lidra
-goal Same "Show when two values are equal."
-
-module Same for Same
+module Same "Show when two values are equal."
 
 type Point {
   x: Int
@@ -239,9 +231,7 @@ bug: the program does not wrap around and does not carry on with a wrong number
 (`TYPE-014`).
 
 ```lidra
-goal Sums "Show a sum that is too big."
-
-module Sums for Sums
+module Sums "Show a sum that is too big."
 
 fn main(terminal: Terminal, settings: Settings) {
   const most = 9_223_372_036_854_775_807
@@ -254,8 +244,8 @@ fn main(terminal: Terminal, settings: Settings) {
 ```console
 $ lidra run sums.lid one
 9223372036854775807
-sums.lid:8:16: most + settings.words.count is too big for an Int
-  goal Sums: Show a sum that is too big.
+sums.lid:6:16: most + settings.words.count is too big for an Int
+  module Sums: Show a sum that is too big.
 ```
 
 Where a sum too big is something the program expects and wants to handle, the library
@@ -263,9 +253,7 @@ functions `plus`, `minus` and `times` do the same sums and fail with the error `
 instead (`ERR-024`).
 
 ```lidra
-goal Sums "Show a sum that says it can be too big."
-
-module Sums for Sums
+module Sums "Show a sum that says it can be too big."
 
 fn main(terminal: Terminal, settings: Settings) {
   const most = 9_223_372_036_854_775_807
@@ -324,9 +312,7 @@ the divisor usually comes from someone's input. The checker requires the code to
 with it wherever it cannot see that the divisor is not zero (`ERR-020`).
 
 ```lidra
-goal Numbers "Show how exact numbers are."
-
-module Numbers for Numbers
+module Numbers "Show how exact numbers are."
 
 fn main(terminal: Terminal) {
   terminal.print("{0.1 + 0.2}")
@@ -396,9 +382,7 @@ An error travels up through each `try` until something deals with it.
 | The build, from a `const` of a file | The build fails with the error (`LANG-055`) |
 
 ```lidra
-goal Days "Show an error that main gives back."
-
-module Days for Days
+module Days "Show an error that main gives back."
 
 error BadDay(day: Int) "Day {day} is not in the week."
 
@@ -464,9 +448,7 @@ What a bug does depends on where it happens.
 Every `with` block that a bug leaves closes what it named (`FLOW-051`).
 
 ```lidra
-goal Week "Show what a bug does."
-
-module Week for Week
+module Week "Show what a bug does."
 
 fn first(days: List<Text>) -> Text { days.first() else bug "A week is never empty, but this one has {days.count} days." }
 
@@ -480,8 +462,8 @@ fn main(terminal: Terminal) {
 ```console
 $ lidra run week.lid
 start
-week.lid:5:56: A week is never empty, but this one has 0 days.
-  goal Week: Show what a bug does.
+week.lid:3:56: A week is never empty, but this one has 0 days.
+  module Week: Show what a bug does.
 ```
 
 The report goes to standard error and the exit code is 1. It names the line of the `bug`,
@@ -506,9 +488,7 @@ program runs it as a loop, and it uses no more call space however often it repea
 step.
 
 ```lidra
-goal Depth "Show how deep calls can go."
-
-module Depth for Depth
+module Depth "Show how deep calls can go."
 
 recursive fn deep(n: Int) -> Int
   ends "At zero."
@@ -531,8 +511,8 @@ fn main(terminal: Terminal) {
 ```console
 $ lidra run depth.lid
 50000000
-depth.lid:5:14: deep calls itself more than 10,000 calls deep. Use a loop
-  goal Depth: Show how deep calls can go.
+depth.lid:3:14: deep calls itself more than 10,000 calls deep. Use a loop
+  module Depth: Show how deep calls can go.
 ```
 
 `count` ends with its call to itself and runs fifty million turns. `deep` adds 1 after its

@@ -1,8 +1,6 @@
-goal Kitchen "Make tea with a Java class of our own."
+module Errors "Make tea with a Java class of our own."
 
-module Errors for Kitchen
-
-import Tea from java "Tea.java" for Kitchen
+import Tea from java "Tea.java"
   error Empty as NothingLeft
 
 error NothingLeft "nothing is left"

@@ -1,8 +1,6 @@
-goal Fees "Tell a library what a late book costs."
+module Fees "Tell a library what a late book costs."
   rule top_fee "One book never costs more than 5."
   choice whole_days "Counts whole days. Hours lost: the desk writes only dates."
-
-module Fees for Fees
 
 fn fee(days: Int) -> Decimal
   keeps top_fee, whole_days

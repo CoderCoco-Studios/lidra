@@ -1,8 +1,6 @@
-goal Notes "Show the note that is kept in a file."
+module Notes "Show the note that is kept in a file."
 
-module Notes for Notes
-
-import read_file_sync from js "node:fs" for Notes
+import read_file_sync from js "node:fs"
   access everything "Its native part reads the disk."
 
 fn main(terminal: Terminal) {

@@ -1,7 +1,5 @@
-goal Totals "Add up a year of orders."
+module Totals "Add up a year of orders."
   rule adds_all "Every order is counted once."
-
-module Totals for Totals
 
 type Order {
   day: Int

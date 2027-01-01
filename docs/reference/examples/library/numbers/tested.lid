@@ -1,6 +1,4 @@
-goal Tested "Divide by a value that was tested against zero."
-
-module Tested for Tested
+module Tested "Divide by a value that was tested against zero."
 
 fn share(bill: Decimal, people: Int) -> Decimal {
   if people == 0 { return bill }

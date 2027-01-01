@@ -1,6 +1,4 @@
-goal Try "Show each kind of element."
-
-app Try for Try on phone
+app Try on phone "Show each kind of element."
   state said: Text = "nothing"
   state open: Text = ""
   state on: Bool = false

@@ -1,8 +1,6 @@
-goal Letters "Make the names in a line stand out."
+module Walking "Make the names in a line stand out."
 
-module Walking for Letters
-
-import walk_dir from go "path/filepath" for Letters
+import walk_dir from go "path/filepath"
   access Files
 
 error Secret(path: Text) "{path} is not to be read"

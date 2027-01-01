@@ -1,6 +1,4 @@
-goal Breaks "Show where a line may break."
-
-module Breaks for Breaks
+module Breaks "Show where a line may break."
 
 fn main(terminal: Terminal) {
   const sum = 1 +

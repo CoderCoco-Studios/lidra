@@ -1,6 +1,6 @@
 $ lidra check shop.lid
-shop.lid:6:22: cost comes before count in price
+shop.lid:4:22: cost comes before count in price
   test price(count: 2, cost: 2.50) == 5
                        ^
-  goal Shop: Sell tea.
+  module Shop: Sell tea.
 [exit 1]

@@ -1,6 +1,4 @@
-goal Guests "Write down who came in, whoever came first."
-
-module Guests for Guests
+module Guests "Write down who came in, whoever came first."
 
 fn door() -> Locked<List<Text>> {
   Locked(start: [], why: "Both doors write to it.")

@@ -319,8 +319,7 @@ impl<'a> Checker<'a> {
                     continue;
                 }
                 // @spec PUB-011
-                tree::From::Package { name, goal, file: from, .. } => {
-                    self.goal_of_import(goal, tree);
+                tree::From::Package { name, file: from, .. } => {
                     let Some(from) = *from else { continue };
                     if self.world.trees[from].module.as_ref().is_some_and(|module| module.app) {
                         self.report(import.span, format!("{name} is an app, and nothing is imported from an app"));
@@ -355,19 +354,8 @@ impl<'a> Checker<'a> {
     }
 
     // @spec IMP-016
-    fn goal_of_import(&mut self, goal: &tree::Name, tree: &tree::File) {
-        if !tree.goals.iter().any(|known| known.name.text == goal.text) {
-            let problem = Problem::new(goal.span, format!("there is no goal called {}", goal.text));
-            self.problems.push(problem.suggest(&goal.text, tree.goals.iter().map(|goal| goal.name.text.as_str())));
-        }
-    }
-
-    // @spec IMP-016
     fn library_import(&mut self, file: usize, import: &'a tree::Import, tree: &'a tree::File) {
-        let tree::From::Library { library, goal, .. } = &import.from else { return };
-        if tree.library.is_none() {
-            self.goal_of_import(goal, tree);
-        }
+        let tree::From::Library { library, .. } = &import.from else { return };
         let Some(from) = self.world.trees.iter().position(|other| other.library.as_ref() == Some(library)) else { return };
         self.import_names(file, tree, import, from, &library.name);
     }

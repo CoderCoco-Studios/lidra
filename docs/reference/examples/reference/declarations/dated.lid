@@ -1,6 +1,4 @@
-goal Dated "Keep invoices and letters with their dates."
-
-module Dated for Dated
+module Dated "Keep invoices and letters with their dates."
 
 type Dated {
   made: Int

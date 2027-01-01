@@ -1,6 +1,4 @@
-goal WrongKey "Show a mistake that the checker refuses."
-
-module WrongKey for WrongKey
+module WrongKey "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const sizes: Map<Float, Text> = [:]

@@ -1,10 +1,8 @@
-goal Todo "A to-do list that is still there tomorrow."
+app Todo "A to-do list that is still there tomorrow."
   rule nothing_lost "A finished task can be shown again until it is cleared."
   rule real_number "Finishing a task that is not on the list changes nothing."
   rule shown_is_saved "A change that could not be saved is not made."
   choice one_line "Words after the program's name are run as one line, then it ends. Always asking lost: scripts could not use it."
-
-app Todo for Todo
   state tasks: List<Task> = []
 
 type Task {

@@ -1,6 +1,4 @@
-goal Desk "Show a reader what they owe."
-
-module Desk for Desk
+module Desk "Show a reader what they owe."
 
 import fee from Fees
 

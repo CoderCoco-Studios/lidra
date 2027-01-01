@@ -34,7 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!((why.code.as_str(), why.to_string().as_str()), ("🍵", "No offer has the code 🍵."));
     assert_eq!(why, NoSuchCode::new("🍵".into()));
     assert_eq!((twice(21, None), twice(21, Some(3))), (42, 63));
-    assert_eq!(panics(|| twice(1 << 62, Some(5000))), "prices.lid:44:50: n * times is too big for an Int\n  goal Prices: Work out what an order costs.");
+    assert_eq!(panics(|| twice(1 << 62, Some(5000))), "prices.lid:42:50: n * times is too big for an Int\n  module Prices: Work out what an order costs.");
     assert!(panics(wait_forever).contains("every task is waiting"));
     assert_eq!(panics(|| total(&order(&[line("Tea", "2,50", 1)], None))), "what it was given is not a Decimal such as 2.50, of at most 34 digits");
 

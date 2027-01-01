@@ -1,6 +1,4 @@
-goal CopyFail "Show a copy of a part without its errors."
-
-module CopyFail for CopyFail
+module CopyFail "Show a copy of a part without its errors."
 
 type Dated {
   made: Int

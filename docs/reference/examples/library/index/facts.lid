@@ -1,6 +1,4 @@
-goal Facts "Show how a test line states what an expression gives."
-
-module Facts for Facts
+module Facts "Show how a test line states what an expression gives."
 
 test "a,b".split(",") == ["a", "b"]
 test [3, 1, 2].sorted() == [1, 2, 3]

@@ -110,7 +110,7 @@ EARS is the Easy Approach to Requirements Syntax: each requirement is one senten
 | Always | **KIT-002**: The guide shall be at most 7,000 bytes, which is under 2,000 tokens. |
 | When something happens | **KIT-001**: When `lidra guide` is used, the tool shall print the guide and exit with 0, without needing Clang or a file. |
 | While something holds | **SYS-002**: While the tests do not run on a system, the tool shall say there that Lidra is not tested on it yet, and go on. |
-| Where a feature applies | **TOOL-011**: Where the module's goal could be read, the tool shall end each problem with the goal's name and text. |
+| Where a feature applies | **TOOL-011**: Where the file's `module` or `app` line could be read, the tool shall end each problem with that word, the name and the goal, or for a file without a goal of its own, those of the nearest module above that has one. |
 | If something goes wrong | **KIT-013**: If `lidra guide` is given a word that Lidra does not have, then the tool shall name the closest one if it differs by one or two characters, list what can be asked for, and exit with 2. |
 
 An ID is the component's prefix and a number. Each line starts with a mark:

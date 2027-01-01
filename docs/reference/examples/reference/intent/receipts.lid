@@ -1,7 +1,5 @@
-goal Receipts in Shop "Print what was paid."
+module Receipts in Shop "Print what was paid."
   rule adds_up "Lines add up to the total."
-
-module Receipts for Receipts
 
 import base from Shop
 

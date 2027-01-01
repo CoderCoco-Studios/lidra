@@ -27,11 +27,11 @@ problem and not run the program. All are in phase 3.
 
 ## Reasons across files
 
-- [x] **STR-020**: If `goal A in B` names a goal `B` that no file in the folder holds, or the goals so joined form a circle, then the checker shall reject it.
-- [x] **STR-021**: If two goals in the files of one program share a name, then the checker shall reject the later.
-- [x] **STR-022**: The checker shall accept `Goal.name` after `keeps` or `test` for a rule or choice of a goal above one of the file's own goals, and reject it for any other goal.
+- [x] **STR-020**: If a `module` or `app` line is `in` a module that the folder has no file for, or the modules so joined form a circle, then the checker shall reject it.
+- [x] **STR-022**: The checker shall accept `Module.name` after `keeps` or `test` for a rule or choice of a module above the file's own, and reject it for any other module.
 - [x] **STR-023**: When a problem is in a call to an imported function that keeps a rule or choice, the message shall show that reason.
-- [x] **STR-024**: `lidra intent` shall print a goal that is `in` another under it, across files.
+- [x] **STR-024**: `lidra intent` shall print each module or app by that word, its name and its goal, if it has one, and under it those that are `in` it.
+- [x] **STR-025**: When a module that holds nothing but its reasons is checked or tested, the tool shall take in every module in the folder that is under it.
 
 ## Fixed values
 
@@ -46,7 +46,7 @@ problem and not run the program. All are in phase 3.
 - [x] **STR-083**: If other code `keeps` a reason that stands on something, then the checker shall say to move it to the top of the file.
 - [x] **STR-084**: If two reasons of a file share a name, wherever they stand, then the checker shall reject the later one.
 - [x] **STR-085**: A `test` shall prove a rule or choice that stands on something by its name, and the tool shall treat a rule there without a test like one at the top of a file.
-- [x] **STR-086**: `lidra intent` shall print, under the goal of the file, each thing that has reasons of its own with those reasons, and shall not list a choice on a value as unproved.
+- [x] **STR-086**: `lidra intent` shall print, under the module or app of the file, each thing that has reasons of its own with those reasons, and shall not list a choice on a value as unproved.
 - [x] **STR-087**: When a problem is in a function or type that has a goal, or in a call to an imported one, the message shall show that goal.
 - [x] **STR-088**: If a tests file has a reason on something, then the checker shall reject it.
 

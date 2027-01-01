@@ -9,33 +9,30 @@ A Lidra program is made of source files. This page defines the kinds of file, wh
 
 | File | Holds | Starts with |
 | --- | --- | --- |
-| `shop.lid` | A program file: one module or one app | `goal` |
+| `shop.lid` | A program file: one module or one app | `module` or `app` |
 | `shop.tests.lid` | A tests file: the long tests of `shop.lid`, and what they need | `tests for Shop` |
 | `typings/slugify.js.types.lid` | A typings file: what a library of another language offers | `typings for js "slugify"` |
 | The project file | The packages the program uses, and what it builds | See [The project file](../packages/project-file.md) |
 
 ```grammar
 SourceFile  = ProgramFile | TestsFile | TypingsFile .
-ProgramFile = GoalDecl { GoalDecl } ( ModuleLine | AppLine ) { ImportDecl } { Declaration } .
+ProgramFile = ( ModuleLine | AppLine ) { ImportDecl } { Declaration } .
 ```
 
-`GoalDecl` is defined in [Intent declarations](intent.md), `AppLine` in [Apps, actions and views](apps-and-views.md), `Declaration` in [Declarations](declarations.md) and `TestsFile` in [Test declarations](tests.md). The grammar of a typings file is given in [Typings files](../interop/typings.md).
+`AppLine` is defined in [Apps, actions and views](apps-and-views.md), `Declaration` in [Declarations](declarations.md) and `TestsFile` in [Test declarations](tests.md). The grammar of a typings file is given in [Typings files](../interop/typings.md).
 
 Every Lidra file is UTF-8 text with the ending `.lid`. The tool decides the kind of a file from its name: a name that ends in `.tests.lid` is a tests file, a name that ends in `.types.lid` is a typings file, and any other `.lid` file is a program file.
 
 ## Program files
 
-A program file has four parts, in this order:
+A program file has three parts, in this order:
 
-1. One or more goals, each with its rules and choices.
-2. One `module` line, or one `app` line followed by its `state` lines.
-3. The imports.
-4. The declarations, in any order.
+1. One `module` line, or one `app` line, with the goal of the file. The file's rules and choices stand under it, and an app's `state` lines after those.
+2. The imports.
+3. The declarations, in any order.
 
 ```lidra
-goal Orders "Keep what a customer ordered."
-
-module Orders for Orders
+module Orders "Keep what a customer ordered."
 
 export type Payment = Cash | Card(last4: Text)
 
@@ -57,26 +54,26 @@ test rounded(1.4) == 1.4
 
 Static rules:
 
-- A file starts with a goal (`LANG-002`).
-- Exactly one `module` or `app` line follows the goals. A second one is refused (`LANG-002`).
-- A goal after the `module` or `app` line is refused, and so is a `rule` or `choice` that does not stand under a goal or on a declaration.
+- A file starts with its `module` or `app` line, and has only one (`LANG-002`).
+- A `goal` with a name is refused anywhere in a file, and so is a `rule` or `choice` that does not stand under the `module` or `app` line or on a declaration.
 - Imports stand between the `module` or `app` line and the first declaration. An import anywhere else is refused (`STR-003`).
 - `var` is not a declaration of a file. A value that changes lives in one function, or in the state of an app (`LANG-051`).
 - Declarations may stand in any order. A function, type, error or `const` can be used above the line that declares it (`LANG-005`).
 
 ```console
 $ lidra check no_goal.lid
-no_goal.lid:1:1: a file starts with a goal
-  module NoGoal for NoGoal
+no_goal.lid:1:1: NoGoal says neither what it is for nor which module it is in
+  module NoGoal
   ^
+  try: module NoGoal "What it is for."
 ```
 
 ```console
 $ lidra check import_late.lid
-import_late.lid:7:1: imports come straight after the module or app line
+import_late.lid:5:1: imports come straight after the module or app line
   import total from Orders
   ^
-  goal ImportLate: Show an import in the wrong place.
+  module ImportLate: Show an import in the wrong place.
 ```
 
 :::why
@@ -86,16 +83,23 @@ The fixed order means that the first lines of any file answer the same three que
 ## The module line
 
 ```grammar
-ModuleLine = "module" upper_name "for" upper_name newline .
+ModuleLine = "module" upper_name [ "in" upper_name ] [ plain_text ] newline { Reason } .
 ```
 
-The first name is the name of the module. The second is the name of a goal: the one that this file exists for.
+The first name is the name of the module. The text is its goal: what this file exists for. The name after `in` is a larger module or app that this one is part of. `Reason` is a rule or a choice, defined in [Intent declarations](intent.md#rules-and-choices).
+
+| Line | The file's goal |
+| --- | --- |
+| `module Shop "Sell tea."` | Its own |
+| `module Receipts in Shop "Print what was paid."` | Its own, which serves the goal of `Shop` |
+| `module Prices in Shop` | That of `Shop` |
 
 Static rules:
 
 - The module's name starts with a capital (`LANG-004`).
-- The goal named after `for` is one of the goals of this file (`LANG-010`).
-- Every goal of the file is used: it is the goal named on the `module` or `app` line, or another goal of the program is written `in` it (`LANG-011`). See [Goals](intent.md#goals).
+- The line has a text, a name after `in`, or both (`LANG-010`).
+- The name after `in` is the module or app of a file in the same folder (`STR-020`). See [Modules in a larger one](intent.md#modules-in-a-larger-one).
+- The file declares something, or another module is written `in` it (`LANG-011`).
 - The file is named after its module (`STR-002`). The file's name is the module's name in small letters, with `_` before each capital after the first, and the ending `.lid`:
 
 | Module | File |
@@ -105,20 +109,20 @@ Static rules:
 
 ```console
 $ lidra check costs.lid
-costs.lid:3:8: this file holds Prices, so its name should be prices.lid
-  module Prices for Prices
+costs.lid:1:8: this file holds Prices, so its name should be prices.lid
+  module Prices "Know what things cost."
          ^
-  goal Prices: Know what things cost.
+  module Prices: Know what things cost.
 ```
 
 A module is a set of declarations with no state of its own. It has no value at run time, and its name is used only after `from` in an import.
 
 ### The app line
 
-A file may hold an app in place of a module. An `app` line has the same form, may name the places the app runs on after `on`, and is followed by `state` lines:
+A file may hold an app in place of a module. An `app` line has the same form, may name the places the app runs on after `on`, and its `state` lines follow its rules and choices:
 
 ```lidra
-app Counter for Counter
+app Counter "Count what comes in."
   state count: Int = 0
 ```
 
@@ -126,14 +130,14 @@ The rules of this page apply to an app's file as they do to a module's, with two
 
 ```console
 $ lidra check from_app.lid
-from_app.lid:5:1: Counter is an app, and nothing is imported from an app
+from_app.lid:3:1: Counter is an app, and nothing is imported from an app
   import double from Counter
   ^
-  goal FromApp: Show an import from the file of an app.
-from_app.lid:7:20: there is no function called double
+  module FromApp: Show an import from the file of an app.
+from_app.lid:5:20: there is no function called double
   fn four() -> Int { double(2) }
                      ^
-  goal FromApp: Show an import from the file of an app.
+  module FromApp: Show an import from the file of an app.
 ```
 
 ## Programs
@@ -146,18 +150,17 @@ Static rules:
 
 - The files of one program hold at most one function named `main` (`STR-011`). `main` is where the program starts. See [The main function](declarations.md#the-main-function).
 - The files of one program hold at most one app (`STR-040`).
-- No two goals of one program share a name (`STR-021`).
 - Files do not import each other in a circle, and a file does not import itself (`STR-010`).
 
 A program without `main` is a library of modules. `lidra check` and `lidra test` work on it, and `lidra run` refuses it:
 
 ```console
 $ lidra run no_main.lid
-no_main.lid:3:1: there is no main to run
-  module NoMain for NoMain
+no_main.lid:1:1: there is no main to run
+  module NoMain "Show a file that cannot be run."
   ^
   try: fn main(terminal: Terminal) { ... }
-  goal NoMain: Show a file that cannot be run.
+  module NoMain: Show a file that cannot be run.
 ```
 
 ## Exports
@@ -175,10 +178,10 @@ Static rules:
 
 ```console
 $ lidra check export_test.lid
-export_test.lid:5:1: a test is not something another file can use, so it is not exported
+export_test.lid:3:1: a test is not something another file can use, so it is not exported
   export test 1 + 1 == 2
   ^
-  goal ExportTest: Show an export of a test.
+  module ExportTest: Show an export of a test.
 ```
 
 Exporting a type exports all of it. A file that imports a choice type can use its cases, and a file that imports a record can read its fields and make one, without importing those names separately (`STR-006`).
@@ -202,7 +205,7 @@ An import makes names that another file declares usable in this file. What follo
 | --- | --- |
 | `Orders` | The module `Orders`, in `orders.lid` beside this file |
 | `file "logo.png"` | A file that is packed into the program |
-| `js "slugify" for Goal` | A library of another language, or a Lidra package |
+| `js "slugify"` | A library of another language, or a Lidra package |
 | `tests Orders` | The tests file of `Orders`. Only in a tests file |
 
 The reader tells a module from a language by the first letter: a name that starts with a capital is a module.
@@ -242,31 +245,31 @@ The stamp is 97 bytes.
 
 ```console
 $ lidra check private.lid
-private.lid:5:8: Orders keeps rounded to itself. Put export before it there
+private.lid:3:8: Orders keeps rounded to itself. Put export before it there
   import rounded from Orders
          ^
-  goal Private: Show an import of a name that is not exported.
-private.lid:7:23: there is no function called rounded
+  module Private: Show an import of a name that is not exported.
+private.lid:5:23: there is no function called rounded
   fn one() -> Decimal { rounded(1.4) }
                         ^
-  goal Private: Show an import of a name that is not exported.
+  module Private: Show an import of a name that is not exported.
 ```
 
 ```console
 $ lidra check unused.lid
-unused.lid:5:8: nothing in this file uses total
+unused.lid:3:8: nothing in this file uses total
   import total from Orders
          ^
-  goal Unused: Show an import that nothing uses.
+  module Unused: Show an import that nothing uses.
 ```
 
 ```console
 $ lidra check twice.lid
-twice.lid:7:4: total is already imported on line 5
+twice.lid:5:4: total is already imported on line 3
   fn total() -> Int { 1 }
      ^
   try: import total as another_name from Orders
-  goal Twice: Show a name imported and declared.
+  module Twice: Show a name imported and declared.
 ```
 
 :::why
@@ -279,36 +282,36 @@ The module after `from` is found as [Programs](#programs) describes. A file that
 
 ```console
 $ lidra check missing.lid
-missing.lid:5:19: there is no file billing.lid beside this one
+missing.lid:3:19: there is no file billing.lid beside this one
   import total from Billing
                     ^
-  goal Missing: Show an import from a file that is not there.
+  module Missing: Show an import from a file that is not there.
 ```
 
 A case of a choice type is used through its type. The cases of `Payment` are usable in a file only if that file imports `Payment`, even where a value of the type arrives through an imported record (`STR-006`):
 
 ```console
 $ lidra check cases.lid
-cases.lid:9:5: this is a case of Payment, which this file does not import
+cases.lid:7:5: this is a case of Payment, which this file does not import
       Cash => true
       ^
   try: import Payment from Orders
-  goal Cases: Show a case of a type that is not imported.
-cases.lid:10:5: this is a case of Payment, which this file does not import
+  module Cases: Show a case of a type that is not imported.
+cases.lid:8:5: this is a case of Payment, which this file does not import
       Card(_) => false
       ^
   try: import Payment from Orders
-  goal Cases: Show a case of a type that is not imported.
+  module Cases: Show a case of a type that is not imported.
 ```
 
 Two files that import each other are refused, with the files of the circle named:
 
 ```console
 $ lidra check pong.lid
-pong.lid:5:1: files cannot import each other in a circle: Pong, Ping, Pong
+pong.lid:3:1: files cannot import each other in a circle: Pong, Ping, Pong
   import ping from Ping
   ^
-  goal Pong: Show two files that import each other.
+  module Pong: Show two files that import each other.
 ...
 ```
 
@@ -328,38 +331,38 @@ Static rules:
 ### Importing from a library or a package
 
 ```grammar
-LibraryImport = lower_name plain_text [ "module" plain_text ] "for" upper_name .
+LibraryImport = lower_name plain_text [ "module" plain_text ] .
 ```
 
-The `lower_name` is the language: `js`, `python`, `java`, `rust`, `go` or `c` for a library of that language, and `lidra` for a package written in Lidra. The `plain_text` is the name the library has in its own registry. `module` is read for `python` and `lidra` only, and names one module of the package. The name after `for` is a goal of this file: the reason the program depends on the library.
+The `lower_name` is the language: `js`, `python`, `java`, `rust`, `go` or `c` for a library of that language, and `lidra` for a package written in Lidra. The `plain_text` is the name the library has in its own registry. `module` is read for `python` and `lidra` only, and names one module of the package. The import serves the goal of its file, so it names none.
 
 ```lidra
-import slugify from js "slugify" for Library
+import slugify from js "slugify"
   access none
 ```
 
 Static rules:
 
 - The language is one that Lidra calls.
-- The goal after `for` is a goal of the importing file. It is required.
+- The import names no goal. A `for` after the library's name is refused (`IMP-049`).
 - The package is listed in the project file. An import of a package that was never added is refused, with the command that adds it (`IMP-041`).
 - An import names no version. The project file holds the version of each package.
 
 ```console
 $ lidra check library.lid
-library.lid:5:1: slugify is not in project.lid
-  import slugify from js "slugify" for Library
+library.lid:3:1: slugify is not in project.lid
+  import slugify from js "slugify"
   ^
   try: lidra add js slugify
-  goal Library: Show an import of a package that was never added.
+  module Library: Show an import of a package that was never added.
 ```
 
 ```console
 $ lidra check language.lid
-language.lid:5:21: cobol is no language that Lidra calls. It calls js, python, java, rust, go, c
-  import slugify from cobol "slugify" for Language
+language.lid:3:21: cobol is no language that Lidra calls. It calls js, python, java, rust, go, c
+  import slugify from cobol "slugify"
                       ^
-  goal Language: Show an import from a language Lidra does not call.
+  module Language: Show an import from a language Lidra does not call.
 ```
 
 ### Lines under an import
@@ -421,7 +424,7 @@ test {
 
 ```console
 $ lidra test tea.lid
-OK: 1 goal, 2 functions, 2 tests (2 run)
+OK: 1 module, 2 functions, 2 tests (2 run)
 ```
 
 Static rules:
@@ -436,7 +439,7 @@ tea.tests.lid holds the tests of tea.lid, which are run with it: lidra check tea
 
 - It can use every name of its program file, exported or not, and every name that file imports. It declares no name that its program file already has.
 - Its own imports name Lidra modules, or `tests Name` for something that another tests file exports. It does not import from a library: what its program imports is there already.
-- It holds tests and what they need: `test`, `speed`, `mock`, `test fn`, `fn`, `type`, `error` and `const`. It has no goals and no reasons, and no `main`.
+- It holds tests and what they need: `test`, `speed`, `mock`, `test fn`, `fn`, `type`, `error` and `const`. It has no reasons, and no `main`.
 - Only a `mock` or a `test fn` is exported from a tests file.
 
 [Test declarations](tests.md) defines the grammar of a tests file. [Tests files and long tests](../testing/tests-files.md) shows how to use one.

@@ -1,6 +1,4 @@
-goal Echo "Say back what was typed, and the words it was started with."
-
-module Echo for Echo
+module Echo "Say back what was typed, and the words it was started with."
 
 fn main(terminal: Terminal, settings: Settings) {
   for line in terminal.lines() { terminal.print("heard {line}") }

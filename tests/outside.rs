@@ -442,8 +442,7 @@ fn talks_through_the_terminal() {
 // @spec OUT-063
 #[test]
 fn gives_main_mock_access_in_a_typing_test() {
-    let code = r#"goal Try "Try something."
-app Try for Try
+    let code = r#"app Try "Try something."
   state total: Int = 0
 
 action add(n: Int) { total += n }

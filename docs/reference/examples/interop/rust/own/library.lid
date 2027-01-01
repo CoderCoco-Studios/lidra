@@ -1,6 +1,4 @@
-goal Library "Keep books with a Rust file of our own."
-
-module Library for Library
+module Library "Keep books with a Rust file of our own."
 
 import Book,
   Spot,
@@ -11,7 +9,7 @@ import Book,
   initials,
   first_letter,
   halves,
-  later from rust "shelf.rs" for Library
+  later from rust "shelf.rs"
 
 fn main(terminal: Terminal) fails RustError {
   terminal.print("most: {try most()}")

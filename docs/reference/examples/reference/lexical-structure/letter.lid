@@ -1,6 +1,4 @@
-goal Letter "Show a letter outside a to z."
-
-module Letter for Letter
+module Letter "Show a letter outside a to z."
 
 fn size() -> Int {
   const café = 1

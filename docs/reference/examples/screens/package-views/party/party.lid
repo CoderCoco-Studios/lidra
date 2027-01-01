@@ -1,9 +1,7 @@
-goal Party "Play an animation, and let the person stop it."
-
-app Party for Party
+app Party "Play an animation, and let the person stop it."
   state playing: Bool = true
 
-import Animation from lidra "codercoco-studios/animation" for Party
+import Animation from lidra "codercoco-studios/animation"
 import slide from file "slide.lottie"
 
 action turn() { playing = not playing }

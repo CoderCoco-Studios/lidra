@@ -1,6 +1,4 @@
-goal WrongEqual "Show a mistake that the checker refuses."
-
-module WrongEqual for WrongEqual
+module WrongEqual "Show a mistake that the checker refuses."
 
 fn main(terminal: Terminal) {
   const ratio = Float(0.1) + Float(0.2)

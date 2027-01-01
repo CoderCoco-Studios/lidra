@@ -1,6 +1,4 @@
-goal Media "Show a film and play a sound."
-
-app Media for Media
+app Media "Show a film and play a sound."
   state playing: Bool = false
   state at: Duration = 0.seconds
   state note: Text = "Stopped"

@@ -21,49 +21,47 @@ Lines     83%    10 of 12
 Branches  75%    6 of 8
 
 Never run:
-  bill.lid:36 fn main
+  bill.lid:34 fn main
     Nothing here gives it a reason. Test it, or remove it.</pre>
 <h2>bill.lid</h2>
 <table>
-<tr class=""><td>1</td><td></td><td><pre>goal Bill &quot;Split a dinner bill so that nobody argues.&quot;</pre></td></tr>
+<tr class=""><td>1</td><td></td><td><pre>module Bill &quot;Split a dinner bill so that nobody argues.&quot;</pre></td></tr>
 <tr class=""><td>2</td><td></td><td><pre>  rule adds_up &quot;The shares add up to the bill, to the cent.&quot;</pre></td></tr>
 <tr class=""><td>3</td><td></td><td><pre>  rule fair &quot;No two people pay more than one cent apart.&quot;</pre></td></tr>
 <tr class=""><td>4</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>5</td><td></td><td><pre>module Bill for Bill</pre></td></tr>
+<tr class=""><td>5</td><td></td><td><pre>error NobodyPays &quot;A bill needs at least one person.&quot;</pre></td></tr>
 <tr class=""><td>6</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>7</td><td></td><td><pre>error NobodyPays &quot;A bill needs at least one person.&quot;</pre></td></tr>
-<tr class=""><td>8</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>9</td><td></td><td><pre>fn split(cents: Int, people: Int) -&gt; List&lt;Int&gt; fails NobodyPays</pre></td></tr>
-<tr class=""><td>10</td><td></td><td><pre>  keeps adds_up, fair</pre></td></tr>
-<tr class=""><td>11</td><td></td><td><pre>{</pre></td></tr>
-<tr class="ran"><td>12</td><td>4 tests</td><td><pre>  if people &lt; 1 { fail NobodyPays }</pre></td></tr>
-<tr class="ran"><td>13</td><td>3 tests</td><td><pre>  const each = cents.quotient(people)</pre></td></tr>
-<tr class="ran"><td>14</td><td>3 tests</td><td><pre>  const extra = cents.remainder(people)</pre></td></tr>
-<tr class="ran"><td>15</td><td>3 tests</td><td><pre>  var shares: List&lt;Int&gt; = []</pre></td></tr>
-<tr class="ran"><td>16</td><td>3 tests</td><td><pre>  for person in 1 to people {</pre></td></tr>
-<tr class="ran"><td>17</td><td>3 tests</td><td><pre>    shares = shares.add(if person &lt;= extra { each + 1 } else { each })</pre></td></tr>
-<tr class=""><td>18</td><td></td><td><pre>  }</pre></td></tr>
-<tr class="ran"><td>19</td><td>3 tests</td><td><pre>  shares</pre></td></tr>
-<tr class=""><td>20</td><td></td><td><pre>}</pre></td></tr>
-<tr class=""><td>21</td><td></td><td><pre>test adds_up: split(cents: 1000, people: 3).sum() == 1000</pre></td></tr>
-<tr class=""><td>22</td><td></td><td><pre>test fair: split(cents: 1000, people: 3) == [334, 333, 333]</pre></td></tr>
-<tr class=""><td>23</td><td></td><td><pre>test split(cents: 1000, people: 0) fails NobodyPays</pre></td></tr>
-<tr class=""><td>24</td><td></td><td><pre>test adds_up: for any cents in 0 to 100000, people in 1 to 40 {</pre></td></tr>
-<tr class=""><td>25</td><td></td><td><pre>  split(cents, people).sum() == cents</pre></td></tr>
-<tr class=""><td>26</td><td></td><td><pre>}</pre></td></tr>
-<tr class=""><td>27</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>28</td><td></td><td><pre>fn shown(cents: Int) -&gt; Text {</pre></td></tr>
-<tr class="ran"><td>29</td><td>2 tests</td><td><pre>  const whole = cents.quotient(100)</pre></td></tr>
-<tr class="ran"><td>30</td><td>2 tests</td><td><pre>  const part = cents.remainder(100)</pre></td></tr>
-<tr class="ran"><td>31</td><td>2 tests</td><td><pre>  if part &lt; 10 { &quot;{whole}.0{part}&quot; } else { &quot;{whole}.{part}&quot; }</pre></td></tr>
-<tr class=""><td>32</td><td></td><td><pre>}</pre></td></tr>
-<tr class=""><td>33</td><td></td><td><pre>test shown(334) == &quot;3.34&quot;</pre></td></tr>
-<tr class=""><td>34</td><td></td><td><pre>test shown(1005) == &quot;10.05&quot;</pre></td></tr>
-<tr class=""><td>35</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>36</td><td></td><td><pre>fn main(terminal: Terminal) fails NobodyPays {</pre></td></tr>
-<tr class="never"><td>37</td><td>never run</td><td><pre>  for share in try split(cents: 1000, people: 3) {</pre></td></tr>
-<tr class="never"><td>38</td><td>never run</td><td><pre>    terminal.print(shown(share))</pre></td></tr>
-<tr class=""><td>39</td><td></td><td><pre>  }</pre></td></tr>
-<tr class=""><td>40</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>7</td><td></td><td><pre>fn split(cents: Int, people: Int) -&gt; List&lt;Int&gt; fails NobodyPays</pre></td></tr>
+<tr class=""><td>8</td><td></td><td><pre>  keeps adds_up, fair</pre></td></tr>
+<tr class=""><td>9</td><td></td><td><pre>{</pre></td></tr>
+<tr class="ran"><td>10</td><td>4 tests</td><td><pre>  if people &lt; 1 { fail NobodyPays }</pre></td></tr>
+<tr class="ran"><td>11</td><td>3 tests</td><td><pre>  const each = cents.quotient(people)</pre></td></tr>
+<tr class="ran"><td>12</td><td>3 tests</td><td><pre>  const extra = cents.remainder(people)</pre></td></tr>
+<tr class="ran"><td>13</td><td>3 tests</td><td><pre>  var shares: List&lt;Int&gt; = []</pre></td></tr>
+<tr class="ran"><td>14</td><td>3 tests</td><td><pre>  for person in 1 to people {</pre></td></tr>
+<tr class="ran"><td>15</td><td>3 tests</td><td><pre>    shares = shares.add(if person &lt;= extra { each + 1 } else { each })</pre></td></tr>
+<tr class=""><td>16</td><td></td><td><pre>  }</pre></td></tr>
+<tr class="ran"><td>17</td><td>3 tests</td><td><pre>  shares</pre></td></tr>
+<tr class=""><td>18</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>19</td><td></td><td><pre>test adds_up: split(cents: 1000, people: 3).sum() == 1000</pre></td></tr>
+<tr class=""><td>20</td><td></td><td><pre>test fair: split(cents: 1000, people: 3) == [334, 333, 333]</pre></td></tr>
+<tr class=""><td>21</td><td></td><td><pre>test split(cents: 1000, people: 0) fails NobodyPays</pre></td></tr>
+<tr class=""><td>22</td><td></td><td><pre>test adds_up: for any cents in 0 to 100000, people in 1 to 40 {</pre></td></tr>
+<tr class=""><td>23</td><td></td><td><pre>  split(cents, people).sum() == cents</pre></td></tr>
+<tr class=""><td>24</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>25</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>26</td><td></td><td><pre>fn shown(cents: Int) -&gt; Text {</pre></td></tr>
+<tr class="ran"><td>27</td><td>2 tests</td><td><pre>  const whole = cents.quotient(100)</pre></td></tr>
+<tr class="ran"><td>28</td><td>2 tests</td><td><pre>  const part = cents.remainder(100)</pre></td></tr>
+<tr class="ran"><td>29</td><td>2 tests</td><td><pre>  if part &lt; 10 { &quot;{whole}.0{part}&quot; } else { &quot;{whole}.{part}&quot; }</pre></td></tr>
+<tr class=""><td>30</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>31</td><td></td><td><pre>test shown(334) == &quot;3.34&quot;</pre></td></tr>
+<tr class=""><td>32</td><td></td><td><pre>test shown(1005) == &quot;10.05&quot;</pre></td></tr>
+<tr class=""><td>33</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>34</td><td></td><td><pre>fn main(terminal: Terminal) fails NobodyPays {</pre></td></tr>
+<tr class="never"><td>35</td><td>never run</td><td><pre>  for share in try split(cents: 1000, people: 3) {</pre></td></tr>
+<tr class="never"><td>36</td><td>never run</td><td><pre>    terminal.print(shown(share))</pre></td></tr>
+<tr class=""><td>37</td><td></td><td><pre>  }</pre></td></tr>
+<tr class=""><td>38</td><td></td><td><pre>}</pre></td></tr>
 </table>
 </html>

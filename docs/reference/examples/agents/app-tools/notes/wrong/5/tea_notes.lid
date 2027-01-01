@@ -1,6 +1,4 @@
-goal TeaNotes "Let an AI app read the tea notes, and nothing else on the disk."
-
-module TeaNotes for TeaNotes
+module TeaNotes "Let an AI app read the tea notes, and nothing else on the disk."
 
 fn note(files: Files, name: Text) -> Text fails NoSuchFile, FileError {
   try files.read_text("{name}.txt")

@@ -1,7 +1,5 @@
-goal OnTypes "Show reasons on types."
+module OnTypes "Show reasons on types."
   choice apart "A pet is not a person. One shared type lost: their fields will drift."
-
-module OnTypes for OnTypes
 
 type Trip
   goal "One journey of one traveller."

@@ -10,7 +10,7 @@ use common::*;
 fn accepts_goals_then_a_module_then_functions_and_tests_in_any_order() {
     whole_file_passes(HELLO);
     passes("test a() == \"x\"\nfn a() -> Text { \"x\" }\ntest a() == \"x\"");
-    whole_file_passes("goal A \"One.\"\nmodule M for A");
+    whole_file_passes("module M \"One.\"\nfn a() -> Int { 1 }");
 }
 
 // @spec LANG-001
@@ -21,25 +21,35 @@ fn accepts_windows_line_endings_and_a_byte_order_mark() {
 
 // @spec LANG-002
 #[test]
-fn rejects_a_file_without_one_goal_and_one_module() {
-    has(&whole_file_problems(""), "1: a file starts with a goal");
-    has(&whole_file_problems("module M for G"), "1: a file starts with a goal");
-    has(&whole_file_problems("goal A \"One.\"\n"), "2: a module or app line comes after the goals");
-    has(&whole_file_problems("goal A \"One.\"\nfn a() -> Text { \"\" }"), "2: a module or app line comes after the goals");
-    has(&problems("module Other for Try"), "3: a file has only one module or app");
+fn rejects_a_file_that_does_not_start_with_one_module() {
+    let start = "1: a file starts with its module or app line";
+    has(&whole_file_problems(""), start);
+    has(&whole_file_problems("fn a() -> Text { \"\" }"), start);
+    has(&whole_file_problems("rule a \"One.\"\nmodule M \"Two.\""), start);
+    has(&problems("module Other \"Other.\""), "3: a file has only one module or app");
+}
+
+// @spec LANG-002
+#[test]
+fn shows_the_first_line_for_a_goal_with_a_name() {
+    let shown = |code: &str, line: &str| {
+        let found = whole_file_problems(code);
+        assert_eq!(found, format!("1: a file starts with its module or app line, which holds its goal\n  try: {line}\n"));
+    };
+    shown("goal A \"One.\"\n", "module A \"One.\"");
+    shown("goal A \"One.\"\n  rule b \"Two.\"\n\nmodule M for A\n", "module M \"One.\"");
+    shown("goal A in B \"Say \\\"hi\\\".\"\n\napp M for A on page, native window\n", "app M in B on page, native window \"Say \\\"hi\\\".\"");
 }
 
 // @spec LANG-001
 #[test]
-fn rejects_a_goal_after_the_module() {
-    has(&problems("goal Late \"Late.\""), "3: goals come before the module or app line");
+fn rejects_a_goal_that_stands_alone() {
+    has(&problems("goal \"Late.\""), "3: a goal stands on a function or type, and the file's own on its first line");
 }
 
 // @spec LANG-003
 #[test]
 fn rejects_the_later_of_two_things_with_one_name() {
-    let goals = whole_file_problems("goal A \"One.\"\ngoal A \"Two.\"\nmodule M for A");
-    assert_eq!(goals, "2: there is already a goal called A\n  goal A: One.\n");
     has(&problems("fn a() -> Text { \"\" }\nfn a() -> Text { \"\" }"), "4: there is already a function called a");
     has(&problems("fn a(b: Text, b: Text) -> Text { b }"), "3: a already has a parameter called b");
 }
@@ -47,8 +57,7 @@ fn rejects_the_later_of_two_things_with_one_name() {
 // @spec LANG-004
 #[test]
 fn rejects_names_that_start_with_the_wrong_kind_of_letter() {
-    has(&whole_file_problems("goal a \"One.\"\nmodule M for a"), "1: a goal's name starts with a capital: a");
-    has(&whole_file_problems("goal A \"One.\"\nmodule m for A"), "2: a module's name starts with a capital: m");
+    has(&whole_file_problems("module m \"One.\""), "1: a module's name starts with a capital: m");
     has(&problems("fn Big() -> Text { \"\" }"), "3: a function's name starts with a small letter: Big");
     has(&problems("fn _a() -> Text { \"\" }"), "3: a function's name starts with a small letter: _a");
     has(&problems("fn a(Big: Text) -> Text { Big }"), "3: a parameter's name starts with a small letter: Big");
@@ -63,8 +72,8 @@ fn allows_a_function_to_be_used_above_its_definition() {
 
 // @spec LANG-006
 #[test]
-fn rejects_comments_and_points_to_goals() {
-    let expected = "Lidra has no comments. Put the reason in a goal, where it is checked";
+fn rejects_comments_and_points_to_reasons() {
+    let expected = "Lidra has no comments. Put the reason in a goal, rule or choice, where it is checked";
     has(&problems("// hi"), &format!("3: {expected}"));
     has(&problems("fn a() -> Text { \"\" } # hi"), &format!("3: {expected}"));
     passes("test \"// #\" == \"// #\"");
@@ -83,29 +92,25 @@ fn rejects_lidra_words_and_other_alphabets_as_names() {
 
 // Intent
 
-// @spec LANG-010, LANG-011
+// @spec LANG-010
 #[test]
-fn rejects_a_module_whose_goal_is_missing_and_a_goal_nobody_uses() {
-    assert_eq!(
-        whole_file_problems(&HELLO.replace("for Hello", "for Greetings")),
-        "1: no code uses goal Hello\n3: there is no goal called Greetings\n"
-    );
+fn a_first_line_says_what_the_file_is_for() {
+    assert_eq!(whole_file_problems("module M"), "1: M says neither what it is for nor which module it is in\n  try: module M \"What it is for.\"\n");
+    has(&whole_file_problems("app M on page\n  state n: Int = 0"), "  try: app M \"What it is for.\"");
+    has(&whole_file_problems("module M for G"), "1: M says neither what it is for nor which module it is in");
 }
 
 // @spec LANG-011
 #[test]
-fn rejects_an_extra_goal_nobody_uses() {
-    assert_eq!(
-        whole_file_problems("goal A \"One.\"\ngoal B \"Two.\"\nmodule M for A"),
-        "2: no code uses goal B\n  goal A: One.\n"
-    );
+fn rejects_a_module_with_no_code_and_none_in_it() {
+    has(&whole_file_problems("module M \"One.\"\n  choice a \"Two.\""), "1: M holds no code, and no other module is in it");
 }
 
 // @spec LANG-012
 #[test]
 fn rejects_a_goal_that_says_nothing() {
-    has(&whole_file_problems("goal A \"\"\nmodule M for A"), "1: goal A does not say why");
-    has(&whole_file_problems("goal A \" \\n \"\nmodule M for A"), "1: goal A does not say why");
+    has(&whole_file_problems("module M \"\""), "1: module M does not say why");
+    has(&whole_file_problems("module M \" \\n \""), "1: module M does not say why");
 }
 
 // Types and functions
@@ -210,7 +215,7 @@ fn rejects_anything_else_in_braces() {
     for text in ["{}", "{b c}", "{b(}", "{b", "}", "{{b}}", "{\"x\"}", "{//}"] {
         has(&problems(&format!("fn a(b: Text) -> Text {{ \"{text}\" }}")), only);
     }
-    has(&whole_file_problems("goal A \"{b}\"\nmodule M for A"), "1: a reason is only words, so it has nothing to insert. For a plain brace, write \\{");
+    has(&whole_file_problems("module M \"{b}\""), "1: a reason is only words, so it has nothing to insert. For a plain brace, write \\{");
 }
 
 // @spec LANG-032

@@ -1,6 +1,4 @@
-goal Private "Show an import of a name that is not exported."
-
-module Private for Private
+module Private "Show an import of a name that is not exported."
 
 import rounded from Orders
 

@@ -1,7 +1,5 @@
-goal Log "Add a line to a log, and say plainly when that did not work."
+module Log "Add a line to a log, and say plainly when that did not work."
   rule says_so "A line that could not be written is reported, not lost in silence."
-
-module Log for Log
 
 fn write(files: Files, line: Text) fails FileError {
   try with log = files.add_to("app.log") { try log.write_line(line) }

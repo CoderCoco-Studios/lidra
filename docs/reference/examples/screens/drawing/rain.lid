@@ -1,8 +1,6 @@
-goal Rain "Show four months of rain as bars, and say which one was picked."
+app Rain "Show four months of rain as bars, and say which one was picked."
   rule fits_room "Every bar lies inside the room the drawing was given."
   rule each_named "Each bar says its month and its rain to someone who cannot see it."
-
-app Rain for Rain
   state picked: Option<Text> = None
 
 type Month {

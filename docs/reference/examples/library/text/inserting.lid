@@ -1,6 +1,4 @@
-goal Inserting "Show what a text holds after values are put into it."
-
-module Inserting for Inserting
+module Inserting "Show what a text holds after values are put into it."
 
 fn main(terminal: Terminal) {
   const name = "Mira"

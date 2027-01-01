@@ -93,11 +93,11 @@ There is no `days`. A day has 23 or 25 hours when clocks change, so days are add
 
 ```console
 $ lidra check days.lid
-days.lid:6:35: an Int has no days
+days.lid:4:35: an Int has no days
     terminal.print((clock.now() + 1.days).to_text())
                                     ^
   try: add_days on a Date, since a day can have 23 or 25 hours
-  goal Days: Show that a day is no length of time.
+  module Days: Show that a day is no length of time.
 ```
 
 ### Decimal.milliseconds
@@ -239,10 +239,10 @@ A `Date` is a day on the Gregorian calendar, in a year from 1 to 9999. It has no
 
 ```console
 $ lidra check no_such_day.lid
-no_such_day.lid:6:18: this breaks rule NoSuchDate of Date: There is no such day on the calendar.
+no_such_day.lid:4:18: this breaks rule NoSuchDate of Date: There is no such day on the calendar.
     terminal.print(Date(year: 2027, month: 2, day: 30).to_text())
                    ^
-  goal NoSuchDay: Show a date that no calendar has.
+  module NoSuchDay: Show a date that no calendar has.
 ```
 
 With numbers that are known only when the program runs, the call can fail with `NoSuchDate`, and needs `try` or `match` (`TIME-001`):

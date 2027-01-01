@@ -1,8 +1,6 @@
-goal Links "Take a web address apart."
+module PlaceAccess "Take a web address apart."
 
-module PlaceAccess for Links
-
-import fields from go "strings" for Links
+import fields from go "strings"
   access Network
 
 fn main(terminal: Terminal) fails GoError {

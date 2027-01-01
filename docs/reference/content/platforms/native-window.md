@@ -12,7 +12,7 @@ Choose it when fitting in with the system matters more than looking the same eve
 An app gets the system's controls only when it asks. Nothing picks this place unasked.
 
 ```lidra
-app Counter for Counter on native window, page
+app Counter on native window, page "Count things, one press at a time."
   state count: Int = 0
 ```
 
@@ -117,22 +117,22 @@ For an app that lists `native window`, the first three rows are errors that name
 
 ```console
 $ lidra check photos.lid
-photos.lid:12:7: Picker cannot be shown on native window, which this app says it runs on
+photos.lid:10:7: Picker cannot be shown on native window, which this app says it runs on
         Picker(label: "Add photos", given: took)
         ^
-  goal Photos: Count the photos that someone hands over.
+  app Photos: Count the photos that someone hands over.
 ```
 
 For an app that does not list it, `lidra check` reports the same facts without refusing, so you can see what listing it would cost:
 
 ```console
 $ lidra check photos.lid
-OK: 1 goal, 1 function, 1 action, 1 view, 0 tests
-Layers: page yes. terminal yes. window yes. phone no: Picker (photos.lid:12). native window no: Picker (photos.lid:12).
-Finish dropped on terminal: Blur (photos.lid:10).
-Finish dropped on phone: Blur (photos.lid:10).
-Finish dropped on native window: Blur (photos.lid:10).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (photos.lid:3).
+OK: 1 app, 1 function, 1 action, 1 view, 0 tests
+Layers: page yes. terminal yes. window yes. phone no: Picker (photos.lid:10). native window no: Picker (photos.lid:10).
+Finish dropped on terminal: Blur (photos.lid:8).
+Finish dropped on phone: Blur (photos.lid:8).
+Finish dropped on native window: Blur (photos.lid:8).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (photos.lid:1).
 ```
 
 An app that needs one of the refused elements lists `page` or `window` in place of `native window`.

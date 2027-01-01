@@ -1,8 +1,6 @@
-goal Orders "Keep a basket through a crash of the library."
+module Orders "Keep a basket through a crash of the library."
 
-module Orders for Orders
-
-import Basket, shut_down from js "./stock.js" for Orders
+import Basket, shut_down from js "./stock.js"
 
 fn main(terminal: Terminal) fails JSError {
   const basket = try Basket()

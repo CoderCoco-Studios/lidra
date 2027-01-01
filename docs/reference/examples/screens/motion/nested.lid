@@ -1,6 +1,4 @@
-goal Nested "Greet with words that fade in."
-
-app Nested for Nested
+app Nested "Greet with words that fade in."
   state name: Text = "you"
 
 const look = [Entering([Fade(0), Entering([Fade(1)])])]

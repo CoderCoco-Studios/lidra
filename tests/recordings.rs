@@ -57,10 +57,8 @@ fn request(stream: &mut TcpStream) -> String {
     }
 }
 
-const BANK: &str = r#"goal Bank "Know what is in the bank."
+const BANK: &str = r#"module Shop "Know what is in the bank."
   rule tells_truth "The balance shown is the one the bank gives."
-
-module Shop for Bank
 
 type Balance { amount: Int }
 

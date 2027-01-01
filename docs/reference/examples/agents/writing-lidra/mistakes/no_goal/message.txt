@@ -1,5 +1,6 @@
 $ lidra check shop.lid
-shop.lid:1:1: a file starts with a goal
+shop.lid:1:1: Shop says neither what it is for nor which module it is in
   module Shop
   ^
+  try: module Shop "What it is for."
 [exit 1]

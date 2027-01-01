@@ -1,6 +1,4 @@
-goal Again "Show a name declared where it is already visible."
-
-module Again for Again
+module Again "Show a name declared where it is already visible."
 
 const limit = 3
 

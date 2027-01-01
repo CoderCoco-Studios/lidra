@@ -1,6 +1,4 @@
-goal Refuses "Show when a server cannot start."
-
-module Refuses for Refuses
+module Refuses "Show when a server cannot start."
 
 fn answer(_: Request) -> Answer { Answer.text("hi") }
 

@@ -1,6 +1,4 @@
-goal Back "Show what JavaScript values become in Lidra."
-
-module Back for Back
+module Back "Show what JavaScript values become in Lidra."
 
 import huge,
   too_big,
@@ -8,7 +6,7 @@ import huge,
   stock,
   nothing,
   ratio,
-  part from js "./back.js" for Back
+  part from js "./back.js"
 
 fn main(terminal: Terminal) fails JSError {
   terminal.print("{try huge()}")

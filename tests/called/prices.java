@@ -40,7 +40,7 @@ public class Main {
         same(new NoSuchCode("X").getMessage(), "No offer has the code X.");
         same(Prices.twice(21), 42L);
         same(Prices.twice(21, 3), 63L);
-        fails(LidraBug.class, "prices.lid:44:50: n * times is too big for an Int\n  goal Prices: Work out what an order costs.", () -> Prices.twice(1L << 62, 5000));
+        fails(LidraBug.class, "prices.lid:42:50: n * times is too big for an Int\n  module Prices: Work out what an order costs.", () -> Prices.twice(1L << 62, 5000));
         fails(LidraBug.class, null, Prices::waitForever);
 
         // What does not fit goes no further.

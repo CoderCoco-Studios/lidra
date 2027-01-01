@@ -1,6 +1,4 @@
-goal Till "Take payment for tea."
-
-module Till for Till
+module Till "Take payment for tea."
 
 type Payment = Cash | Card(last4: Text) | Voucher(code: Text, worth: Decimal)
 

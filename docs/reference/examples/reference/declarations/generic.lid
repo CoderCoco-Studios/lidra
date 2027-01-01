@@ -1,6 +1,4 @@
-goal Generic "Show functions that work for many types."
-
-module Generic for Generic
+module Generic "Show functions that work for many types."
 
 error Empty "There is nothing to pick from."
 

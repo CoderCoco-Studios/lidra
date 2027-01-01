@@ -40,7 +40,7 @@ fn program(names: &str, code: &str) -> Folder {
     folder.write("kit/package.json", r#"{"name":"kit","version":"1.0.0","type":"module","exports":{"types":"./index.d.ts","default":"./index.js"}}"#);
     folder.write("kit/index.js", CODE);
     folder.write("kit/index.d.ts", TYPES);
-    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"kit\" for Try\n\n{code}"));
+    folder.write("try.lid", format!("{TOP}\nimport {names} from js \"kit\"\n\n{code}"));
     folder
 }
 
@@ -166,7 +166,7 @@ fn a_name_the_library_lacks_is_a_problem() {
     let folder = program("slugs", &main_of("terminal.print(try slugs(\"a\"))"));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
-    assert!(ran.err.contains("try.lid:5:8: kit has nothing called slugs. Did you mean slug?\n") && ran.err.contains("  try: lidra guide js kit\n"), "{}", ran.err);
+    assert!(ran.err.contains("try.lid:3:8: kit has nothing called slugs. Did you mean slug?\n") && ran.err.contains("  try: lidra guide js kit\n"), "{}", ran.err);
 }
 
 // @spec IMP-007, IMP-014
@@ -182,7 +182,7 @@ fn a_shape_is_held_to_the_librarys_types() {
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!((ran.code, ran.err.as_str()), (0, ""));
     folder.write("typings/kit.js.types.lid", "typings for js \"kit\"\n\nfn half(n: Int) -> Float\n  own \"It gives a number.\"\n");
-    folder.write("try.lid", format!("{TOP}\nimport half from js \"kit\" for Try\n\n{}", main_of("terminal.print(\"{try half(1)}\")")));
+    folder.write("try.lid", format!("{TOP}\nimport half from js \"kit\"\n\n{}", main_of("terminal.print(\"{try half(1)}\")")));
     let ran = folder.lidra(&["check", "try.lid"]);
     assert_eq!(ran.code, 1);
     assert!(ran.err.contains(":3:1: this line is what kit's own types say, so it needs no own\n"), "{}", ran.err);

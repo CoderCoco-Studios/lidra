@@ -1,8 +1,6 @@
-goal Shop "Name the pages of a shop."
+module Shop "Name the pages of a shop."
 
-module Shop for Shop
-
-import slugify from js "slugify" for Shop
+import slugify from js "slugify"
 
 export fn slug(title: Text) -> Text fails JSError { try slugify(title) }
 

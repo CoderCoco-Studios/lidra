@@ -5,11 +5,9 @@ use common::*;
 use std::fs;
 
 const COLORS: &str = "\
-goal Colors \"Make every color easy to read.\"
+module Colors \"Make every color easy to read.\"
   rule readable \"Text can be read on every shade.\"
   choice two \"Two shades. More lost: nobody asked.\"
-
-module Colors for Colors
 
 import half from Numbers
 
@@ -31,16 +29,12 @@ fn secret() -> Int { 1 }
 test secret() == 1
 ";
 const NUMBERS: &str = "\
-goal Numbers \"Count.\"
-
-module Numbers for Numbers
+module Numbers \"Count.\"
 
 export fn half(number: Int) -> Int { number.quotient(2) }
 ";
 const PALETTES: &str = "\
-goal Palettes \"Colors that go together.\"
-
-module Palettes for Palettes
+module Palettes \"Colors that go together.\"
 
 import Shade from Colors
 
@@ -49,7 +43,7 @@ export fn both() -> List<Shade> { [Light, Dark] }
 const PACKAGE: &str = "project Colors\n  publishes \"ann/colors\" 1.2.0\n    license \"MIT\"\n    module Palettes\n";
 
 fn paint(rest: &str) -> String {
-    format!("goal Paint \"Paint walls.\"\n\nmodule Paint for Paint\n\n{rest}")
+    format!("module Paint \"Paint walls.\"\n\n{rest}")
 }
 
 /// Puts a file where it belongs, with the folders around it.
@@ -99,8 +93,8 @@ fn says(text: &str, part: &str) {
 // @spec PUB-001, PUB-002, PUB-011, PUB-014
 #[test]
 fn a_package_is_used_like_the_programs_own_files() {
-    let folder = painted("import shade, Shade, TooBright from lidra \"ann/colors\" for Paint
-import both from lidra \"ann/colors\" module \"Palettes\" for Paint
+    let folder = painted("import shade, Shade, TooBright from lidra \"ann/colors\"
+import both from lidra \"ann/colors\" module \"Palettes\"
 
 fn wall(brightness: Int) -> Shade fails TooBright { try shade(brightness) }
 test wall(80) == Light
@@ -116,7 +110,7 @@ fn main(terminal: Terminal) {
 }
 ");
     // Its tests are its author's, and its files stay as they are.
-    says(&fine(&folder), "OK: 1 goal, 2 functions, 3 tests");
+    says(&fine(&folder), "OK: 1 module, 2 functions, 3 tests");
     assert_eq!(folder.lidra(&["run", "paint.lid"]).out, "dark\n");
     assert_eq!(names(&folder.0.join("colors")), ["colors.lid", "numbers.lid", "palettes.lid", "project.lid"]);
     assert!(!folder.0.join("packages.lock").exists());
@@ -125,16 +119,16 @@ fn main(terminal: Terminal) {
 // @spec PUB-002
 #[test]
 fn a_package_keeps_the_rest_to_itself() {
-    let said = wrong(&painted("import secret from lidra \"ann/colors\" for Paint\ntest secret() == 1\n"));
-    says(&said, "paint.lid:5:8: ann/colors keeps secret to itself\n");
-    let said = wrong(&painted("import half from lidra \"ann/colors\" module \"Numbers\" for Paint\ntest half(4) == 2\n"));
-    says(&said, "paint.lid:5:24: ann/colors has no module called Numbers. It offers Colors and Palettes\n");
+    let said = wrong(&painted("import secret from lidra \"ann/colors\"\ntest secret() == 1\n"));
+    says(&said, "paint.lid:3:8: ann/colors keeps secret to itself\n");
+    let said = wrong(&painted("import half from lidra \"ann/colors\" module \"Numbers\"\ntest half(4) == 2\n"));
+    says(&said, "paint.lid:3:24: ann/colors has no module called Numbers. It offers Colors and Palettes\n");
 }
 
 // @spec PUB-011
 #[test]
 fn names_of_a_package_and_the_program_stay_apart() {
-    let folder = painted("import shade, Shade as Theirs from lidra \"ann/colors\" for Paint
+    let folder = painted("import shade, Shade as Theirs from lidra \"ann/colors\"
 import half from Numbers
 
 type Shade = Blue | Green
@@ -143,37 +137,37 @@ test mine() == Blue
 fn other(one: Theirs) -> Int { if one == Light { 1 } else { 2 } }
 test other(try shade(80)) == 1
 ");
-    put(&folder, "numbers.lid", "goal Colors \"The same names as in the package.\"\n  rule readable \"Another rule.\"\n\nmodule Numbers for Colors\n\nexport fn half(number: Int) -> Int\n  keeps readable\n{\n  number\n}\ntest readable: half(4) == 4\n");
+    put(&folder, "numbers.lid", "module Numbers \"The same names as in the package.\"\n  rule readable \"Another rule.\"\n\nexport fn half(number: Int) -> Int\n  keeps readable\n{\n  number\n}\ntest readable: half(4) == 4\n");
     fine(&folder);
 }
 
-// @spec PUB-011
+// @spec PUB-011, IMP-049
 #[test]
-fn an_import_of_a_package_needs_its_line_and_a_goal() {
-    let folder = painted("import shade from lidra \"ann/paint\" for Paint\ntest shade(80) != shade(1)\n");
+fn an_import_of_a_package_needs_its_line_and_names_no_goal() {
+    let folder = painted("import shade from lidra \"ann/paint\"\ntest shade(80) != shade(1)\n");
     let said = wrong(&folder);
-    says(&said, "paint.lid:5:1: ann/paint is not in project.lid\n");
+    says(&said, "paint.lid:3:1: ann/paint is not in project.lid\n");
     says(&said, "  try: lidra add lidra ann/paint\n");
     put(&folder, "paint.lid", &paint("test 1 == 1\n"));
     let said = wrong(&folder);
     says(&said, "project.lid:2:3: nothing imports ann/colors\n");
     says(&said, "  try: lidra remove lidra ann/colors\n");
-    says(&wrong(&painted("import shade from lidra \"ann/colors\" for Pain\ntest shade(80) != shade(1)\n")), "there is no goal called Pain\n");
-    says(&wrong(&painted("import shade from lidra \"ann/colors\" for Paint\n  together\ntest shade(80) != shade(1)\n")), "its import takes only access, unsafe, device, rule and test real");
+    says(&wrong(&painted("import shade from lidra \"ann/colors\" for Paint\ntest shade(80) != shade(1)\n")), "an import names no goal. It serves the goal of its file\n");
+    says(&wrong(&painted("import shade from lidra \"ann/colors\"\n  together\ntest shade(80) != shade(1)\n")), "its import takes only access, unsafe, device, rule and test real");
 }
 
 // @spec PUB-011
 #[test]
 fn a_rule_under_the_import_is_the_programs() {
-    let folder = painted("import shade from lidra \"ann/colors\" for Paint\n  rule calm \"No wall is too bright.\"\n\ntest calm: shade(80) != shade(1)\n");
+    let folder = painted("import shade from lidra \"ann/colors\"\n  rule calm \"No wall is too bright.\"\n\ntest calm: shade(80) != shade(1)\n");
     fine(&folder);
-    says(&folder.lidra(&["intent", "paint.lid"]).out, "  rule calm: No wall is too bright.\n    no code says it keeps this\n    proved by the test on line 8");
+    says(&folder.lidra(&["intent", "paint.lid"]).out, "  rule calm: No wall is too bright.\n    no code says it keeps this\n    proved by the test on line 6");
 }
 
 // @spec PUB-053, PUB-054
 #[test]
 fn names_of_packages_are_small_and_have_an_owner() {
-    let folder = painted("import shade from lidra \"Ann/Colors\" for Paint\ntest shade(80) != shade(1)\n");
+    let folder = painted("import shade from lidra \"Ann/Colors\"\ntest shade(80) != shade(1)\n");
     put(&folder, "project.lid", "project Paint\n  lidra \"ANN/colors\" 1.2.0 from \"colors\"\n");
     says(&fine(&folder), "Put project.lid in Lidra's layout.");
     says(&fs::read_to_string(folder.0.join("project.lid")).unwrap(), "  lidra \"ann/colors\" 1.2.0 from \"colors\"\n");
@@ -219,7 +213,7 @@ fn what_a_package_publishes_is_read_and_laid_out() {
 #[test]
 fn a_package_offers_every_type_that_its_functions_need() {
     let folder = painted("");
-    let numbers = "goal Numbers \"Count.\"\n\nmodule Numbers for Numbers\n\nexport type Count = Few | Many\nexport fn half(number: Int) -> Int { number.quotient(2) }\n";
+    let numbers = "module Numbers \"Count.\"\n\nexport type Count = Few | Many\nexport fn half(number: Int) -> Int { number.quotient(2) }\n";
     put(&folder, "colors/numbers.lid", numbers);
     let code = COLORS.replace("import half from", "import half, Count from").replace("fn secret()", "type Inner { size: Int }\nexport fn counted() -> List<Count> { [] }\nexport type Outer { inner: Inner }\nfn secret()");
     put(&folder, "colors/colors.lid", &code);
@@ -238,7 +232,7 @@ fn a_package_offers_every_type_that_its_functions_need() {
 fn each_module_that_a_package_offers_is_checked_with_it() {
     let folder = painted("");
     put(&folder, "colors/palettes.lid", &PALETTES.replace("[Light, Dark]", "[Light, 3]"));
-    says(&wrong_in(&folder, "colors/colors.lid"), "palettes.lid:7:");
+    says(&wrong_in(&folder, "colors/colors.lid"), "palettes.lid:5:");
     put(&folder, "colors/project.lid", &PACKAGE.replace("Palettes", "Pallets"));
     says(&wrong_in(&folder, "colors/colors.lid"), "project.lid:4:12: there is no file pallets.lid beside this one\n");
 }
@@ -247,7 +241,7 @@ fn each_module_that_a_package_offers_is_checked_with_it() {
 #[test]
 fn a_package_has_no_app() {
     let folder = painted("");
-    put(&folder, "colors/demo.lid", "goal Demo \"Show colors.\"\n\napp Demo for Demo\n  state count: Int = 0\n\naction up() { count += 1 }\n");
+    put(&folder, "colors/demo.lid", "app Demo \"Show colors.\"\n  state count: Int = 0\n\naction up() { count += 1 }\n");
     let said = wrong_in(&folder, "colors/colors.lid");
     says(&said, "project.lid:2:3: this folder is a package, and demo.lid holds an app, which nobody can import\n");
 }
@@ -255,7 +249,7 @@ fn a_package_has_no_app() {
 // @spec PUB-005
 #[test]
 fn a_package_for_a_newer_lidra_is_refused() {
-    let folder = painted("import shade from lidra \"ann/colors\" for Paint\ntest shade(80) != shade(1)\n");
+    let folder = painted("import shade from lidra \"ann/colors\"\ntest shade(80) != shade(1)\n");
     put(&folder, "colors/project.lid", &format!("{PACKAGE}  needs lidra 99.1\n"));
     let ran = folder.lidra(&["check", "paint.lid"]);
     assert_eq!(ran.code, 2);
@@ -267,7 +261,7 @@ fn a_package_for_a_newer_lidra_is_refused() {
 // @spec PUB-014
 #[test]
 fn a_folder_must_hold_the_package_that_its_line_names() {
-    let folder = painted("import shade from lidra \"ann/colors\" for Paint\ntest shade(80) != shade(1)\n");
+    let folder = painted("import shade from lidra \"ann/colors\"\ntest shade(80) != shade(1)\n");
     for (theirs, why) in [
         ("project Colors\n  publishes \"ann/colors\" 1.3.0\n", "ann/colors in colors is version 1.3.0, not 1.2.0"),
         ("project Colors\n  publishes \"ben/colors\" 1.2.0\n", "The folder colors holds ben/colors, and not ann/colors"),
@@ -290,9 +284,9 @@ fn the_guide_shows_what_a_package_offers() {
     assert_eq!(ran.out, "\
 ann/colors 1.2.0
 
-import ... from lidra \"ann/colors\" for YourGoal
+import ... from lidra \"ann/colors\"
 
-goal Colors: Make every color easy to read.
+module Colors: Make every color easy to read.
   rule readable: Text can be read on every shade.
 
 type Shade = Light | Dark
@@ -300,9 +294,9 @@ error TooBright(brightness: Int) \"{brightness} is over 100.\"
 fn shade(brightness: Int) -> Shade fails TooBright
   keeps readable
 
-import ... from lidra \"ann/colors\" module \"Palettes\" for YourGoal
+import ... from lidra \"ann/colors\" module \"Palettes\"
 
-goal Palettes: Colors that go together.
+module Palettes: Colors that go together.
 
 fn both() -> List<Shade>
 ");
@@ -342,7 +336,7 @@ fn colors(folder: &Folder, version: &str, code: &str) {
     publish(folder, "ann/colors", &format!("v{version}"), &[("project.lid", &PACKAGE.replace("1.2.0", version)), ("colors.lid", code), ("numbers.lid", NUMBERS), ("palettes.lid", PALETTES)]);
 }
 
-const WALL: &str = "import shade from lidra \"ann/colors\" for Paint\n\ntest shade(80) != shade(1)\n";
+const WALL: &str = "import shade from lidra \"ann/colors\"\n\ntest shade(80) != shade(1)\n";
 
 /// A program, and `ann/colors` in two versions online.
 fn shop_online() -> Folder {
@@ -370,7 +364,7 @@ fn a_package_is_added_in_its_newest_version_and_locked() {
     assert!(print.len() == 64 && print.chars().all(|letter| letter.is_ascii_hexdigit()), "{lock}");
     // Once it is here, nothing is fetched.
     fs::remove_dir_all(folder.0.join("github")).unwrap();
-    says(&fine(&folder), "OK: 1 goal");
+    says(&fine(&folder), "OK: 1 module");
     assert_eq!(good(online(&folder, &["remove", "lidra", "ann/colors"])), "Removed ann/colors.\n");
     assert_eq!(fs::read_to_string(folder.0.join("packages.lock")).unwrap(), "");
 }
@@ -395,7 +389,7 @@ fn a_version_can_be_chosen() {
 fn a_view_that_uses_a_device_is_offered_and_must_be_allowed() {
     let folder = Folder::new();
     let file = |version: &str| format!("project Eyes\n  publishes \"ann/colors\" {version}\n    license \"MIT\"\n  needs lidra 0.1\n");
-    let code = |device: &str, input: &str| format!("goal Eyes \"See.\"\n\nmodule Eyes for Eyes\n\nexport import view Eye({input}: Text) from file \"eye.js\" for Eyes\n{device}");
+    let code = |device: &str, input: &str| format!("module Eyes \"See.\"\n\nexport import view Eye({input}: Text) from file \"eye.js\"\n{device}");
     publish(&folder, "ann/colors", "v1.0.0", &[("project.lid", &file("1.0.0")), ("eyes.lid", &code("", "label")), ("eye.js", "export const view = () => ({ show() {} });\n")]);
     git(&folder.0, &["clone", "-q", "github/ann/colors", "own"]);
     git(&folder.0.join("own"), &["remote", "set-url", "origin", "https://github.com/ann/colors"]);
@@ -464,14 +458,14 @@ fn a_packages_tests_run_when_it_is_added() {
     colors(&folder, "1.3.0", &COLORS.replace("shade(80) == Light", "shade(80) == Dark"));
     let ran = online(&folder, &["add", "lidra", "ann/colors"]);
     assert_eq!(ran.code, 0, "{}", ran.err);
-    says(&ran.out, "Added ann/colors 1.3.0.\nIts own tests fail on this machine:\ncolors.lid:19:1: test failed\n");
+    says(&ran.out, "Added ann/colors 1.3.0.\nIts own tests fail on this machine:\ncolors.lid:17:1: test failed\n");
 }
 
 // @spec PUB-013
 #[test]
 fn a_package_with_a_library_outside_is_not_run_when_it_is_added() {
     let folder = Folder::new();
-    put(&folder, "paint.lid", "goal Paint \"Paint walls.\"\n\nmodule Paint for Paint\n\nfn main(terminal: Terminal) { terminal.print(\"hello\") }\n");
+    put(&folder, "paint.lid", "module Paint \"Paint walls.\"\n\nfn main(terminal: Terminal) { terminal.print(\"hello\") }\n");
     let photos = photos("  access everything \"It looks around.\"\n  test real \"It is only text.\"\n", "", "");
     let code = fs::read_to_string(photos.0.join("photos/photos.lid")).unwrap() + "\ntest (try name(\"a/b.png\")) == \"wrong\"\n";
     let read = |name: &str| fs::read_to_string(photos.0.join("photos").join(name)).unwrap();
@@ -491,7 +485,7 @@ fn a_package_with_a_link_is_refused() {
 
 // Versions
 
-const UNITS: &str = "goal Units \"Measure.\"\n\nmodule Units for Units\n\nexport type Meters { count: Int }\nexport fn size() -> Int { 1 }\nexport fn meters() -> Meters { Meters(1) }\ntest size() == 1\n";
+const UNITS: &str = "module Units \"Measure.\"\n\nexport type Meters { count: Int }\nexport fn size() -> Int { 1 }\nexport fn meters() -> Meters { Meters(1) }\ntest size() == 1\n";
 
 fn units(folder: &Folder, version: &str, size: &str) {
     let package = format!("project Units\n  publishes \"ben/units\" {version}\n    license \"MIT\"\n");
@@ -502,7 +496,7 @@ fn units(folder: &Folder, version: &str, size: &str) {
 fn leans(folder: &Folder, name: &str, version: &str) {
     let small = name.to_lowercase();
     let package = format!("project {name}\n  publishes \"ann/{small}\" 1.0.0\n    license \"MIT\"\n  lidra \"ben/units\" {version}\n");
-    let code = format!("goal {name} \"Lean on another.\"\n\nmodule {name} for {name}\n\nimport meters, Meters, size from lidra \"ben/units\" for {name}\n\nexport fn {small}() -> Int {{ size() }}\nexport fn {small}_meters() -> Meters {{ meters() }}\n");
+    let code = format!("module {name} \"Lean on another.\"\n\nimport meters, Meters, size from lidra \"ben/units\"\n\nexport fn {small}() -> Int {{ size() }}\nexport fn {small}_meters() -> Meters {{ meters() }}\n");
     publish(folder, &format!("ann/{small}"), "v1.0.0", &[("project.lid", &package), (&format!("{small}.lid"), &code)]);
 }
 
@@ -515,7 +509,7 @@ fn the_highest_version_asked_for_is_taken() {
     }
     leans(&folder, "First", "1.2.0");
     leans(&folder, "Second", "1.4.1");
-    put(&folder, "paint.lid", &paint("import first, first_meters from lidra \"ann/first\" for Paint\nimport second, second_meters from lidra \"ann/second\" for Paint\n\ntest first() == 4\ntest second() == 4\ntest first_meters() == second_meters()\n"));
+    put(&folder, "paint.lid", &paint("import first, first_meters from lidra \"ann/first\"\nimport second, second_meters from lidra \"ann/second\"\n\ntest first() == 4\ntest second() == 4\ntest first_meters() == second_meters()\n"));
     put(&folder, "project.lid", "project Paint\n  lidra \"ann/first\" 1.0.0\n  lidra \"ann/second\" 1.0.0\n");
     good(online(&folder, &["check", "paint.lid"]));
     let lock = fs::read_to_string(folder.0.join("packages.lock")).unwrap();
@@ -537,7 +531,7 @@ fn different_first_numbers_stand_side_by_side() {
         leans(&folder, "First", one);
         leans(&folder, "Second", two);
         put(&folder, "project.lid", "project Paint\n  lidra \"ann/first\" 1.0.0\n  lidra \"ann/second\" 1.0.0\n");
-        let code = "import first, first_meters from lidra \"ann/first\" for Paint\nimport second, second_meters from lidra \"ann/second\" for Paint\n\ntest first() == 2\ntest second() == 3\n";
+        let code = "import first, first_meters from lidra \"ann/first\"\nimport second, second_meters from lidra \"ann/second\"\n\ntest first() == 2\ntest second() == 3\n";
         let same = "test first_meters() == second_meters()\n";
         put(&folder, "paint.lid", &paint(&format!("{code}{same}")));
         let ran = online(&folder, &["check", "paint.lid"]);
@@ -554,9 +548,9 @@ fn different_first_numbers_stand_side_by_side() {
 fn photos(says: &str, more: &str, import: &str) -> Folder {
     let folder = Folder::new();
     put(&folder, "photos/project.lid", &format!("project Photos\n  publishes \"ann/photos\" 1.0.0\n    license \"MIT\"\n  needs node 22.0\n{more}"));
-    put(&folder, "photos/photos.lid", &format!("goal Photos \"Handle photos.\"\n\nmodule Photos for Photos\n\nimport basename from js \"node:path\" for Photos\n{says}\nexport fn name(path: Text) -> Text fails JSError {{ try basename(path) }}\n"));
+    put(&folder, "photos/photos.lid", &format!("module Photos \"Handle photos.\"\n\nimport basename from js \"node:path\"\n{says}\nexport fn name(path: Text) -> Text fails JSError {{ try basename(path) }}\n"));
     put(&folder, "photos/typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n");
-    put(&folder, "paint.lid", &paint(&format!("import name from lidra \"ann/photos\" for Paint\n{import}\ntest (try name(\"a/b.png\")) == \"b.png\"\n")));
+    put(&folder, "paint.lid", &paint(&format!("import name from lidra \"ann/photos\"\n{import}\ntest (try name(\"a/b.png\")) == \"b.png\"\n")));
     put(&folder, "project.lid", "project Paint\n  lidra \"ann/photos\" 1.0.0 from \"photos\"\n");
     folder
 }
@@ -565,7 +559,7 @@ fn photos(says: &str, more: &str, import: &str) -> Folder {
 #[test]
 fn a_library_outside_the_program_is_allowed_by_the_program() {
     let said = wrong(&photos("  access none\n", "", ""));
-    says(&said, "paint.lid:5:1: ann/photos brings node:path, which runs in Node, so this import has to allow it\n");
+    says(&said, "paint.lid:3:1: ann/photos brings node:path, which runs in Node, so this import has to allow it\n");
     says(&said, "  try: access none\n");
     let said = wrong(&photos("  access Files\n", "", "  access none\n"));
     says(&said, "ann/photos brings node:path, which may reach Files, so this import has to allow it\n");
@@ -595,7 +589,7 @@ fn a_test_does_not_reach_the_network_through_a_package_by_accident() {
 // @spec PUB-024
 #[test]
 fn typings_of_the_program_come_first() {
-    let folder = photos("  access none\n", "", "  access none\nimport extname from js \"node:path\" for Paint\n  access none\n");
+    let folder = photos("  access none\n", "", "  access none\nimport extname from js \"node:path\"\n  access none\n");
     put(&folder, "typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn extname(path: Text) -> Text\n");
     let code = fs::read_to_string(folder.0.join("paint.lid")).unwrap();
     put(&folder, "paint.lid", &format!("{code}test (try extname(\"b.png\")) == \".png\"\n"));
@@ -632,8 +626,8 @@ fn sums(says: &str, import: &str) -> Folder {
     put(&folder, "sums/add.h", "int add(int a, int b);\n");
     put(&folder, "sums/add.c", "#include \"add.h\"\nint add(int a, int b) { return a + b; }\n");
     put(&folder, "sums/typings/add.h.c.types.lid", "typings for c \"add.h\"\n\nfn add(a: Int32, b: Int32) -> Int32\n");
-    put(&folder, "sums/sums.lid", &format!("goal Sums \"Add.\"\n\nmodule Sums for Sums\n\nimport add from c \"add.h\" for Sums\n{says}\nexport fn three() -> Int fails CError {{ Int(try add(a: 1, b: 2)) }}\n"));
-    put(&folder, "paint.lid", &paint(&format!("import three from lidra \"ann/sums\" for Paint\n{import}\ntest (try three()) == 3\n")));
+    put(&folder, "sums/sums.lid", &format!("module Sums \"Add.\"\n\nimport add from c \"add.h\"\n{says}\nexport fn three() -> Int fails CError {{ Int(try add(a: 1, b: 2)) }}\n"));
+    put(&folder, "paint.lid", &paint(&format!("import three from lidra \"ann/sums\"\n{import}\ntest (try three()) == 3\n")));
     put(&folder, "project.lid", "project Paint\n  lidra \"ann/sums\" 1.0.0 from \"sums\"\n");
     folder
 }
@@ -713,7 +707,7 @@ fn a_version_is_shown_and_then_published() {
     own(&folder, "1.3.0", &format!("{COLORS}{MORE}"));
     sent(&folder);
     let said = good(in_own(&folder, &["publish"]));
-    assert!(said.starts_with("ann/colors 1.2.0 -> 1.3.0 is ready.\n  new: fn blend(a: Shade, b: Shade) -> Shade\n  4 files, 2 KB, from "), "{said}");
+    assert!(said.starts_with("ann/colors 1.2.0 -> 1.3.0 is ready.\n  new: fn blend(a: Shade, b: Shade) -> Shade\n  4 files, 1 KB, from "), "{said}");
     says(&said, "\n    colors.lid\n    numbers.lid\n    palettes.lid\n    project.lid\n");
     assert!(said.ends_with("\nOthers may keep copies of it, as its license (MIT) allows, so it cannot be taken back.\nNothing is sent yet. Publish it: lidra publish --now\n"), "{said}");
     assert_eq!(tags(&folder), "v1.2.0\n");
@@ -808,7 +802,7 @@ fn what_fails_its_tests_is_not_published() {
     sent(&folder);
     let ran = in_own(&folder, &["publish"]);
     says(&ran.err, "ann/colors 1.2.1 cannot be published:\n  its tests do not pass: lidra test --all colors.lid\n");
-    says(&ran.err, "colors.lid:20:1: test failed");
+    says(&ran.err, "colors.lid:18:1: test failed");
     own(&folder, "1.2.1", &COLORS.replace("test readable:", "test").replace("  keeps readable\n", ""));
     sent(&folder);
     says(&in_own(&folder, &["publish"]).err, "readable");
@@ -854,7 +848,7 @@ fn files_that_others_must_not_or_cannot_have_are_named() {
 fn more_to_allow_is_a_break() {
     let folder = Folder::new();
     let file = |version: &str| format!("project Photos\n  publishes \"ann/colors\" {version}\n    license \"MIT\"\n  needs lidra 0.1\n  needs node 22.0\n");
-    let code = |says: &str| format!("goal Photos \"Handle photos.\"\n\nmodule Photos for Photos\n\nimport basename from js \"node:path\" for Photos\n{says}\nexport fn name(path: Text) -> Text fails JSError {{ try basename(path) }}\n");
+    let code = |says: &str| format!("module Photos \"Handle photos.\"\n\nimport basename from js \"node:path\"\n{says}\nexport fn name(path: Text) -> Text fails JSError {{ try basename(path) }}\n");
     publish(&folder, "ann/colors", "v1.0.0", &[("project.lid", &file("1.0.0")), ("photos.lid", &code("  access none\n")), ("typings/node-path.js.types.lid", "typings for js \"node:path\"\n\nfn basename(path: Text) -> Text\n")]);
     git(&folder.0, &["clone", "-q", "github/ann/colors", "own"]);
     git(&folder.0.join("own"), &["remote", "set-url", "origin", "https://github.com/ann/colors"]);

@@ -94,10 +94,10 @@ const look = [Entering([Fade(0), Entering([Fade(1)])])]
 
 ```console
 $ lidra check nested.lid
-nested.lid:6:15: Entering stands inside itself here
+nested.lid:4:15: Entering stands inside itself here
   const look = [Entering([Fade(0), Entering([Fade(1)])])]
                 ^
-  goal Nested: Greet with words that fade in.
+  app Nested: Greet with words that fade in.
 ```
 
 ## Timing: How and Curve
@@ -227,11 +227,11 @@ view Front(loose: Loose) {
 
 ```console
 $ lidra check loose.lid
-loose.lid:20:1: this test stopped before it finished
+loose.lid:18:1: this test stopped before it finished
   test doing [Press("More")] shows ["Count: 1"]
   ^
   a look is Tied to List, and no Scroll, Drag or Page shown is called that
-  goal Loose: Count presses under words that fade as a list scrolls.
+  app Loose: Count presses under words that fade as a list scrolls.
 ```
 
 :::note
@@ -287,14 +287,14 @@ const look = [Tied(
 
 ```console
 $ lidra check halfway.lid
-halfway.lid:10:10: Tied goes from one look to another bit by bit, and Hidden has no half way
+halfway.lid:8:10: Tied goes from one look to another bit by bit, and Hidden has no half way
     look: [Hidden, Hovered([Fade(0)])],
            ^
-  goal Halfway: Greet with words that fade as the page scrolls.
-halfway.lid:10:18: Tied goes from one look to another bit by bit, and Hovered has no half way
+  app Halfway: Greet with words that fade as the page scrolls.
+halfway.lid:8:18: Tied goes from one look to another bit by bit, and Hovered has no half way
     look: [Hidden, Hovered([Fade(0)])],
                    ^
-  goal Halfway: Greet with words that fade as the page scrolls.
+  app Halfway: Greet with words that fade as the page scrolls.
 ```
 
 ## What code and tests see
@@ -321,12 +321,12 @@ Motion is finish: a place without it shows the end state, and the program works 
 
 ```console
 $ lidra check shelf.lid
-OK: 1 goal, 1 function, 4 actions, 1 view, 4 tests (4 run)
+OK: 1 app, 1 function, 4 actions, 1 view, 4 tests (4 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
-Finish dropped on terminal: Moves (shelf.lid:26), Entering (shelf.lid:27), Fade (shelf.lid:27), Leaving (shelf.lid:28), Fade (shelf.lid:28), Calm (shelf.lid:29), Moves (shelf.lid:29), Same (shelf.lid:41), Same (shelf.lid:53).
-Finish dropped on phone: Entering (shelf.lid:27), Leaving (shelf.lid:28), Same (shelf.lid:41), Same (shelf.lid:53).
-Finish dropped on native window: Entering (shelf.lid:27), Leaving (shelf.lid:28), Same (shelf.lid:41), Same (shelf.lid:53).
-native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (shelf.lid:4).
+Finish dropped on terminal: Moves (shelf.lid:24), Entering (shelf.lid:25), Fade (shelf.lid:25), Leaving (shelf.lid:26), Fade (shelf.lid:26), Calm (shelf.lid:27), Moves (shelf.lid:27), Same (shelf.lid:39), Same (shelf.lid:51).
+Finish dropped on phone: Entering (shelf.lid:25), Leaving (shelf.lid:26), Same (shelf.lid:39), Same (shelf.lid:51).
+Finish dropped on native window: Entering (shelf.lid:25), Leaving (shelf.lid:26), Same (shelf.lid:39), Same (shelf.lid:51).
+native: yes. page: yes. wasm: no, it has a Screen. phone: no, it does not list phone (shelf.lid:1).
 ```
 
 | Place | Draws |

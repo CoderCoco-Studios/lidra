@@ -1,6 +1,4 @@
-goal Orders "List orders by customer, and each customer's largest order first."
-
-module Orders for Orders
+module Orders "List orders by customer, and each customer's largest order first."
 
 type Order {
   customer: Text

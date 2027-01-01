@@ -1,8 +1,6 @@
-goal Orders "Reserve what a customer orders, and say so when the stock runs out."
+module Orders "Reserve what a customer orders, and say so when the stock runs out."
 
-module Orders for Orders
-
-import reserve, count, shut_down from js "./stock.js" for Orders
+import reserve, count, shut_down from js "./stock.js"
   access none
 
 fn main(terminal: Terminal) fails JSError {

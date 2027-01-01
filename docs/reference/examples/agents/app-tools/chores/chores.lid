@@ -1,8 +1,6 @@
-goal Chores "Remember what has to be done at home, for a person and for their AI app."
+app Chores "Remember what has to be done at home, for a person and for their AI app."
   rule named "A chore has a name."
   rule person_clears "An agent cannot empty the list. A person does that."
-
-app Chores for Chores
   state open: List<Text> = []
 
 error NoName "A chore needs a name."

@@ -1,7 +1,5 @@
-goal Trips "Plan trips that make sense."
+module Trips "Plan trips that make sense."
   choice whole_days "Days are whole numbers. Hours lost: tickets carry only dates."
-
-module Trips for Trips
 
 type Trip keeps whole_days {
   from_day: Int
