@@ -1,12 +1,6 @@
 module Back "Show what JavaScript values become in Lidra."
 
-import huge,
-  too_big,
-  names,
-  stock,
-  nothing,
-  ratio,
-  part from js "./back.js"
+import huge, too_big, names, stock, nothing, ratio, part from js "./back.js"
 
 fn run(terminal: system.Terminal) fails JSError {
   terminal.print("{try huge()}")

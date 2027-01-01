@@ -1,6 +1,8 @@
 module BytesWork "Show what Bytes do."
 
-fn width(files: system.Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
+fn width(files: system.Files, name: Text) -> Option<Int>
+  fails NoSuchFile, FileError
+{
   try with file = files.open(name) {
     try file.go_to(16)
     const four = try file.read(4)

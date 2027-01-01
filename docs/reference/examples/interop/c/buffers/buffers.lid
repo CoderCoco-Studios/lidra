@@ -1,11 +1,6 @@
 module Buffers "Hand texts and bytes to C."
 
-import shout,
-  checksum,
-  greeting,
-  mirrored,
-  raised,
-  Point from c "text.h"
+import shout, checksum, greeting, mirrored, raised, Point from c "text.h"
 
 fn run(terminal: system.Terminal) fails CError {
   terminal.print(try shout("tea"))

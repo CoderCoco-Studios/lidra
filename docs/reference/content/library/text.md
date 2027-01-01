@@ -625,9 +625,9 @@ When code calls a name that `Text` does not have and another language uses that 
 
 ```console
 $ lidra check wrong_trim.lid
-wrong_trim.lid:3:46: a Text cannot trim
-  fn main(terminal: Terminal) { terminal.print(" tea ".trim()) }
-                                               ^
+wrong_trim.lid:3:53: a Text cannot trim
+  fn main(terminal: system.Terminal) { terminal.print(" tea ".trim()) }
+                                                      ^
   try: trimmed
   module WrongTrim: Show a mistake that the checker refuses.
 ```

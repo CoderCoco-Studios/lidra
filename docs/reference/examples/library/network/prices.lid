@@ -11,11 +11,15 @@ fn price(net: system.Network, clock: system.Clock, tea: Text) -> Text
   )
 }
 test {
-  const net = system.Network.mock(["https://shop.example.com/price/green": "4.50"])
+  const net = system.Network.mock([
+    "https://shop.example.com/price/green": "4.50",
+  ])
   price(net, clock: system.Clock.mock(), tea: "green") == "4.50"
 }
 test price(
-  net: system.Network.mock(never_answers: ["https://shop.example.com/price/green"]),
+  net: system.Network.mock(
+    never_answers: ["https://shop.example.com/price/green"],
+  ),
   clock: system.Clock.mock(),
   tea: "green",
 ) fails TooSlow
@@ -58,7 +62,9 @@ fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock)
   terminal.print(try price(net, clock, tea: "green"))
 }
 
-fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) exits 1 {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock)
+  exits 1
+{
   match run(terminal, net, clock) {
     TooSlow | NetworkError as problem => system.exit(1, saying: problem.message)
   }

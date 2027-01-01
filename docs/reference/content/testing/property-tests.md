@@ -65,7 +65,7 @@ fn main(terminal: system.Terminal) exits 1 {
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -229,14 +229,14 @@ Only data can be made up. An access such as `system.Files` cannot:
 
 ```console
 $ lidra check slug.lid
-slug.lid:35:20: for any makes only data, and a Files is not data
-  test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
+slug.lid:35:20: for any makes only data, and a system.Files is not data
+  test safe: for any files: system.Files, n in "abc" {
                      ^
   rule safe: A slug holds only small letters, digits and dashes.
   module Slug: Turn a title into a short name that is safe in a web address.
-slug.lid:35:39: for any picks from a range or a list, but this gives a Text
-  test safe: for any files: Files, n in "abc" { files.exists("a") and n == 1 }
-                                        ^
+slug.lid:35:46: for any picks from a range or a list, but this gives a Text
+  test safe: for any files: system.Files, n in "abc" {
+                                               ^
   ...
 ```
 

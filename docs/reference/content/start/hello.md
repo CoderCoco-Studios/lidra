@@ -57,9 +57,9 @@ When something is wrong, the message gives the file, line and column, the line i
 
 ```console
 $ lidra check hello.lid
-hello.lid:6:55: greeting needs a Text for name, but got an Int
-  fn main(terminal: Terminal) { terminal.print(greeting(42)) }
-                                                        ^
+hello.lid:6:62: greeting needs a Text for name, but got an Int
+  fn main(terminal: system.Terminal) { terminal.print(greeting(42)) }
+                                                               ^
   module Hello: Greet someone. The smallest useful program.
 ```
 
@@ -68,7 +68,7 @@ Leaving out the module line:
 ```console
 $ lidra check nogoal.lid
 nogoal.lid:1:1: a file starts with its module or app line
-  fn main(terminal: Terminal) { terminal.print("Hello, world!") }
+  fn main(terminal: system.Terminal) { terminal.print("Hello, world!") }
   ^
   try: module Shop "What this file is for."
 ```

@@ -59,7 +59,9 @@ fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock)
   terminal.print("{page.customer}: {page.orders}")
 }
 
-fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) exits 1 {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock)
+  exits 1
+{
   match run(terminal, net, clock) {
     NetworkError | TooSlow as problem => system.exit(1, saying: problem.message)
   }

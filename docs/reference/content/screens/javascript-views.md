@@ -118,8 +118,8 @@ broken.lid:4:13: Dial needs an input label: Text, which tells people who cannot 
   import view Dial(
               ^
   app Broken: Show a dial.
-broken.lid:6:3: screen is a Screen, and JavaScript is given only data, or a function from one value of data to an Action
-    screen: Screen,
+broken.lid:6:3: screen is a system.Screen, and JavaScript is given only data, or a function from one value of data to an Action
+    screen: system.Screen,
     ^
   app Broken: Show a dial.
 broken.lid:7:3: tell is a function, and JavaScript is given only data, or a function from one value of data to an Action

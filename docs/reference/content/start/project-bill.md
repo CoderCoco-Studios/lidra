@@ -63,7 +63,7 @@ Three tests stand under the function. The first two start with a name and a colo
 
 ```console
 $ lidra test bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 ```
 
 ```console
@@ -251,7 +251,9 @@ fn report(cents: Int, names: List<Text>) -> List<Text> fails NobodyPays {
 Now `main` asks for a second access, `system.Settings`. `settings.words` holds the words that follow the program's name:
 
 ```lidra
-fn run(terminal: system.Terminal, settings: system.Settings) fails NobodyPays, BadAmount {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails NobodyPays, BadAmount
+{
   const lines = match settings.words {
     [] => fail NobodyPays
     [amount, ..names] => try report(cents: read_cents(amount), names)
@@ -297,7 +299,7 @@ The list after `fails` is exact. Leave `BadAmount` out of `main` and the checker
 
 ```console
 $ lidra check bill.lid
-bill.lid:72:44: read_cents(amount) can fail with BadAmount, and main does not list it
+bill.lid:72:44: read_cents(amount) can fail with BadAmount, and run does not list it
       [amount, ..names] => try report(cents: read_cents(amount), names)
                                              ^
   module Bill: Split a bill so that nobody feels cheated.
@@ -362,7 +364,10 @@ fn run(terminal: system.Terminal, settings: system.Settings)
 
 fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
   match run(terminal, settings) {
-    NobodyPays | BadAmount | NoAnswer as problem => system.exit(1, saying: problem.message)
+    NobodyPays | BadAmount | NoAnswer as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```
@@ -461,7 +466,11 @@ bill.lid:90:1: test failed
 Add the function that works with files above `main`:
 
 ```lidra
-fn from_receipt(files: system.Files, name: Text, names: List<Text>) -> List<Text>
+fn from_receipt(
+  files: system.Files,
+  name: Text,
+  names: List<Text>,
+) -> List<Text>
   fails NobodyPays, BadLine, NoSuchFile, FileError
 {
   const total = try receipt_total(files.read_text(name))
@@ -489,7 +498,11 @@ test from_receipt(
 `main` asks for `system.Files` and gets its last branch:
 
 ```lidra
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NobodyPays, BadAmount, BadLine, NoAnswer, NoSuchFile, FileError
 {
   const lines = match settings.words {
@@ -504,9 +517,18 @@ fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files
   for line in lines { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```
@@ -698,7 +720,11 @@ test asks_when_bare {
 }
 test from_questions(system.Terminal.mock(typed: ["45.80"])) fails NoAnswer
 
-fn from_receipt(files: system.Files, name: Text, names: List<Text>) -> List<Text>
+fn from_receipt(
+  files: system.Files,
+  name: Text,
+  names: List<Text>,
+) -> List<Text>
   fails NobodyPays, BadLine, NoSuchFile, FileError
 {
   const total = try receipt_total(files.read_text(name))
@@ -718,7 +744,11 @@ test from_receipt(
   names: ["Ann"],
 ) fails NoSuchFile("dinner.txt")
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NobodyPays, BadAmount, BadLine, NoAnswer, NoSuchFile, FileError
 {
   const lines = match settings.words {
@@ -733,9 +763,18 @@ fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files
   for line in lines { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```

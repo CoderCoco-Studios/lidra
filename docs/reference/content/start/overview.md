@@ -146,7 +146,7 @@ An app with a screen describes its views once. The same description is drawn as 
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

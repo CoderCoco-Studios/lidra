@@ -66,7 +66,9 @@ fn report(cents: Int, names: List<Text>) -> List<Text> fails NobodyPays {
   lines.map(fn(share) { "{share.name} pays {money(share.cents)}" })
 }
 
-fn run(terminal: system.Terminal, settings: system.Settings) fails NobodyPays, BadAmount {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails NobodyPays, BadAmount
+{
   const lines = match settings.words {
     [] => fail NobodyPays
     [amount, ..names] => try report(cents: read_cents(amount), names)

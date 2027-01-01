@@ -39,7 +39,7 @@ CASES = {
  'wrong_file': 'module Other "Sell tea."\n\n' + PRICE,
  'no_goal': 'module Shop\n\n' + PRICE,
  'state_outside': 'app Shop "Sell tea."\n  state sold: Int = 0\n\nfn sell_one() { sold += 1 }\n',
- 'test_main': TOP + 'fn main(terminal: Terminal) { terminal.print("tea") }\ntest main(Terminal.mock()) == 0\n',
+ 'test_main': TOP + 'fn main(terminal: system.Terminal) { terminal.print("tea") }\ntest main(system.Terminal.mock()) == 0\n',
  'json_braces': TOP + 'fn body() -> Text { "{"tea": 1}" }\n',
  'if_no_else': TOP + 'fn size(n: Int) -> Text { if n > 5 { "big" } }\n',
  'while_change': TOP + 'fn shout(names: List<Text>) -> List<Text> {\n  for name in names { name = name.uppercase() }\n  names\n}\n',

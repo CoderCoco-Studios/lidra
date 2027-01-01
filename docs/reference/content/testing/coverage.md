@@ -95,7 +95,7 @@ Every rule and choice has a test, and all three pass:
 
 ```console
 $ lidra test tickets.lid
-OK: 1 module, 7 functions, 3 tests (3 run)
+OK: 1 module, 8 functions, 3 tests (3 run)
 ```
 
 ## The report
@@ -162,7 +162,7 @@ Suppose the test of `cheaper_young` were `test cheaper_young: full_price.quotien
 
 ```console
 $ lidra check tickets.lid
-OK: 1 module, 7 functions, 3 tests (3 run)
+OK: 1 module, 8 functions, 3 tests (3 run)
 Not proved yet:
   tickets.lid:13  no test of rule cheaper_young runs fn price, which keeps it
 native: yes. page: no, it has no Screen. wasm: yes.

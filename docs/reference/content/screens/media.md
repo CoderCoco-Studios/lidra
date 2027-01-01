@@ -253,7 +253,7 @@ fn main(screen: system.Screen, network: system.Network) {
 With no `net`, nothing is fetched and the player sends `Failed`. So the first line of `main` still lists everything the program can reach, and the film cannot be used to reach anything else. `net` takes a `system.Network` and no other access:
 
 ```text
-nowords.lid:19:64: run needs a Network for net, but got a Files
+nowords.lid:20:26: run needs a system.Network for net, but got a system.Files
 ```
 
 Which kinds of file and stream play is the system's matter. `Failed` says when one does not.

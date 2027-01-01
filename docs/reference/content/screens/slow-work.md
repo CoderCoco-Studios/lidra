@@ -277,9 +277,9 @@ test stops: doing [Press("Start"), Press("Stop")] shows ["Seconds: 60", "Start"]
 
 ```console
 $ lidra check stopwatch.lid
-stopwatch.lid:41:27: jobs and work go together, and this run is given no work
-  fn main(screen: Screen) { screen.run(Front, jobs) }
-                            ^
+stopwatch.lid:41:34: jobs and work go together, and this run is given no work
+  fn main(screen: system.Screen) { screen.run(Front, jobs) }
+                                   ^
   app Stopwatch: Count the seconds while it runs.
 ```
 

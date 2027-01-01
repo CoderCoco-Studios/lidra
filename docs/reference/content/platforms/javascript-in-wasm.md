@@ -140,7 +140,7 @@ In a `.wasm` file for the command line there is no engine to borrow. A tool call
 
 ```console
 $ lidra check blog.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: yes.

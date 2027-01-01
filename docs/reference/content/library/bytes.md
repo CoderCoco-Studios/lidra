@@ -370,7 +370,9 @@ An open file remembers its place, and you can move it. These functions are descr
 This reads the width of a PNG picture, which is always in bytes 16 to 19, largest part first:
 
 ```lidra
-fn width(files: system.Files, name: Text) -> Option<Int> fails NoSuchFile, FileError {
+fn width(files: system.Files, name: Text) -> Option<Int>
+  fails NoSuchFile, FileError
+{
   try with file = files.open(name) {
     try file.go_to(16)
     const four = try file.read(4)
@@ -413,7 +415,7 @@ test {
 
 ```console
 $ lidra test bytes_work.lid
-OK: 1 module, 3 functions, 2 tests (2 run)
+OK: 1 module, 4 functions, 2 tests (2 run)
 ```
 
 :::warning

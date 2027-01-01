@@ -10,6 +10,8 @@ test {
   terminal.printed() == ["Hello, Ann. It is 2000-01-01."]
 }
 
-fn main(terminal: system.Terminal, clock: system.Clock, settings: system.Settings) {
-  greet(terminal, clock, names: settings.words)
-}
+fn main(
+  terminal: system.Terminal,
+  clock: system.Clock,
+  settings: system.Settings,
+) { greet(terminal, clock, names: settings.words) }

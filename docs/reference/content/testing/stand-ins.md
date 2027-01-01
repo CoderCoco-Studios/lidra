@@ -63,12 +63,16 @@ test says_full: add(
   line: "Planted beans.",
 ) fails NotSaved
 
-fn run(terminal: system.Terminal, files: system.Files, clock: system.Clock) fails NotSaved {
+fn run(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  fails NotSaved
+{
   try add(files, clock, line: "Planted beans.")
   terminal.print("Saved.")
 }
 
-fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock) exits 1 {
+fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  exits 1
+{
   match run(terminal, files, clock) {
     NotSaved as problem => system.exit(1, saying: problem.message)
   }
@@ -77,7 +81,7 @@ fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock) exi
 
 ```console
 $ lidra check journal.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 
@@ -241,7 +245,8 @@ test {
   ]
 }
 
-test system.Network.mock().get("https://nowhere.example.com") fails NetworkError(
+test system.Network.mock()
+  .get("https://nowhere.example.com") fails NetworkError(
   address: "https://nowhere.example.com",
   status: None,
   why: "nothing answers there",
@@ -259,7 +264,11 @@ takes in order. Afterwards `printed()` gives what went to standard
 output and `complained()` what went to standard error, each as a list of lines.
 
 ```lidra
-fn play(terminal: system.Terminal, random: system.Random, settings: system.Settings) {
+fn play(
+  terminal: system.Terminal,
+  random: system.Random,
+  settings: system.Settings,
+) {
   terminal.print(greeting(settings))
   match terminal.ask("Roll? ") {
     Some("yes") => terminal.print("You rolled {roll(random)}.")
@@ -379,8 +388,8 @@ checker refuses it:
 
 ```console
 $ lidra check hello.lid
-hello.lid:4:17: only a test has mocks. Code is given its Files by whoever calls it
-    const files = Files.mock()
+hello.lid:4:17: only a test has mocks. Code is given its system.Files by whoever calls it
+    const files = system.Files.mock()
                   ^
   module Hello: Greet someone.
 ```

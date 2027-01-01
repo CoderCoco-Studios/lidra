@@ -172,14 +172,14 @@ A page shows a `system.Screen`, and a `.wasm` file for the command line has none
 
 ```console
 $ lidra build greet.lid --page
-greet.lid:8:4: a web page shows a Screen, and this program has none
-  fn main(terminal: Terminal, settings: Settings) fails NoName {
+greet.lid:13:4: a web page shows a Screen, and this program has none
+  fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
      ^
   try: lidra build greet.lid --wasm
   module Greet: Greet whoever is named on the command line.
 $ lidra build counter.lid --wasm
 counter.lid:28:9: a .wasm file for the command line has no Screen
-  fn main(screen: Screen) { screen.run(Front) }
+  fn main(screen: system.Screen) { screen.run(Front) }
           ^
   try: lidra build counter.lid --page
   app Counter: Count things, one press at a time.

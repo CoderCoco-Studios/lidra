@@ -1,6 +1,6 @@
 $ lidra check shop.lid
 shop.lid:4:6: only Lidra itself calls main
-  test main(Terminal.mock()) == 0
+  test main(system.Terminal.mock()) == 0
        ^
   try: move what main does to a function that both can call
   module Shop: Sell tea.

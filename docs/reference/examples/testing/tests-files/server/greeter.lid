@@ -16,7 +16,12 @@ fn remind(terminal: system.Terminal, clock: system.Clock) {
   terminal.print("Still serving after five minutes.")
 }
 
-fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
   fails NetworkError
 {
   if settings.words == ["--version"] {
@@ -30,7 +35,14 @@ fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock, sett
   }
 }
 
-fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, net, clock, settings) {
     NetworkError as problem => system.exit(1, saying: problem.message)
   }

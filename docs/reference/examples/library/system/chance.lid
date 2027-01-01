@@ -11,8 +11,9 @@ test {
     names,
   )
 }
-test system.Random.mock().whole(1 to 6).within(low: 1, high: 6) == system.Random.mock()
+test system.Random.mock()
   .whole(1 to 6)
+  .within(low: 1, high: 6) == system.Random.mock().whole(1 to 6)
 test system.Random.mock().shuffled([1, 2, 3]).sorted() == [1, 2, 3]
 test system.Random.mock().bytes(16).count == 16
 

@@ -139,16 +139,16 @@ The checker finds this by following what `main` can reach. `lidra check` only re
 
 ```console
 $ lidra build status.lid --wasm
-status.lid:3:29: a .wasm file for the command line cannot reach the network yet
-  fn main(terminal: Terminal, net: Network) {
-                              ^
+status.lid:3:36: a .wasm file for the command line cannot reach the network yet
+  fn main(terminal: system.Terminal, net: system.Network) {
+                                     ^
   module Status: Say whether a site answers.
 ```
 
 ```console
 $ lidra build greet.lid --page
 greet.lid:6:4: a web page shows a Screen, and this program has none
-  fn main(terminal: Terminal, settings: Settings) {
+  fn main(terminal: system.Terminal, settings: system.Settings) {
      ^
   try: lidra build greet.lid --wasm
   module Greet: Greet whoever is named.
@@ -174,9 +174,9 @@ project Status
 
 ```console
 $ lidra check status.lid
-status.lid:3:29: a .wasm file for the command line cannot reach the network yet
-  fn main(terminal: Terminal, net: Network) {
-                              ^
+status.lid:3:36: a .wasm file for the command line cannot reach the network yet
+  fn main(terminal: system.Terminal, net: system.Network) {
+                                     ^
   module Status: Say whether a site answers.
 ```
 

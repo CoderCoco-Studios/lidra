@@ -54,7 +54,12 @@ fn save(files: system.Files, chores: Chores) fails FileError {
   try files.write_text(name: "chores.json", text: Json.write(chores.open))
 }
 
-fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails FileError, BadJson
   keeps person_clears
 {
@@ -76,7 +81,14 @@ fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settin
   )
 }
 
-fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, agents, settings, files) {
     FileError | BadJson as problem => system.exit(1, saying: problem.message)
   }

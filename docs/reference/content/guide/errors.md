@@ -136,7 +136,7 @@ A thrown exception is invisible at the place it is called, so a reader, or an ag
 Outside a test, a call that can fail needs `try` or `match`. Ignoring it is a problem that names the errors:
 
 ```text
-loans.lid:13:16: read_days("3") can fail with BadLine, and main does not list it
+loans.lid:13:16: read_days("3") can fail with BadLine, and main has to handle it
     const days = read_days("3")
                  ^
 ```

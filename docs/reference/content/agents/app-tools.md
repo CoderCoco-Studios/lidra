@@ -112,7 +112,12 @@ fn save(files: system.Files, chores: Chores) fails FileError {
 **2. List the tools in `main`.** Ask for `system.Agents`, and give each tool a `why`. This `main` looks at the words the program was started with, so that the same program serves a person and an agent:
 
 ```lidra
-fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails FileError, BadJson
   keeps person_clears
 {
@@ -134,7 +139,14 @@ fn run(terminal: system.Terminal, agents: system.Agents, settings: system.Settin
   )
 }
 
-fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, agents, settings, files) {
     FileError | BadJson as problem => system.exit(1, saying: problem.message)
   }
@@ -302,7 +314,7 @@ The rules of a call:
 A tool's inputs and result must be data, because an agent sends and gets only JSON. A function that takes an access such as `system.Files` cannot be listed as it is:
 
 ```text
-tea_notes.lid:17:33: an agent sends and gets only data, and a Files is not data. Look at files
+tea_notes.lid:17:33: an agent sends and gets only data, and a system.Files is not data. Look at files
     agents.serve(tools: [Tool(do: note, why: "Read a note.")])
                                   ^
   module TeaNotes: Let an AI app read the tea notes, and nothing else on the disk.
@@ -388,7 +400,7 @@ The functions and actions behind the tools are tested like any other code, with 
 A program that serves agents is a native program. `lidra check` says so on its last line:
 
 ```text
-native: yes. page: no, it serves agents and 1 more. wasm: no, it serves agents.
+native: yes. page: no, it serves agents (chores.lid:86) and 1 more. wasm: no, it serves agents (chores.lid:86).
 ```
 
 Agents cannot be served from a page, from a `.wasm` file or on a phone. See [Where a program runs](../platforms/overview.md).

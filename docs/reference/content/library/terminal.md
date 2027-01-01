@@ -53,7 +53,7 @@ fn main(terminal: system.Terminal) {
 `main` may ask only for accesses. Anything else is refused:
 
 ```text
-two_mains.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
+two_mains.lid:3:43: main asks for what the program may touch, and an Int is not that
 ```
 
 A `system.Terminal` is not data: it cannot be compared, written as JSON or kept in an app's state.
@@ -181,7 +181,12 @@ With `start` and `save`, in tests:
 
 ```lidra
 test {
-  const terminal = system.Terminal.mock(typed: ["put 2", "", "spend 1", "take 1"])
+  const terminal = system.Terminal.mock(typed: [
+    "put 2",
+    "",
+    "spend 1",
+    "take 1",
+  ])
   terminal.run(read, show, start: Piggy(saved: 10))
   terminal.printed() == [
     "Saved: 12",

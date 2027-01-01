@@ -7,7 +7,9 @@ fn greeting(settings: system.Settings) -> Text {
   "Hello, {name}."
 }
 test greeting(system.Settings.mock(words: ["Ann"])) == "Hello, Ann."
-test greeting(system.Settings.mock(variables: ["USER_NAME": "Bo"])) == "Hello, Bo."
+test greeting(system.Settings.mock(variables: [
+  "USER_NAME": "Bo",
+])) == "Hello, Bo."
 test greeting(system.Settings.mock()) == "Hello, you."
 
 fn line_end(settings: system.Settings) -> Text {
@@ -38,7 +40,11 @@ test branch(system.Programs.mock()) fails ProgramError(
   why: "this mock Programs has no answer for git branch --show-current",
 )
 
-fn run(terminal: system.Terminal, settings: system.Settings, programs: system.Programs)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  programs: system.Programs,
+)
   fails ProgramError
 {
   terminal.print(greeting(settings))
@@ -75,7 +81,13 @@ fn run(terminal: system.Terminal, settings: system.Settings, programs: system.Pr
   }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, programs: system.Programs) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  programs: system.Programs,
+)
+  exits 1
+{
   match run(terminal, settings, programs) {
     ProgramError as problem => system.exit(1, saying: problem.message)
   }

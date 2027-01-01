@@ -53,7 +53,9 @@ fn store(files: system.Files, piggy: Piggy) fails FileError {
   try files.write_text(name: "piggy.json", text: Json.write(piggy))
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const here = files.inside(".")
   terminal.run(
     read,

@@ -16,4 +16,6 @@ view Front(nowords: Nowords) {
   }
 }
 
-fn main(screen: system.Screen, files: system.Files) { screen.run(Front, net: files) }
+fn main(screen: system.Screen, files: system.Files) {
+  screen.run(Front, net: files)
+}

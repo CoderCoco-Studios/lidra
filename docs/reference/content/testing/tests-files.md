@@ -77,7 +77,9 @@ fn save(files: system.Files, todo: Todo) fails FileError
   try files.write_text(name: "tasks.json", text: Json.write(todo.tasks))
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const start = try load(files)
   terminal.run(
     read,
@@ -157,7 +159,7 @@ You run the program's file. The tool finds the tests file by its name:
 
 ```console
 $ lidra check todo.lid
-OK: 1 app, 7 functions, 2 actions, 4 tests (4 run)
+OK: 1 app, 8 functions, 2 actions, 4 tests (4 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra intent todo.lid
 app Todo: Keep a list of tasks in the terminal, and keep it between runs.
@@ -372,7 +374,12 @@ fn remind(terminal: system.Terminal, clock: system.Clock) {
   terminal.print("Still serving after five minutes.")
 }
 
-fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
   fails NetworkError
 {
   if settings.words == ["--version"] {
@@ -386,7 +393,14 @@ fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock, sett
   }
 }
 
-fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  clock: system.Clock,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, net, clock, settings) {
     NetworkError as problem => system.exit(1, saying: problem.message)
   }
@@ -421,15 +435,17 @@ test {
 }
 
 test {
-  const greeter = main.start(settings: system.Settings.mock(words: ["--version"]))
+  const greeter = main.start(
+    settings: system.Settings.mock(words: ["--version"]),
+  )
   greeter.ended() == Some(Ran(code: 0, printed: "greeter 1", complained: ""))
 }
 ```
 
 ```console
 $ lidra check greeter.lid
-OK: 1 module, 3 functions, 3 tests (3 run)
-native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
+OK: 1 module, 4 functions, 3 tests (3 run)
+native: yes. page: no, it has no Screen. wasm: no, it reaches the network (greeter.lid:40).
 ```
 
 No port is opened: the program serves on its mock `system.Network`, and `ask` hands the request

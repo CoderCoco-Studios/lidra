@@ -218,7 +218,7 @@ The function given only computes. It cannot fail, take an access, or use a queue
 
 ```text
 no_reason.lid:6:15: change takes a function that cannot fail, but this one can fail with DivideByZero
-no_reason.lid:7:15: a change only computes, and this one uses terminal, a Terminal
+no_reason.lid:7:15: a change only computes, and this one uses terminal, a system.Terminal
 ```
 
 ```lidra

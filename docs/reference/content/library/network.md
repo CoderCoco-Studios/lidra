@@ -52,7 +52,7 @@ Where a Linux system has no libcurl, the program says so, names the package to i
 
 ```console
 $ lidra check asker.lid
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 
@@ -384,11 +384,15 @@ fn price(net: system.Network, clock: system.Clock, tea: Text) -> Text
   )
 }
 test {
-  const net = system.Network.mock(["https://shop.example.com/price/green": "4.50"])
+  const net = system.Network.mock([
+    "https://shop.example.com/price/green": "4.50",
+  ])
   price(net, clock: system.Clock.mock(), tea: "green") == "4.50"
 }
 test price(
-  net: system.Network.mock(never_answers: ["https://shop.example.com/price/green"]),
+  net: system.Network.mock(
+    never_answers: ["https://shop.example.com/price/green"],
+  ),
   clock: system.Clock.mock(),
   tea: "green",
 ) fails TooSlow
@@ -413,7 +417,7 @@ test {
 
 ```console
 $ lidra test prices.lid
-OK: 1 module, 4 functions, 5 tests (5 run)
+OK: 1 module, 5 functions, 5 tests (5 run)
 ```
 
 ### Network.asked
@@ -426,7 +430,9 @@ Gives the requests that a mock `system.Network` was asked, in order, so that a t
 
 ```lidra
 test {
-  const net = system.Network.mock(["http://localhost:8080/hello/Ann": "Hello, Ann!"])
+  const net = system.Network.mock([
+    "http://localhost:8080/hello/Ann": "Hello, Ann!",
+  ])
   greeting(net, name: "Ann") == "Hello, Ann!"
   net.asked().count == 1
   net.asked()

@@ -21,7 +21,9 @@ test {
   }
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails NoSuchFile, FileError
+{
   try files.write_text(name: "notes/today.txt", text: "Milk\nTea\n")
   terminal.print(try files.read_text("notes/today.txt"))
   const bytes = try files.read_bytes("notes/today.txt")

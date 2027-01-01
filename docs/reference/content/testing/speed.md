@@ -127,7 +127,9 @@ fn count(files: system.Files) -> Int fails NoSuchFile, FileError {
   (try files.read_text("notes.txt")).lines().count
 }
 
-speed "counting three lines" { count(system.Files.mock(["notes.txt": "a\nb\nc"])) }
+speed "counting three lines" {
+  count(system.Files.mock(["notes.txt": "a\nb\nc"]))
+}
 ```
 
 ```console

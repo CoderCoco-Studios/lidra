@@ -1,6 +1,8 @@
 module Fees "Work out a late fee."
 
-fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails NoSuchFile, FileError
+{
   terminal.print(try files.read_text("loans.csv"))
 }
 

@@ -83,7 +83,12 @@ test one_line {
   changed.tasks.count == 1
 }
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files, clock: system.Clock)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  clock: system.Clock,
+)
   fails FileError, BadJson, NotUnderstood, NoSuchTask
 {
   const here = files.inside(".")
@@ -102,9 +107,19 @@ fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files
   terminal.print(show(changed))
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files, clock: system.Clock) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+  clock: system.Clock,
+)
+  exits 1
+{
   match run(terminal, settings, files, clock) {
-    FileError | BadJson | NotUnderstood | NoSuchTask as problem => system.exit(1, saying: problem.message)
+    FileError | BadJson | NotUnderstood | NoSuchTask as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 

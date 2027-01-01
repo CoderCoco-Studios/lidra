@@ -110,10 +110,7 @@ door.lid:4:1: codercoco-studios/camera brings CameraView, which may use the came
 ```
 
 ```lidra
-import CameraView,
-  Which,
-  Seen,
-  takes from lidra "codercoco-studios/camera"
+import CameraView, Which, Seen, takes from lidra "codercoco-studios/camera"
   device "camera" "People photograph the parcel at the door."
 ```
 

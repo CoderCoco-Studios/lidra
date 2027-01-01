@@ -152,7 +152,7 @@ Lidra picks the first of these places that fits a library:
 
 ```console
 $ lidra check game.lid
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 dice.h runs in a helper, since the tools that seal a library are not all here
   try: sudo apt install wabt lld wasi-libc libclang-rt-dev-wasm32
 ```
@@ -236,7 +236,7 @@ import rolls_needed from c "dice.h"
 
 ```console
 $ lidra check game.lid
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 dice.h runs directly in the program
 ```
 

@@ -30,7 +30,9 @@ The [standard library](../library/index.md) adds types such as `Date`, `Duration
 ```lidra
 module Shop "Take orders for tea."
 
-fn run(terminal: system.Terminal, settings: system.Settings) fails DivideByZero, TooBig {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails DivideByZero, TooBig
+{
   const people = settings.words.count + 2
   const whole = 7
   const exact = 0.1 + 0.2
@@ -404,7 +406,9 @@ In a named type the rule's code refers to the wrapped value as `value`. The code
 Making a value of a type with rules can fail. The error is named `Type.rule`, here `Email.has_at`, and its message is the rule's sentence. You handle it like any other error: with a branch in a `match`, as above, or by passing it on with `try` and listing it after `fails`:
 
 ```lidra
-fn run(terminal: system.Terminal, settings: system.Settings) fails Percent.in_range {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails Percent.in_range
+{
   const share = try Percent(settings.words.count + 200)
   terminal.print("{share.value}")
 }

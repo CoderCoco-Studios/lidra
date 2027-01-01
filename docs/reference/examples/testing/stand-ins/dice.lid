@@ -22,7 +22,11 @@ fn version(programs: system.Programs) -> Text {
   }
 }
 
-fn play(terminal: system.Terminal, random: system.Random, settings: system.Settings) {
+fn play(
+  terminal: system.Terminal,
+  random: system.Random,
+  settings: system.Settings,
+) {
   terminal.print(greeting(settings))
   match terminal.ask("Roll? ") {
     Some("yes") => terminal.print("You rolled {roll(random)}.")

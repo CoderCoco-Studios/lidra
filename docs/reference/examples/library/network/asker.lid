@@ -6,7 +6,9 @@ fn greeting(net: system.Network, name: Text) -> Text fails NetworkError {
   try net.get("{home}/hello/{name}")
 }
 test {
-  const net = system.Network.mock(["http://localhost:8080/hello/Ann": "Hello, Ann!"])
+  const net = system.Network.mock([
+    "http://localhost:8080/hello/Ann": "Hello, Ann!",
+  ])
   greeting(net, name: "Ann") == "Hello, Ann!"
   net.asked().count == 1
   net.asked()
@@ -71,8 +73,13 @@ fn run(terminal: system.Terminal, net: system.Network, files: system.Files)
   }
 }
 
-fn main(terminal: system.Terminal, net: system.Network, files: system.Files) exits 1 {
+fn main(terminal: system.Terminal, net: system.Network, files: system.Files)
+  exits 1
+{
   match run(terminal, net, files) {
-    NetworkError | FileError | NoSuchFile | NotText as problem => system.exit(1, saying: problem.message)
+    NetworkError | FileError | NoSuchFile | NotText as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

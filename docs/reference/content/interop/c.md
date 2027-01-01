@@ -87,7 +87,7 @@ The next check adds the lines that leave nothing open, builds the library, and r
 ```console
 $ lidra check game.lid
 Wrote typings/dice.h.c.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 dice.h is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run game.lid
@@ -185,7 +185,7 @@ fn mz_crc32(crc: Int, data: Bytes, size = data.count) -> Int
 ```console
 $ lidra check sums.lid
 Wrote typings/miniz.c.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 miniz is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run sums.lid
@@ -499,12 +499,7 @@ fn raised(from: Int32) -> Int32
 ```lidra
 module Buffers "Hand texts and bytes to C."
 
-import shout,
-  checksum,
-  greeting,
-  mirrored,
-  raised,
-  Point from c "text.h"
+import shout, checksum, greeting, mirrored, raised, Point from c "text.h"
 
 fn run(terminal: system.Terminal) fails CError {
   terminal.print(try shout("tea"))
@@ -594,7 +589,7 @@ fn main(terminal: system.Terminal) exits 1 {
 
 ```console
 $ lidra check fast.lid
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 dice.h runs directly in the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run fast.lid

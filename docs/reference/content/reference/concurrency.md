@@ -437,7 +437,7 @@ x.lid:6:15: a change only computes, and this one uses other, a Locked<Int>
 ```
 
 ```text
-x.lid:5:15: a change only computes, and this one uses terminal, a Terminal
+x.lid:5:15: a change only computes, and this one uses terminal, a system.Terminal
     seen.change(fn(n) {
                 ^
 ```

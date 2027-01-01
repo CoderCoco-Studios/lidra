@@ -442,21 +442,22 @@ Static rules:
 
 ```console
 $ lidra check mains.lid
-mains.lid:3:16: main asks for what the program may touch, such as a Terminal, and an Int is not that
-  fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
+mains.lid:3:16: main asks for what the program may touch, and an Int is not that
+  fn main(count: Int, terminal: system.Terminal, other: system.Terminal) -> Int {
                  ^
+  system has Terminal, Screen, Files, Network, Clock, Random, Settings, Programs and Agents
   module Mains: Show a main that is refused.
-mains.lid:3:48: main already asks for a Terminal
-  fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
-                                                 ^
+mains.lid:3:55: main already asks for a system.Terminal
+  fn main(count: Int, terminal: system.Terminal, other: system.Terminal) -> Int {
+                                                        ^
   module Mains: Show a main that is refused.
-mains.lid:3:61: main gives nothing back. It ends well, or with an error that it lists
-  fn main(count: Int, terminal: Terminal, other: Terminal) -> Int {
-                                                              ^
+mains.lid:3:75: main gives nothing back. system.exit(2) ends the program with an exit code
+  fn main(count: Int, terminal: system.Terminal, other: system.Terminal) -> Int {
+                                                                            ^
   module Mains: Show a main that is refused.
-mains.lid:9:32: only Lidra itself calls main
-  fn again(terminal: Terminal) { main(1, terminal, other: terminal) }
-                                 ^
+mains.lid:9:39: only Lidra itself calls main
+  fn again(terminal: system.Terminal) { main(1, terminal, other: terminal) }
+                                        ^
   try: move what main does to a function that both can call
   module Mains: Show a main that is refused.
 ```

@@ -86,9 +86,9 @@ What a file is for stands on its `module` line. "This must stay true" is a `rule
 ### Named arguments
 
 ```text
-habit.lid:5:48: price takes 2 values, so each needs its name
-  fn main(terminal: Terminal) { terminal.print("{price(3, 2.50)}") }
-                                                 ^
+habit.lid:5:55: price takes 2 values, so each needs its name
+  fn main(terminal: system.Terminal) { terminal.print("{price(3, 2.50)}") }
+                                                        ^
   try: price(cups: 3, each: 2.50)
 ```
 
@@ -465,7 +465,9 @@ fn parsed(line: Text) -> Int fails BadPort {
   }
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails BadPort, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails BadPort, FileError
+{
   const found = try port(files)
   terminal.print("Listening on {found}")
 }

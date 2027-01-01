@@ -414,7 +414,7 @@ test shout(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
 
 ```console
 $ lidra test notes.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 4 functions, 3 tests (3 run)
 ```
 
 ## Open files
@@ -461,7 +461,9 @@ Opens a file for reading and gives a [`Reader`](#reader), for `with`.
 Fails: `NoSuchFile(name)`, `FileError(name, why)`.
 
 ```lidra
-fn longest(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn longest(files: system.Files, name: Text) -> Text
+  fails NoSuchFile, FileError
+{
   var found = ""
   try with file = files.open(name) {
     for line in try file.lines() {
@@ -474,7 +476,10 @@ test longest(
   files: system.Files.mock(["a.txt": "tea\nmilk\nrye"]),
   name: "a.txt",
 ) == "milk"
-test longest(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test longest(
+  files: system.Files.mock(),
+  name: "a.txt",
+) fails NoSuchFile("a.txt")
 ```
 
 ### Files.create

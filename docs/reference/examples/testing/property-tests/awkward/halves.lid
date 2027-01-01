@@ -19,4 +19,6 @@ test for any names: List<Text> { names.reversed().reversed().count < 3 }
 
 test for any light: Light, on: Bool { light != Amber or on }
 
-fn main(terminal: system.Terminal) { terminal.print("{middle(low: 2, high: 6)}") }
+fn main(terminal: system.Terminal) {
+  terminal.print("{middle(low: 2, high: 6)}")
+}

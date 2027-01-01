@@ -135,7 +135,9 @@ fn next(text: Text) -> Text fails JSError {
   try after.format()
 }
 
-fn run(terminal: system.Terminal) fails JSError { terminal.print(try next("1.2.3")) }
+fn run(terminal: system.Terminal) fails JSError {
+  terminal.print(try next("1.2.3"))
+}
 
 fn main(terminal: system.Terminal) exits 1 {
   match run(terminal) {
@@ -150,7 +152,7 @@ test minor: next("1.2.3") == "1.3.0"
 $ lidra check cart.lid
 Fetching @types/semver, if there is one
 Wrote typings/semver.js.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Node 22.24, for semver
 Node here cannot refuse the network, so nothing holds semver back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (cart.lid:4).

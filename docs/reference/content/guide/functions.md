@@ -51,9 +51,9 @@ price(tea: 3.00, count: 2)
 Leaving the names out is a problem, and the message shows the call as it should be written:
 
 ```text
-tea.lid:5:48: price takes 2 values, so each needs its name
-  fn main(terminal: Terminal) { terminal.print("{price(2.50, 2)}") }
-                                                 ^
+tea.lid:5:55: price takes 2 values, so each needs its name
+  fn main(terminal: system.Terminal) { terminal.print("{price(2.50, 2)}") }
+                                                        ^
   try: price(tea: 2.50, count: 2)
 ```
 
@@ -71,9 +71,9 @@ The same rule applies wherever values are given by name: calling an action, and 
 Names do not make the order free. Values stand in the declared order:
 
 ```text
-tea.lid:5:64: tea comes before count in price
-  fn main(terminal: Terminal) { terminal.print("{price(count: 2, tea: 2.50)}") }
-                                                                 ^
+tea.lid:6:36: tea comes before count in price
+    terminal.print("{price(count: 2, tea: 2.50)}")
+                                     ^
 ```
 
 A name that the function does not have, and a missing value, are each reported plainly: `price has no value called cups` and `price needs a value for count`.
@@ -159,9 +159,9 @@ With `return` allowed everywhere, every function has two ways to write its endin
 The standard library's functions on a value are called with a dot: `name.uppercase()`, `items.count`, `[1, 2, 3].sum()`. Functions that you declare are called by name, with the value as an argument. The checker says so when the two are mixed up:
 
 ```text
-tea.lid:5:48: double is a function of this program, so it is called by its name
-  fn main(terminal: Terminal) { terminal.print("{4.double()}") }
-                                                 ^
+tea.lid:5:55: double is a function of this program, so it is called by its name
+  fn main(terminal: system.Terminal) { terminal.print("{4.double()}") }
+                                                        ^
   try: double(4)
 ```
 
@@ -424,24 +424,24 @@ When a function has any clause other than `fails`, its `{` stands alone on the n
 A program starts at the function called `main`. Lidra calls it, and nothing else can:
 
 ```text
-tea.lid:3:32: only Lidra itself calls main
-  fn again(terminal: Terminal) { main(terminal) }
-                                 ^
+tea.lid:3:39: only Lidra itself calls main
+  fn again(terminal: system.Terminal) { main(terminal) }
+                                        ^
   try: move what main does to a function that both can call
 ```
 
 The parameters of `main` are the program's request for access: a `system.Terminal`, `system.Files`, a `system.Network` and so on. `main` hands them on to the functions that need them, and no function can reach the outside world in any other way. `main` takes nothing else and gives nothing back:
 
 ```text
-tea.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
-  fn main(terminal: Terminal, count: Int) { terminal.print("{count}") }
-                                     ^
+tea.lid:3:43: main asks for what the program may touch, and an Int is not that
+  fn main(terminal: system.Terminal, count: Int) { terminal.print("{count}") }
+                                            ^
 ```
 
 ```text
-tea.lid:3:32: main gives nothing back. It ends well, or with an error that it lists
-  fn main(terminal: Terminal) -> Int {
-                                 ^
+tea.lid:3:39: main gives nothing back. system.exit(2) ends the program with an exit code
+  fn main(terminal: system.Terminal) -> Int {
+                                        ^
 ```
 
 [Access](access.md) covers what `main` can ask for. Words typed after the program's name arrive through `system.Settings`.

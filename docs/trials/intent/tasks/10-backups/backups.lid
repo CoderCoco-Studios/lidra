@@ -6,7 +6,8 @@ error Unknown "Say: list, or remove <name>."
 
 fn newest_first(names: List<Text>) -> List<Text> { names.sorted().reversed() }
 
-fn remove(files: system.Files, name: Text) fails StillNeeded, NoSuchFile, FileError
+fn remove(files: system.Files, name: Text)
+  fails StillNeeded, NoSuchFile, FileError
   keeps three_stay
 {
   const kept = newest_first(try files.list(".")).take(3)
@@ -32,7 +33,11 @@ fn work(files: system.Files, words: List<Text>) -> List<Text>
 }
 test work(files: system.Files.mock([:]), words: []) fails Unknown
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails StillNeeded, Unknown, NoSuchFile, FileError
 {
   const backups = files.inside("backups")
@@ -41,8 +46,17 @@ fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings
   }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
-    StillNeeded | Unknown | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    StillNeeded | Unknown | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

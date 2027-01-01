@@ -190,7 +190,10 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(
+    into: "New task",
+    text: "Milk",
+  )])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },

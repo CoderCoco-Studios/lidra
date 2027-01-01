@@ -1,6 +1,8 @@
 module OpenFiles "Show files opened bit by bit."
 
-fn longest(files: system.Files, name: Text) -> Text fails NoSuchFile, FileError {
+fn longest(files: system.Files, name: Text) -> Text
+  fails NoSuchFile, FileError
+{
   var found = ""
   try with file = files.open(name) {
     for line in try file.lines() {
@@ -13,7 +15,10 @@ test longest(
   files: system.Files.mock(["a.txt": "tea\nmilk\nrye"]),
   name: "a.txt",
 ) == "milk"
-test longest(files: system.Files.mock(), name: "a.txt") fails NoSuchFile("a.txt")
+test longest(
+  files: system.Files.mock(),
+  name: "a.txt",
+) fails NoSuchFile("a.txt")
 
 fn log(files: system.Files, line: Text) fails FileError {
   try with file = files.add_to("log.txt") { try file.write_line(line) }
@@ -80,6 +85,9 @@ fn run(terminal: system.Terminal, files: system.Files)
 
 fn main(terminal: system.Terminal, files: system.Files) exits 1 {
   match run(terminal, files) {
-    NoSuchFile | AlreadyThere | FileError | NotText as problem => system.exit(1, saying: problem.message)
+    NoSuchFile | AlreadyThere | FileError | NotText as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

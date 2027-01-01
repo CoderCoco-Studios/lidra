@@ -56,14 +56,27 @@ test {
   report(files, names: ["a.txt", "b.txt"]) == ["3 the", "1 end"]
 }
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoFiles, NoSuchFile, FileError
 {
   for line in try report(files, names: settings.words) { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NoFiles | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NoFiles | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

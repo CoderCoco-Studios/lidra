@@ -42,12 +42,16 @@ test says_full: add(
   line: "Planted beans.",
 ) fails NotSaved
 
-fn run(terminal: system.Terminal, files: system.Files, clock: system.Clock) fails NotSaved {
+fn run(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  fails NotSaved
+{
   try add(files, clock, line: "Planted beans.")
   terminal.print("Saved.")
 }
 
-fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock) exits 1 {
+fn main(terminal: system.Terminal, files: system.Files, clock: system.Clock)
+  exits 1
+{
   match run(terminal, files, clock) {
     NotSaved as problem => system.exit(1, saying: problem.message)
   }

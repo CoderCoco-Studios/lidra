@@ -57,7 +57,9 @@ fn save(files: system.Files, todo: Todo) fails FileError
   try files.write_text(name: "tasks.json", text: Json.write(todo.tasks))
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails FileError, BadJson {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails FileError, BadJson
+{
   const start = try load(files)
   terminal.run(
     read,

@@ -62,7 +62,7 @@ fn main(terminal: system.Terminal) exits 1 {
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 3 functions, 5 tests (5 run)
+OK: 1 module, 4 functions, 5 tests (5 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 ```
 

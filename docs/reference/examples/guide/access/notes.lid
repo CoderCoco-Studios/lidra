@@ -20,7 +20,11 @@ test {
 }
 test load(files: system.Files.mock([:]), name: "eggs") fails NoNote("eggs")
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails NoNote, FileError
 {
   const notes = files.inside("notes")
@@ -31,14 +35,23 @@ fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings
   }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
     NoNote | FileError as problem => system.exit(1, saying: problem.message)
   }
 }
 
 test stays_inside {
-  const files = system.Files.mock(["secret.txt": "1234", "notes/milk.txt": "Buy milk"])
+  const files = system.Files.mock([
+    "secret.txt": "1234",
+    "notes/milk.txt": "Buy milk",
+  ])
   const notes = files.inside("notes")
   match notes.read_text("../secret.txt") {
     _ => false

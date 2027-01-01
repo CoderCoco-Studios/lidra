@@ -112,7 +112,11 @@ test asks_when_bare {
 }
 test from_questions(system.Terminal.mock(typed: ["45.80"])) fails NoAnswer
 
-fn from_receipt(files: system.Files, name: Text, names: List<Text>) -> List<Text>
+fn from_receipt(
+  files: system.Files,
+  name: Text,
+  names: List<Text>,
+) -> List<Text>
   fails NobodyPays, BadLine, NoSuchFile, FileError
 {
   const total = try receipt_total(files.read_text(name))
@@ -132,7 +136,11 @@ test from_receipt(
   names: ["Ann"],
 ) fails NoSuchFile("dinner.txt")
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NobodyPays, BadAmount, BadLine, NoAnswer, NoSuchFile, FileError
 {
   const lines = match settings.words {
@@ -147,8 +155,17 @@ fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files
   for line in lines { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NobodyPays | BadAmount | BadLine | NoAnswer | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

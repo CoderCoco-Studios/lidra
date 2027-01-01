@@ -148,7 +148,7 @@ A window drawn by WKWebView, a native window with AppKit, a download, and tests 
 
 ```console
 $ lidra check shell.lid
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 zlib runs in a helper, since it is the system's own and there is no source to seal
 native: linux, mac. not windows: c "zlib" is not there (shell.lid:3). page: no, it has no Screen and 1 more. wasm: no, zlib cannot be sealed (shell.lid:3).
 ```

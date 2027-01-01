@@ -287,7 +287,11 @@ fn read(line: Text) -> Action { add(line) }
 
 fn show(all: Notes) -> Text { "{all.notes.count} kept" }
 
-fn main(terminal: system.Terminal, agents: system.Agents, settings: system.Settings) {
+fn main(
+  terminal: system.Terminal,
+  agents: system.Agents,
+  settings: system.Settings,
+) {
   if settings.words == ["mcp"] {
     agents.run(tools: [Tool(do: add, why: "Keep a note.")], show)
   } else {
@@ -480,7 +484,7 @@ test {
 
 ```console
 $ lidra test kettle.lid
-OK: 1 module, 5 functions, 3 tests (3 run)
+OK: 1 module, 6 functions, 3 tests (3 run)
 ```
 
 Another tests file imports the exported mock and test function:

@@ -140,7 +140,9 @@ The standard library has `map`, `filter`, `sum`, `any`, `all` and `find`, and it
 Some sources can fail between items, such as the lines of a file that is read as the loop goes. Such a loop needs `try` after `in`. When a step fails, the loop ends and the function gives back the error:
 
 ```lidra
-fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails NoSuchFile, FileError
+{
   try files.write_text(name: "sold.txt", text: "tea\ncake\n")
   try with source = files.open("sold.txt") {
     for position, line in try source.lines() {

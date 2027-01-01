@@ -17,8 +17,8 @@
 </style>
 <h1>What tests run of tickets.lid</h1>
 <pre class="report">Rules     2 of 2 have a test that runs the code that keeps them
-Lines     35%    6 of 17
-Branches  33%    4 of 12
+Lines     31%    6 of 19
+Branches  30%    4 of 13
 
 Never run:
   tickets.lid:23 fn total
@@ -31,7 +31,8 @@ Never run:
   tickets.lid:39 fn shown
     Nothing here gives it a reason. Test it, or remove it.
   tickets.lid:48 fn refund
-  tickets.lid:60 fn main
+  tickets.lid:60 fn run
+  tickets.lid:66 fn main
 
 Untested:
   tickets.lid:54 fn beep: Only a person can hear the bell.</pre>
@@ -90,16 +91,22 @@ Untested:
 <tr class="never"><td>51</td><td>never run</td><td><pre>  cents - kept</pre></td></tr>
 <tr class=""><td>52</td><td></td><td><pre>}</pre></td></tr>
 <tr class=""><td>53</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>54</td><td></td><td><pre>fn beep(terminal: Terminal)</pre></td></tr>
+<tr class=""><td>54</td><td></td><td><pre>fn beep(terminal: system.Terminal)</pre></td></tr>
 <tr class=""><td>55</td><td></td><td><pre>  untested &quot;Only a person can hear the bell.&quot;</pre></td></tr>
 <tr class=""><td>56</td><td></td><td><pre>{</pre></td></tr>
 <tr class=""><td>57</td><td>untested</td><td><pre>  terminal.print(&quot;\u{7}&quot;)</pre></td></tr>
 <tr class=""><td>58</td><td></td><td><pre>}</pre></td></tr>
 <tr class=""><td>59</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>60</td><td></td><td><pre>fn main(terminal: Terminal) fails SoldOut {</pre></td></tr>
+<tr class=""><td>60</td><td></td><td><pre>fn run(terminal: system.Terminal) fails SoldOut {</pre></td></tr>
 <tr class="never"><td>61</td><td>never run</td><td><pre>  const sold = try sell(sold: 0, wanted: 2)</pre></td></tr>
 <tr class="never"><td>62</td><td>never run</td><td><pre>  terminal.print(&quot;{sold} sold for {shown(total([Adult, Child]))}&quot;)</pre></td></tr>
 <tr class="never"><td>63</td><td>never run</td><td><pre>  beep(terminal)</pre></td></tr>
 <tr class=""><td>64</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>65</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>66</td><td></td><td><pre>fn main(terminal: system.Terminal) exits 1 {</pre></td></tr>
+<tr class="never"><td>67</td><td>never run</td><td><pre>  match run(terminal) {</pre></td></tr>
+<tr class="never"><td>68</td><td>never run</td><td><pre>    SoldOut as problem =&gt; system.exit(1, saying: problem.message)</pre></td></tr>
+<tr class=""><td>69</td><td></td><td><pre>  }</pre></td></tr>
+<tr class=""><td>70</td><td></td><td><pre>}</pre></td></tr>
 </table>
 </html>

@@ -61,7 +61,9 @@ fn work(job: Job, net: system.Network, tell: fn(Action)) -> Action {
   }
 }
 
-fn listen(question: Text, net: system.Network, tell: fn(Action)) fails NetworkError {
+fn listen(question: Text, net: system.Network, tell: fn(Action))
+  fails NetworkError
+{
   try with line = net.connect(address) {
     try line.send(question)
     for part in try line.messages() { tell(heard(part)) }

@@ -59,9 +59,10 @@ fn main(terminal: system.Terminal, name: Text) { terminal.print(name) }
 ```
 
 ```text
-probe.lid:3:35: main asks for what the program may touch, such as a Terminal, and a Text is not that
-  fn main(terminal: Terminal, name: Text) { terminal.print(name) }
-                                    ^
+probe.lid:3:42: main asks for what the program may touch, and a Text is not that
+  fn main(terminal: system.Terminal, name: Text) { terminal.print(name) }
+                                           ^
+  system has Terminal, Screen, Files, Network, Clock, Random, Settings, Programs and Agents
   module Probe: Greet.
 ```
 
@@ -97,7 +98,11 @@ fn load(files: system.Files, name: Text) -> Text fails NoNote, FileError {
   }
 }
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails NoNote, FileError
 {
   const notes = files.inside("notes")
@@ -108,7 +113,13 @@ fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings
   }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
     NoNote | FileError as problem => system.exit(1, saying: problem.message)
   }
@@ -133,7 +144,7 @@ A parameter that is never used is an error in Lidra, and that holds for an acces
 
 ```text
 probe.lid:3:13: files is never used
-  fn greeting(files: Files, name: Text) -> Text { "Hello, {name}." }
+  fn greeting(files: system.Files, name: Text) -> Text { "Hello, {name}." }
               ^
   try: _ in its place, or take it out
   module Probe: Greet.
@@ -229,7 +240,10 @@ A mock is narrowed like the real thing. This test proves the rule of `notes.lid`
 
 ```lidra
 test stays_inside {
-  const files = system.Files.mock(["secret.txt": "1234", "notes/milk.txt": "Buy milk"])
+  const files = system.Files.mock([
+    "secret.txt": "1234",
+    "notes/milk.txt": "Buy milk",
+  ])
   const notes = files.inside("notes")
   match notes.read_text("../secret.txt") {
     _ => false
@@ -286,8 +300,8 @@ fn main(terminal: system.Terminal) exits 1 {
 ```
 
 ```text
-probe.lid:4:17: only a test has mocks. Code is given its Files by whoever calls it
-    const files = Files.mock(["secret.txt": "1234"])
+probe.lid:4:17: only a test has mocks. Code is given its system.Files by whoever calls it
+    const files = system.Files.mock(["secret.txt": "1234"])
                   ^
   module Probe: Read a secret.
 ```

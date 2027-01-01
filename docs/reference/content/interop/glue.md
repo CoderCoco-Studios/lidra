@@ -44,7 +44,7 @@ Reading regexp
 Wrote typings/regexp.go.types.lid
 Writing glue for regexp: Regexp.replace_all_string_func
 Building regexp
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 regexp is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run letters.lid
@@ -140,7 +140,7 @@ Reading regex 1.13.2
 Wrote typings/regex.rust.types.lid
 Writing glue for regex: Regex.replace_all_with
 Building regex
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 regex is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run dates.lid

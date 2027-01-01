@@ -17,12 +17,13 @@
 </style>
 <h1>What tests run of bill.lid</h1>
 <pre class="report">Rules     2 of 2 have a test that runs the code that keeps them
-Lines     83%    10 of 12
-Branches  75%    6 of 8
+Lines     71%    10 of 14
+Branches  66%    6 of 9
 
 Never run:
-  bill.lid:34 fn main
-    Nothing here gives it a reason. Test it, or remove it.</pre>
+  bill.lid:34 fn run
+    Nothing here gives it a reason. Test it, or remove it.
+  bill.lid:40 fn main</pre>
 <h2>bill.lid</h2>
 <table>
 <tr class=""><td>1</td><td></td><td><pre>module Bill &quot;Split a dinner bill so that nobody argues.&quot;</pre></td></tr>
@@ -58,10 +59,16 @@ Never run:
 <tr class=""><td>31</td><td></td><td><pre>test shown(334) == &quot;3.34&quot;</pre></td></tr>
 <tr class=""><td>32</td><td></td><td><pre>test shown(1005) == &quot;10.05&quot;</pre></td></tr>
 <tr class=""><td>33</td><td></td><td><pre></pre></td></tr>
-<tr class=""><td>34</td><td></td><td><pre>fn main(terminal: Terminal) fails NobodyPays {</pre></td></tr>
+<tr class=""><td>34</td><td></td><td><pre>fn run(terminal: system.Terminal) fails NobodyPays {</pre></td></tr>
 <tr class="never"><td>35</td><td>never run</td><td><pre>  for share in try split(cents: 1000, people: 3) {</pre></td></tr>
 <tr class="never"><td>36</td><td>never run</td><td><pre>    terminal.print(shown(share))</pre></td></tr>
 <tr class=""><td>37</td><td></td><td><pre>  }</pre></td></tr>
 <tr class=""><td>38</td><td></td><td><pre>}</pre></td></tr>
+<tr class=""><td>39</td><td></td><td><pre></pre></td></tr>
+<tr class=""><td>40</td><td></td><td><pre>fn main(terminal: system.Terminal) exits 1 {</pre></td></tr>
+<tr class="never"><td>41</td><td>never run</td><td><pre>  match run(terminal) {</pre></td></tr>
+<tr class="never"><td>42</td><td>never run</td><td><pre>    NobodyPays as problem =&gt; system.exit(1, saying: problem.message)</pre></td></tr>
+<tr class=""><td>43</td><td></td><td><pre>  }</pre></td></tr>
+<tr class=""><td>44</td><td></td><td><pre>}</pre></td></tr>
 </table>
 </html>

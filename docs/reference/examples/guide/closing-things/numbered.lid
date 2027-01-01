@@ -22,7 +22,11 @@ test from_one {
   lines == 2 and files.read_text("notes.txt.numbered") == "1 milk\n2 tea\n"
 }
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoName, NoSuchFile, FileError
 {
   const name = match settings.words {
@@ -33,8 +37,17 @@ fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files
   terminal.print("{lines} lines written to {name}.numbered")
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NoName | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NoName | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

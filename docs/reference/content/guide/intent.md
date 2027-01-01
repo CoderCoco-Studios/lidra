@@ -133,7 +133,7 @@ The first two tests each prove one reason. The third has no name before a colon:
 
 ```console
 $ lidra test bill.lid
-OK: 1 module, 2 functions, 3 tests (3 run)
+OK: 1 module, 3 functions, 3 tests (3 run)
 ```
 
 The difference between the two kinds of reason is how hard the tool presses:

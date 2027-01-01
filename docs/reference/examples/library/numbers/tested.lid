@@ -7,4 +7,6 @@ fn share(bill: Decimal, people: Int) -> Decimal {
 test share(bill: 100, people: 4) == 25
 test share(bill: 100, people: 0) == 100
 
-fn main(terminal: system.Terminal) { terminal.print("{share(bill: 100, people: 4)}") }
+fn main(terminal: system.Terminal) {
+  terminal.print("{share(bill: 100, people: 4)}")
+}

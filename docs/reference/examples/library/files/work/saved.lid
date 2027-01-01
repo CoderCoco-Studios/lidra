@@ -38,4 +38,6 @@ test {
   as_text(files) == "mark.bin could not be used: it is not UTF-8 text."
 }
 
-fn main(terminal: system.Terminal, files: system.Files) { terminal.print(as_text(files)) }
+fn main(terminal: system.Terminal, files: system.Files) {
+  terminal.print(as_text(files))
+}

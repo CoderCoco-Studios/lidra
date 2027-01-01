@@ -33,16 +33,29 @@ test one_at_a_time {
   longest(files, name: "notes.txt") == "green tea"
 }
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoName, NoSuchFile, FileError
 {
   const name = settings.words.first() else fail NoName
   terminal.print(try longest(files, name))
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NoName | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NoName | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```
@@ -186,7 +199,7 @@ The checker makes sure that every open thing has a `with` around it. Four mistak
 ```
 
 ```text
-probe.lid:4:3: file holds a Reader, which must be closed, so only a with can name it
+probe.lid:7:3: file holds a Reader, which must be closed, so only a with can name it
     const file = try files.open(name)
     ^
   module Probe: Read the first line of a file.
@@ -195,16 +208,16 @@ probe.lid:4:3: file holds a Reader, which must be closed, so only a with can nam
 **Opening it in the middle of an expression.**
 
 ```text
-probe.lid:4:7: files.open(name) gives a Reader, which must be closed, so only a with can open it
-    try files.open(name).size
-        ^
+probe.lid:6:44: files.open(name) gives a Reader, which must be closed, so only a with can open it
+  ) -> Int fails NoSuchFile, FileError { try files.open(name).size }
+                                             ^
   module Probe: Read the size of a file.
 ```
 
 **Putting it in a list, map, queue or record.**
 
 ```text
-probe.lid:7:16: a List<Reader> would hold a Reader, which must be closed, and only a with can hold that
+probe.lid:6:16: a List<Reader> would hold a Reader, which must be closed, and only a with can hold that
     const open = try names.map(fn(name) { try files.open(name) })
                  ^
   module Probe: Open many files.
@@ -215,7 +228,7 @@ A record type with such a field is refused where it is declared: `Log's file mus
 **Using `with` for something that needs no closing.**
 
 ```text
-probe.lid:4:19: with is for what must be closed, and this gives a Text
+probe.lid:7:19: with is for what must be closed, and this gives a Text
     try with text = files.read_text(name) { text.characters.count }
                     ^
   try: const text = files.read_text(name)
@@ -235,7 +248,9 @@ fn count_lines(file: Reader) -> Int fails FileError {
   count
 }
 
-fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn lines_in(files: system.Files, name: Text) -> Int
+  fails NoSuchFile, FileError
+{
   try with file = files.open(name) { try count_lines(file) }
 }
 ```
@@ -243,7 +258,9 @@ fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError 
 A function can also give an open thing back as its result. Such a function is then itself called only at the head of a `with`, or as the result of another function of the same kind:
 
 ```lidra
-fn opened(files: system.Files, name: Text) -> Reader fails NoSuchFile, FileError {
+fn opened(files: system.Files, name: Text) -> Reader
+  fails NoSuchFile, FileError
+{
   try files.open("{name}.txt")
 }
 

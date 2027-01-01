@@ -71,7 +71,7 @@ test rounded: size(1000000) == "1.0 MB"
 ```console
 $ lidra check sizes.lid
 Wrote typings/humanize.python.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 4 functions, 1 test (1 run)
 Needs Python 3.13, for humanize
 native: yes. page: no, it has no Screen and 1 more. wasm: no, humanize needs Python (sizes.lid:4).
 $ lidra run sizes.lid

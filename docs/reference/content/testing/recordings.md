@@ -35,7 +35,8 @@ type Payment {
 
 const bank = "http://127.0.0.1:8765"
 
-fn balance(net: system.Network, key: Text) -> Int fails NetworkError, NotText, BadJson
+fn balance(net: system.Network, key: Text) -> Int
+  fails NetworkError, NotText, BadJson
   keeps tells_truth
 {
   const asked = Request.to(
@@ -57,16 +58,29 @@ fn pay(net: system.Network, amount: Int) -> Int fails NetworkError {
   answer.status
 }
 
-fn run(terminal: system.Terminal, net: system.Network, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  net: system.Network,
+  settings: system.Settings,
+)
   fails NetworkError, NotText, BadJson
 {
   const key = settings.variable("BANK_KEY") else ""
   terminal.print("{try balance(net, key)}")
 }
 
-fn main(terminal: system.Terminal, net: system.Network, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, net, settings) {
-    NetworkError | NotText | BadJson as problem => system.exit(1, saying: problem.message)
+    NetworkError | NotText | BadJson as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```
@@ -136,7 +150,7 @@ From then on, every other command answers from the file:
 ```console
 $ lidra check wallet.lid
 OK: 1 module, 3 functions, 1 test (1 run)
-native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
+native: yes. page: no, it has no Screen. wasm: no, it reaches the network (wallet.lid:51).
 ```
 
 The real bank can be switched off, and the test still passes, quickly and with the same

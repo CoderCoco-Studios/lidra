@@ -20,7 +20,11 @@ test one_at_a_time: titles(
   numbers: ["1", "2"],
 ) == ["1: Dune", "2: not found"]
 
-fn main(terminal: system.Terminal, net: system.Network, settings: system.Settings) {
+fn main(
+  terminal: system.Terminal,
+  net: system.Network,
+  settings: system.Settings,
+) {
   const books = net.only("books.example.org")
   for line in titles(net: books, numbers: settings.words) {
     terminal.print(line)

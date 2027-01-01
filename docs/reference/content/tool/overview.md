@@ -147,7 +147,7 @@ Check a program, then run it:
 
 ```console
 $ lidra check bill.lid
-OK: 1 module, 2 functions, 2 tests (2 run)
+OK: 1 module, 3 functions, 2 tests (2 run)
 Not proved yet:
   rule no_one_free: Nobody pays nothing while another pays more than a cent.
 native: yes. page: no, it has no Screen. wasm: yes.

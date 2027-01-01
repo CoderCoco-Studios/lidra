@@ -13,6 +13,9 @@ fn run(terminal: system.Terminal) fails PythonError, WrongKind {
 
 fn main(terminal: system.Terminal) exits 1 {
   match run(terminal) {
-    PythonError | WrongKind as problem => system.exit(1, saying: problem.message)
+    PythonError | WrongKind as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

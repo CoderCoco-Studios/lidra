@@ -51,15 +51,28 @@ test {
   orders(files, name: "shelf.csv") == ["Assam: 3"]
 }
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "shelf.csv"
   for line in try orders(files, name) { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
-    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    BadLine | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

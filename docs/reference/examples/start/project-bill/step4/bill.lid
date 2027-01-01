@@ -102,6 +102,9 @@ fn run(terminal: system.Terminal, settings: system.Settings)
 
 fn main(terminal: system.Terminal, settings: system.Settings) exits 1 {
   match run(terminal, settings) {
-    NobodyPays | BadAmount | NoAnswer as problem => system.exit(1, saying: problem.message)
+    NobodyPays | BadAmount | NoAnswer as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

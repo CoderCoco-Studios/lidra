@@ -68,7 +68,7 @@ $ lidra check releases.lid
 Reading semver 1.0.28
 Wrote typings/semver.rust.types.lid
 Building semver
-OK: 1 module, 3 functions, 2 tests (2 run)
+OK: 1 module, 4 functions, 2 tests (2 run)
 semver is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run releases.lid
@@ -269,7 +269,7 @@ Reading shelf.rs
 Wrote typings/shelf.rs.rust.types.lid
 Writing glue for shelf.rs: later
 Building shelf.rs
-OK: 1 module, 1 function, 0 tests
+OK: 1 module, 2 functions, 0 tests
 shelf.rs is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run library.lid

@@ -49,7 +49,7 @@ test plain: address("Hello, World!") == "hello-world"
    ```console
    $ lidra check addresses.lid
    Wrote typings/slugify.js.types.lid
-   OK: 1 module, 2 functions, 1 test (1 run)
+   OK: 1 module, 3 functions, 1 test (1 run)
    Needs Node 22.24, for slugify
    Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
    native: yes. page: no, it has no Screen. wasm: no, Lidra could not compile its libraries (addresses.lid:4).
@@ -185,7 +185,7 @@ js slugify 1.6.5, newest 1.6.9
 $ lidra update js slugify
 Fetching slugify 1.6.9
 Updated slugify from 1.6.5 to 1.6.9.
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 ```
 
 [lidra add, remove, update and find](../tool/packages.md) is the reference for these commands.

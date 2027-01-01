@@ -39,7 +39,9 @@ test first_with(
   word: "tea",
 ) == Some("green tea")
 
-fn opened(files: system.Files, name: Text) -> Reader fails NoSuchFile, FileError {
+fn opened(files: system.Files, name: Text) -> Reader
+  fails NoSuchFile, FileError
+{
   try files.open("{name}.txt")
 }
 
@@ -54,20 +56,38 @@ fn count_lines(file: Reader) -> Int fails FileError {
   count
 }
 
-fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn lines_in(files: system.Files, name: Text) -> Int
+  fails NoSuchFile, FileError
+{
   try with file = files.open(name) { try count_lines(file) }
 }
-test lines_in(files: system.Files.mock(["a.txt": "milk\ntea"]), name: "a.txt") == 2
+test lines_in(
+  files: system.Files.mock(["a.txt": "milk\ntea"]),
+  name: "a.txt",
+) == 2
 
-fn run(terminal: system.Terminal, settings: system.Settings, files: system.Files)
+fn run(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
   fails NoName, NoSuchFile, FileError
 {
   const name = settings.words.first() else fail NoName
   terminal.print(try longest(files, name))
 }
 
-fn main(terminal: system.Terminal, settings: system.Settings, files: system.Files) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  settings: system.Settings,
+  files: system.Files,
+)
+  exits 1
+{
   match run(terminal, settings, files) {
-    NoName | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    NoName | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

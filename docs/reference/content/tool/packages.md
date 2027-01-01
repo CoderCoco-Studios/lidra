@@ -193,7 +193,7 @@ fn main(terminal: system.Terminal) exits 1 {
 ```console
 $ lidra check blog.lid
 Wrote typings/slugify.js.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Node 22.24, for slugify
 Node here cannot refuse the network, so nothing holds slugify back from it. Node 25 can
 native: yes. page: no, it has no Screen. wasm: yes.

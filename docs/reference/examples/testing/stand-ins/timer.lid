@@ -36,7 +36,8 @@ test {
 test system.Network.mock(by: echo)
   .get("https://b.example.com/missing") fails NetworkError
 
-test system.Network.mock().get("https://nowhere.example.com") fails NetworkError(
+test system.Network.mock()
+  .get("https://nowhere.example.com") fails NetworkError(
   address: "https://nowhere.example.com",
   status: None,
   why: "nothing answers there",

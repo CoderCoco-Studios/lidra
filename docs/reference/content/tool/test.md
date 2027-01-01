@@ -100,11 +100,11 @@ The examples use `bill.lid`, which has two rules, `adds_up` and `fair`, and six 
 
 ```console
 $ lidra test bill.lid
-OK: 1 module, 3 functions, 6 tests (6 run)
+OK: 1 module, 4 functions, 6 tests (6 run)
 $ lidra test bill.lid
 OK: 1 module, 3 functions, 6 tests (unchanged)
 $ lidra test bill.lid --all
-OK: 1 module, 3 functions, 6 tests (6 run)
+OK: 1 module, 4 functions, 6 tests (6 run)
 ```
 
 ### A failing test

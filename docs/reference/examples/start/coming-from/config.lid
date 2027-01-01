@@ -23,7 +23,9 @@ fn parsed(line: Text) -> Int fails BadPort {
   }
 }
 
-fn run(terminal: system.Terminal, files: system.Files) fails BadPort, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails BadPort, FileError
+{
   const found = try port(files)
   terminal.print("Listening on {found}")
 }

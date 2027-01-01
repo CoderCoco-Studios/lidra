@@ -43,7 +43,7 @@ The message has the place (`file:line:column`), the line with a mark under the s
 
 ```console
 $ lidra check stock.lid
-OK: 1 module, 4 functions, 6 tests (6 run)
+OK: 1 module, 5 functions, 6 tests (6 run)
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra test stock.lid
 OK: 1 module, 4 functions, 6 tests (unchanged)
@@ -114,16 +114,29 @@ test {
   orders(files, name: "shelf.csv") == ["Assam: 3"]
 }
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "shelf.csv"
   for line in try orders(files, name) { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
-    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    BadLine | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }
 ```

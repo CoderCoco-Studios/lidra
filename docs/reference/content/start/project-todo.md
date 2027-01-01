@@ -472,7 +472,10 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(
+    into: "New task",
+    text: "Milk",
+  )])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },
@@ -485,7 +488,7 @@ Both tests run the app with a `save` that always fails. In the first, a task is 
 
 ```console
 $ lidra test todo.lid
-OK: 1 app, 5 functions, 6 actions, 3 views, 14 tests (14 run)
+OK: 1 app, 6 functions, 6 actions, 3 views, 14 tests (14 run)
 Layers: page yes. terminal yes. window yes. phone yes. native window yes.
 ```
 
@@ -751,7 +754,10 @@ test shown_is_saved {
   ) and lines.contains("Nothing to do.")
 }
 test draft_in_view {
-  const screen = system.Screen.mock(steps: [Type(into: "New task", text: "Milk")])
+  const screen = system.Screen.mock(steps: [Type(
+    into: "New task",
+    text: "Milk",
+  )])
   screen.run(
     Front,
     save: fn(_) { fail DiskFull },

@@ -1,6 +1,8 @@
 module Shop "Take orders for tea."
 
-fn run(terminal: system.Terminal, settings: system.Settings) fails DivideByZero, TooBig {
+fn run(terminal: system.Terminal, settings: system.Settings)
+  fails DivideByZero, TooBig
+{
   const people = settings.words.count + 2
   const whole = 7
   const exact = 0.1 + 0.2

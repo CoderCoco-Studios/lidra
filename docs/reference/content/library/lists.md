@@ -900,7 +900,11 @@ test counts(
   names: ["a.txt", "b.txt", "c.txt"],
 ) fails NoSuchFile("a.txt")
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+) {
   const line = match counts(files, names: settings.words) {
     all => "{all.sum()} words in {all.count} files"
     NoSuchFile as problem => problem.message

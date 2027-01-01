@@ -61,15 +61,28 @@ test {
   report(files, name: "a.csv") == ["Ann: 0.50", "Bo: 1.25"]
 }
 
-fn run(terminal: system.Terminal, files: system.Files, settings: system.Settings)
+fn run(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
   fails BadLine, NoSuchFile, FileError
 {
   const name = settings.words.first() else "loans.csv"
   for line in try report(files, name) { terminal.print(line) }
 }
 
-fn main(terminal: system.Terminal, files: system.Files, settings: system.Settings) exits 1 {
+fn main(
+  terminal: system.Terminal,
+  files: system.Files,
+  settings: system.Settings,
+)
+  exits 1
+{
   match run(terminal, files, settings) {
-    BadLine | NoSuchFile | FileError as problem => system.exit(1, saying: problem.message)
+    BadLine | NoSuchFile | FileError as problem => system.exit(
+      1,
+      saying: problem.message,
+    )
   }
 }

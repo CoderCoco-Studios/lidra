@@ -1,9 +1,6 @@
 module Stock "Reserve what a customer orders."
 
-import reserve,
-  read_stock,
-  ask_supplier,
-  shut_down from python "stock.py"
+import reserve, read_stock, ask_supplier, shut_down from python "stock.py"
 
 fn run(terminal: system.Terminal, clock: system.Clock) fails PythonError {
   terminal.print(try reserve("kettles"))

@@ -138,7 +138,9 @@ fn save(files: system.Files, film: Film) fails FileError {
   try files.write_text(name: "film.json", text: Json.write(kept))
 }
 
-fn run(screen: system.Screen, net: system.Network, files: system.Files) fails FileError, BadJson {
+fn run(screen: system.Screen, net: system.Network, files: system.Files)
+  fails FileError, BadJson
+{
   const here = files.inside(".")
   screen.run(
     Front,
@@ -148,7 +150,9 @@ fn run(screen: system.Screen, net: system.Network, files: system.Files) fails Fi
   )
 }
 
-fn main(screen: system.Screen, net: system.Network, files: system.Files) exits 1 {
+fn main(screen: system.Screen, net: system.Network, files: system.Files)
+  exits 1
+{
   match run(screen, net, files) {
     FileError | BadJson as problem => system.exit(1, saying: problem.message)
   }

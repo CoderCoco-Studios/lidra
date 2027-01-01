@@ -35,7 +35,12 @@ fn main(terminal: system.Terminal) { terminal.run(read, show) }
 
 test no_debt: typing ["put 5", "take 9"] shows ["Saved: 5", "There is only 5."]
 test {
-  const terminal = system.Terminal.mock(typed: ["put 2", "", "spend 1", "take 1"])
+  const terminal = system.Terminal.mock(typed: [
+    "put 2",
+    "",
+    "spend 1",
+    "take 1",
+  ])
   terminal.run(read, show, start: Piggy(saved: 10))
   terminal.printed() == [
     "Saved: 12",

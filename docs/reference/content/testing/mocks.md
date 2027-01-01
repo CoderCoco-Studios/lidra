@@ -66,12 +66,16 @@ fn send(net: system.Network, clock: system.Clock, order: Order) fails NoAnswer
   }
 }
 
-fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock) fails NoAnswer {
+fn run(terminal: system.Terminal, net: system.Network, clock: system.Clock)
+  fails NoAnswer
+{
   try send(net, clock, order: Order(id: "A-1", count: 1))
   terminal.print("Ordered.")
 }
 
-fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock) exits 1 {
+fn main(terminal: system.Terminal, net: system.Network, clock: system.Clock)
+  exits 1
+{
   match run(terminal, net, clock) {
     NoAnswer as problem => system.exit(1, saying: problem.message)
   }
@@ -134,7 +138,7 @@ test says_so {
 
 ```console
 $ lidra check kettle.lid
-OK: 1 module, 3 functions, 3 tests (3 run)
+OK: 1 module, 4 functions, 3 tests (3 run)
 native: yes. page: no, it has no Screen. wasm: no, it reaches the network.
 ```
 

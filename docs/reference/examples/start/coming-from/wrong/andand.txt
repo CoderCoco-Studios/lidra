@@ -1,5 +1,5 @@
 module Habit "Show a habit from another language."
 
-fn main(terminal: Terminal) {
+fn main(terminal: system.Terminal) {
   if 1 < 2 && 2 < 3 { terminal.print("x") }
 }

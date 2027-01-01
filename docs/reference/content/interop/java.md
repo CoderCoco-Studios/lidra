@@ -56,7 +56,7 @@ Then check and run:
 ```console
 $ lidra check titles.lid
 Wrote typings/org.jsoup-jsoup.java.types.lid
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 Needs Java 21, for org.jsoup:jsoup
 Java can no longer refuse a library anything, so nothing holds org.jsoup:jsoup to what its import says of access
 native: yes. page: no, it has no Screen and 1 more. wasm: no, org.jsoup:jsoup needs Java (titles.lid:4).

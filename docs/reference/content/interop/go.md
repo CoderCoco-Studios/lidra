@@ -64,7 +64,7 @@ $ lidra check releases.lid
 Reading github.com/Masterminds/semver/v3
 Wrote typings/github.com-Masterminds-semver-v3.go.types.lid
 Building github.com/Masterminds/semver/v3
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 github.com/Masterminds/semver/v3 is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.
 $ lidra run releases.lid
@@ -512,7 +512,7 @@ $ lidra check guests.lid
 Writing glue for github.com/samber/lo: uniq_by<closed, Text>
 Writing glue for slices: max<Int>, sorted<Text>
 Building github.com/samber/lo, slices
-OK: 1 module, 2 functions, 1 test (1 run)
+OK: 1 module, 3 functions, 1 test (1 run)
 github.com/samber/lo is sealed into the program
 slices is sealed into the program
 native: yes. page: no, it has no Screen. wasm: yes.

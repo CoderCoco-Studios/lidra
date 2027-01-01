@@ -26,8 +26,8 @@ An access is a value that lets code touch something outside the program. `main` 
 A value of another type, and the same access twice, are refused:
 
 ```text
-two_mains.lid:3:36: main asks for what the program may touch, such as a Terminal, and an Int is not that
-twice.lid:3:36: main already asks for a Terminal
+two_mains.lid:3:43: main asks for what the program may touch, and an Int is not that
+twice.lid:5:10: main already asks for a system.Terminal
 ```
 
 Code that uses an access it was not given does not check, because the name is not there:
@@ -46,8 +46,8 @@ Signatures are shown as the library declares them in `core.lid`. `fn Clock.now()
 
 ```console
 $ lidra check mock_outside.lid
-mock_outside.lid:4:17: only a test has mocks. Code is given its Clock by whoever calls it
-    const clock = Clock.mock()
+mock_outside.lid:4:17: only a test has mocks. Code is given its system.Clock by whoever calls it
+    const clock = system.Clock.mock()
                   ^
   module MockOutside: Show a mock outside a test.
 ```
@@ -80,8 +80,8 @@ A program whose `main` takes a `system.Programs` is not built for a page, a `.wa
 
 ```console
 $ lidra check setup.lid
-OK: 1 module, 4 functions, 7 tests (7 run)
-native: yes. page: no, it starts other programs and 1 more. wasm: no, it starts other programs.
+OK: 1 module, 5 functions, 7 tests (7 run)
+native: yes. page: no, it starts other programs (setup.lid:87) and 1 more. wasm: no, it starts other programs (setup.lid:87).
 ```
 
 The examples are fragments of the programs `clocks.lid`, `chance.lid` and `setup.lid`.
@@ -256,7 +256,7 @@ test {
 
 ```console
 $ lidra test clocks.lid
-OK: 1 module, 5 functions, 9 tests (9 run)
+OK: 1 module, 6 functions, 9 tests (9 run)
 ```
 
 ### TooSlow
@@ -457,7 +457,9 @@ fn greeting(settings: system.Settings) -> Text {
   "Hello, {name}."
 }
 test greeting(system.Settings.mock(words: ["Ann"])) == "Hello, Ann."
-test greeting(system.Settings.mock(variables: ["USER_NAME": "Bo"])) == "Hello, Bo."
+test greeting(system.Settings.mock(variables: [
+  "USER_NAME": "Bo",
+])) == "Hello, Bo."
 test greeting(system.Settings.mock()) == "Hello, you."
 ```
 

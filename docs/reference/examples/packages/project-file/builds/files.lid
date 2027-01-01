@@ -1,6 +1,8 @@
 module Files "Count the files here."
 
-fn run(terminal: system.Terminal, programs: system.Programs) fails ProgramError {
+fn run(terminal: system.Terminal, programs: system.Programs)
+  fails ProgramError
+{
   const ran = try programs.run("ls", words: [])
   terminal.print(ran.printed)
 }

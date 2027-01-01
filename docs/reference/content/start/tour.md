@@ -566,7 +566,9 @@ More: [Functions as values](../guide/functions.md#functions-as-values).
 ```lidra
 module Notes "Count the lines of a note."
 
-fn lines_in(files: system.Files, name: Text) -> Int fails NoSuchFile, FileError {
+fn lines_in(files: system.Files, name: Text) -> Int
+  fails NoSuchFile, FileError
+{
   const text = try files.read_text(name)
   text.lines().count
 }
@@ -579,7 +581,9 @@ test lines_in(
   name: "none.txt",
 ) fails NoSuchFile("none.txt")
 
-fn run(terminal: system.Terminal, files: system.Files) fails NoSuchFile, FileError {
+fn run(terminal: system.Terminal, files: system.Files)
+  fails NoSuchFile, FileError
+{
   const count = try lines_in(files, name: "note.txt")
   terminal.print("{count} lines")
 }
