@@ -11,7 +11,8 @@ One folder per component design, below the [high-level design](../high-level-des
 | [reuse](reuse/reuse-design.md) | REUSE | Types built from parts, and functions that work on a part (built) |
 | [pointers](pointers/pointers-design.md) | PTR | Lending a place to a function, and things that point at each other |
 | [together](together/together-design.md) | TOG | Tasks, what happens when one fails, queues, time limits |
-| [structure](structure/structure-design.md) | STR | Files, imports, the one app, what a program may touch, kinds of test |
+| [structure](structure/structure-design.md) | STR | Files, imports, the one app, kinds of test |
+| [access](access/access-design.md) | ACCESS | What a program may touch, where it comes from, and how a program ends (waits for approval) |
 | [testing](testing/testing-design.md) | TEST | Long tests in steps, running the whole program, and mock services, libraries and functions |
 | [coverage](coverage/coverage-design.md) | COVER | Whether tests reach the code that keeps a rule, lines and branches run, and breaking code on purpose |
 | [testlib](testlib/testlib-design.md) | TESTLIB | The rest of a testing library: ready-made data, saved results, speed, skipping, running some tests |

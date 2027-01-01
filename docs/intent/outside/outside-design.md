@@ -8,8 +8,8 @@ Status: approved by the owner.
 ## Context and Design Philosophy
 
 Everything a Lidra program does to the world goes through an access that `main`
-was given and handed on, as the [structure
-design](../structure/structure-design.md) says. This design says what each access
+was given and handed on, as the [access
+design](../access/access-design.md) says. This design says what each access
 can do. Three things hold for all of them:
 
 1. **It can be narrowed.** Code gets the least it needs: one folder, one address,
@@ -63,8 +63,10 @@ fn answer(request: Request) -> Answer {
   }
 }
 
-fn main(net: Network) fails NetworkError {
-  try net.serve(port: 8080, answer)
+fn main(net: system.Network) {
+  match net.serve(port: 8080, answer) {
+    NetworkError as problem => system.exit(1, saying: problem.message)
+  }
 }
 ```
 

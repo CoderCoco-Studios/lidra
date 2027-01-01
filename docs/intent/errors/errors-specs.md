@@ -12,7 +12,6 @@ those about other languages in phase 6, and the rest in phase 3. The
 - [x] **ERR-004**: If a call that can fail is neither under `try` nor in a `match`, outside a test, then the checker shall reject it and name the errors.
 - [x] **ERR-005**: When a call under `try` gives back an error, the calling function shall end and give back the same error.
 - [x] **ERR-006**: If a `match` on a call that can fail has no branch for a listed error, then the checker shall reject it.
-- [x] **ERR-007**: When `main` gives back an error it lists, the program shall write the error's words to standard error and end with exit code 1.
 - [x] **ERR-008**: When a test calls a function that gives back an error the test does not expect, the test shall fail and show the error's words.
 - [x] **ERR-009**: The checker shall accept `fail` wherever a value of any type is expected.
 - [x] **ERR-010**: When an `action` gives back an error, the app's state shall be what it was before the action.
@@ -26,7 +25,7 @@ those about other languages in phase 6, and the rest in phase 3. The
 - [x] **ERR-020**: If an `Int` or `Decimal` is divided by a value the checker cannot see is not zero, then the operation shall be treated as able to fail with `DivideByZero`.
 - [x] **ERR-021**: If a number made into a smaller whole-number type does not fit, then the making shall fail with `TooBig`.
 - [x] **ERR-022**: If a bug happens inside an `action`, then the app shall abandon the action, keep the state it had before, report the line and goal, and carry on.
-- [x] **ERR-023**: If a bug happens outside an `action`, then the program shall report the line and goal and end with a non-zero exit code.
+- [ ] **ERR-023**: If a bug happens outside an `action`, then the program shall report the line and goal and end with exit code 101.
 - [x] **ERR-024**: When `plus`, `minus` or `times` gives a result too big to hold, it shall fail with `TooBig`.
 
 ## Other languages

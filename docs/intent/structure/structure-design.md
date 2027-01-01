@@ -131,24 +131,8 @@ Two apps are two programs, and talk over the network or through files.
 
 ## What a program may touch
 
-| Access | For |
-|---|---|
-| `Terminal` | Printing and reading lines |
-| `Screen` | Showing views and taking presses |
-| `Files` | Reading and writing files |
-| `Network` | Other machines |
-| `Clock` | The time, and waiting |
-| `Random` | Numbers nobody can predict |
-| `Settings` | Environment variables and command-line words |
-| `Programs` | Starting other programs |
-
-`main` asks for what it needs, `fn main(terminal: Terminal, files: Files)`, so one
-line says all the program can reach through Lidra. Only `main` receives access,
-and hands it on. It can hand on less: `files.inside("reports")` reaches only that
-folder, and `net.only("api.example.com")` only that address.
-
-`main` may list errors after `fails`. When it gives one back, the program writes
-its words to standard error and ends with exit code 1.
+`main` asks for what the program needs, `fn main(terminal: system.Terminal)`, and hands it
+on. The [access design](../access/access-design.md) says what there is, and how a program ends.
 
 **What a signature tells.** A function whose parameters are all data cannot tell
 the time, roll dice or read a file. It gives the same answer for the same values,
@@ -175,8 +159,8 @@ design](../together/together-design.md)).
 Any test may start with the name of the rule or choice it proves. A test needs no
 `try`: an error it did not expect fails it.
 
-Tests make their own access: `Files.mock(["a.txt": "hello"])`,
-`Clock.mock()`, `Terminal.mock(typed: ["2"])`. A `typing` test runs `main`
+Tests make their own access: `system.Files.mock(["a.txt": "hello"])`,
+`system.Clock.mock()`, `system.Terminal.mock(typed: ["2"])`. A `typing` test runs `main`
 with mock access to everything: no files, no other machines, a fixed time.
 
 `for any` tries 100 values. It makes them from the type, always with awkward ones
@@ -203,7 +187,6 @@ program that must differ by system asks `Settings` while it runs.
 | Apps in a program | One | Several that send each other messages | State spread over several apps can disagree with itself |
 | Keeping state | `start` and `save` where the app is run | A word on the `state` line | Saving needs `Files`, which only `main` can hand over |
 | When saving fails | The action is undone | Keep the change and show the error | The screen would show what the file does not hold |
-| Errors from `main` | Listed; exit code 1 | None allowed | A command-line tool must be able to end badly, and the first line then says how |
 | Access | Given to `main` and handed on | Reached from anywhere | The parameters show what a function can do |
 | Access held by a function value | Not shown in its type | A mark on every such type | A record of functions could then not stand in for the real thing in a test |
 

@@ -1,6 +1,6 @@
 # High-Level Design: Lidra
 
-Status: approved by the owner.
+Status: approved by the owner, except for the names in `system`, which wait for approval.
 
 Lidra is a small typed language, written and read mainly by AI agents, in which
 the reason for the code is part of the code. It compiles to native programs,
@@ -24,7 +24,7 @@ so the agent guesses, and "fixes" things that were done on purpose.
    program that must remember something is an `app`: its `state`, and the only
    `action`s that can change it. There are no classes.
 3. **Access is handed over.** Lidra code can reach the terminal, files or network
-   only through a parameter it was given.
+   only through a parameter it was given, such as `files: system.Files`.
 4. **Proof sits beside the code.** `test` lines follow what they test, and name
    the rule or choice they prove.
 5. **Errors are given back, not thrown.** A function lists every error it can
